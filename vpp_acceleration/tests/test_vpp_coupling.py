@@ -168,3 +168,24 @@ def test_fsi_correction_reproduces_the_production_vpp():
     # the RS of the adapter declares the speed, and the deformation is not zero at 16 kt TWS
     assert flexible.foil.surrogate_model.input_names[-1] == "Speed_kts"
     assert flexible.foil.surrogate_model.out("Bending") > 0.01
+
+
+def test_casadi_solver_gives_the_engine_equilibria(meta, vpp):
+    """solver="casadi" (the CasADi function of mds.sym, the foil model through the coef_offset
+    of MDS' foil component): the equilibria of the engine solver, with the production RS and
+    with a foil model that depends on the section and on the sink. The residual a solve
+    reports is the engine's in both."""
+    pytest.importorskip("casadi")
+    fast = IntensSYVPP(solver="casadi")
+    scores = meta.sample_sections(1, seed=3)[0]
+    for foil in ("production", "meta"):
+        for boat in (vpp, fast):
+            boat.reset_foil()
+            if foil == "meta":
+                boat.set_foil(lambda x: meta(x, 2), scores)
+        for twa, tws in ((45.0, 16.0), (90.0, 14.0), (110.0, 17.0)):
+            ref, got = vpp.solve(twa, tws), fast.solve(twa, tws)
+            assert ref["success"] and got["success"], (foil, twa, tws)
+            assert got["speed"] == pytest.approx(ref["speed"], abs=1e-5), (foil, twa, tws)
+            assert got["time_s"] < ref["time_s"]
+    vpp.reset_foil()

@@ -102,6 +102,9 @@ def main():
                         help="flexible foil: deformation correction of the production FSI RS "
                              "(vpp_coupling.FSICorrection), scaled by Ixx(current) / Ixx")
     parser.add_argument("--batch", type=int, default=1, help="choices per batch (1 = sequential)")
+    parser.add_argument("--vpp-solver", choices=("engine", "casadi"), default="engine",
+                        help="who evaluates the boat in a VPP solve: the MDS engine, or the CasADi "
+                             "function of mds.sym (same equilibria, faster; MDS with coef_offset)")
     parser.add_argument("--vpp-workers", type=int, default=0,
                         help="processes for the VPP solves (0 = in the main process)")
     parser.add_argument("--compare", nargs="*", default=[],
@@ -310,9 +313,9 @@ def main():
 
     # 3. the loop
     vpp = IntensSYVPP(foil="CFoilFSI", with_hvol=False,
-                      fsi=FSICorrection() if args.fsi else None)
-    vpp_pool = VPPPool(run, args.vpp_workers, {"foil": "CFoilFSI", "with_hvol": False,
-                                               "fsi": args.fsi}) if args.vpp_workers > 1 else None
+                      fsi=FSICorrection() if args.fsi else None, solver=args.vpp_solver)
+    vpp_pool = VPPPool(run, args.vpp_workers, {"foil": "CFoilFSI", "with_hvol": False, "fsi": args.fsi,
+                                               "solver": args.vpp_solver}) if args.vpp_workers > 1 else None
     optimizer = VPPSectionOptimizer(problem, surrogate, runner, vpp, conditions, run,
                                     time_limit_s=60.0 * args.time_limit_min, seed=args.seed,
                                     start_scores=start_scores, batch_size=args.batch,

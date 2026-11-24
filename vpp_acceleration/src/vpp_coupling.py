@@ -204,12 +204,17 @@ class IntensSYVPP:
         state = vpp.solve(twa=45.0, tws=16.0)  # dict: speed, attitude, foil inputs, success...
     """
 
-    def __init__(self, foil="CFoil", with_hvol=True, fsi=None):
+    def __init__(self, foil="CFoil", with_hvol=True, fsi=None, solver="engine"):
         """foil: "CFoil" (R 7.8 m, the anchor of the meta-surrogate, built from CFOIL_SPEC), an MDS
         catalogue key such as "CFoilFSI" (R 9.8 m, the foil of the real codes; its dyn RS is
         replaced by a rigid surrogate) or a dict of files as build_IntensSY accepts it.
         fsi: None (rigid foil model) or an FSICorrection added to the foil model (FSI run of
-        2026-10-22)."""
+        2026-10-22).
+        solver: who evaluates the boat during a solve. "engine" (default): MDS' t_eval, as
+        always. "casadi" (MDS with coef_offset, 2026-11-24): the CasADi function of mds.sym
+        for the whole boat, the foil model entering it through the six coef_offset parameters
+        of the foil component (see _casadi_residuals); same SLSQP, same finite differences,
+        and the state is still left by one evaluation of the engine at the solution."""
         self.fsi = fsi
         # pylint: disable=import-outside-toplevel
         from mds.math.frame import Frame
@@ -229,6 +234,18 @@ class IntensSYVPP:
                                self.system.build_profile["flat_lb"]])
         self.upper = np.array([24.0, 6.0, 8.0, 1.5, dspl_ub, 12.0, 1.0])
         self.initial_guess = np.array([gv[v] for v in SOLVE_VARS])
+        if solver not in ("engine", "casadi"):
+            raise ValueError(f"solver {solver!r}: 'engine' or 'casadi'")
+        self.sym = self._hvol = None
+        self._cg = np.array([gv["XCG [m]"], 0.0, 0.0])      # origin of self.ref
+        if solver == "casadi":
+            import casadi  # noqa: PLC0415
+            from mds.sym.build import build_model  # noqa: PLC0415
+            self.foil.coef_offset = np.zeros(6)     # stated before the build: 6 parameters
+            self.sym = build_model(self.system, EQ_SCALE)
+            self._hvol = casadi.Function("hvol", [self.sym.x_sym, self.sym.p_sym],
+                                         [self.sym.hvol_sym])
+            self.foil.coef_offset = None            # the engine keeps the foil as it is
 
     # --- the foil model ---
     def set_foil(self, predict, scores, stiffness_ratio=1.0) -> SurrogateFoilRS:
@@ -247,6 +264,39 @@ class IntensSYVPP:
         self.foil.surrogate_model = self.original_rs
 
     # --- the solve ---
+    def _casadi_residuals(self, x):
+        """The scaled residuals by the CasADi function of mds.sym. The function holds the
+        production RS of the foil (Chebyshev) plus six offset coefficients: with a foil model
+        in place of the RS, the offset is (model - RS) at the foil inputs of the state, so the
+        foil of the function IS the model. The model reads the sink Hvol, given here by the
+        CasADi expression of the hull closure. mds.sym reduces the moments at O, the engine of
+        this class at its CG frame: they are moved there (M - r x F), so the residuals are the
+        engine's to rounding. Measured 2026-11-24 with the co-kriging of the run of 12/11, its
+        best section and its 49 conditions: with the two-pass multi-start of the runs
+        (profile_analysis.robust_solve) the two solvers agree to 1e-5 kt on the 48 conditions
+        that converge; ONE solve from the fixed guess can still end on another equilibrium
+        where the boat has several (5 conditions of 48). Time gain x1.5 there: the foil model
+        (3 ms a call) is then the cost; x16 with the Chebyshev RS, x3.5 with the meta-foil."""
+        from mds.components.appendage import foil_rs_vector  # noqa: PLC0415
+        gv = self.system.global_variables
+        x = np.asarray(x, dtype=float)
+        twa, tws = float(gv["TWA [°]"]), float(gv["TWS [kts]"])
+        model, offset = self.foil.surrogate_model, None
+        if model is not self.original_rs:
+            gv["Hvol [m]"] = float(self._hvol(x, [twa, tws] + [0.0] * 6))
+            attitude = (x[2] + gv["Foil_Cant [°]"], x[3] + gv["Foil_Rake [°]"],
+                        x[1] + gv["Foil_Yaw [°]"])
+            own = np.array(model.eval(foil_rs_vector(model, *attitude, speed=x[0]))[:6])
+            self.original_rs.regression(x=foil_rs_vector(self.original_rs, *attitude, speed=x[0]))
+            offset = own - np.asarray(self.original_rs.prediction[:6], dtype=float)
+        self.foil.coef_offset = offset
+        try:
+            torsor = self.sym.res(x, twa, tws) * EQ_SCALE
+        finally:
+            self.foil.coef_offset = None
+        torsor[3:] -= np.cross(self._cg, torsor[:3])
+        return torsor / EQ_SCALE
+
     def _scaled_residuals(self, x):
         gv = self.system.global_variables
         for name, value in zip(SOLVE_VARS, x):
@@ -255,9 +305,10 @@ class IntensSYVPP:
         return np.array([gv[k] for k in EQUATIONS]) / EQ_SCALE
 
     def _slsqp(self, guess):
+        residuals = self._scaled_residuals if self.sym is None else self._casadi_residuals
         return minimize(lambda x: -x[0], guess, method="SLSQP",
                         bounds=list(zip(self.lower, self.upper)),
-                        constraints={"type": "eq", "fun": self._scaled_residuals},
+                        constraints={"type": "eq", "fun": residuals},
                         options={"ftol": 1e-9, "maxiter": 400})
 
     def solve(self, twa: float, tws: float, guess=None, extra_guesses=()) -> dict:

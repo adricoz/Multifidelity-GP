@@ -311,7 +311,8 @@ _VPP_WORKER = {}
 def _init_vpp_worker(options):
     from src.vpp_coupling import FSICorrection, IntensSYVPP  # noqa: PLC0415
     fsi = FSICorrection() if options["fsi"] else None
-    _VPP_WORKER["vpp"] = IntensSYVPP(foil=options["foil"], with_hvol=options["with_hvol"], fsi=fsi)
+    _VPP_WORKER["vpp"] = IntensSYVPP(foil=options["foil"], with_hvol=options["with_hvol"], fsi=fsi,
+                                     solver=options.get("solver", "engine"))
     _VPP_WORKER["version"] = None
 
 
