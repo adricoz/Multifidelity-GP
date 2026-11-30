@@ -5,7 +5,7 @@ Une fiche par ligne du tableau. Chaque fiche dit ce qui est demandé, ce que le 
 
 État du code relevé le 30/11/2026 sur la branche `feat/ixx-constraint`. Les chemins sont relatifs à
 `Multifidelity-GP-Clean/vpp_acceleration/`, sauf mention contraire. Les numéros A1 à D3 renvoient au tableau des
-actions du [compte rendu du 27/11](../../vpp_acceleration/doc/compte_rendu_reunion_le_maitre.tex).
+actions du compte rendu de la réunion du 27/11 (dans `vpp_acceleration/doc/`).
 
 ## Fiche 1 : le critère Delta V remis en question
 
@@ -32,7 +32,7 @@ résolu sans ajouter des sorties.
 - Mesurer d'abord l'erreur de Delta V en fonction de la distance à la titulaire (action A4), ou le remplacer tout de
   suite ?
 - Si on le garde : comment le justifier ; si on le remplace : par quoi.
-- Lecture de Claude, à confirmer avec Olivier : la section n'entre dans l'équilibre que par les efforts, donc Delta V
+- Lecture de Claude, à confirmer : la section n'entre dans l'équilibre que par les efforts, donc Delta V
   serait bien le premier ordre exact, et son défaut serait d'être utilisé pour de grands écarts.
 
 ## Fiche 2 : covariance entre conditions de vent et entre composantes du torseur
@@ -41,7 +41,7 @@ résolu sans ajouter des sorties.
 
 **Ce qui a été dit au séminaire.** L'écart-type somme des variances par condition, donc il est très sous-estimé : si
 la surface de réponse de traînée monte, toutes les vitesses bougent dans le même sens. L'effet sur le classement est
-peut-être nul, mais la valeur est fausse. Entre composantes : indépendance jugée acceptable par Olivier (modèles
+peut-être nul, mais la valeur est fausse. Entre composantes : indépendance jugée acceptable (modèles
 construits séparément), contestée par un participant (forces et moments liés) ; non tranché.
 
 **Aujourd'hui dans le code.** `first_order_scores()` ajoute `w**2 * variances @ d**2` condition par condition : pas
@@ -95,7 +95,7 @@ lambda*, avec A^T lambda* = e_1 et A = dR/du. Décidé au séminaire : comparer 
 - Lecture directe dans SLSQP (monter SciPy, donc toucher à l'environnement) ou reconstruction par `kkt_multipliers`
   (rien à installer) ; ou les deux pour les comparer.
 - Comment décider qu'une borne est active (question ouverte du séminaire).
-- « Voir note fonctionnement » : de quelle note s'agit-il ? La note d'Olivier sur les sensibilités n'est pas sur le
+- « Voir note fonctionnement » : de quelle note s'agit-il ? La note sur les sensibilités présentée au séminaire n'est pas sur le
   disque.
 
 ## Fiche 5 : co-krigeage attitude + section en dimension 13, enrichissement en 13D
@@ -113,7 +113,7 @@ l'attitude seule (3D) à section + attitude (13D).
   (titulaire + 3 candidates), où la section bouge aussi, choisis par réduction de variance intégrée sur coût.
 
 Au séminaire, le modèle avait été décrit comme « une surface par section, non réutilisée » ; ce n'est pas ce que fait
-le code (action A5 : le redire à Olivier).
+le code (action A5 : corriger cette description).
 
 **À décider.** Ce qui change exactement par rapport à l'existant (Adrian, 30/11 : pas encore sûr, à affiner). Pistes
 citées au séminaire : enrichir le long de la variété d'équilibre x*(z) des sections prometteuses, critère de variance
@@ -124,7 +124,7 @@ sur tout l'espace joint (C1), léger bruit sur les attitudes proposées pour ne 
 **Demandé.** Après une mise à jour du modèle d'efforts, réévaluer les sections déjà résolues.
 
 **Ce qui a été dit au séminaire.** Quand la surface de réponse change, les vitesses déjà calculées changent aussi, et
-la meilleure section peut être dépassée. Pour Olivier, c'est un sujet de recherche original (action C3).
+la meilleure section peut être dépassée. C'est un sujet de recherche original (action C3).
 
 **Aujourd'hui dans le code.** À chaque mise à jour, `update()` résout de nouveau la titulaire et les 3 candidates. À
 la fin, `compare_optima()` résout de nouveau les optima de région avec le modèle final. Les autres sections déjà

@@ -52,7 +52,7 @@ Photo : [tableau_2_ego.jpg](tableau_2_ego.jpg)
 3. **EGO 3** : objectif de se passer du modèle de substitution en utilisant les points d'équilibre demandés par le
    VPP. Définir un rayon de confiance autour de chaque point calculé et refaire un calcul si on en sort.
    SF ; processus gaussien en dimension 10 ; 1 condition de vent ; -> MF-NN.
-4. **EGO 4** : proposition d'OLM (Olivier Le Maître) sur l'acquisition jointe sections / attitude, ou illumination de
+4. **EGO 4** : proposition du séminaire sur l'acquisition jointe sections / attitude, ou illumination de
    notre part.
 
 En bas : + évaluation du coût computationnel.
@@ -66,9 +66,8 @@ Voir [03_comparaison_ego](../03_comparaison_ego/README.md).
 | Document | Où |
 |---|---|
 | Notes d'Antoine sur les trois demi-journées (`notes-Antoine.pdf`, 20 pages) | à déposer ici |
-| Compte rendu de la réunion du 27/11, avec le tableau des actions A1 à D3 | [vpp_acceleration/doc/compte_rendu_reunion_le_maitre.tex](../../vpp_acceleration/doc/compte_rendu_reunion_le_maitre.tex) |
+| Compte rendu de la réunion du 27/11, avec le tableau des actions A1 à D3 | `vpp_acceleration/doc/` (dossier local) |
 | Note d'Adrian sur la recherche de section (éq. 1 à 23), relue en séance | [vpp_acceleration/doc/note_complementaire_section_foil.tex](../../vpp_acceleration/doc/note_complementaire_section_foil.tex) |
-| Note d'Olivier sur les sensibilités du VPP (multiplicateurs) | absente du disque, à déposer ici |
+| Note sur les sensibilités du VPP (multiplicateurs) | absente du disque, à déposer ici |
 
-Prochaine visio avec Olivier et Aloïs : mercredi 9 décembre 2026, vers 10 h (heure à confirmer), puis tous les 15 jours
-en alternant les sujets de Banuls Design et ceux d'Aloïs.
+Prochaine visio de suivi : mercredi 9 décembre 2026, vers 10 h (heure à confirmer), puis tous les 15 jours.
