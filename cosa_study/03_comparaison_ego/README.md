@@ -12,13 +12,13 @@ fidélité d'abord, multi-fidélité ensuite, et évaluation du coût de calcul.
 | EGO 1 | processus gaussien en dimension 10 sur la section | une surface de réponse en attitude, calculée pour chaque section avant l'appel du VPP | sigma_z ; preuve initiale et méthode robuste de comparaison ; sortir les hyperparamètres |
 | EGO 2 | idem | un modèle d'efforts en dimension 13, fixe, importé de COSA ou construit a priori | méthode de construction |
 | EGO 3 | idem | pas de modèle : le code est appelé aux points d'équilibre demandés par le VPP, avec un rayon de confiance autour de chaque point calculé | |
-| EGO 4 | acquisition jointe sections / attitude | proposition d'Olivier, ou idée de notre côté | tout |
+| EGO 4 | acquisition jointe sections / attitude | proposition du séminaire, ou idée de notre côté | tout |
 
 Décidé le 30/11 : EGO 1 tourne sur les vrais codes (NPLLT ou AVL x XFOIL) ; conditions 16/45, puis 14/90, puis 6/45.
 
 ## Ce qui a été dit au séminaire sur cette comparaison
 
-- Plan d'Olivier (« ce que je ferais ») : EGO sur z en dimension 10 avec modèle d'effort supposé juste et une
+- Plan proposé : EGO sur z en dimension 10 avec modèle d'effort supposé juste et une
   condition ; puis surface en dimension 13, d'abord figée ; puis multi-fidélité. L'algorithme actuel sert de
   comparaison.
 - Comparer sur la même fonction : valeur de l'objectif selon le nombre d'appels au VPP, puis coût de calcul total.

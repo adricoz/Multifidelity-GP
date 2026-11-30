@@ -1,4 +1,4 @@
-# Étude COSA : suite du séminaire Le Maître
+# Étude COSA
 
 Espace de travail créé le 30/11/2026. Il enregistre ce qui a été dit et décidé ; il ne contient ni code ni calcul.
 
@@ -10,7 +10,7 @@ anglais (co-kriging, section, acquisition).
 
 ## D'où vient cette étude
 
-- Séminaire des 26 et 27/11/2026 avec Olivier Le Maître, Aloïs, Hugo, Renaud et Antoine. COSA y a été relu équation
+- Séminaire des 26 et 27/11/2026. COSA y a été relu équation
   par équation : le critère Delta V est remis en cause, l'écart-type de la vitesse est sous-estimé, les sensibilités
   peuvent se lire dans le VPP, et il manque une méthode de référence pour savoir si l'on est sur un optimum.
 - Point du 30/11/2026 entre Adrian et Antoine : deux tableaux, transcrits dans [seminaire/](seminaire/README.md).
@@ -20,7 +20,7 @@ anglais (co-kriging, section, acquisition).
 - Pas d'urgence. Aucun code, aucun calcul, aucun projet lancé sans demande explicite d'Adrian.
 - Règle écrite en rouge sur les deux tableaux : poser le problème et sa résolution, en équations et en schéma, avant
   de coder.
-- Conseil d'Olivier : une condition de vent, simple fidélité, une étape validée à la fois, toujours une référence à
+- Conseil reçu au séminaire : une condition de vent, simple fidélité, une étape validée à la fois, toujours une référence à
   côté.
 - Les choix de méthode sont pris par Adrian, avec les options chiffrées sous les yeux.
 
@@ -56,14 +56,14 @@ anglais (co-kriging, section, acquisition).
   comparaison (dossier 03).
 - Faut-il figer la version actuelle de COSA (étiquette git) avant de la modifier, pour garder un point de
   comparaison.
-- Ce que l'on montre à Olivier à la visio du mercredi 9 décembre 2026 (vers 10 h, heure à confirmer).
+- Ce que l'on montre à la visio de suivi du mercredi 9 décembre 2026 (vers 10 h, heure à confirmer).
 
 ## Documents de référence
 
-- [Compte rendu de la réunion du 27/11](../vpp_acceleration/doc/compte_rendu_reunion_le_maitre.tex) (PDF dans
-  `vpp_acceleration/doc/build/`), tableau des actions A1 à D3 en section 7.
+- Compte rendu de la réunion du 27/11 (dans `vpp_acceleration/doc/`, PDF dans `doc/build/`), tableau des actions
+  A1 à D3 en section 7.
 - [Note sur la recherche de section, équations 1 à 23](../vpp_acceleration/doc/note_complementaire_section_foil.tex).
 - [Description complète de l'algorithme](../vpp_acceleration/doc/algorithme_vpp_cible.tex).
 - Notes d'Antoine sur les trois demi-journées du séminaire (`notes-Antoine.pdf`) : à déposer dans `seminaire/`.
-- Note d'Olivier sur les sensibilités du VPP (multiplicateurs de Lagrange) : absente du disque, à déposer dans
+- Note sur les sensibilités du VPP (multiplicateurs de Lagrange) : absente du disque, à déposer dans
   `seminaire/`.

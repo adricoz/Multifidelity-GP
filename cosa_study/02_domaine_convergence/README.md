@@ -13,11 +13,11 @@ calculer sa dimension fractale ; tout cela se fait progressivement, avec son avi
 
 ## Lien avec le séminaire
 
-- Olivier parle de la variété d'équilibre x*(z) : pour une condition de vent, à chaque section correspond une attitude
+- La variété d'équilibre x*(z) : pour une condition de vent, à chaque section correspond une attitude
   d'équilibre. Avec 49 conditions, 49 variétés.
-- Sa vision : échantillonner l'espace joint surtout autour de la section optimale et de cette variété ; un modèle de
+- Idée avancée : échantillonner l'espace joint surtout autour de la section optimale et de cette variété ; un modèle de
   x*(z) aiderait à choisir les attitudes et à initialiser le VPP.
-- Son doute : beaucoup d'effort pour des surfaces robustes en 13 dimensions, alors que les zones utiles se réduisent à
+- Doute exprimé : beaucoup d'effort pour des surfaces robustes en 13 dimensions, alors que les zones utiles se réduisent à
   quelques variétés.
 
 ## Données déjà sur le disque
