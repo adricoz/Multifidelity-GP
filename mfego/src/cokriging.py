@@ -99,7 +99,7 @@ class CoKriging:
         # [SHARE] True: the GP of the correction delta_l takes the lengthscales of the GP of
         # level l-1 (learned on more points) instead of learning its own on the points of level
         # l only; its variances, noise and rho are still estimated. -7 % of error on the target
-        # region of the airfoil test, 8 seeds out of 10 (vpp_acceleration/examples/joint_study.py).
+        # region of the airfoil test, 8 seeds out of 10 (cosa/examples/joint_study.py).
         self.share_lengthscales = bool(share_lengthscales)
         self.priors = check_priors(priors)
         # [V3] default prior of the centred rho with MAP: rho learned under V3_RHO_PRIOR

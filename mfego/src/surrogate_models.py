@@ -298,7 +298,7 @@ class GaussianProcess:
         [SHARE] fixed_lengthscale (d,): the lengthscales are FIXED to these values (lower bound =
         upper bound for L-BFGS-B) and only t1, t2, the noise (and rho) are estimated. Used by
         CoKriging(share_lengthscales=True): the correction of a level takes the lengthscales of
-        the level below, learned on more points (vpp_acceleration/examples/joint_study.py).
+        the level below, learned on more points (cosa/examples/joint_study.py).
 
         Returns:
         - rho: the correlation coefficient used (None if f_prev is None).
