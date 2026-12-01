@@ -19,4 +19,4 @@ Choisis un dossier au chemin court : les caches de polaires dépassent sinon la 
 Windows.
 
 Le fichier `cfoil_intens_kulfan_trim_2/config_cfoil_trim.json` sert encore de base à
-`vpp_acceleration/src/foil_codes.py`, qui en remplace les niveaux. Il reste donc valide avec le nouveau moteur.
+`cosa/src/foil_codes.py`, qui en remplace les niveaux. Il reste donc valide avec le nouveau moteur.

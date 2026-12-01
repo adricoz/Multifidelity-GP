@@ -1,6 +1,6 @@
 # Le passage du pipeline à bdfoil_v1 (27/10/2026)
 
-**Ce qui change.** `pipelines/bdtoolbox_foil`, et donc `vpp_acceleration/src/foil_codes.py`, ne s'appuient plus sur
+**Ce qui change.** `pipelines/bdtoolbox_foil`, et donc `cosa/src/foil_codes.py`, ne s'appuient plus sur
 bdFoil core (AVL, XFOIL) ni sur bdFoil/NonPlanarSolver (ligne portante). Ils utilisent désormais **bdfoil_v1**, le
 successeur de `foil.py` écrit par Antoine (dépôt `bdGit-56780/bdfoil_v1`, cloné dans `Code-Adri/bdfoil_v1`).
 
@@ -18,7 +18,7 @@ l'environnement.
 | `bdtoolbox_foil/solvers.py` | un seul backend 3D, `BdfoilV1Backend` (solveur `avl` ou `npllt`, polaires `xfoil` ou `neuralfoil`), qui construit un cas bdfoil_v1 par évaluation (`Study.from_dict` → `Session.evaluate`) ; backend 2D `XfoilBackend` sur `bdfoil_v1.xfoil` ; suppression des anciens `NpLltBackend`, `AvlCoreBackend` et du correctif XFOIL de NonPlanarSolver |
 | `bdtoolbox_foil/simulator.py`, `config.py` | erreurs de bdfoil_v1 (`CoreError` = évaluation ratée, `ExeError` = arrêt), clé de chemin `bdfoil_v1_root` |
 | `configs/foil3d_cfoil_kulfan_3levels.json` | niveaux NP-LLT × NeuralFoil, NP-LLT × XFOIL, AVL × XFOIL (bdfoil_v1 n'a que le modèle NeuralFoil xxxlarge) |
-| `vpp_acceleration/src/foil_codes.py` | mêmes trois niveaux, Cpmin pris dans bdfoil_v1 (XFOIL) ou recalculé avec NeuralFoil à l'incidence de chaque panneau (bdfoil_v1 n'en donne pas avec NeuralFoil) |
+| `cosa/src/foil_codes.py` | mêmes trois niveaux, Cpmin pris dans bdfoil_v1 (XFOIL) ou recalculé avec NeuralFoil à l'incidence de chaque panneau (bdfoil_v1 n'en donne pas avec NeuralFoil) |
 | `tests/test_pipeline_bdfoil_v1.py` | 8 tests : le cas construit passe la validation de bdfoil_v1, la correspondance des sorties, le contrôle de décrochage hors racine, les échecs ; et une évaluation réelle par niveau (`slow`) |
 
 ## Les choix, et ce qui diffère du cas C-foil d'Antoine
@@ -60,7 +60,7 @@ Les écarts sont relatifs, nouveau moteur moins ancien.
 - **Le temps** : 0,2 à 2 s par évaluation NP-LLT et environ 1 s pour AVL, une fois les polaires en cache. Le premier
   appel d'une section calcule ses 2 polaires XFOIL, environ 15 s.
 
-**Conséquence pour vpp_acceleration.** Le surrogate du 5e run a été construit avec l'ancien moteur. Un nouveau run
+**Conséquence pour cosa.** Le surrogate du 5e run a été construit avec l'ancien moteur. Un nouveau run
 partira donc d'un plan neuf, calculé avec bdfoil_v1. Les résultats des runs 1 à 5 restent valables pour l'ancien moteur.
 
 ## La coupure de confiance de NeuralFoil (décision du 27/10)
@@ -69,7 +69,7 @@ partira donc d'un plan neuf, calculé avec bdfoil_v1. Les résultats des runs 1 
 `MIN_CONFIDENCE` de `neuralfoil_polars.py`, décision J7-2 d'Antoine.
 - **Sur les sections du C-foil à Re 5·10⁶,** cette confiance tombe à 0,4–0,5 vers −4°. La polaire commence alors à −1,5°
   ou −0,5°.
-- **Conséquence au smoke du 27/10** (`vpp_acceleration/runs/2026-10-27_1636_smoke_bdfoil_v1`) : les bandes à incidence
+- **Conséquence au smoke du 27/10** (`cosa/runs/2026-10-27_1636_smoke_bdfoil_v1`) : les bandes à incidence
   légèrement négative sortaient de la polaire, et **16 évaluations NP-LLT × NeuralFoil sur 66 (24 %) ont échoué** pour
   « décrochage ».
 - **Ces points ne décrochaient pas :** à cant 5, rake 1, yaw 0, l'incidence médiane des panneaux est de −0,2°.
