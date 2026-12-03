@@ -1,0 +1,25 @@
+outputs of the aero code: ['Fx', 'Fy', 'Fz', 'Mx', 'My', 'Mz', 'Cpmin']
+(100, 10) (100, 16)
+current section: thickness 12.25 % of chord
+sections that the extreme-fibre definition would refuse: 7 of 100
+nodes of one axis: [ 0.951  0.588  0.    -0.588 -0.951]
+number of attitudes: 125
+shape: (125, 7) | failed runs: 0
+at the nodes, surface - code = 3.9968028886505635e-15
+MC2: TWA 32 done
+MC2: TWA 35.0521 done
+MC2: TWA 40 done
+MC2: TWA 40.1857 done
+MC2: TWA 45.3723 done
+MC2: TWA 52.9004 done
+MC2: TWA 60 done
+MC2: TWA 64.291 done
+MC2: TWA 68.4963 done
+MC2: TWA 76.8133 done
+MC2: TWA 80 done
+MC2: TWA 83.1859 done
+MC2: TWA 91.5022 done
+MC2: TWA 96.0678 done
+MC2: TWA 100 done
+MC2: TWA 110 done
+done

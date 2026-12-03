@@ -1,0 +1,17 @@
+outputs of the aero code: ['Fx', 'Fy', 'Fz', 'Mx', 'My', 'Mz', 'Cpmin']
+(100, 10) (100, 16)
+current section: thickness 12.25 % of chord
+sections that the extreme-fibre definition would refuse: 7 of 100
+nodes of one axis: [ 0.951  0.588  0.    -0.588 -0.951]
+number of attitudes: 125
+shape: (125, 7) | failed runs: 0
+at the nodes, surface - code = 3.9968028886505635e-15
+process 1: 10 of 77 sections, 46 equilibria replaced
+process 1: 20 of 77 sections, 68 equilibria replaced
+process 1: 30 of 77 sections, 112 equilibria replaced
+process 1: 40 of 77 sections, 153 equilibria replaced
+process 1: 50 of 77 sections, 209 equilibria replaced
+process 1: 60 of 77 sections, 235 equilibria replaced
+process 1: 70 of 77 sections, 283 equilibria replaced
+process 1: 77 of 77 sections, 327 equilibria replaced
+done

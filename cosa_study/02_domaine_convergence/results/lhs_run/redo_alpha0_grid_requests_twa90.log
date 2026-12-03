@@ -1,0 +1,70 @@
+outputs of the aero code: ['Fx', 'Fy', 'Fz', 'Mx', 'My', 'Mz', 'Cpmin']
+(100, 10) (100, 16)
+current section: thickness 12.25 % of chord
+sections that the extreme-fibre definition would refuse: 7 of 100
+nodes of one axis: [ 0.951  0.588  0.    -0.588 -0.951]
+number of attitudes: 125
+shape: (125, 7) | failed runs: 0
+at the nodes, surface - code = 3.9968028886505635e-15
+yaw* = a + b . z at TWA 45 / TWS 10: R2 = 0.9947, rms error 0.060 deg on a line 3.87 deg long
+1 of 60: grid_a-5.00_w8_p-2.1 done
+2 of 60: grid_a-5.00_w8_p+0 done
+3 of 60: grid_a-5.00_w8_p+2.1 done
+4 of 60: grid_a-5.00_w10_p-2.1 done
+5 of 60: grid_a-5.00_w10_p+0 done
+6 of 60: grid_a-5.00_w10_p+2.1 done
+7 of 60: grid_a-5.00_w12_p-2.1 done
+8 of 60: grid_a-5.00_w12_p+0 done
+9 of 60: grid_a-5.00_w12_p+2.1 done
+10 of 60: grid_a-5.00_w14_p-2.1 done
+11 of 60: grid_a-5.00_w14_p+0 done
+12 of 60: grid_a-5.00_w14_p+2.1 done
+13 of 60: grid_a-4.50_w8_p-2.1 done
+14 of 60: grid_a-4.50_w8_p+0 done
+15 of 60: grid_a-4.50_w8_p+2.1 done
+16 of 60: grid_a-4.50_w10_p-2.1 done
+17 of 60: grid_a-4.50_w10_p+0 done
+18 of 60: grid_a-4.50_w10_p+2.1 done
+19 of 60: grid_a-4.50_w12_p-2.1 done
+20 of 60: grid_a-4.50_w12_p+0 done
+21 of 60: grid_a-4.50_w12_p+2.1 done
+22 of 60: grid_a-4.50_w14_p-2.1 done
+23 of 60: grid_a-4.50_w14_p+0 done
+24 of 60: grid_a-4.50_w14_p+2.1 done
+25 of 60: grid_a-3.94_w8_p-2.1 done
+26 of 60: grid_a-3.94_w8_p+0 done
+27 of 60: grid_a-3.94_w8_p+2.1 done
+28 of 60: grid_a-3.94_w10_p-2.1 done
+29 of 60: grid_a-3.94_w10_p+0 done
+30 of 60: grid_a-3.94_w10_p+2.1 done
+31 of 60: grid_a-3.94_w12_p-2.1 done
+32 of 60: grid_a-3.94_w12_p+0 done
+33 of 60: grid_a-3.94_w12_p+2.1 done
+34 of 60: grid_a-3.94_w14_p-2.1 done
+35 of 60: grid_a-3.94_w14_p+0 done
+36 of 60: grid_a-3.94_w14_p+2.1 done
+37 of 60: grid_a-3.50_w8_p-2.1 done
+38 of 60: grid_a-3.50_w8_p+0 done
+39 of 60: grid_a-3.50_w8_p+2.1 done
+40 of 60: grid_a-3.50_w10_p-2.1 done
+41 of 60: grid_a-3.50_w10_p+0 done
+42 of 60: grid_a-3.50_w10_p+2.1 done
+43 of 60: grid_a-3.50_w12_p-2.1 done
+44 of 60: grid_a-3.50_w12_p+0 done
+45 of 60: grid_a-3.50_w12_p+2.1 done
+46 of 60: grid_a-3.50_w14_p-2.1 done
+47 of 60: grid_a-3.50_w14_p+0 done
+48 of 60: grid_a-3.50_w14_p+2.1 done
+49 of 60: grid_a-3.00_w8_p-2.1 done
+50 of 60: grid_a-3.00_w8_p+0 done
+51 of 60: grid_a-3.00_w8_p+2.1 done
+52 of 60: grid_a-3.00_w10_p-2.1 done
+53 of 60: grid_a-3.00_w10_p+0 done
+54 of 60: grid_a-3.00_w10_p+2.1 done
+55 of 60: grid_a-3.00_w12_p-2.1 done
+56 of 60: grid_a-3.00_w12_p+0 done
+57 of 60: grid_a-3.00_w12_p+2.1 done
+58 of 60: grid_a-3.00_w14_p-2.1 done
+59 of 60: grid_a-3.00_w14_p+0 done
+60 of 60: grid_a-3.00_w14_p+2.1 done
+done

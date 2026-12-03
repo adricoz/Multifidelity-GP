@@ -1,0 +1,13 @@
+outputs of the aero code: ['Fx', 'Fy', 'Fz', 'Mx', 'My', 'Mz', 'Cpmin']
+(100, 10) (100, 16)
+current section: thickness 12.25 % of chord
+sections that the extreme-fibre definition would refuse: 7 of 100
+nodes of one axis: [ 0.951  0.588  0.    -0.588 -0.951]
+number of attitudes: 125
+shape: (125, 7) | failed runs: 0
+at the nodes, surface - code = 3.9968028886505635e-15
+process 4: 5 of 16 sections
+process 4: 10 of 16 sections
+process 4: 15 of 16 sections
+process 4: 16 of 16 sections
+done

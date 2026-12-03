@@ -1,0 +1,27 @@
+outputs of the aero code: ['Fx', 'Fy', 'Fz', 'Mx', 'My', 'Mz', 'Cpmin']
+(100, 10) (100, 16)
+current section: thickness 12.25 % of chord
+sections that the extreme-fibre definition would refuse: 7 of 100
+nodes of one axis: [ 0.951  0.588  0.    -0.588 -0.951]
+number of attitudes: 125
+shape: (125, 7) | failed runs: 0
+at the nodes, surface - code = 3.9968028886505635e-15
+yaw* = a + b . z at TWA 45 / TWS 10: R2 = 0.9947, rms error 0.060 deg on a line 3.87 deg long
+process 0: 10 of 167 sections
+process 0: 20 of 167 sections
+process 0: 30 of 167 sections
+process 0: 40 of 167 sections
+process 0: 50 of 167 sections
+process 0: 60 of 167 sections
+process 0: 70 of 167 sections
+process 0: 80 of 167 sections
+process 0: 90 of 167 sections
+process 0: 100 of 167 sections
+process 0: 110 of 167 sections
+process 0: 120 of 167 sections
+process 0: 130 of 167 sections
+process 0: 140 of 167 sections
+process 0: 150 of 167 sections
+process 0: 160 of 167 sections
+process 0: 167 of 167 sections
+done

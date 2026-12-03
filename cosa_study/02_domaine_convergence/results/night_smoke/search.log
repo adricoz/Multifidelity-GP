@@ -1,0 +1,12 @@
+2026-12-02 17:45:01 profile profile_v2: 48 nodes with MC2 converged of 48, weight kept 0.990; two-number models: median R2 0.959, worst 0.151
+2026-12-02 17:45:05 MC2: Cpmin at CL [0.2, 0.45, 0.8] = [-3.42  -0.914 -1.35 ]; Ixx/v = 1.097e-03
+2026-12-02 17:45:05 cavitation rule: Cpmin at CL [0.2, 0.45, 0.8] >= [-3.42 -4.14 -7.36] (- 0.02)
+2026-12-02 17:46:11 101 sections of the profile file read (level 2)
+2026-12-02 17:46:23 18 admissible sections of the initial design evaluated at level 1 (6 from the paths at kept stiffness)
+2026-12-02 17:47:11 iteration 1: 4 VPP (4 ok), 2 law only, 0 refused by cavitation, 0 XFOIL failures | best admissible gain +0.3104 kt (92 admissible VPP) | 119 / 101 points at levels 1 / 2 in the model | 49 s (model and choices: 1 s)
+2026-12-02 17:48:12 iteration 2: 4 VPP (4 ok), 2 law only, 0 refused by cavitation, 0 XFOIL failures | best admissible gain +0.3240 kt (96 admissible VPP) | 125 / 105 points at levels 1 / 2 in the model | 61 s (model and choices: 1 s)
+2026-12-02 17:49:07 iteration 3: 4 VPP (4 ok), 2 law only, 0 refused by cavitation, 0 XFOIL failures | best admissible gain +0.3364 kt (100 admissible VPP) | 131 / 109 points at levels 1 / 2 in the model | 54 s (model and choices: 1 s)
+2026-12-02 17:50:11 iteration 4: 4 VPP (4 ok), 2 law only, 0 refused by cavitation, 0 XFOIL failures | best admissible gain +0.3364 kt (104 admissible VPP) | 137 / 110 points at levels 1 / 2 in the model | 65 s (model and choices: 1 s)
+2026-12-02 17:51:09 iteration 5: 4 VPP (4 ok), 2 law only, 0 refused by cavitation, 0 XFOIL failures | best admissible gain +0.3393 kt (108 admissible VPP) | 143 / 110 points at levels 1 / 2 in the model | 58 s (model and choices: 1 s)
+2026-12-02 17:52:13 iteration 6: 4 VPP (4 ok), 2 law only, 0 refused by cavitation, 0 XFOIL failures | best admissible gain +0.3405 kt (112 admissible VPP) | 149 / 110 points at levels 1 / 2 in the model | 64 s (model and choices: 1 s)
+2026-12-02 17:52:13 deadline reached: workers told to stop

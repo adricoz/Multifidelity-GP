@@ -1,0 +1,72 @@
+outputs of the aero code: ['Fx', 'Fy', 'Fz', 'Mx', 'My', 'Mz', 'Cpmin']
+(100, 10) (100, 16)
+current section: thickness 12.25 % of chord
+sections that the extreme-fibre definition would refuse: 7 of 100
+nodes of one axis: [ 0.951  0.588  0.    -0.588 -0.951]
+number of attitudes: 125
+shape: (125, 7) | failed runs: 0
+at the nodes, surface - code = 3.9968028886505635e-15
+yaw* = a + b . z at TWA 45 / TWS 10: R2 = 0.9947, rms error 0.060 deg on a line 3.87 deg long
+1 of 62: law1_tws6 done
+2 of 62: law1_tws6.5 done
+3 of 62: law1_tws7 done
+4 of 62: law1_tws7.5 done
+5 of 62: law1_tws8 done
+6 of 62: law1_tws8.5 done
+7 of 62: law1_tws9 done
+8 of 62: law1_tws9.5 done
+9 of 62: law1_tws10 done
+10 of 62: law1_tws10.5 done
+11 of 62: law1_tws11 done
+12 of 62: law1_tws11.5 done
+13 of 62: law1_tws12 done
+14 of 62: law1_tws12.5 done
+15 of 62: law1_tws13 done
+16 of 62: law1_tws13.5 done
+17 of 62: law1_tws14 done
+18 of 62: law1_tws14.5 done
+19 of 62: law1_tws15 done
+20 of 62: law2_tws6 done
+21 of 62: law2_tws6.5 done
+22 of 62: law2_tws7 done
+23 of 62: law2_tws7.5 done
+24 of 62: law2_tws8 done
+25 of 62: law2_tws8.5 done
+26 of 62: law2_tws9 done
+27 of 62: law2_tws9.5 done
+28 of 62: law2_tws10 done
+29 of 62: law2_tws10.5 done
+30 of 62: law2_tws11 done
+31 of 62: law2_tws11.5 done
+32 of 62: law2_tws12 done
+33 of 62: law2_tws12.5 done
+34 of 62: law2_tws13 done
+35 of 62: law2_tws13.5 done
+36 of 62: law2_tws14 done
+37 of 62: law2_tws14.5 done
+38 of 62: law2_tws15 done
+39 of 62: law3_tws6 done
+40 of 62: law3_tws6.5 done
+41 of 62: law3_tws7 done
+42 of 62: law3_tws7.5 done
+43 of 62: law3_tws8 done
+44 of 62: law3_tws8.5 done
+45 of 62: law3_tws9 done
+46 of 62: law3_tws9.5 done
+47 of 62: law3_tws10 done
+48 of 62: law3_tws10.5 done
+49 of 62: law3_tws11 done
+50 of 62: law3_tws11.5 done
+51 of 62: law3_tws12 done
+52 of 62: law3_tws12.5 done
+53 of 62: law3_tws13 done
+54 of 62: law3_tws13.5 done
+55 of 62: law3_tws14 done
+56 of 62: law3_tws14.5 done
+57 of 62: law3_tws15 done
+58 of 62: along_g_0 done
+59 of 62: along_g_1 done
+60 of 62: along_g_2 done
+61 of 62: along_g_3 done
+62 of 62: along_g_4 done
+done

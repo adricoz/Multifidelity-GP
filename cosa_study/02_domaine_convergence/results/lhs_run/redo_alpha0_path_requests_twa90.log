@@ -1,0 +1,19 @@
+outputs of the aero code: ['Fx', 'Fy', 'Fz', 'Mx', 'My', 'Mz', 'Cpmin']
+(100, 10) (100, 16)
+current section: thickness 12.25 % of chord
+sections that the extreme-fibre definition would refuse: 7 of 100
+nodes of one axis: [ 0.951  0.588  0.    -0.588 -0.951]
+number of attitudes: 125
+shape: (125, 7) | failed runs: 0
+at the nodes, surface - code = 3.9968028886505635e-15
+yaw* = a + b . z at TWA 45 / TWS 10: R2 = 0.9947, rms error 0.060 deg on a line 3.87 deg long
+1 of 9: path_0 done
+2 of 9: path_5 done
+3 of 9: path_10 done
+4 of 9: path_15 done
+5 of 9: path_20 done
+6 of 9: path_25 done
+7 of 9: path_30 done
+8 of 9: path_35 done
+9 of 9: path_40 done
+done
