@@ -1,0 +1,203 @@
+{
+ "name": "free_downwind_bdfoilfsi",
+ "k": 10,
+ "n_low": 120,
+ "n_high": 30,
+ "levels": [
+  "nf_llt",
+  "avl"
+ ],
+ "n_design": [
+  256,
+  64
+ ],
+ "costs": [
+  1.0,
+  6.0
+ ],
+ "validate_with": [],
+ "time_limit_min": 330.0,
+ "workers": 8,
+ "seed": 0,
+ "smoke": false,
+ "box": "dimred",
+ "box_scale": 1.0,
+ "hf": "avl",
+ "hf_cost": 6.0,
+ "fsi": true,
+ "fsi_model": "bdfoil",
+ "fsi_workers": 4,
+ "cavitation_margin": 0.0,
+ "batch": 16,
+ "vpp_solver": "engine",
+ "vpp_workers": 6,
+ "compare": [
+  "runs/2026-11-25_1957_ixxv095_rigidcodes_fsi_k10/results/best_section.json",
+  "runs/2026-11-12_1118_ixxv095_rigid_xtr003_k10_nocfd/results/best_section.json",
+  "runs/2026-11-26_1349_free_upwind_bdfoilfsi/results/best_section.json"
+ ],
+ "profile": [
+  "profiles/profile_v2_upwind.json",
+  "profiles/profile_v2_downwind.json",
+  "profiles/profile_v2_nomanual.json"
+ ],
+ "search_profile": "profiles/profile_v2_downwind.json",
+ "screen_seed": 4242002,
+ "local_fraction": 0.5,
+ "radius": 1.0,
+ "max_refit_size": null,
+ "converge": [
+  10.0,
+  0.01
+ ],
+ "restarts": 3,
+ "restart_distance": 2.0,
+ "min_gain": 0.002,
+ "sensitivity_median": 3,
+ "start_section": null,
+ "search_box": "runs/2026-11-26_1221_section_pca_free_ixxv095",
+ "search_box_name": "C_envelope",
+ "cfd_queue": false,
+ "cfd_cost": 240.0,
+ "cfd_start_yaw": -1.0,
+ "xtr": [
+  0.03,
+  0.03
+ ],
+ "polar_timeout": null,
+ "no_xtr_fallback": false,
+ "conditions": [
+  [
+   68.4963,
+   6.5529
+  ],
+  [
+   68.4963,
+   9.5367
+  ],
+  [
+   68.4963,
+   12.4633
+  ],
+  [
+   68.4963,
+   15.4471
+  ],
+  [
+   76.8133,
+   6.5529
+  ],
+  [
+   76.8133,
+   9.5367
+  ],
+  [
+   76.8133,
+   12.4633
+  ],
+  [
+   76.8133,
+   15.4471
+  ],
+  [
+   83.1859,
+   6.5529
+  ],
+  [
+   83.1859,
+   9.5367
+  ],
+  [
+   83.1859,
+   12.4633
+  ],
+  [
+   83.1859,
+   15.4471
+  ],
+  [
+   91.5022,
+   6.5529
+  ],
+  [
+   91.5022,
+   9.5367
+  ],
+  [
+   91.5022,
+   12.4633
+  ],
+  [
+   91.5022,
+   15.4471
+  ],
+  [
+   64.291,
+   8.0594
+  ],
+  [
+   64.291,
+   13.9406
+  ],
+  [
+   96.0678,
+   8.0594
+  ],
+  [
+   96.0678,
+   13.9406
+  ]
+ ],
+ "condition_weights": [
+  0.05113636363636362,
+  0.05113636363636362,
+  0.05113636363636362,
+  0.05113636363636362,
+  0.05113636363636362,
+  0.05113636363636362,
+  0.05113636363636362,
+  0.05113636363636362,
+  0.05113636363636362,
+  0.05113636363636362,
+  0.05113636363636362,
+  0.05113636363636362,
+  0.05113636363636362,
+  0.05113636363636362,
+  0.05113636363636362,
+  0.05113636363636362,
+  0.045454545454545435,
+  0.045454545454545435,
+  0.045454545454545435,
+  0.045454545454545435
+ ],
+ "optimizer": {
+  "n_per_state": 16,
+  "n_local": 512,
+  "refit_every": 10,
+  "update_every": 1,
+  "sensitivities_every": 3,
+  "n_screen": 256,
+  "n_top": 3,
+  "kappa": 1.0,
+  "local_fraction": 0.5,
+  "radius": 1.0,
+  "max_refit_size": null,
+  "min_gain": 0.002,
+  "convergence": [
+   10,
+   0.01
+  ],
+  "max_restarts": 3,
+  "restart_distance": 2.0,
+  "sensitivity_memory": 3,
+  "refit_growth": 1.25
+ },
+ "levels_description": "1 = NPLLT x NeuralFoil xxxlarge, 2 = AVL x XFOIL (src/foil_codes.py)",
+ "criterion_costs": [
+  1.0,
+  6.0
+ ],
+ "family": "convex domain of runs/2026-11-26_1221_section_pca_free_ixxv095 (src/section_domain.py), 10 modes through the current section, box C_envelope, constraints incl. Ixx/v (v = t_max/2) checked on the decoded sections at screening",
+ "inputs": "10 PCA scores + Cant_Eff, Rake_Eff, Yaw_Eff (no Hvol)",
+ "foil_variant_mds": "CFoilFSI (R 9.8 m), dyn RS replaced by the rigid surrogate + the FSI of bdfoil_v1 at the incumbent's states x Ixx ratio (src/bdfoil_fsi.py)"
+}

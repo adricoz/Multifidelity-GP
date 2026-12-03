@@ -1,0 +1,140 @@
+{
+ "profile": "profile_v2",
+ "start_section": "current_section",
+ "probability_common": 0.9899999999999995,
+ "sections": {
+  "best": {
+   "probability_solved": 0.9899999999999995,
+   "common": {
+    "probability": 0.9899999999999995,
+    "expected_speed_kt": 13.270410288278718,
+    "time_equivalent_speed_kt": 11.661534849503061,
+    "speed_sigma_kt": 0.03098719843283933
+   },
+   "modes": {
+    "upwind": {
+     "probability": 0.38699999999999984,
+     "expected_speed_kt": 11.032587945197713,
+     "time_equivalent_speed_kt": 10.25682161251969,
+     "speed_sigma_kt": 0.02075806202198361
+    },
+    "downwind": {
+     "probability": 0.38699999999999984,
+     "expected_speed_kt": 15.098269356103977,
+     "time_equivalent_speed_kt": 13.241477680014231,
+     "speed_sigma_kt": 0.03969517477191951
+    },
+    "downwind_tail": {
+     "probability": 0.08599999999999995,
+     "expected_speed_kt": 14.726908837117879,
+     "time_equivalent_speed_kt": 13.083372264478804,
+     "speed_sigma_kt": 0.037458113077921656
+    },
+    "manual": {
+     "probability": 0.12999999999999995,
+     "expected_speed_kt": 13.527309613846462,
+     "time_equivalent_speed_kt": 11.439709978765281,
+     "speed_sigma_kt": 0.02026386679697874
+    }
+   },
+   "gain_vs_start_kt": 0.2261849667861837,
+   "gain_by_mode_kt": {
+    "upwind": -0.17950299608516884,
+    "downwind": 0.5219283844334552,
+    "downwind_tail": 0.5858965286315576,
+    "manual": 0.31551838742477717
+   },
+   "gain_vs_start_pct": 1.2707361819161775,
+   "gain_by_mode_pct": {
+    "upwind": -1.4979306673821642,
+    "downwind": 3.21543819492597,
+    "downwind_tail": 3.6819023781881874,
+    "manual": 2.128536941641376
+   }
+  },
+  "current_section": {
+   "probability_solved": 0.9899999999999995,
+   "common": {
+    "probability": 0.9899999999999995,
+    "expected_speed_kt": 13.044225321492535,
+    "time_equivalent_speed_kt": 11.57082375667429,
+    "speed_sigma_kt": 0.030323291377748595
+   },
+   "modes": {
+    "upwind": {
+     "probability": 0.38699999999999984,
+     "expected_speed_kt": 11.212090941282883,
+     "time_equivalent_speed_kt": 10.401352143153073,
+     "speed_sigma_kt": 0.01798991194480319
+    },
+    "downwind": {
+     "probability": 0.38699999999999984,
+     "expected_speed_kt": 14.576340971670522,
+     "time_equivalent_speed_kt": 12.88640154004537,
+     "speed_sigma_kt": 0.03855054161916211
+    },
+    "downwind_tail": {
+     "probability": 0.08599999999999995,
+     "expected_speed_kt": 14.14101230848632,
+     "time_equivalent_speed_kt": 12.696988826389605,
+     "speed_sigma_kt": 0.032563237576082905
+    },
+    "manual": {
+     "probability": 0.12999999999999995,
+     "expected_speed_kt": 13.211791226421685,
+     "time_equivalent_speed_kt": 11.256961556823569,
+     "speed_sigma_kt": 0.03022102135592244
+    }
+   }
+  },
+  "best_2026-11-12_1118_ixxv095_rigid_xtr003_k10_nocfd": {
+   "probability_solved": 0.9899999999999995,
+   "common": {
+    "probability": 0.9899999999999995,
+    "expected_speed_kt": 13.315997948521062,
+    "time_equivalent_speed_kt": 11.699895842216586,
+    "speed_sigma_kt": 0.03359327872923287
+   },
+   "modes": {
+    "upwind": {
+     "probability": 0.38699999999999984,
+     "expected_speed_kt": 11.136505930346658,
+     "time_equivalent_speed_kt": 10.326311878173922,
+     "speed_sigma_kt": 0.019009286923008094
+    },
+    "downwind": {
+     "probability": 0.38699999999999984,
+     "expected_speed_kt": 15.109496679720401,
+     "time_equivalent_speed_kt": 13.24788313644787,
+     "speed_sigma_kt": 0.04489850365997823
+    },
+    "downwind_tail": {
+     "probability": 0.08599999999999995,
+     "expected_speed_kt": 14.726597730341442,
+     "time_equivalent_speed_kt": 13.081940574675057,
+     "speed_sigma_kt": 0.040399959800922536
+    },
+    "manual": {
+     "probability": 0.12999999999999995,
+     "expected_speed_kt": 13.531904262542582,
+     "time_equivalent_speed_kt": 11.450821707012043,
+     "speed_sigma_kt": 0.020915642900020487
+    }
+   },
+   "gain_vs_start_kt": 0.27177262702852695,
+   "gain_by_mode_kt": {
+    "upwind": -0.07558501093622584,
+    "downwind": 0.5331557080498812,
+    "downwind_tail": 0.5855854218551211,
+    "manual": 0.3201130361208969
+   },
+   "gain_vs_start_pct": 1.607425326560893,
+   "gain_by_mode_pct": {
+    "upwind": -0.7180658486654589,
+    "downwind": 3.2827866244054684,
+    "downwind_tail": 3.6712837629156514,
+    "manual": 2.1774902267165723
+   }
+  }
+ }
+}

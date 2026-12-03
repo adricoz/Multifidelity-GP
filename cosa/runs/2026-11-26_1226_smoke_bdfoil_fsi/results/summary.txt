@@ -1,0 +1,22 @@
+run 2026-11-26_1226_smoke_bdfoil_fsi: 0 steps in 26.7 min
+code runs: level 1 34 (36 s), level 2 12 (2656 s); final design per level (30, 8)
+speed of the validated sections (final surrogate corrected against HF, weighted mean over the 2 conditions solved for all, 100 % of the probability): best 14.5594 kt, current_section 14.4683 kt
+speeds of the incumbent: 45/12: 11.465, 45/16: 17.413
+validation best: first-order speed error of the surrogate against AVL x XFOIL RMS 0.2108 kt, max 0.2935 kt; predicted sigma RMS 0.4369 kt; |z| <= 2 on 100 %
+   against the lf code: speed error mean -0.1289 kt, RMS 0.2112 kt
+   Fx     |surrogate - HF| / |HF| median 26.09 %
+   Fy     |surrogate - HF| / |HF| median 32.64 %
+   Fz     |surrogate - HF| / |HF| median 26.91 %
+   Mx     |surrogate - HF| / |HF| median 31.36 %
+   My     |surrogate - HF| / |HF| median 34.41 %
+   Mz     |surrogate - HF| / |HF| median 45.46 %
+   Cpmin  |surrogate - HF| / |HF| median 8.62 %
+validation current_section: first-order speed error of the surrogate against AVL x XFOIL RMS 0.0830 kt, max 0.1033 kt; predicted sigma RMS 0.4904 kt; |z| <= 2 on 100 %
+   against the lf code: speed error mean -0.0817 kt, RMS 0.0824 kt
+   Fx     |surrogate - HF| / |HF| median 2.41 %
+   Fy     |surrogate - HF| / |HF| median 3.50 %
+   Fz     |surrogate - HF| / |HF| median 6.41 %
+   Mx     |surrogate - HF| / |HF| median 4.24 %
+   My     |surrogate - HF| / |HF| median 2.69 %
+   Mz     |surrogate - HF| / |HF| median 8.81 %
+   Cpmin  |surrogate - HF| / |HF| median 23.64 %

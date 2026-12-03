@@ -1,0 +1,245 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[french]{babel}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[margin=2.5cm]{geometry}
+
+\newcommand{\TWA}{\mathrm{TWA}}
+\newcommand{\TWS}{\mathrm{TWS}}
+\newcommand{\TN}{\mathcal{N}_{\mathrm{tr}}}
+
+\title{Conditions de navigation et PCA des sections\\
+\large C-foil Intens SY --- description des fichiers transmis}
+\author{}
+\date{23 novembre 2026}
+
+\begin{document}
+\maketitle
+
+\section{Loi des conditions de vent}
+
+Les deux variables aléatoires d'entrée sont l'angle du vent réel $\TWA$ (en degrés) et sa
+vitesse $\TWS$ (en nœuds). Leur loi est un mélange de trois modes, chacun produit de deux
+normales tronquées.
+
+\paragraph{Normale tronquée.} Pour une moyenne $\mu$, un écart-type $\sigma$ et des bornes
+$a<b$, on note
+\begin{equation}
+\TN(x;\mu,\sigma,a,b)=
+\frac{\varphi\!\left(\dfrac{x-\mu}{\sigma}\right)}
+{\sigma\left[\Phi\!\left(\dfrac{b-\mu}{\sigma}\right)-\Phi\!\left(\dfrac{a-\mu}{\sigma}\right)\right]}
+\;\mathbf{1}_{[a,b]}(x),
+\end{equation}
+où $\varphi$ et $\Phi$ sont la densité et la fonction de répartition de la loi normale centrée
+réduite. Attention : $\mu$ et $\sigma$ sont les paramètres de la normale \emph{avant}
+troncature, pas la moyenne et l'écart-type de la loi tronquée.
+
+\paragraph{Densité jointe.}
+\begin{equation}
+p(\TWA,\TWS)=\sum_{k=1}^{3}\pi_k\;
+\TN(\TWA;\mu_k,\sigma_k,a_k,b_k)\;
+\TN(\TWS;11,15,5,17),
+\qquad \sum_{k=1}^{3}\pi_k=1.
+\label{eq:loi}
+\end{equation}
+Dans chaque mode, $\TWA$ et $\TWS$ sont indépendantes. La loi de $\TWS$ est la même pour les trois
+modes ; avec $\sigma=15$~kt sur l'intervalle $[5,17]$~kt, elle est presque uniforme.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{llccccc}
+\toprule
+$k$ & mode (colonne \texttt{mode}) & $\pi_k$ & $\mu_k$ [°] & $\sigma_k$ [°] & $a_k$ [°] & $b_k$ [°]\\
+\midrule
+1 & près (\texttt{upwind}) & $0{,}45$ & 40 & 10 & 32 & 90\\
+2 & largue (\texttt{downwind}) & $0{,}45$ & 80 & 10 & 32 & 120\\
+3 & queue de largue (\texttt{downwind\_tail}) & $0{,}10$ & 80 & 25 & 32 & 130\\
+\bottomrule
+\end{tabular}
+\caption{Poids des trois modes et paramètres de leur loi de $\TWA$.}
+\end{table}
+
+\section{Loi jointe de la vitesse et de l'incidence}
+
+Pour une condition $(\TWA,\TWS)$ donnée, notre VPP calcule l'équilibre du bateau. Cet équilibre
+est déterministe : il donne la vitesse du bateau $V$ et l'incidence effective $\alpha(s)$ de la
+section le long de l'envergure du foil,
+\begin{equation}
+\bigl(V,\;\alpha(s_1),\dots,\alpha(s_{103})\bigr)=G(\TWA,\TWS).
+\end{equation}
+La loi jointe de la vitesse et des 103 incidences est donc la loi image de \eqref{eq:loi}
+par $G$. Elle n'a pas de forme analytique ; on la représente par un échantillon Monte Carlo :
+\begin{equation}
+\begin{gathered}
+(\TWA_i,\TWS_i)\overset{\text{i.i.d.}}{\sim}p,\qquad i=1,\dots,N,\\
+\bigl(V_i,\alpha_i(s_1),\dots,\alpha_i(s_{103})\bigr)=G(\TWA_i,\TWS_i).
+\end{gathered}
+\end{equation}
+Les tirages sont équiprobables (poids $1/N$) : l'espérance d'une fonction $f$ s'estime par la
+moyenne des $f(V_i,\alpha_i)$.
+
+\paragraph{Nombre de tirages.} C'est un Monte Carlo direct (tirages indépendants dans
+\eqref{eq:loi}, pas une chaîne de Markov) : $N=430$ tirages. Le VPP trouve un
+équilibre pour $426$ d'entre eux, et le fichier contient ces $426$ lignes. Les $4$ tirages
+écartés sont tous dans le mode près par vent très faible ($\TWS<6$~kt, $\TWA<41$°), où notre
+VPP ne converge pas. Le fichier représente donc la loi conditionnée à
+l'existence d'un équilibre.
+
+\paragraph{Définitions.}
+\begin{itemize}
+\item $V$ : vitesse du bateau à l'équilibre, en nœuds. Le modèle de coque plafonne à $24$~kt ;
+$5$ tirages (largue, vent fort) sont à ce plafond.
+\item $s\in[0,1]$ : abscisse curviligne le long de l'envergure du foil, divisée par
+l'envergure développée ; $s=0$ au pied (côté coque), $s=1$ au bout.
+\item $s_m$, $m=1,\dots,103$ : centres des 103 bandes du calcul AVL, du pied au bout. Les
+bandes n'ont pas toutes la même largeur (elles sont plus fines au bout) : pour une moyenne le
+long de l'envergure, pondérer par la largeur donnée dans \texttt{strips.csv}. La corde est
+constante ($0{,}70$~m) et l'envergure développée vaut $3{,}25$~m.
+\item $\alpha(s)$ : incidence effective de la section en $s$, en degrés. C'est l'angle auquel
+la polaire 2D de la section donne le coefficient de portance local ; il inclut l'angle induit
+par le sillage (calcul AVL~$\times$~XFOIL, valeurs brutes par bande).
+\end{itemize}
+
+\paragraph{Hypothèse à garder en tête.} Le foil a la section actuelle (MC2) sur toute
+l'envergure. À l'équilibre, le VPP impose la portance et non l'angle : une section de cambrure
+très différente travaillerait à d'autres incidences.
+
+\section{Fichiers de la loi jointe}
+
+\texttt{hugo\_samples.csv} : une ligne par tirage ($426$ lignes), séparateur virgule, point décimal.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{p{4.3cm}p{10.5cm}}
+\toprule
+colonne & contenu\\
+\midrule
+\texttt{sample} & numéro $i$ du tirage, de 1 à 426\\
+\texttt{mode} & mode $k$ dont vient le tirage : \texttt{upwind},
+\texttt{downwind} ou \texttt{downwind\_tail}\\
+\texttt{twa\_deg} & $\TWA_i$ [°]\\
+\texttt{tws\_kt} & $\TWS_i$ [kt]\\
+\texttt{v\_boat\_kt} & $V_i$ [kt]\\
+\texttt{alpha\_deg\_s0.0063} \dots\newline \texttt{alpha\_deg\_s0.9999} & $\alpha_i(s_m)$ [°],
+103 colonnes dans l'ordre des bandes, le nom donne $s_m$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\texttt{strips.csv} : une ligne par bande (103 lignes), avec son numéro $m$
+(\texttt{strip}), sa position $s_m$ (\texttt{s\_over\_span}), sa largeur divisée par
+l'envergure (\texttt{width\_over\_span}, somme égale à 1) et sa corde en mètres
+(\texttt{chord\_m}).
+
+\section{Famille de sections}
+
+\paragraph{Paramétrisation.} Une section (corde 1) est décrite par un vecteur $w$ de 16 poids de
+Kulfan, huit pour l'extrados ($u_0$ à $u_7$) puis huit pour l'intrados ($l_0$ à $l_7$) :
+\begin{equation}
+y_u(x)=C(x)\sum_{i=0}^{7}u_i\,B_i(x)+\frac{e\,x}{2},\qquad
+y_l(x)=C(x)\sum_{i=0}^{7}l_i\,B_i(x)-\frac{e\,x}{2},
+\end{equation}
+avec $C(x)=\sqrt{x}\,(1-x)$, $B_i(x)=\binom{7}{i}x^i(1-x)^{7-i}$ et l'épaisseur de bord de
+fuite $e=0{,}00197$. Les poids d'intrados sont le plus souvent négatifs. Sur des abscisses
+fixées, les coordonnées sont donc une fonction affine des poids :
+\begin{equation}
+y=A\,w+b,\qquad
+A=\begin{pmatrix}CB&0\\0&CB\end{pmatrix},\qquad
+b=\frac e2\begin{pmatrix}x\\-x\end{pmatrix}.
+\label{eq:affine}
+\end{equation}
+Pour la PCA, $y\in\mathbb{R}^{400}$ contient $y_u$ puis $y_l$ sur $p=200$ abscisses uniformes
+de $0$ à $1$ (extrémités comprises).
+
+\paragraph{Domaine admissible $\mathcal{D}$.} La section de référence, notée MC2, est notre
+approximation de Kulfan de la section actuelle du foil (poids $w^{\mathrm{MC2}}$ dans
+\texttt{pca\_modes\_M.csv}). On note $t(x)=y_u(x)-y_l(x)$ l'épaisseur locale et
+$\Delta^2y(x_i)=y(x_{i+1})-2y(x_i)+y(x_{i-1})$ la différence seconde sur une grille uniforme
+de $2001$ abscisses de $0$ à $1$. Une section est admissible si elle vérifie les six
+conditions suivantes, les cinq premières étant linéaires en $w$ :
+\begin{enumerate}
+\item \emph{Boîte.} $w^{\min}\le w\le w^{\max}$, boîte centrée sur $w^{\mathrm{MC2}}$ (bornes
+dans \texttt{pca\_modes\_M.csv}).
+\item \emph{Surfaces qui ne se croisent pas.} $t(x)\ge 0$ pour tout $x>0$.
+\item \emph{Extrados convexe.} $\Delta^2y_u(x)\le 0$ pour $x\in[0{,}01\,;0{,}99]$.
+\item \emph{Intrados à zones de signe fixées.} Avec $x_1=0{,}467$ et $x_2=0{,}938$ les deux
+points d'inflexion de l'intrados de MC2 et $g=0{,}05$ :
+$\Delta^2y_l\ge 0$ sur $[0{,}01\,;x_1-g]$, $\Delta^2y_l\le 0$ sur $[x_1+g\,;x_2-g]$,
+$\Delta^2y_l\ge 0$ sur $[x_2+g\,;0{,}99]$. Le signe est libre dans les deux bandes de
+demi-largeur $g$.
+\item \emph{Bord d'attaque rond.} Pour tout $x$ :
+$u_0\ge\sqrt{2\kappa_u}\;t(x)$ et $-l_0\ge\sqrt{2\kappa_l}\;t(x)$, avec
+$\kappa_u=1{,}2529$ et $\kappa_l=0{,}0560$. Cela impose un rayon de bord d'attaque
+$r\ge\kappa\,t_{\max}^2$ par face, $\kappa$ valant la moitié du rapport $r/t_{\max}^2$ de MC2.
+\item \emph{Résistance en flexion (non linéaire).}
+$I_{xx}/v\ge 1{,}0419\times10^{-3}$, soit $0{,}95$ fois la valeur de MC2, avec
+\begin{equation}
+I_{xx}=\int_0^1\left[\frac{t^3}{12}+t\,(c-y_G)^2\right]dx,\qquad
+c=\frac{y_u+y_l}{2},\qquad
+y_G=\frac{\int_0^1 t\,c\,dx}{\int_0^1 t\,dx},\qquad
+v=\frac{t_{\max}}{2}.
+\end{equation}
+\end{enumerate}
+Les conditions 1 à 5 définissent un polytope convexe ; la condition 6 le laisse presque
+convexe.
+
+\paragraph{Tirage des sections.} Les sections sont tirées selon la loi \emph{uniforme} sur
+$\mathcal{D}$ dans l'espace des 16 poids. Ce n'est ni un hypercube latin ni un tirage par
+rejet : c'est un échantillonnage \emph{hit-and-run} (Smith, 1984). Ici il s'agit bien de
+chaînes de Markov : $500$ chaînes partant de MC2, $1000$ pas de chauffe, un point gardé tous
+les $5$ pas, graine $0$. Sur $100\,000$ points tirés, $N_s=97\,401$ sections sont gardées
+après vérification des conditions sur la grille fine.
+
+\section{PCA des sections}
+
+\paragraph{Décomposition.} Soit $Y\in\mathbb{R}^{N_s\times400}$ la matrice des coordonnées des
+$N_s$ sections (une section par ligne) et $\bar y$ sa moyenne par colonne. La PCA est la
+décomposition en valeurs singulières de la matrice centrée :
+\begin{equation}
+Y-\mathbf{1}\,\bar y^{\top}=U\,S\,V^{\top},\qquad
+\sigma_j=\frac{S_j}{\sqrt{N_s-1}}.
+\end{equation}
+D'après \eqref{eq:affine}, la famille est de rang 16 : il y a exactement 16 modes. La
+colonne $v_j$ de $V\in\mathbb{R}^{400\times16}$ est le $j$-ième mode de forme (norme 1,
+$V^{\top}V=I$) et $\sigma_j$ est l'écart-type de la famille le long de ce mode. La matrice $U$
+(les scores des $97\,401$ sections) n'est pas fournie.
+
+\paragraph{Scores.} Les scores sont blanchis (variance 1 sur l'échantillon) :
+\begin{equation}
+z_j=\frac{(y-\bar y)\cdot v_j}{\sigma_j},\qquad
+y=\bar y+\sum_{j=1}^{16}\sigma_j\,z_j\,v_j .
+\end{equation}
+
+\paragraph{Retour exact aux poids de Kulfan.} Chaque mode s'écrit $v_j=A\,m_j$ avec
+$m_j\in\mathbb{R}^{16}$, d'où, avec $\bar w$ la moyenne des poids ($\bar y=A\bar w+b$) :
+\begin{equation}
+w=\bar w+\sum_{j=1}^{16}\sigma_j\,z_j\,m_j .
+\end{equation}
+Avec les 16 modes, ces formules sont exactes. Si on ne garde que les $k$ premiers, les sommes
+s'arrêtent à $k$ et les autres scores sont à fixer (par exemple à ceux de MC2, colonne
+\texttt{z\_mc2}). Les quatre premiers modes portent $94{,}8$~\% de la variance
+($55{,}7$ ; $24{,}7$ ; $8{,}5$ ; $6{,}0$~\%).
+
+\paragraph{Fichiers.} Les matrices sont dans trois fichiers CSV (séparateur virgule, point
+décimal).
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{p{3.6cm}p{11.2cm}}
+\toprule
+fichier & contenu\\
+\midrule
+\texttt{pca\_sigma.csv} & 16 lignes, une par mode : $\sigma_j$ (\texttt{sigma}), part de
+variance (\texttt{variance\_ratio}), score de MC2 (\texttt{z\_mc2})\\
+\texttt{pca\_modes\_V.csv} & 400 lignes, une par coordonnée : abscisse \texttt{x}, face
+(\texttt{upper} puis \texttt{lower}), $\bar y$ (\texttt{y\_mean}), coordonnées de MC2
+(\texttt{y\_mc2}), puis la matrice $V$ (colonnes \texttt{v1} à \texttt{v16})\\
+\texttt{pca\_modes\_M.csv} & 16 lignes, une par poids ($u_0$ à $u_7$, puis $l_0$ à $l_7$) :
+bornes de la boîte $w^{\min}$, $w^{\max}$ (\texttt{box\_lower}, \texttt{box\_upper}), $\bar w$
+(\texttt{w\_mean}), $w^{\mathrm{MC2}}$ (\texttt{w\_mc2}), puis la matrice des $m_j$ (colonnes
+\texttt{m1} à \texttt{m16})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
