@@ -322,7 +322,10 @@ def _vpp_task(task):
     kind, path, version, scores, ratio, twa, tws, guess, base_state, k = task
     if _VPP_WORKER["version"] != version:
         with open(path, "rb") as file:
-            _VPP_WORKER["surrogate"] = pickle.load(file)
+            loaded = pickle.load(file)
+        if isinstance(loaded, tuple):            # (surrogate, FSI model): src/bdfoil_fsi.py, 26/11
+            loaded, _VPP_WORKER["vpp"].fsi = loaded
+        _VPP_WORKER["surrogate"] = loaded
         _VPP_WORKER["version"] = version
     vpp, predict = _VPP_WORKER["vpp"], _VPP_WORKER["surrogate"].predict
     vpp.set_foil(predict, scores, ratio)
@@ -354,13 +357,15 @@ class VPPPool:
         self.run, self.path, self.version = run, None, 0
         self.pool = _process_pool(n_workers, _init_vpp_worker, (options,))
 
-    def publish(self, surrogate) -> None:
-        """The means of the surrogate for the workers (TorsorCoKriging.mean_only_copy)."""
+    def publish(self, surrogate, fsi=None) -> None:
+        """The means of the surrogate for the workers (TorsorCoKriging.mean_only_copy), with the FSI
+        model of the VPP when it is learned during the run (src/bdfoil_fsi.BdfoilFSI)."""
         old = self.path
         self.version += 1
         self.path = self.run.path("data", f"surrogate_v{self.version}.pkl")
+        payload = surrogate.mean_only_copy() if fsi is None else (surrogate.mean_only_copy(), fsi)
         with open(self.path, "wb") as file:
-            pickle.dump(surrogate.mean_only_copy(), file, protocol=pickle.HIGHEST_PROTOCOL)
+            pickle.dump(payload, file, protocol=pickle.HIGHEST_PROTOCOL)
         if old is not None and old.exists():
             old.unlink()                  # the workers have read it (the maps are synchronous)
 
@@ -403,7 +408,7 @@ class VPPSectionOptimizer:
                  condition_weights=None, screen_seed=None, local_fraction=0.0, radius=1.0,
                  radius_bounds=(0.1, 3.0), radius_factors=(0.7, 1.5), max_refit_size=None,
                  min_gain=0.0, convergence=None, max_restarts=0, restart_distance=2.0,
-                 merge_distance=1.0, sensitivity_memory=1):
+                 merge_distance=1.0, sensitivity_memory=1, fsi_runner=None, cavitation_margin=None):
         """
         - refit_growth: new hyperparameters when the design has grown by this factor since the
           last fit (e.g. 1.25; a fit costs O(n^3) and the batches add many points), instead of
@@ -426,6 +431,14 @@ class VPPSectionOptimizer:
           scores): the restarts (module docstring).
         - sensitivity_memory: the sensitivities are the median of that many last evaluations
           (1 = the last one).
+        - fsi_runner: None, or a src.bdfoil_fsi.BdfoilRunner (plan B, 2026-11-26): the FSI of the
+          VPP is then learned from the iterative FSI of bdfoil_v1 at the states of the incumbent
+          (BdfoilFSI, refreshed at every new incumbent), instead of the production RS.
+        - cavitation_margin: with fsi_runner, a section becomes the incumbent only if the 20th
+          percentile over the strips of sigma + Cpmin (XFOIL, FSI, true speed) is >= this margin
+          at every state; the candidates are checked in the order of their speed. While the
+          incumbent itself fails (e.g. the start section), a feasible candidate replaces it even
+          slower; if none is feasible the fastest is kept, as without the check. None = no check.
         """
         self.problem, self.surrogate, self.runner, self.vpp = problem, surrogate, runner, vpp
         self.conditions, self.run = list(conditions), run
@@ -470,6 +483,77 @@ class VPPSectionOptimizer:
         # every batch, and the highest level a batch may choose (None = every level); the levels
         # above it are filled by the hooks only
         self.hooks, self.max_sync_level = [], None
+        # bdfoil_v1 FSI and XFOIL cavitation check of the incumbent (plan B, 26/11)
+        self.fsi_runner, self.cavitation_margin = fsi_runner, cavitation_margin
+        self.incumbent_feasible, self.rejected, self.checks = None, [], []
+
+    # --- bdfoil_v1 FSI and cavitation check (plan B, 26/11) ---
+    def publish(self) -> None:
+        """The surrogate (and the learned FSI model) for the VPP workers."""
+        if self.vpp_pool is not None:
+            self.vpp_pool.publish(self.surrogate, self.vpp.fsi if self.fsi_runner is not None else None)
+
+    def check_section(self, scores, states) -> dict:
+        """bdfoil_v1 rigid + FSI at the VPP states of a section: per-state results and cavitation."""
+        from src.bdfoil_fsi import cavitation  # noqa: PLC0415
+        start = time.perf_counter()
+        weights = self.problem.weights(np.asarray(scores)[None])[0]
+        results = self.fsi_runner.evaluate(weights, states)
+        margin = -np.inf if self.cavitation_margin is None else self.cavitation_margin
+        cav = cavitation(results, margin)
+        entry = {"update": self.n_updates, "scores": np.asarray(scores).tolist(), **cav,
+                 "time_s": time.perf_counter() - start}
+        self.checks.append(entry)
+        self.run.log(f"bdfoil_v1 FSI + XFOIL at {cav['n_states']} states: sigma + Cpmin p20 >= "
+                     f"{cav['worst_margin_p20']:+.3f} (min over the strips {cav['worst_margin_min']:+.3f}), "
+                     f"{'feasible' if cav['feasible'] else 'NOT feasible'}, {cav['n_failed']} failed, "
+                     f"{cav['n_fallback']} at xtr 5 %, {entry['time_s']:.0f} s")
+        return {"results": results, **cav}
+
+    def anchor_fsi(self, scores, results) -> None:
+        """The FSI model of the VPP from bdfoil_v1 at the states of this section (BdfoilFSI)."""
+        from src.bdfoil_fsi import BdfoilFSI  # noqa: PLC0415
+        ratio = float(self.problem.stiffness_ratios(np.asarray(scores)[None])[0])
+        try:
+            self.vpp.fsi = BdfoilFSI(results, anchor_ratio=ratio, anchor_scores=scores)
+        except ValueError as error:
+            self.run.log(f"FSI model not refreshed ({error}): the previous one is kept")
+            return
+        self.run.log(f"FSI model of the VPP: bdfoil_v1 at {self.vpp.fsi.n_states} states of the incumbent")
+
+    def near_rejected(self, candidates) -> np.ndarray:
+        """Sections within merge_distance / 2 of a section the cavitation check rejected."""
+        if not self.rejected:
+            return np.zeros(len(candidates), dtype=bool)
+        d = np.linalg.norm(candidates[:, None, :] - np.array(self.rejected)[None], axis=2)
+        return d.min(axis=1) < 0.5 * self.merge_distance
+
+    def select(self, results) -> tuple:
+        """The incumbent of an update among results [(mean, scores, states, speeds)], results[0] =
+        the incumbent: by speed, through the cavitation check (constructor docstring)."""
+        order = sorted([r for r in results[1:] if np.isfinite(r[0])], key=lambda r: -r[0])
+        base = results[0][0] if np.isfinite(results[0][0]) else -np.inf
+        refused = []
+        for r in order:
+            if self.incumbent_feasible and r[0] <= base:
+                break
+            check = self.check_section(r[1], r[2])
+            if check["feasible"]:
+                self.rejected.extend(np.asarray(q[1]).copy() for q, _ in refused)
+                self.anchor_fsi(r[1], check["results"])
+                self.incumbent_feasible = True
+                return r
+            refused.append((r, check))
+        if not self.incumbent_feasible and refused and refused[0][0][0] > base:
+            # nothing feasible and the incumbent fails too: the fastest one, as without the check
+            (r, check), others = refused[0], refused[1:]
+            self.rejected.extend(np.asarray(q[1]).copy() for q, _ in others)
+            self.anchor_fsi(r[1], check["results"])
+            self.incumbent_feasible = False
+            self.run.log("no candidate passes the cavitation check: the fastest one is kept (not feasible)")
+            return r
+        self.rejected.extend(np.asarray(q[1]).copy() for q, _ in refused)
+        return results[0]
 
     # --- VPP pieces ---
     def solve_sections(self, sections, guesses=None, extra_guesses=None) -> list:
@@ -544,6 +628,9 @@ class VPPSectionOptimizer:
                                                      seed + 1))
         parts.append(self.problem.sample_sections(self.n_screen - n_local, seed))
         candidates = np.vstack(parts)
+        near = self.near_rejected(candidates)
+        near[0] = False
+        candidates = candidates[~near]                 # not again near a section that cavitates
         gain, sigma = self.first_order_scores(candidates)
         score = gain + self.kappa * sigma
         order = np.argsort(-score[1:])[:self.n_top] + 1
@@ -581,13 +668,21 @@ class VPPSectionOptimizer:
         """Screening, full VPP of the best candidates and of the incumbent, new integration
         points, new sensitivities (module docstring)."""
         start = time.perf_counter()
-        if self.vpp_pool is not None:
-            self.vpp_pool.publish(self.surrogate)    # the model of this update, for the workers
+        self.publish()                               # the model of this update, for the workers
         if self.incumbent_states is None:
             # several starting points: from the fixed guess alone the solve can stop on a slow
             # "successful" equilibrium (module docstring)
             self.incumbent_states = self.solve_section(
                 self.incumbent, extra_guesses=[GENERIC_GUESSES] * len(self.conditions))
+            if self.fsi_runner is not None:
+                # a new region (or the start): its FSI from bdfoil_v1, then its states again with it
+                check = self.check_section(self.incumbent, self.incumbent_states)
+                self.incumbent_feasible = check["feasible"]
+                self.anchor_fsi(self.incumbent, check["results"])
+                self.publish()
+                self.incumbent_states = self.solve_section(
+                    self.incumbent, guesses=[s["unknowns"] for s in self.incumbent_states],
+                    extra_guesses=[GENERIC_GUESSES] * len(self.conditions))
         if self.derivatives is None or self.new_region \
                 or self.n_updates % self.sensitivities_every == 0:
             self.sensitivities()
@@ -606,7 +701,13 @@ class VPPSectionOptimizer:
             mean = float(np.sum(weights * speeds) / weights.sum()) if weights.sum() > 0 else np.nan
             results.append((mean, scores, states,
                             [s["speed"] if s["success"] else np.nan for s in states]))
-        best = max(results, key=lambda r: r[0] if np.isfinite(r[0]) else -np.inf)
+        n_checks = len(self.checks)
+        if self.fsi_runner is not None and self.cavitation_margin is not None:
+            best = self.select(results)
+        else:
+            best = max(results, key=lambda r: r[0] if np.isfinite(r[0]) else -np.inf)
+            if self.fsi_runner is not None and best is not results[0]:
+                self.anchor_fsi(best[1], self.check_section(best[1], best[2])["results"])
         changed = best[1] is not self.incumbent and not np.allclose(best[1], self.incumbent)
         # gain of the update: new incumbent against the old one (results[0]), same conditions;
         # the speed itself is not comparable from one update to the next (other model, other
@@ -637,6 +738,8 @@ class VPPSectionOptimizer:
                   "changed": bool(changed), "gain": gain, "region": self.region,
                   "candidate_speeds": [float(r[0]) for r in results],
                   "incumbent": self.incumbent.tolist(), **self.last_screen,
+                  "incumbent_feasible": self.incumbent_feasible,
+                  "checks": [{k: v for k, v in c.items() if k != "scores"} for c in self.checks[n_checks:]],
                   "time_s": time.perf_counter() - start}
         self.updates.append(record)
         self.run.log(f"update {self.n_updates}: incumbent speed {best[0]:.4f} kt "
@@ -696,6 +799,7 @@ class VPPSectionOptimizer:
         distance = min(np.linalg.norm(far[best] - optimum["scores"]) for optimum in self.optima)
         self.region += 1
         self.incumbent, self.incumbent_states = far[best], None
+        self.incumbent_feasible = None                       # checked at the next update
         self.radius, self.region_gains = self.initial_radius, []
         self.new_region, self.sensitivity_history = True, []
         self.run.log(f"region {self.region - 1} converged (update {last['update']}, incumbent "
@@ -707,8 +811,7 @@ class VPPSectionOptimizer:
         """The local optima of the regions and the incumbent, solved again with the current
         surrogate from every state known at each condition and GENERIC_GUESSES; the best
         weighted speed over the conditions solved for all becomes the incumbent."""
-        if self.vpp_pool is not None:
-            self.vpp_pool.publish(self.surrogate)
+        self.publish()
         entries = self.optima + [{"scores": self.incumbent, "states": self.incumbent_states,
                                   "region": self.region}]
         known = [[e["states"][j]["unknowns"] for e in entries if e["states"][j]["success"]]
@@ -736,6 +839,10 @@ class VPPSectionOptimizer:
             self.incumbent, self.incumbent_states = entries[best]["scores"], all_states[best]
             self.new_region, self.sensitivity_history = True, []
             self.region = entries[best]["region"]          # the final update is that region's
+            if self.fsi_runner is not None:                # its own FSI for the final update
+                check = self.check_section(self.incumbent, self.incumbent_states)
+                self.incumbent_feasible = check["feasible"]
+                self.anchor_fsi(self.incumbent, check["results"])
         else:
             self.incumbent_states = all_states[best]
 

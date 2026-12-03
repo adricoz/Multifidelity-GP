@@ -77,6 +77,8 @@ def main() -> None:
                         help="Ixx / v >= this factor x Ixx / v of the current section")
     parser.add_argument("--ixx-factor", type=float, default=0.0,
                         help="Ixx >= this factor x Ixx of the current section (0 = no Ixx limit)")
+    parser.add_argument("--free-curvature", action="store_true",
+                        help="no curvature rule (upper convex, lower sign zones): the free domain of 26/11")
     parser.add_argument("--sample-stations", type=int, default=501)
     parser.add_argument("--n-segments", type=int, default=2000)
     parser.add_argument("--name", default="section_pca_convex")
@@ -86,7 +88,8 @@ def main() -> None:
     # 1. the sections
     current = np.asarray(CFoilFamily.from_study_config(STUDY_CONFIG).reference_weights(), float)
     settings = {"box_scale": args.box_scale, "band": args.band, "le_factor": args.le_factor,
-                "ixx_v_factor": args.ixx_v_factor, "ixx_factor": args.ixx_factor}
+                "ixx_v_factor": args.ixx_v_factor, "ixx_factor": args.ixx_factor,
+                "curvature": not args.free_curvature}
     domain = SectionDomain(current, TE, **settings)
     coarse = SectionDomain(current, TE, **settings, inflections=domain.inflections,
                            stations=np.linspace(0.0, 1.0, args.sample_stations))

@@ -101,6 +101,15 @@ def main():
     parser.add_argument("--fsi", action="store_true",
                         help="flexible foil: deformation correction of the production FSI RS "
                              "(vpp_coupling.FSICorrection), scaled by Ixx(current) / Ixx")
+    # 2026-11-26 (plan B): the FSI of bdfoil_v1 and the XFOIL cavitation check (src/bdfoil_fsi.py)
+    parser.add_argument("--fsi-model", choices=("rs", "bdfoil"), default="rs",
+                        help="with --fsi: the production FSI RS (rs) or the iterative FSI of bdfoil_v1 "
+                             "at the states of the incumbent, refreshed at every new incumbent (bdfoil)")
+    parser.add_argument("--fsi-workers", type=int, default=4,
+                        help="processes of the bdfoil_v1 FSI runs (--fsi-model bdfoil)")
+    parser.add_argument("--cavitation-margin", type=float, default=None,
+                        help="with --fsi-model bdfoil: a new incumbent needs sigma + Cpmin (XFOIL, FSI, "
+                             "true speed, 20th percentile over the strips) >= this at every state")
     parser.add_argument("--batch", type=int, default=1, help="choices per batch (1 = sequential)")
     parser.add_argument("--vpp-solver", choices=("engine", "casadi"), default="engine",
                         help="who evaluates the boat in a VPP solve: the MDS engine, or the CasADi "
@@ -191,6 +200,10 @@ def main():
     args.xtr = list(foil_codes.FLOW["xtr"])
     if args.restarts and args.converge is None:
         parser.error("--restarts needs --converge")
+    if args.fsi_model == "bdfoil" and not args.fsi:
+        parser.error("--fsi-model bdfoil needs --fsi")
+    if args.cavitation_margin is not None and args.fsi_model != "bdfoil":
+        parser.error("--cavitation-margin needs --fsi-model bdfoil")
     if args.levels is None:
         args.levels = ["nf_llt", "xfoil_llt" if args.hf == "npllt_xfoil" else "avl"]
     n_levels = len(args.levels)
@@ -255,7 +268,9 @@ def main():
               "no crossing, Ixx >= Ixx(current), NF confident (checked on the decoded sections)",
               "inputs": f"{args.k} PCA scores + Cant_Eff, Rake_Eff, Yaw_Eff (no Hvol)",
               "foil_variant_mds": "CFoilFSI (R 9.8 m), dyn RS replaced by the rigid surrogate"
-              + (" + the FSI correction (Speed_kts input)" if args.fsi else "")}
+              + ((" + the FSI correction (Speed_kts input)" if args.fsi_model == "rs" else
+                  " + the FSI of bdfoil_v1 at the incumbent's states x Ixx ratio (src/bdfoil_fsi.py)")
+                 if args.fsi else "")}
     run = RunDir.create(args.name, config)
 
     # 1. family and PCA
@@ -316,11 +331,17 @@ def main():
                       fsi=FSICorrection() if args.fsi else None, solver=args.vpp_solver)
     vpp_pool = VPPPool(run, args.vpp_workers, {"foil": "CFoilFSI", "with_hvol": False, "fsi": args.fsi,
                                                "solver": args.vpp_solver}) if args.vpp_workers > 1 else None
+    fsi_runner = None
+    if args.fsi_model == "bdfoil":
+        from src.bdfoil_fsi import BdfoilRunner  # noqa: PLC0415
+        # the first FSI model is the production RS, until bdfoil_v1 has run at the start section
+        fsi_runner = BdfoilRunner(Path(run.root) / "data" / "bdfoil_fsi", n_workers=args.fsi_workers)
     optimizer = VPPSectionOptimizer(problem, surrogate, runner, vpp, conditions, run,
                                     time_limit_s=60.0 * args.time_limit_min, seed=args.seed,
                                     start_scores=start_scores, batch_size=args.batch,
                                     vpp_pool=vpp_pool, condition_weights=condition_weights,
-                                    screen_seed=args.screen_seed, **settings)
+                                    screen_seed=args.screen_seed, fsi_runner=fsi_runner,
+                                    cavitation_margin=args.cavitation_margin, **settings)
     queue = None
     if args.cfd_queue:
         from src.cfd_queue import CFDQueue  # noqa: PLC0415
@@ -366,6 +387,11 @@ def main():
     import pandas as pd  # noqa: PLC0415
     pd.DataFrame(optimizer.history).to_csv(run.path("results", "history.csv"), index=False)
     run.write_json("results/updates.json", optimizer.updates)
+    if fsi_runner is not None:
+        run.write_json("results/cavitation_checks.json", optimizer.checks)
+        with open(run.path("results", "fsi_model.pkl"), "wb") as file:     # the FSI of the best section
+            pickle.dump(optimizer.vpp.fsi, file, protocol=pickle.HIGHEST_PROTOCOL)
+        fsi_runner.close()
     if optimizer.compared:
         run.write_json("results/optima.json", optimizer.compared)
     validation = pd.DataFrame(rows)
