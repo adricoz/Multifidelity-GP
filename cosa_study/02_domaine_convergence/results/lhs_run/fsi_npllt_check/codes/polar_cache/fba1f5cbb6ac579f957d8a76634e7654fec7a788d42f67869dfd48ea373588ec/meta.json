@@ -1,0 +1,29 @@
+{
+  "key": "fba1f5cbb6ac579f957d8a76634e7654fec7a788d42f67869dfd48ea373588ec",
+  "n_filled": 1,
+  "npane_used": 250,
+  "section_name": "kea323b3fa363",
+  "section_path": "C:\\Users\\SIM\\AppData\\Local\\Temp\\vppc_m4jpyy9y\\kea323b3fa363.xf",
+  "section_sha256": "a0b9635d52d336ca0f176cdc9bf2fea0459cd49c927c3cdfee2e30d5742379a0",
+  "spec": {
+    "alpha": [
+      -12.0,
+      12.0,
+      0.5
+    ],
+    "mach": 0.0,
+    "ncrit": 1.0,
+    "niter": 100,
+    "npane": 250,
+    "ppar_r": 0.02,
+    "ppar_t": 0.5,
+    "re": 4216965.034285823,
+    "xtr": [
+      0.03,
+      0.03
+    ]
+  },
+  "spec_json": "{\"alpha\":[-12.0,12.0,0.5],\"mach\":0.0,\"ncrit\":1.0,\"niter\":100,\"npane\":250,\"ppar_r\":0.02,\"ppar_t\":0.5,\"re\":4216965.034285823,\"xtr\":[0.03,0.03]}",
+  "xfoil_exe_sha256": "c17342f84ae260c2b11a74cd0e2fb8189a5f8954c6bb7a8467a0f27055c7faea",
+  "xfoil_script_version": "2"
+}

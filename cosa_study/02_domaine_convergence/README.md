@@ -5,8 +5,9 @@ donne : **l'idée**, **la formule**, **ce qui a été mesuré**, **les hypothès
 **Mes notes** à remplir.
 
 Tout est calculé avec NPLLT x NeuralFoil, foil **rigide**, section constante le long du foil. Les nombres cités
-viennent des notebooks (état du 03/12/2026). Les points 13 à 17 datent du 03/12 : résultat du run de nuit, origine des
-efforts, sections de COSA, montée couplée, EGO à un niveau et comparaison des coûts.
+viennent des notebooks (état du 04/12/2026). Les points 13 à 17 datent du 03/12 : résultat du run de nuit, origine des
+efforts, sections de COSA, montée couplée, EGO à un niveau et comparaison des coûts. Le point 18 date du 04/12 : le
+multi-départ de la nuit du 03/12 et ce que NeuralFoil fausse.
 
 ## Les notebooks et les fichiers
 
@@ -17,7 +18,7 @@ efforts, sections de COSA, montée couplée, EGO à un niveau et comparaison des
 | `alpha0_et_crete_twa90.ipynb` | Le même à TWA 90 |
 | `caracteristiques_et_polaire.ipynb` | Les 10 caractéristiques géométriques, la polaire, le gradient de traînée, la preuve de la direction |
 | `contraintes_et_recherche.ipynb` | Paramètres utiles, contraintes, profil de COSA, run de nuit (partie 6), nuage moyenné et sections de COSA (partie 7) |
-| `montee_couplee.ipynb` | Les montées de gradient couplées ($\alpha_0$ et le reste ensemble) depuis MC2 et depuis la crête, par la chaîne complète ; les méthodes comparées à coût égal (partie 5) |
+| `montee_couplee.ipynb` | Les montées de gradient couplées ($\alpha_0$ et le reste ensemble) depuis MC2 et depuis la crête, par la chaîne complète ; les méthodes comparées à coût égal, multi-départ compris (partie 5) ; toutes les sections trouvées côte à côte et superposées à l'échelle (partie 6) |
 | `outils_sections.py` | Les fonctions communes (géométrie, polaires, lois, chemins, figure à curseur) |
 | `results/` | Tous les calculs gardés ; `results/lhs_run/` : les scripts qui les produisent |
 
@@ -517,7 +518,7 @@ dit lequel gagne le plus.
 
 **Résultat de la montée du 03/12** (9 itérations en 1 h 05, arrêt sur la durée, 217 sections calculées).
 
-| Étape | Gain [nœud] | $lpha_0$ | Pente [nœud par écart-type] | Part de la pente le long de $lpha_0$ |
+| Étape | Gain [nœud] | $\alpha_0$ | Pente [nœud par écart-type] | Part de la pente le long de $\alpha_0$ |
 |---|---|---|---|---|
 | 0 (MC2) | 0 | $-3{,}94°$ | 0,314 | 92 % |
 | 1 | $+0{,}221$ | $-3{,}22°$ | 0,212 | 82 % |
@@ -526,18 +527,18 @@ dit lequel gagne le plus.
 | 4 | $+0{,}330$ | $-2{,}14°$ | 0,071 | 4 % |
 | 9 (fin) | $+0{,}339$ | $-2{,}03°$ | 0,051 (étape 8) | 1 % (étape 8) |
 
-- **Deux phases.** En deux pas, $lpha_0$ arrive à son sommet et la montée a 91 % de son gain final. Ensuite la
+- **Deux phases.** En deux pas, $\alpha_0$ arrive à son sommet et la montée a 91 % de son gain final. Ensuite la
   pente restante est dans le reste de la forme : 7 pas pour $+0{,}03$ nœud.
-- **Le couplage se voit.** À l'étape 3, un grand pas dans le reste de la forme a déplacé $lpha_0$ à $-2{,}42°$ et
-  la moitié de la pente est revenue sur $lpha_0$ : le sommet en $lpha_0$ se recale quand le reste bouge. Il
+- **Le couplage se voit.** À l'étape 3, un grand pas dans le reste de la forme a déplacé $\alpha_0$ à $-2{,}42°$ et
+  la moitié de la pente est revenue sur $\alpha_00$ : le sommet en $\alpha_0$ se recale quand le reste bouge. Il
   reste entre $-2{,}0°$ et $-2{,}2°$.
 - **Le gradient du reste ne vaut que tout près.** Au-delà de 0,1 à 0,2 écart-type, le gain obtenu n'est plus que 10 %
   du gain prévu, et les grands pas font perdre (jusqu'à $-0{,}49$ nœud à l'étape 3).
-- **Arrivée :** $lpha_0 = -2{,}03°$, épaisseur 12,1 %, cambrure maximale 1,4 %, $I_{xx}/v$ exactement sur la
+- **Arrivée :** $\alpha_0 = -2{,}03°$, épaisseur 12,1 %, cambrure maximale 1,4 %, $I_{xx}/v$ exactement sur la
   contrainte. La pente qui reste est surtout « plus mince » (mode d'épaisseur 1), bloquée par $I_{xx}/v$.
 - **Avec la même règle d'équilibre :** montée $+0{,}339$ (217 sections) ; run de nuit $+0{,}352$ (4 208 sections) ;
   meilleure section de COSA $+0{,}337$. Trois formes différentes (épaisseur 12,1, 15,0 et 12,2 %), le même
-  $lpha_0$ à 0,2° près.
+  $\alpha_0$ à 0,2° près.
 
 **Limites.**
 
@@ -590,7 +591,8 @@ passée dans la chaîne (125 calculs aéro, puis le VPP aux 48 nœuds).
   ($+0{,}339$ à $+0{,}345$). Elles sont à environ 4 écarts-types l'une de l'autre.
 - **Les deux montées se rejoignent.** Départs à 3,2 écarts-types l'un de l'autre, arrivées à 0,65.
 - **Chaque méthode manque l'autre région.** Les sections minces essayées par l'EGO de la bande ne dépassent pas
-  $+0{,}324$ (57 essais) ; les montées n'atteignent jamais la région épaisse.
+  $+0{,}324$ (57 essais) ; les montées n'atteignent jamais la région épaisse. *(Avec un seul essai par méthode. Le
+  multi-départ du point 18 le contredit : une graine de l'EGO finit mince, une montée finit épaisse.)*
 - **L'EGO court ne trouve rien de mieux autour de l'arrivée de la montée** : $+0{,}0007$ nœud, sous le bruit. Cette
   arrivée est donc bien un maximum local.
 - **Sans loi, 220 sections suffisent** à retrouver la région de la nuit (à 0,9 écart-type de sa meilleure section).
@@ -615,7 +617,119 @@ passée dans la chaîne (125 calculs aéro, puis le VPP aux 48 nœuds).
 >
 > &nbsp;
 
-## 18. Ce qui est établi, et ce qui ne l'est pas
+## 18. Le multi-départ de la nuit du 03/12, et ce que NeuralFoil fausse
+
+**L'idée.** Un seul essai par méthode ne permet pas de les classer. On relance donc chaque méthode plusieurs fois
+(autres graines, autres départs), avec le même budget : environ 220 sections passées dans la chaîne. On ajoute deux
+recherches :
+
+- **le combo** : deux gradients depuis MC2 donnent la bande de $\alpha_0$, puis l'EGO à un niveau cherche dans cette
+  bande ;
+- **l'EGO à deux niveaux de la nuit du 02/12, relancé** (`mfego` : la loi, puis la chaîne, sans bande), avec la même
+  règle d'équilibre et le même budget que les autres.
+
+**La bande donnée par les gradients.** Le long de $\alpha_0$, on prend la pente du gain linéaire :
+$s(\alpha_0) = \kappa\,(\alpha_0 - \alpha_0^\star)$. Le gain est alors une parabole de sommet $\alpha_0^\star$, et la
+bande est l'endroit où elle perd moins de $\Delta$ :
+
+$$\alpha_0^\star \pm \sqrt{2\Delta / (-\kappa)}.$$
+
+Avec deux gradients (45 sections), on trouve $\alpha_0^\star = -1{,}97°$ et $\kappa = -0{,}160$ nœud/degré². Pour
+$\Delta = 0{,}05$ nœud, la bande va de $-2{,}76°$ à $-1{,}18°$.
+
+**Les douze runs** (chaîne NPLLT x NeuralFoil, règle « le plus rapide », rigide, 8 runs de nuit de 17 h 09 à 0 h 11) :
+
+| Méthode | Run | Sections comptées | Durée | Meilleur gain | $\alpha_0$ | Région |
+|---|---|---|---|---|---|---|
+| EGO à deux niveaux, relancé | même règle | 228 + 100 du nuage | 68 min | $+0{,}3518$ | $-1{,}90°$ | épaisse |
+| EGO dans la bande | graine 1 | 220 | 58 min | $+0{,}3507$ | $-2{,}00°$ | épaisse |
+| EGO dans la bande | graine 0 (point 17) | 220 | 59 min | $+0{,}3494$ | $-1{,}89°$ | épaisse |
+| EGO dans la bande | graine 3 | 220 | 57 min | $+0{,}3492$ | $-1{,}91°$ | épaisse |
+| Combo | bande $-2{,}76°$ à $-1{,}18°$ | 175 + 45 | 37 min | $+0{,}3457$ | $-1{,}91°$ | mince |
+| EGO court (point 17) | — | 100 + 474 | 25 min | $+0{,}3454$ | $-1{,}96°$ | mince |
+| Montée | depuis e00096 (point 17) | 257 + 100 | 48 min | $+0{,}3447$ | $-1{,}94°$ | mince |
+| EGO dans la bande | graine 2 | 220 | 58 min | $+0{,}3445$ | $-1{,}95°$ | mince |
+| Montée | depuis MC2 (point 16) | 217 | 67 min | $+0{,}3392$ | $-2{,}03°$ | mince |
+| Montée | depuis e00003 | 221 + 100 | 52 min | $+0{,}3372$ | $-2{,}09°$ | épaisse |
+| Montée | depuis e00033 | 201 + 100 | 46 min | $+0{,}3355$ | $-1{,}98°$ | mince |
+| Montée | depuis e00004 | 177 + 100 | 41 min | $+0{,}3220$ | $-1{,}92°$ | mince |
+
+**Le gain moyen à coût égal** (meilleur gain connu une fois ce nombre de sections payé, moyenne sur les runs) :
+
+| Méthode | Runs | après 120 sections | après 220 sections | Dispersion des arrivées |
+|---|---|---|---|---|
+| EGO dans la bande | 4 | $0{,}339$ | $0{,}348$ | 0,003 nœud |
+| EGO à deux niveaux, relancé | 1 | $0{,}328$ | $0{,}351$ | — |
+| Combo | 1 | $0{,}336$ | $0{,}346$ | — |
+| Montée de gradient | 5 | $0{,}286$ | $0{,}329$ | 0,008 nœud |
+
+**Les sections trouvées** (`montee_couplee.ipynb`, partie 6, avec MC2 et la meilleure section COSA) :
+
+| Groupe | Épaisseur max | Cambrure max | Distance entre elles |
+|---|---|---|---|
+| Épaisse (5 runs) | 15 % à $x/c = 0{,}13$ | 3,3 à 3,6 % à $x/c = 0{,}08$ | 0,4 à 1,5 écart-type |
+| Mince (4 runs : combo, EGO court, montée e00096, graine 2) | 11,4 % à $x/c = 0{,}29$-$0{,}31$ | 1,7 à 1,9 % à $x/c = 0{,}21$-$0{,}32$ | environ 3,8 écarts-types de la meilleure |
+| MC2 | 12,3 % à $x/c = 0{,}27$ | 4,2 % à $x/c = 0{,}33$ | 4,9 écarts-types de la meilleure |
+
+**Ce que ça apprend.**
+
+- **$\alpha_0$ de l'optimum est reproductible.** Les douze runs finissent entre $-2{,}09°$ et $-1{,}89°$, quels que
+  soient la méthode et le départ, tous sur la contrainte $I_{xx}/v$. Le sommet de la loi du nuage moyenné
+  ($-1{,}81°$, intervalle $-2{,}07°$ à $-1{,}18°$, point 12) le prévoyait. C'est la propriété la mieux établie de
+  l'étude.
+- **Deux formes différentes donnent le même $\alpha_0$.** La section épaisse a une cambrure forte, très en avant. La
+  mince a une cambrure faible, placée vers le milieu de la corde. $\alpha_0$ fixe où est le sommet, pas la façon d'y
+  arriver.
+- **La région épaisse est un point, pas une crête.** Cinq runs indépendants y retombent à moins de 1,5 écart-type les
+  uns des autres.
+- **Les montées s'arrêtent sur des sommets locaux.** Leur dispersion (0,008 nœud) est presque trois fois celle des
+  EGO, et elles sont nettement plus basses à coût égal.
+- **La bande aide au début, pas à la fin.** Après 120 sections, l'EGO dans la bande est devant l'EGO à deux niveaux
+  (0,339 contre 0,328). Après 220, l'EGO à deux niveaux, sans bande, fait aussi bien ($+0{,}352$). Les écarts
+  finaux entre EGO sont de l'ordre de la dispersion entre graines : on ne peut pas classer les EGO entre eux.
+
+**Ce que NeuralFoil fausse : la région épaisse est probablement un artefact.** Les sections épaisses sont loin de tout
+ce que COSA cherchait. On a donc comparé leurs polaires NeuralFoil et XFOIL.
+
+| Section | $C_D$ NeuralFoil ($10^{-4}$), $C_L$ = 0,2 / 0,45 / 0,8 | $C_D$ XFOIL ($10^{-4}$) | $C_{L,\max}$ XFOIL |
+|---|---|---|---|
+| MC2 | 83,5 / 83,2 / 86,0 | 84,2 / 83,5 / 86,9 | 1,78 |
+| Meilleure de la nuit du 02/12 (épaisse) | 75,6 / 78,8 / 93,7 | 80,9 / 84,3 / 94,2 | 1,16 |
+| Meilleure de l'EGO dans la bande (épaisse) | 75,9 / 78,8 / 92,4 | 81,6 / 85,4 / 95,5 | 1,30 |
+| Arrivée de la montée depuis la crête (mince) | 76,3 / 79,1 / 89,2 | 77,1 / 79,2 / 89,3 | 1,70 |
+
+- Entre $C_L$ = 0,2 et 0,6, XFOIL donne **5 à 6 points de traînée de plus** que NeuralFoil sur les sections
+  épaisses ; sur toutes les autres, les deux codes s'accordent à 0,5 point près.
+- L'indice de confiance de NeuralFoil (0,93 à 0,96) **ne signale rien**.
+- Mise dans la loi à deux nombres, la traînée XFOIL **inverse le classement** : épaisses $0{,}264$ à $0{,}269$ nœud,
+  minces $0{,}300$ à $0{,}302$ (avec la traînée NeuralFoil, toutes vers $0{,}30$).
+- Les sections épaisses respectent toutes nos contraintes (domaine libre, $I_{xx}/v$, règle de cavitation XFOIL :
+  $C_{p,\min} = -2{,}81$ à $C_L$ = 0,45, limite $-4{,}14$). Mais leur extrados n'est pas convexe sur 45 à 51 % de la
+  corde : elles sont hors du domaine convexe de tous les runs COSA complets jusqu'au 25/11. C'est pourquoi COSA ne
+  les a jamais cherchées.
+
+**Conséquence.** Sur cette chaîne, l'écart entre les deux régions (environ 0,005 nœud) est bien plus petit que
+l'erreur de NeuralFoil sur la région épaisse (environ 0,035 nœud). « L'EGO bat la montée » mesure donc **en partie**
+l'aptitude de l'EGO à exploiter l'erreur du code. Le résultat sur $\alpha_0$, lui, ne dépend pas de cette région : les
+sections minces sont au même $\alpha_0$.
+
+**Limites.**
+
+- Un seul run pour l'EGO à deux niveaux et pour le combo.
+- Tout est en rigide, et sur NeuralFoil.
+- Le test qui tranche n'est pas fait : la chaîne NPLLT x XFOIL (code `xfoil_llt` de COSA) sur les sections des deux
+  régions.
+
+**Où.** `montee_couplee.ipynb` parties 5 et 6 ; `results/multistart.log` ; `results/lhs_run/launch_multistart.ps1`,
+`band_ego.py` (`--band_from` : la bande par les gradients), `night_search.py` (`--rule`, `--sections`),
+`profile_fastest.py` ; `results/band_ego_2026-12-03_*`, `results/coupled_ascent_2026-12-03_*`,
+`results/night_search_2026-12-03_fastest/`.
+
+> **Mes notes :**
+>
+> &nbsp;
+
+## 19. Ce qui est établi, et ce qui ne l'est pas
 
 **Établi (dans la chaîne NPLLT x NeuralFoil, foil rigide).**
 
@@ -629,11 +743,14 @@ passée dans la chaîne (125 calculs aéro, puis le VPP aux 48 nœuds).
 - Au près, MC2 est déjà au maximum : la meilleure de 4 201 sections n'y gagne que 0,009 nœud.
 - Les efforts donnés au VPP sont ceux du code, à 0,03-0,4 % près (point 14).
 - À MC2, 92 % de la pente du gain moyen est le long de $\alpha_0$ (gradient par la chaîne, point 16).
-- $\alpha_0$ borne le domaine mais doit rester libre dans la recherche ; les meilleures sections sont entre
-  $-1{,}86°$ et $-2{,}03°$ (point 17).
-- Il existe au moins deux régions hautes, une épaisse et une mince, toutes deux sur la contrainte $I_{xx}/v$
-  (point 17).
-- Un EGO à un seul niveau (la chaîne), restreint à la bande de $\alpha_0$, atteint $+0{,}349$ nœud en 220 sections.
+- $\alpha_0$ borne le domaine mais doit rester libre dans la recherche (point 17).
+- **L'$\alpha_0$ de l'optimum est reproductible** : douze runs, cinq méthodes, des départs différents, tous entre
+  $-2{,}09°$ et $-1{,}89°$, tous sur la contrainte $I_{xx}/v$ (point 18).
+- Il existe au moins deux régions hautes au même $\alpha_0$ : une épaisse (cambrure forte en avant), qui est un
+  point, et une mince (cambrure faible au milieu) (point 18).
+- À coût égal, les EGO font mieux que les montées de gradient et dépendent moins du départ (point 18).
+- Sur la chaîne NeuralFoil, la région épaisse est favorisée par une traînée trop basse de 5 à 6 points par rapport à
+  XFOIL, et la confiance de NeuralFoil ne le signale pas (point 18).
 
 **Pas établi.**
 
@@ -652,13 +769,65 @@ passée dans la chaîne (125 calculs aéro, puis le VPP aux 48 nœuds).
 - Le gain n'est pas une fonction lisse de la section aux nœuds où les voiles sont réduites : le choix de l'équilibre
   n'est pas entièrement maîtrisé.
 - Trois nœuds butent sur la borne de vitesse de 24 nœuds du VPP.
-- Laquelle des deux régions hautes est la meilleure, et s'il y en a d'autres.
+- Laquelle des deux régions hautes est la meilleure, et s'il y en a d'autres : il faut la chaîne NPLLT x XFOIL sur
+  les deux régions (point 18).
+- Le classement des EGO entre eux (bande, combo, deux niveaux) : écarts finaux de l'ordre de la dispersion entre
+  graines, un seul run pour deux d'entre eux.
 
 **Questions ouvertes.**
 
 - Polynôme ou processus gaussien pour la traînée et la pression minimale ?
 - Étendre le modèle Cpmin au domaine libre.
 - Vérifier la section finale avec plusieurs départs du VPP, puis avec la déformation.
+- Une règle de confiance qui écarte une section quand les traînées XFOIL et NeuralFoil divergent (la polaire XFOIL
+  est déjà calculée pour la cavitation).
+
+> **Mes notes :**
+>
+> &nbsp;
+
+## 20. La distance entre deux formes, en millimètres (montée exacte du 04/12)
+
+**L'idée.** Parler de « plus grande pente » ou d'un « pas de 1 mm » demande une distance entre deux sections qui ne
+dépende pas des coordonnées choisies (poids de Kulfan, scores de la PCA, caractéristiques). On prend le déplacement des
+deux faces du profil, en moyenne quadratique le long de la corde.
+
+**La formule.** Deux sections $w$ et $w + \delta w$ (16 poids de Kulfan : 8 pour l'extrados, 8 pour l'intrados). Le
+terme de bord de fuite ne change pas, donc chaque face se déplace de
+
+$$\delta y_{\text{ext}}(x) = C(x)\sum_{k=0}^{7} \delta w^{\text{ext}}_k\,B_k(x), \qquad
+\delta y_{\text{int}}(x) = C(x)\sum_{k=0}^{7} \delta w^{\text{int}}_k\,B_k(x),$$
+
+avec $C(x) = \sqrt{x}\,(1-x)$ (fonction de classe), $B_k(x) = \binom{7}{k}\,x^k (1-x)^{7-k}$ (polynômes de Bernstein)
+et $x$ l'abscisse le long de la corde, en fraction de corde. La distance est la moyenne quadratique (rms) de ces
+déplacements sur les deux faces, en millimètres :
+
+$$d(w,\, w+\delta w) = c\,\sqrt{\frac12\int_0^1 \Big(\delta y_{\text{ext}}(x)^2 + \delta y_{\text{int}}(x)^2\Big)\,dx},
+\qquad c = 700\ \text{mm (la corde)}.$$
+
+**En matrices.** $d^2 = c^2\,\delta w^\top M\,\delta w$ avec
+
+$$M = \frac12\begin{pmatrix} G & 0 \ 0 & G \end{pmatrix}, \qquad G_{jk} = \int_0^1 C(x)^2\,B_j(x)\,B_k(x)\,dx .$$
+
+L'intégrande est un polynôme de degré 17 : Gauss-Legendre à 12 points l'intègre exactement (écart à une règle des
+trapèzes à 2 001 points : $4\cdot10^{-7}$). La montée travaille dans les variables $u = c\,L^\top (w - w^{MC2})$, avec
+$M = L\,L^\top$ (Cholesky) : $|u|$ est alors exactement la distance à MC2 en mm, et la plus grande pente est le gradient
+ordinaire en $u$ (en $w$ : la direction $M^{-1} g_w$).
+
+**Ce que la mesure voit, et ce qu'elle ne voit pas.**
+
+- Le déplacement est vertical, à $x$ fixé (pas normal à la paroi), avec un poids uniforme le long de la corde (pas le
+  long de l'abscisse curviligne) : le bord d'attaque ne compte pas plus que le reste.
+- Elle ne mesure que l'amplitude, pas la pente ni la courbure : des ondulations de 0,3 à 0,8 mm coûtent aussi peu
+  qu'un déplacement lisse de même taille. Une mesure fondée sur la pente ou la courbure reste un choix ouvert.
+- La direction de plus grande pente ne dépend pas des coordonnées : la même forme de déplacement sort, que l'on parte
+  des poids, des scores ou des caractéristiques (même espace de formes).
+
+**Exemple.** À MC2, la pente du gain est de 0,239 nœud par mm. La section de la montée exacte du 04/12 est à 13,0 mm
+de MC2.
+
+**Où.** `results/lhs_run/section_direction.py` (fonction `metric`) ; `results/lhs_run/exact_ascent.py` (variables $u$) ;
+`chaine_invariance_derivees.ipynb` parties 6 et 7.
 
 > **Mes notes :**
 >

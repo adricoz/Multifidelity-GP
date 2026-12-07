@@ -1,0 +1,52 @@
+{
+ "alpha_grid": [
+  -12.0,
+  12.0,
+  0.5
+ ],
+ "re_nodes": [
+  4216965.034285823,
+  5623413.251903491
+ ],
+ "branch": [
+  [
+   -12.0,
+   12.0
+  ],
+  [
+   -12.0,
+   12.0
+  ]
+ ],
+ "n_alpha": [
+  49,
+  49
+ ],
+ "n_panels": 103,
+ "panel_re": [
+  5001154.435038667,
+  5003404.803575113
+ ],
+ "min_confidence_of_the_chain": 0.0,
+ "refit": {
+  "MC2": {
+   "gap_to_our_weights": 2.5884556981159434e-07,
+   "leading_edge_weight": -5.313563984755059e-08,
+   "te_thickness": 0.0019700007733251326,
+   "shape_gap_chords": 1.3649420135802616e-07
+  },
+  "other": {
+   "gap_to_our_weights": 2.949802268559232e-07,
+   "leading_edge_weight": -4.1589380965997784e-07,
+   "te_thickness": 0.0019700001855794506,
+   "shape_gap_chords": 1.514778400074686e-07
+  },
+  "mean": {
+   "gap_to_our_weights": 4.58598248393588e-07,
+   "leading_edge_weight": -4.411302422961908e-07,
+   "te_thickness": 0.001970002908809526,
+   "shape_gap_chords": 1.359036275111921e-07
+  }
+ },
+ "refit_linearity_gap": 4.802203702677921e-07
+}

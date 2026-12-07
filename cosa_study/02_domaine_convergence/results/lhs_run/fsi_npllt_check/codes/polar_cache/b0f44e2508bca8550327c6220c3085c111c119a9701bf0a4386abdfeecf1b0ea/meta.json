@@ -1,0 +1,29 @@
+{
+  "key": "b0f44e2508bca8550327c6220c3085c111c119a9701bf0a4386abdfeecf1b0ea",
+  "n_filled": 1,
+  "npane_used": 265,
+  "section_name": "k7b824e6d99b8",
+  "section_path": "C:\\Users\\SIM\\AppData\\Local\\Temp\\vppc_2ay07i5q\\k7b824e6d99b8.xf",
+  "section_sha256": "39e71d89da02ee6dfc70c2afa89733a1fafdc804682c0c3a4dd5c00308e582b0",
+  "spec": {
+    "alpha": [
+      -12.0,
+      12.0,
+      0.5
+    ],
+    "mach": 0.0,
+    "ncrit": 1.0,
+    "niter": 100,
+    "npane": 250,
+    "ppar_r": 0.02,
+    "ppar_t": 0.5,
+    "re": 4216965.034285823,
+    "xtr": [
+      0.03,
+      0.03
+    ]
+  },
+  "spec_json": "{\"alpha\":[-12.0,12.0,0.5],\"mach\":0.0,\"ncrit\":1.0,\"niter\":100,\"npane\":250,\"ppar_r\":0.02,\"ppar_t\":0.5,\"re\":4216965.034285823,\"xtr\":[0.03,0.03]}",
+  "xfoil_exe_sha256": "c17342f84ae260c2b11a74cd0e2fb8189a5f8954c6bb7a8467a0f27055c7faea",
+  "xfoil_script_version": "2"
+}

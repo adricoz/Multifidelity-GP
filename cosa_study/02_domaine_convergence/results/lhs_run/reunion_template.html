@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Du nuage des équilibres au gradient exact</title>
+<style>
+  :root { color-scheme: light; --surface: #ffffff; --plane: #f9f9f9; --ink: #191919; --ink2: #666666; --hair: #e7e7e7;
+          --axis: #c2c2c2; --blue: #257de0; --orange: #f47230; --good: #0aac23; --border: rgba(11, 11, 11, 0.10); }
+  body { margin: 0; background: var(--plane); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1020px; margin: 0 auto; padding: 36px 24px 80px; }
+  h1 { font-size: 31px; line-height: 1.2; margin: 0 0 6px; }
+  .sub { color: var(--ink2); margin: 0 0 26px; }
+  h2 { font-size: 22px; line-height: 1.3; margin: 52px 0 10px; }
+  h2 .n { color: var(--ink2); font-weight: 400; margin-right: 10px; }
+  p { margin: 10px 0; }
+  ul { margin: 8px 0; padding-left: 22px; }
+  li { margin: 4px 0; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0; }
+  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+  .tile .v { font-size: 28px; font-weight: 600; line-height: 1.2; }
+  .tile .l { color: var(--ink2); font-size: 13.5px; line-height: 1.4; margin-top: 4px; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+  .steps li { background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--blue); border-radius: 0 0 8px 8px;
+              padding: 8px 10px; font-size: 13.5px; line-height: 1.4; margin: 0; }
+  .steps b { display: block; color: var(--ink2); font-weight: 600; font-size: 12.5px; }
+  .figure { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px 10px; margin: 16px 0; }
+  .figure h3 { font-size: 15px; margin: 0 0 2px; }
+  .figure .cap { color: var(--ink2); font-size: 13.5px; line-height: 1.45; margin: 0 0 4px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .two .figure { margin: 0; min-width: 0; }
+  .key { border-left: 4px solid var(--blue); background: #eef5fd; padding: 10px 16px; margin: 16px 0; border-radius: 0 8px 8px 0; }
+  .key .t { font-weight: 600; }
+  .check { color: var(--ink2); font-size: 14.5px; margin: 8px 0; }
+  .check .ok { color: var(--good); font-weight: 700; margin-right: 4px; }
+  .check b { color: var(--ink); font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; margin: 6px 0; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--hair); }
+  th { color: var(--ink2); font-weight: 600; font-size: 13.5px; }
+  td.k { white-space: nowrap; }
+  .chain { display: grid; grid-template-columns: 1fr 1.25fr 1fr 1.25fr 1fr 1.25fr 1fr; align-items: center; margin: 8px 0 4px; }
+  .chain .state { border: 1px solid var(--axis); border-radius: 8px; padding: 10px 8px; text-align: center; font-size: 14px; line-height: 1.35; }
+  .chain .state b { display: block; font-size: 15px; }
+  .chain .link { text-align: center; font-size: 13px; line-height: 1.35; color: var(--ink2); padding: 0 6px; }
+  .chain .link .code { color: var(--ink); font-weight: 600; font-size: 14px; }
+  .chain .link .arrow { display: block; height: 2px; background: var(--blue); margin: 6px 0; position: relative; }
+  .chain .link .arrow::after { content: ""; position: absolute; right: -1px; top: -4px; border-left: 8px solid var(--blue);
+                               border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+  img.gif { display: block; width: 100%; height: auto; }
+  .eq { margin: 12px 0; overflow-x: auto; }
+  main > h3 { font-size: 17px; margin: 30px 0 6px; }
+  .foot { color: var(--ink2); font-size: 13.5px; margin-top: 44px; border-top: 1px solid var(--hair); padding-top: 12px; }
+  a { color: #1757ac; }
+  @media (max-width: 820px) { .tiles, .steps { grid-template-columns: 1fr 1fr; } .two { grid-template-columns: 1fr; } .chain { grid-template-columns: 1fr; gap: 6px; } }
+  @media print { body { background: white; } .figure, .tile, .steps li { break-inside: avoid; } h2 { break-after: avoid; } }
+</style>
+<script>
+  window.MathJax = { tex: { inlineMath: [["$", "$"]], displayMath: [["$$", "$$"]] }, svg: { fontCache: "global" },
+                     options: { ignoreHtmlClass: "nomath" } };
+</script>
+<script>[[MATHJAX]]</script>
+<script>[[PLOTLY]]</script>
+</head>
+<body>
+<main>
+
+<h1>Du nuage des équilibres au gradient exact</h1>
+<p class="sub">Recherche de la section du C-foil (Intens SY) · chaîne NPLLT × NeuralFoil, foil rigide · point d'étape du 07/12/2026</p>
+
+<p><b>La question.</b> COSA trouve des sections plus rapides, mais peut-on <em>justifier</em> un optimum, et le trouver sans des
+milliers de calculs&nbsp;? <b>La réponse en quatre nombres&nbsp;:</b></p>
+
+<div class="tiles">
+  <div class="tile"><div class="v">[[r2_yaw]] %</div><div class="l">de la position d'équilibre du foil expliqués par un seul nombre de la section&nbsp;: son angle de portance nulle $\alpha_0$</div></div>
+  <div class="tile"><div class="v">0,003 %</div><div class="l">d'écart entre notre gradient exact de toute la chaîne et les différences finies</div></div>
+  <div class="tile"><div class="v">[[gain]] nœud</div><div class="l">trouvés en 27 min sur un seul processus ([[iterations]] itérations), au niveau du meilleur EGO (4 208 sections, 13 h)</div></div>
+  <div class="tile"><div class="v">[[r_share]] %</div><div class="l">de la pente de départ reste à l'arrivée&nbsp;: la section est presque un optimum sous contraintes, et on sait le mesurer</div></div>
+</div>
+
+<ol class="steps">
+  <li><b>01/12</b>Le nuage&nbsp;: où tombent les équilibres du VPP quand la section change&nbsp;?</li>
+  <li><b>02/12</b>Modes de cambrure et d'épaisseur&nbsp;: le premier, $\alpha_0$, range les sections dans le nuage</li>
+  <li><b>03/12</b>Montées par différences finies et EGO&nbsp;: 12 recherches, toutes à $\alpha_0 \approx -2°$</li>
+  <li><b>04/12</b>Dérivée exacte de la chaîne, puis montée sous contraintes</li>
+  <li><b>07/12</b>Certificat d'optimalité (KKT) de la section trouvée</li>
+</ol>
+
+<!-- ============================================================================================================== -->
+<h2><span class="n">1</span>Le point de départ&nbsp;: où tombent les équilibres&nbsp;?</h2>
+<p>Pour chaque section, le VPP cherche l'équilibre du bateau. L'attitude du foil à l'équilibre (cant, rake, yaw) change avec la
+section. La première demande de l'étude était de <b>tracer ce nuage</b>&nbsp;: 1 000 sections tirées dans le domaine, chacune passée
+dans toute la chaîne (125 calculs NPLLT × NeuralFoil, une surface de réponse par section, puis le VPP).</p>
+
+<div class="figure">
+  <h3>Les équilibres de 1 000 sections, à trois vitesses de vent (TWA 45°)</h3>
+  <p class="cap">Un point = une section. Couleur&nbsp;: son $\alpha_0$ (clair = −6,8°, foncé = −1,3°). Losange noir&nbsp;: MC2. La figure tourne à la souris.</p>
+  <div class="nomath">[[FIG1]]</div>
+</div>
+
+<div class="key"><span class="t">À retenir.</span> À une condition de vent donnée, les équilibres ne remplissent pas un volume&nbsp;:
+ils s'alignent sur <b>une ligne</b>. Et les sections s'y rangent dans le même ordre à toutes les vitesses de vent (corrélation de
+rang ≥ [[order45]]). Un seul nombre suffit donc presque à placer une section.</div>
+
+<!-- ============================================================================================================== -->
+<h2><span class="n">2</span>Ce nombre est le premier mode de cambrure&nbsp;: l'angle de portance nulle $\alpha_0$</h2>
+<p><b>Ce qu'on cherche.</b> Le long de la ligne, c'est surtout le <b>yaw</b> qui change&nbsp;: [[yaw_extent]]° d'un bout à l'autre, contre
+[[cant_extent]]° de cant et [[rake_extent]]° de rake (vent de 14 nœuds). La place d'une section dans le nuage, c'est donc son yaw
+d'équilibre. Reste à trouver quel nombre de sa géométrie le fixe.</p>
+<p><b>Décomposer la géométrie.</b> Une section, c'est deux fonctions&nbsp;: sa ligne de cambrure $y_c(x)$ et son épaisseur $t(x)$. On
+décompose chacune en modes de Fourier, du plus global au plus fin (avec $x/c = (1-\cos\theta)/2$)&nbsp;:</p>
+<div class="eq">$$K_n \;=\; -\frac{1}{\pi}\int_0^{\pi} \frac{dy_c}{dx}\,(\cos n\theta - 1)\,d\theta \quad\text{(cambrure)}, \qquad
+B_n \;=\; \frac{2}{\pi}\int_0^{\pi} \big(t - t_{TE}\,x\big)\,\sin n\theta\;d\theta \quad\text{(épaisseur)}$$</div>
+<p>Cinq modes de cambrure et cinq d'épaisseur reconstruisent exactement nos 1 000 sections. On regarde alors, un mode à la fois,
+lequel suit le yaw d'équilibre.</p>
+
+<div class="figure">
+  <h3>Un seul mode suit le yaw&nbsp;: le premier mode de cambrure</h3>
+  <p class="cap">Part du yaw d'équilibre expliquée par chaque mode pris seul (TWA 45°, vent 14 nœuds, [[n14]] sections), mesurée par le
+  $R^2$ d'une droite ajustée. Le mode 3 de cambrure doit environ la moitié de ses [[r2_k3]] % à sa corrélation avec le mode 1 dans
+  notre tirage&nbsp;; ajouté au mode 1, il n'apporte que [[k3_adds]] points.</p>
+  <div class="nomath">[[FIG2M]]</div>
+</div>
+
+<p><b>Ce premier mode n'est pas un nombre quelconque.</b> $K_1$ est exactement l'<b>angle de portance nulle</b> $\alpha_0$ de la théorie
+des profils minces. Et la physique dit pourquoi il fixe le yaw&nbsp;: la portance vaut $C_L \approx 2\pi\,(\alpha - \alpha_0)$&nbsp;; à
+l'équilibre, le foil doit fournir une force donnée, donc un $(\alpha - \alpha_0)$ donné. Si $\alpha_0$ monte de 1°, le foil se cale
+environ 1° plus haut.</p>
+<ul>
+  <li>Il ne dépend que de la <b>cambrure</b>, surtout à l'arrière (le poids $(\cos\theta - 1)$ vaut 0 au bord d'attaque, −2 au bord de fuite). L'épaisseur n'intervient pas.</li>
+  <li>Il est <b>linéaire</b> dans les 16 poids de Kulfan&nbsp;: il ne coûte aucun calcul.</li>
+</ul>
+
+<div class="two">
+  <div class="figure">
+    <h3>Le yaw d'équilibre suit $\alpha_0$</h3>
+    <p class="cap">TWA 45°, vent 14 nœuds. Droite de pente [[slope_yaw]] °/°.</p>
+    <div class="nomath">[[FIG2A]]</div>
+  </div>
+  <div class="figure">
+    <h3>La vitesse a un sommet en $\alpha_0$</h3>
+    <p class="cap">Même condition (du près). Sommet de la parabole&nbsp;: [[top14]]°.</p>
+    <div class="nomath">[[FIG2B]]</div>
+  </div>
+</div>
+
+<p><b>Est-ce vrai partout&nbsp;?</b> On range les sections deux fois&nbsp;: par $\alpha_0$, puis par leur yaw d'équilibre, et on compare
+les deux ordres par la corrélation de rang (Spearman&nbsp;: 1 = exactement le même ordre). On le fait à chaque vitesse de vent, au près
+(TWA 45°) et au travers (TWA 90°).</p>
+
+<div class="figure">
+  <h3>L'ordre en $\alpha_0$ est l'ordre dans le nuage, à toutes les vitesses de vent</h3>
+  <p class="cap">Corrélation de rang entre $\alpha_0$ et le yaw d'équilibre, [[n_rank]] sections par point. Au survol&nbsp;: le $R^2$ de
+  la droite et sa pente.</p>
+  <div class="nomath">[[FIG2R]]</div>
+</div>
+<ul>
+  <li>$\alpha_0$ range les sections presque comme le nuage&nbsp;: [[rho45_lo]] à [[rho45_hi]] au près, [[rho90_lo]] à [[rho90_hi]] au travers.</li>
+  <li>Cet ordre ne bouge pas avec le vent&nbsp;: entre deux vitesses de vent quelconques, la corrélation de rang des yaws vaut au moins
+  [[order_min]]. L'ordre est même le même au près et au travers ([[order_twa]] à 14 nœuds).</li>
+  <li>Seule la pente change avec la condition&nbsp;: [[slope45_lo]] à [[slope45_hi]] °/° au près, [[slope90_lo]] à [[slope90_hi]] °/° au travers.</li>
+</ul>
+
+<div class="key"><span class="t">À retenir.</span> $\alpha_0$ explique <b>[[r2_yaw]] %</b> du yaw d'équilibre (99 % avec l'$\alpha_0$ lu
+sur la polaire) et range les sections dans le même ordre à toutes les vitesses de vent, au près comme au travers. Pour la vitesse, $\alpha_0$ fixe le niveau moyen et le reste de la forme fait l'écart autour. À cette condition de
+près, MC2 ($\alpha_0$ = [[a0_mc2]]°) est déjà près du sommet&nbsp;: la meilleure des 1 000 sections n'y gagne que [[best14]] nœud.</div>
+<p class="check"><span class="ok">✓</span><b>Vérifié&nbsp;:</b> linéarité de $\alpha_0$ dans les poids à $10^{-14}$ degré sur 997 sections&nbsp;;
+formule des profils minces contre polaire NeuralFoil&nbsp;: −0,09° ± 0,17°&nbsp;; les dix modes ensemble expliquent [[r2_all]] % du yaw.</p>
+
+<!-- ============================================================================================================== -->
+<h2><span class="n">3</span>Sur tout le profil de vent, le sommet se déplace</h2>
+<p>L'objectif n'est pas une condition mais la <b>moyenne pondérée sur le profil de vent</b> (poids $p_c$ de <code>profile_v2</code>)&nbsp;:</p>
+<div class="eq">$$G(w) \;=\; \sum_{c} p_c\,\big(V_c(w) - V_c(\text{MC2})\big)$$</div>
+<p>Chaque condition a sa parabole en $\alpha_0$. Leur somme est encore une parabole, dont le sommet est la moyenne des sommets pondérée
+par le poids <em>et la courbure</em>. Or le portant est environ 3,5 fois plus courbé que le près, et son sommet est vers −1,6°
+(celui du près vers −3,9°)&nbsp;: c'est lui qui tire l'optimum.</p>
+
+<div class="figure">
+  <h3>Gain moyen sur le profil en fonction de $\alpha_0$</h3>
+  <p class="cap">[[n_cloud]] sections tirées au hasard, [[n_nodes]] conditions de vent (celles où le VPP n'a qu'un équilibre, voir partie 8).</p>
+  <div class="nomath">[[FIG3]]</div>
+</div>
+
+<div class="key"><span class="t">À retenir.</span> Sur le profil, $\alpha_0$ seul explique <b>[[r2_cloud]] %</b> du gain moyen (sur des
+sections non vues). Le sommet est vers <b>[[top_cloud]]°</b>, alors que MC2 est à [[a0_mc2]]° (réglée pour le près). À $\alpha_0$
+donné, le reste de la forme déplace encore le gain de ± [[spread]] nœud.</div>
+<p>Deux réserves. Ces lois sont des <b>ajustements</b>&nbsp;: elles orientent, mais ne prouvent rien. Et le nuage a peu de sections
+au-delà de −2°&nbsp;: le côté droit du sommet est mal connu. Pour chercher l'optimum et surtout le justifier, il faut un outil exact.</p>
+
+<!-- ============================================================================================================== -->
+<h2><span class="n">4</span>Le pas décisif&nbsp;: dériver exactement toute la chaîne</h2>
+<p>La chaîne est une suite de fonctions enchaînées. Sa dérivée est donc le produit des dérivées de chaque maillon. Aucun modèle
+approché&nbsp;: c'est la dérivée du calcul lui-même. Le détail de chaque maillon est en <a href="#annexe">annexe</a>.</p>
+
+<div class="figure">
+  <div class="chain">
+    <div class="state"><b>Section</b>16 poids de Kulfan $w$</div>
+    <div class="link"><span class="code">NeuralFoil</span><span class="arrow"></span>dérivation automatique (CasADi)</div>
+    <div class="state"><b>Polaire</b>$P$ : 294 cases<br>$(c_l,\, c_d,\, c_m)$</div>
+    <div class="link"><span class="code">NPLLT, 125 attitudes</span><span class="arrow"></span>théorème des fonctions implicites</div>
+    <div class="state"><b>Efforts du foil</b>$q$</div>
+    <div class="link"><span class="code">VPP, [[n_nodes]] conditions</span><span class="arrow"></span>multiplicateurs de Lagrange</div>
+    <div class="state"><b>Gain</b>$G = \sum_c p_c\,\Delta V_c$</div>
+  </div>
+  <div class="eq">$$\nabla_w G \;=\; \sum_c p_c\;\underbrace{\frac{\partial V_c}{\partial q}}_{\text{VPP}}\;
+  \underbrace{\frac{\partial q}{\partial P}}_{\text{NPLLT}}\;\underbrace{\frac{\partial P}{\partial w}}_{\text{NeuralFoil}}$$</div>
+</div>
+
+<table>
+  <tr><th>Maillon</th><th>Comment on le dérive</th><th>Vérification</th></tr>
+  <tr><td class="k">Section → polaire</td><td>NeuralFoil, non modifié, est écrit avec <code>aerosandbox.numpy</code>, qui accepte les variables CasADi&nbsp;: CasADi dérive le réseau automatiquement (détail en annexe A.1)</td><td>tables de la chaîne reproduites à $4\cdot10^{-15}$&nbsp;; dérivée contre différences finies&nbsp;: $7\cdot10^{-10}$ sur 0,25</td></tr>
+  <tr><td class="k">Polaire → efforts</td><td>NPLLT résout $R(\gamma, P) = 0$ par Newton&nbsp;; alors $\dfrac{d\gamma}{dP} = -\Big(\dfrac{\partial R}{\partial \gamma}\Big)^{-1}\dfrac{\partial R}{\partial P}$, avec la jacobienne analytique déjà dans le code</td><td>efforts reconstruits à $2\cdot10^{-16}$&nbsp;; dérivée contre différences finies&nbsp;: $10^{-10}$</td></tr>
+  <tr><td class="k">Efforts → vitesse</td><td>Le VPP maximise la vitesse sous ses équations d'équilibre $F(x, q) = 0$&nbsp;; ses multiplicateurs $\lambda$ donnent $\dfrac{dV}{dq} = -\lambda^{\top}\dfrac{\partial F}{\partial q}$ sans le relancer</td><td>l'écart aux différences finies est divisé par 16 quand leur pas est divisé par 4&nbsp;: l'erreur est celle des différences finies</td></tr>
+  <tr><td class="k"><b>Chaîne entière</b></td><td>produit des trois</td><td><b>≤ 0,003 %</b> d'écart avec les différences finies centrées</td></tr>
+</table>
+
+<div class="key"><span class="t">À retenir.</span> Le gain <em>et</em> son gradient exact coûtent <b>une évaluation de la chaîne</b> plus
+environ 125 résolutions linéaires, contre 20 évaluations par différences finies, et sans leur bruit.</div>
+
+<!-- ============================================================================================================== -->
+<h2><span class="n">5</span>Ce que dit le gradient à MC2</h2>
+<p>Pour parler de «&nbsp;plus grande pente&nbsp;», on mesure la distance entre deux sections par le déplacement moyen (rms) de leurs deux
+faces, en millimètres (corde $c$ = 700 mm). Cette distance ne dépend pas du paramétrage&nbsp;:</p>
+<div class="eq">$$d \;=\; c\,\sqrt{\tfrac12\int_0^1 \big(\delta y_{\text{extrados}}^2 + \delta y_{\text{intrados}}^2\big)\,dx}$$</div>
+<ul>
+  <li>Pente à MC2&nbsp;: <b>[[g0]] nœud par mm</b>.</li>
+  <li><b>96 %</b> de cette pente passe par $\alpha_0$. Dérivée exacte&nbsp;: $dG/d\alpha_0 = +0{,}189$ nœud par degré.</li>
+  <li>92 à 96 % de la sensibilité du gain à la polaire se trouve entre −4° et +3° d'incidence&nbsp;: c'est là que le code de polaire doit être juste.</li>
+</ul>
+<div class="key"><span class="t">À retenir.</span> Le calcul exact retrouve, par une voie indépendante, ce que le nuage suggérait&nbsp;:
+la première chose à faire est de <b>relever $\alpha_0$</b>.</div>
+<p class="check"><span class="ok">✓</span><b>Vérifié&nbsp;:</b> $dG/d\alpha_0$ par différences finies sur toute la chaîne&nbsp;: 0,189240 contre
+0,189238&nbsp;; changer une case de polaire non lue laisse les efforts identiques au bit près.</p>
+
+<!-- ============================================================================================================== -->
+<h2><span class="n">6</span>La montée à gradient exact, sous contraintes</h2>
+<ul>
+  <li><b>Pas à pas dans une région de confiance</b>&nbsp;: un rayon en mm dans lequel on fait confiance au modèle local (gradient exact + courbure apprise des gradients successifs, BFGS).</li>
+  <li><b>Contraintes tenues exactement</b>&nbsp;: $I_{xx}/v \ge$ celui de MC2, les 6 033 règles linéaires du domaine (boîte de Kulfan, faces qui ne se croisent pas, bord d'attaque)&nbsp;; la cavitation (XFOIL) sert de filtre.</li>
+  <li><b>Chaque candidat est recalculé par la vraie chaîne</b> avant d'être accepté.</li>
+</ul>
+
+<div class="figure">
+  <h3>Le chemin de la montée, sur le nuage de la partie 3</h3>
+  <p class="cap">Même objectif pour tous les points. Les losanges sont les meilleures sections des autres recherches, recalculées sur cet objectif.</p>
+  <div class="nomath">[[FIG5]]</div>
+</div>
+
+<div class="figure">
+  <h3>La section au fil des itérations</h3>
+  <p class="cap">Une image par section acceptée (animation en boucle, 17 s). Pointillé rouge&nbsp;: MC2.</p>
+  <img class="gif" alt="Évolution de la section de MC2 à l'itération 36" src="data:image/gif;base64,[[GIF]]">
+</div>
+
+<div class="figure">
+  <h3>La pente s'éteint</h3>
+  <p class="cap">Pente du gain à chaque itération, échelle logarithmique. Le gradient plafonne&nbsp;: ce sont les contraintes qui le retiennent.</p>
+  <div class="nomath">[[FIG6]]</div>
+</div>
+
+<div class="key"><span class="t">À retenir.</span> <b>[[gain4]] nœud</b> en [[iterations]] itérations (27 min, un processus). $\alpha_0$ passe de
+[[a0_mc2]]° à [[a0_end]]°&nbsp;; la section finit à [[distance]] mm rms de MC2, exactement sur la contrainte $I_{xx}/v$. Deux phases&nbsp;:
+5 pas amènent $\alpha_0$ vers [[a0_5]]° et donnent déjà [[share5]] % du gain&nbsp;; ensuite c'est le reste de la forme qui travaille.</div>
+
+<!-- ============================================================================================================== -->
+<h2><span class="n">7</span>Est-ce bien un optimum&nbsp;? Trois vérifications</h2>
+
+<p><b>a) Le certificat KKT.</b> À un maximum sous contraintes, le gradient du gain est entièrement bloqué par les contraintes actives
+$c_i \ge 0$&nbsp;:</p>
+<div class="eq">$$\nabla G + \sum_i \lambda_i\,\nabla c_i = 0, \qquad \lambda_i \ge 0$$</div>
+<p>On calcule les $\lambda_i$ et ce qui reste du gradient&nbsp;: la <b>pente encore disponible</b> dans une direction admissible.</p>
+<table>
+  <tr><th>Ce qu'on mesure à la section finale</th><th>Résultat</th></tr>
+  <tr><td>Pente encore disponible</td><td><b>$5{,}35\cdot10^{-4}$ nœud/mm, soit [[r_share]] % de la pente de départ</b> (gain restant dans cette direction&nbsp;: environ $2\cdot10^{-6}$ nœud)</td></tr>
+  <tr><td>Contraintes qui bloquent (tous les $\lambda_i > 0$)</td><td>$I_{xx}/v$ et <b>6 bornes de la boîte de Kulfan</b></td></tr>
+  <tr><td>Prix des contraintes</td><td>$I_{xx}/v$ relâché de 1 %&nbsp;: +0,0006 nœud&nbsp;; boîte élargie de 10 %&nbsp;: +0,0005 nœud</td></tr>
+  <tr><td>Contrôle par différences finies sur toute la chaîne (pas 0,2 / 0,05 / 0,0125 mm)</td><td>$-3{,}6\cdot10^{-3}$ / $3{,}0\cdot10^{-4}$ / $5{,}21\cdot10^{-4}$&nbsp;: converge vers la valeur exacte, l'écart est divisé par 16 quand le pas est divisé par 4</td></tr>
+</table>
+<p>Ce n'est pas encore un point KKT exact (la montée s'est arrêtée sur son nombre d'itérations), mais ce qui reste est négligeable.
+Le certificat apprend surtout que <b>la boîte de Kulfan</b>, qui est une borne de recherche et non une contrainte physique, façonne
+en partie la section.</p>
+
+<p><b>b) Le contrôle avec XFOIL.</b> On recalcule les meilleures sections avec NPLLT × XFOIL au lieu de NeuralFoil.</p>
+<div class="figure">
+  <h3>Le gain tient-il quand on change de code de polaire&nbsp;?</h3>
+  <p class="cap">Point clair&nbsp;: NeuralFoil. Point foncé&nbsp;: XFOIL. Même objectif, [[n_nodes]] conditions.</p>
+  <div class="nomath">[[FIG7]]</div>
+</div>
+<p>La section de la montée tient (<b>[[xf_exact]] nœud</b> avec XFOIL). La section épaisse (15 %) de l'EGO de nuit perd [[xf_drop]] nœud&nbsp;:
+sur les sections épaisses, NeuralFoil donne une traînée trop basse de 5 à 6 points, et son indice de confiance ne le signale pas.
+L'EGO avait en partie exploité cette erreur du code.</p>
+
+<p><b>c) Le recoupement.</b> Avec XFOIL, les quatre meilleures sections sont à moins de 0,005 nœud les unes des autres. Elles viennent
+de méthodes différentes (dont une de COSA, à rigidité plus lâche), ont des formes différentes (épaisseur de 11,2 à 12,2 %), et
+toutes un $\alpha_0$ entre −1,9° et −2,0°.</p>
+
+<!-- ============================================================================================================== -->
+<h2><span class="n">8</span>Lire les écarts de vitesse</h2>
+
+<p><b>Un gain moyen cache des écarts opposés.</b> Relever $\alpha_0$ de 2° fait gagner au travers et au largue, et perdre au près où
+MC2 était déjà au sommet (partie 2).</p>
+<div class="figure">
+  <h3>Où la section trouvée gagne, où elle perd</h3>
+  <p class="cap">Un disque = une condition de vent du profil. Bleu&nbsp;: plus rapide que MC2&nbsp;; rouge&nbsp;: plus lente. Surface du disque&nbsp;: poids dans le profil.</p>
+  <div class="nomath">[[FIG8]]</div>
+</div>
+<ul>
+  <li><b>[[n_big]] conditions</b> (TWA 68 à 110°, vent de 12,5 à 15,4 nœuds, [[weight_big]] % du poids) font <b>[[part_big]] des [[gain]] nœud</b>&nbsp;: de [[big_low]] à [[dv_max]] nœud chacune. C'est la zone où la vitesse du bateau grimpe vite avec le vent et où le foil soulage la coque.</li>
+  <li>Au près par vent de 9,5 nœuds et plus, la section perd jusqu'à [[dv_min]] nœud. Total des pertes dans la moyenne&nbsp;: [[part_neg]] nœud.</li>
+</ul>
+
+<p><b>Pourquoi [[gain]] ici, et +0,34 la semaine dernière.</b> L'objectif a changé, pas les sections. On a retiré 12 des 48
+conditions du profil&nbsp;: 10 où le VPP a plusieurs équilibres (à corriger dans le VPP) et 2 où son solveur n'atteint pas sa tolérance.
+Il reste [[n_nodes]] conditions, de poids total [[weight_sum]]. La même section (meilleure montée du 03/12) vaut +0,345 nœud sur les 48 conditions et +0,220 sur les [[n_nodes]].</p>
+
+<p><b>Par rapport à COSA.</b> Les sections de COSA ont été optimisées pour un autre objectif, d'autres codes et une rigidité plus
+lâche. Ce qu'on peut dire&nbsp;: <b>même niveau de gain, obtenu beaucoup plus vite, et vérifiable</b>.</p>
+
+<!-- ============================================================================================================== -->
+<h2><span class="n">9</span>Limites, et décisions à prendre</h2>
+<div class="two">
+  <div>
+    <p><b>Ce que le résultat ne couvre pas</b></p>
+    <ul>
+      <li>C'est un optimum <b>local</b>&nbsp;: la garantie porte sur le voisinage de la section.</li>
+      <li><b>Foil rigide.</b> La déformation n'est pas dans la chaîne dérivée, alors que c'est un facteur de premier ordre.</li>
+      <li>[[n_nodes]] conditions de vent sur 48, Reynolds fixe, polaires NeuralFoil (XFOIL en contrôle seulement).</li>
+      <li>L'ordre 2 (courbure dans toutes les directions admissibles) n'est pas vérifié.</li>
+    </ul>
+  </div>
+  <div>
+    <p><b>À décider</b></p>
+    <ul>
+      <li>La boîte de Kulfan&nbsp;: contrainte de fabrication, ou borne à élargir&nbsp;?</li>
+      <li>Reprendre la montée jusqu'à son critère d'arrêt, puis vérifier l'ordre 2 (environ 30 min).</li>
+      <li>Mettre la déformation du foil dans la chaîne dérivée.</li>
+      <li>Relancer COSA sur le même objectif pour une comparaison équitable.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================================================================================================== -->
+<h2 id="annexe"><span class="n">A</span>Annexe&nbsp;: comment on dérive chaque maillon de la chaîne</h2>
+<p>Le gradient de la section 4 est un produit de dérivées, une par maillon. On suit ici une petite modification de la section
+jusqu'à la vitesse du bateau. Les objets qui circulent&nbsp;:</p>
+<table>
+  <tr><th>Symbole</th><th>Ce que c'est</th><th>Taille</th></tr>
+  <tr><td class="k">$w$</td><td>les poids de Kulfan de la section (8 pour l'extrados, 8 pour l'intrados)</td><td>16</td></tr>
+  <tr><td class="k">$P$</td><td>la polaire telle que le NPLLT la lit&nbsp;: $c_l$, $c_d$, $c_m$ à 49 incidences et 2 nombres de Reynolds</td><td>294</td></tr>
+  <tr><td class="k">$\gamma$</td><td>les circulations sans dimension des panneaux du NPLLT, $\gamma_i = \Gamma_i/(\bar c_i V)$ (notées $G_i$ dans bdfoil_v1)</td><td>une par panneau</td></tr>
+  <tr><td class="k">$Y_a$</td><td>les 6 coefficients du foil ($C_x, C_y, C_z, C_{mx}, C_{my}, C_{mz}$) calculés par le NPLLT à l'attitude $a$ de la grille</td><td>6 × 125</td></tr>
+  <tr><td class="k">$q_c$</td><td>les 6 coefficients que lit le VPP, à l'attitude d'équilibre $x_c^*$ de la condition $c$</td><td>6 par condition</td></tr>
+  <tr><td class="k">$V_c$</td><td>la vitesse du bateau à la condition $c$</td><td>1 par condition</td></tr>
+</table>
+
+<h3>A.1 Section → polaire&nbsp;: $dP/dw$</h3>
+<p><b>Ce qu'est NeuralFoil.</b> Un réseau de neurones (version 0.2.3, modèle « xxxlarge ») qui prend les 16 poids, le poids de
+bord d'attaque, l'épaisseur du bord de fuite, l'incidence et le Reynolds, et rend $c_l$, $c_d$, $c_m$. À l'intérieur&nbsp;: des produits
+matrice × vecteur, la fonction d'activation <i>swish</i>, une deuxième évaluation sur la section retournée (symétrie haut/bas) dont on
+fait la moyenne, puis $c_d = e^{(\cdot)}$. Que des fonctions lisses&nbsp;: la dérivée existe partout.</p>
+<p><b>On ne l'a pas réécrit.</b> NeuralFoil est écrit avec <code>aerosandbox.numpy</code>, une couche qui exécute le même code avec
+NumPy ou avec CasADi selon ce qu'on lui donne. On appelle donc la fonction de NeuralFoil elle-même
+(<code>get_aero_from_kulfan_parameters</code>) avec des <b>variables symboliques CasADi</b> à la place des nombres&nbsp;: elle construit
+le graphe de calcul du réseau, et CasADi le dérive automatiquement (différentiation automatique, exacte à l'arrondi machine près). Aucune
+ligne de NeuralFoil n'est modifiée&nbsp;; notre code (<code>neuralfoil_jacobian</code>, une vingtaine de lignes) ne fait que l'appel et
+la mise en forme.</p>
+<ul>
+  <li><b>Ce qui est dérivé.</b> Les 3 sorties ($c_l$, $c_d$, $c_m$) par rapport aux 16 poids, aux 98 points de la polaire (49 incidences
+  de −12° à +12° × 2 nœuds de Reynolds)&nbsp;: une matrice 294 × 16. Le poids de bord d'attaque, l'épaisseur du bord de fuite,
+  $n_{crit}$ et la transition gardent les valeurs de la chaîne.</li>
+  <li><b>Comment.</b> Le graphe d'<b>un</b> point (16 poids, $\alpha$, $Re$ symboliques), appliqué aux 98 points (<code>map</code> de
+  CasADi, mode MX). Un premier essai en mode SX, les 98 points développés d'un coup, a pris 103 Go de mémoire sur la machine partagée&nbsp;:
+  arrêté aussitôt, remplacé par le mode MX, sous une garde qui arrête le script au-delà de 8 Go.</li>
+  <li><b>Coût.</b> Environ 6 s par section (5,6 à 6,0 s mesurés), sur les 42 s d'une évaluation complète avec son gradient.</li>
+  <li><b>Mêmes tables que la chaîne.</b> Le filtre de confiance de bdfoil_v1 (seuil 0,90) est désactivé dans la chaîne de cosa depuis
+  le 27/10&nbsp;: les tables sont exactement les sorties du réseau, et sa dérivée est celle des tables. Vérifié sur les 37 sections
+  du chemin de la montée&nbsp;: valeurs CasADi contre tables de la chaîne à $7\cdot10^{-15}$ au plus, aucun point coupé ni comblé. La confiance du réseau descend sous 0,90 sur une partie des cases (jusqu'à 0,82 entre −4° et +3°, la plage que lisent les panneaux pour MC2)&nbsp;: ces cases sont gardées telles quelles, comme partout dans la chaîne.</li>
+  <li><b>Le fichier <code>.xf</code>.</b> La chaîne écrit la section dans un fichier (8 décimales) et bdfoil_v1 en réajuste les poids de
+  Kulfan&nbsp;: NeuralFoil voit ces poids réajustés, égaux aux nôtres à $8\cdot10^{-7}$ près. On dérive donc en ces poids, et on prend le
+  réajustement comme l'identité&nbsp;; la vérification de la chaîne entière par différences finies (section 4) couvre ce raccourci.</li>
+  <li><b>Vérifié.</b> Dérivée de $c_l$ par rapport à un poids, contre différences finies&nbsp;: $7\cdot10^{-10}$ d'écart sur une valeur de 0,25.</li>
+</ul>
+
+<h3>A.2 Polaire → circulations&nbsp;: le théorème des fonctions implicites</h3>
+<p><b>Ce que résout le NPLLT.</b> Le foil est découpé en panneaux. Pour chacun, la portance de son tourbillon (Kutta-Joukowski) doit
+égaler la portance que donne la polaire à l'incidence qu'il voit vraiment&nbsp;:</p>
+<div class="eq">$$R_i(\gamma, P) \;=\; 2\,\lVert \mathbf V_i\times\zeta_i\rVert\,\gamma_i \;-\; C_L(\alpha_i;\,P) \;=\; 0,
+\qquad \mathbf V_i = \mathbf u_\infty + \sum_j \mathbf v_{ij}\,\gamma_j$$</div>
+<p>$\mathbf V_i$ est la vitesse locale du panneau&nbsp;: l'écoulement libre plus ce qu'induisent tous les tourbillons ($\mathbf v_{ij}$&nbsp;:
+vitesse induite au panneau $i$ par le tourbillon $j$ de circulation unité, image de la surface libre comprise). $\zeta_i$ est
+le segment lié du panneau mis à l'échelle, $\alpha_i$ son incidence effective. Tout est couplé&nbsp;: plus de circulation, c'est plus de
+downwash, donc moins d'incidence pour tous les panneaux.</p>
+
+<p><b>L'idée sur un cas connu&nbsp;: l'aile elliptique de Prandtl.</b> On monte la polaire de $\delta$ à incidence égale. Avec le
+downwash $\alpha_{ind} = C_L/(\pi AR)$&nbsp;:</p>
+<div class="eq">$$C_L = 2\pi\,(\alpha - \alpha_{ind} - \alpha_0) + \delta \quad\Longrightarrow\quad \frac{dC_L}{d\delta} \;=\; \frac{1}{1 + 2/AR}$$</div>
+<p>Avec $AR = 6$, cela donne 0,75&nbsp;: une polaire plus haute de 0,01 ne donne que 0,0075 de portance au foil, le reste est mangé par
+le downwash supplémentaire. Le facteur $1 + 2/AR$ mesure de combien l'équilibre résiste au changement.</p>
+
+<p><b>Le cas réel, sans formule fermée.</b> Le C-foil n'a pas de formule à la Prandtl, mais le raisonnement est le même&nbsp;: quand la
+polaire change de $dP$, les circulations doivent changer de $d\gamma$ pour que tous les $R_i$ restent nuls. En dérivant
+$R(\gamma, P) = 0$&nbsp;:</p>
+<div class="eq">$$J\,d\gamma \;=\; \Pi\,dP, \qquad J_{ij} = \frac{\partial R_i}{\partial \gamma_j}$$</div>
+<ul>
+  <li><b>$\Pi$&nbsp;: ce que la polaire change, à incidence fixée.</b> Le panneau lit $C_L$ par interpolation linéaire dans la table&nbsp;:
+  à $\alpha = 2{,}3°$, $C_L = 0{,}4 \times \text{case}(2°) + 0{,}6 \times \text{case}(2{,}5°)$, et de même entre les deux Reynolds. $\Pi$
+  contient ces poids&nbsp;: au plus 4 cases $c_l$ par panneau.</li>
+  <li><b>$J$ remplace le $1 + 2/AR$ de Prandtl</b>, et la division devient la résolution d'un système linéaire.</li>
+</ul>
+<p>Les trois termes de $J$ sont les trois façons dont $\gamma_j$ agit sur l'équilibre du panneau $i$&nbsp;:</p>
+<div class="eq">$$J_{ij} = \underbrace{2\lVert\mathbf m_i\rVert\,\delta_{ij}}_{(1)} \;+\;
+\underbrace{2\,\gamma_i\,\frac{\mathbf m_i\cdot(\mathbf v_{ij}\times\zeta_i)}{\lVert\mathbf m_i\rVert}}_{(2)} \;-\;
+\underbrace{s_i\;\frac{V_{a,i}\,(\mathbf v_{ij}\cdot\mathbf u_{n,i}) - V_{n,i}\,(\mathbf v_{ij}\cdot\mathbf u_{a,i})}{V_{a,i}^2 + V_{n,i}^2}}_{(3)},
+\qquad \mathbf m_i = \mathbf V_i\times\zeta_i$$</div>
+<ol>
+  <li><b>Sa propre circulation</b>&nbsp;: plus de $\gamma_i$, plus de portance à vitesse égale. C'est le terme dominant.</li>
+  <li><b>La vitesse locale</b>&nbsp;: $\gamma_j$ change la norme de la vitesse au panneau $i$, donc sa portance Kutta-Joukowski.</li>
+  <li><b>L'incidence</b>&nbsp;: $\gamma_j$ change le downwash du panneau $i$, et la polaire répond avec sa pente $s_i = dC_L/d\alpha$.
+  C'est l'équivalent du $2/AR$. ($V_{a,i}$, $V_{n,i}$&nbsp;: composantes de $\mathbf V_i$ sur la corde $\mathbf u_{a,i}$ et sur la normale
+  $\mathbf u_{n,i}$.)</li>
+</ol>
+<p><b>$J$ ne coûte rien.</b> Le Newton du NPLLT construit exactement cette matrice pour converger&nbsp;: à la solution, on la réutilise.</p>
+
+<h3>A.3 Circulations → 6 coefficients, à une attitude</h3>
+<p>Une fois $d\gamma$ connu, le reste est du calcul direct&nbsp;: on suit comment chaque effort est fabriqué, et on dérive.</p>
+<ul>
+  <li><b>La vitesse locale bouge</b>&nbsp;: $d\mathbf V_i = \sum_j \mathbf v_{ij}\,d\gamma_j$, donc l'incidence et le $c_l$ du panneau aussi.</li>
+  <li><b>La force de Kutta-Joukowski</b> $\mathbf F_i = \rho V^2 dA_i\;\gamma_i\,(\mathbf V_i\times\zeta_i)$ est un produit, sa
+  dérivée a deux termes&nbsp;: $d\mathbf F_i = \rho V^2 dA_i\,\big(d\gamma_i\,(\mathbf V_i\times\zeta_i) + \gamma_i\,(d\mathbf V_i\times\zeta_i)\big)$.
+  Le premier est plus ou moins de portance. Dans le second, la vitesse locale a tourné et la force tourne avec&nbsp;: c'est la
+  traînée induite (chez Prandtl, $C_{Di} = C_L^2/(\pi AR)$ bouge de $2\,C_L\,dC_L/(\pi AR)$).</li>
+  <li><b>La traînée visqueuse et le couple de section</b> sont lus dans la polaire au $c_l$ du panneau&nbsp;: quand sa charge change, le
+  panneau glisse sur sa courbe $c_d(c_l)$, de $\frac{dc_d}{dc_l}\,dc_l$ (de même pour $c_m$).</li>
+</ul>
+<p>On somme sur les panneaux (les forces, et bras de levier × force + couple pour les moments), et on divise par
+$\tfrac12\rho V^2 S_{ref}$&nbsp;: c'est la variation $dY_a$ des 6 coefficients à l'attitude $a$.</p>
+
+<h3>A.4 Le terme direct&nbsp;: traînée et moment à charge égale</h3>
+<p>L'équation des panneaux est un équilibre de <b>portance</b>&nbsp;: seules les cases $c_l$ de la polaire y entrent. Les cases $c_d$ et
+$c_m$ ne changent donc pas les circulations, mais elles changent les efforts&nbsp;: la traînée visqueuse va dans $C_x$, donc droit dans la
+vitesse, et le couple dans les moments. Il faut les ajouter à part&nbsp;:</p>
+<div class="eq">$$dY_a \;=\; \underbrace{\frac{\partial Y_a}{\partial \gamma}\,J_a^{-1}\,\Pi_a\,dP}_{\text{par la portance (A.2, A.3)}} \;+\;
+\underbrace{\frac{\partial Y_a}{\partial P}\Big|_{\gamma}\,dP}_{\text{traînée et moment de la section}}$$</div>
+<p>Exemple&nbsp;: épaissir la section change à peine la courbe $c_l(\alpha)$ ($\alpha_0$ ne dépend que de la cambrure), donc à peine les
+circulations&nbsp;; mais cela change nettement $c_d$ et $c_m$. Sans le terme direct, le gradient ne verrait presque pas l'épaisseur.</p>
+
+<h3>A.5 Des 125 attitudes au VPP&nbsp;: la surface de réponse</h3>
+<p><b>Pourquoi une grille.</b> Pour trouver son équilibre, le VPP essaie beaucoup d'attitudes du foil (cant, rake, yaw), et il lui faut
+les efforts à chacune. Lancer le NPLLT à chaque essai serait trop lent&nbsp;: on le lance une fois pour toutes sur une grille de
+5 × 5 × 5 = 125 attitudes (ce sont les $Y_a$), et le VPP lit un polynôme de Chebyshev de degré 4 en chaque angle, qui passe exactement
+par ces 125 points. Les 5 valeurs de chaque angle sont les racines de $T_5$, ramenées dans la boîte de la surface.</p>
+<p><b>L'attitude d'équilibre</b> $x_c^*$ est celle où le VPP trouve l'équilibre le plus rapide de la condition $c$. Elle tombe en général
+entre les points de la grille, et le VPP y lit $q_c = S(x_c^*)$.</p>
+<p><b>Les poids.</b> Le polynôme est linéaire dans les 125 valeurs&nbsp;: sa valeur en $x_c^*$ est une <b>somme pondérée</b> des $Y_a$, avec
+des poids qui ne dépendent que de la grille et de $x_c^*$, pas de la section. Sur les racines de $T_5$, ces poids s'écrivent avec les
+polynômes de Chebyshev eux-mêmes (orthogonalité discrète), angle par angle, puis en produit&nbsp;:</p>
+<div class="eq">$$q_c = \sum_{a=1}^{125}\beta_a\,Y_a, \qquad \beta_a = \ell_i(u_1^*)\,\ell_j(u_2^*)\,\ell_k(u_3^*), \qquad
+\ell_k(u) = \frac15\Big[\,1 + 2\sum_{m=1}^{4} T_m(u_k)\,T_m(u)\Big]$$</div>
+<p>$u$ est l'angle ramené dans $[-1, 1]$, $u_k$ le $k$-ième point de la grille&nbsp;; $\ell_k$ vaut 1 en son propre point et 0 aux quatre autres.</p>
+<div class="figure">
+  <h3>Exemple&nbsp;: MC2 au nœud [[ann_node]] du profil (TWA [[ann_twa]]°, vent [[ann_tws]] nœuds, bateau à [[ann_speed]] nœuds)</h3>
+  <p class="cap">Les poids de chaque angle sur ses 5 valeurs de grille, le plus fort en gras. Ils font 1 au total&nbsp;; les poids négatifs
+  sont normaux pour un polynôme de degré 4.</p>
+  <table>
+    <tr><th>Angle</th><th>À l'équilibre</th><th colspan="5">Valeur de la grille : poids</th></tr>
+    [[ann_ell_rows]]
+  </table>
+  <p class="cap" style="margin-top: 12px">Les plus gros poids en 3D, produits des trois poids d'angle&nbsp;:</p>
+  <table>
+    <tr><th>Attitude de la grille (cant&nbsp;; rake&nbsp;; yaw)</th><th>$\beta_a$</th></tr>
+    [[ann_beta_rows]]
+  </table>
+</div>
+<p><b>Et donc</b>, puisque les poids ne dépendent pas de la section&nbsp;: $dq_c = \sum_a \beta_a\,dY_a$. L'attitude d'équilibre bouge
+aussi un peu quand la section change&nbsp;; on la garde fixe ici, c'est le maillon suivant qui justifie ce choix.</p>
+<p class="check"><span class="ok">✓</span><b>Vérifié&nbsp;:</b> $\sum_a \beta_a Y_a$ redonne les 6 coefficients du polynôme du VPP à
+[[ann_gap]] près. Le code fait le même calcul en deux étapes&nbsp;: les coefficients de Chebyshev de $dY$, puis leur valeur en $x_c^*$.</p>
+
+<h3>A.6 Coefficients → vitesse&nbsp;: les multiplicateurs du VPP</h3>
+<p>Le VPP maximise la vitesse sous ses équations d'équilibre $F(x, q) = 0$ (forces et moments du bateau, $x$ son état). À la solution,
+chaque équation a un multiplicateur $\lambda_k$&nbsp;: le <b>prix</b> de cette équation, ce que la vitesse gagnerait si on la relâchait
+d'une unité. Un changement $dq$ des efforts du foil déséquilibre les équations de $\frac{\partial F}{\partial q}\,dq$&nbsp;; la vitesse
+change de ce déséquilibre multiplié par les prix&nbsp;:</p>
+<div class="eq">$$\frac{dV_c}{dq} \;=\; -\lambda^{\top}\,\frac{\partial F}{\partial q} \qquad \text{(convention de signe du code)}$$</div>
+<p><b>Pourquoi on garde l'attitude fixe.</b> Le VPP est au sommet de la vitesse parmi les états qui respectent l'équilibre&nbsp;; au sommet
+d'une colline, le sol est plat. Le petit déplacement de l'équilibre ne change donc pas la vitesse au premier ordre (théorème de
+l'enveloppe)&nbsp;: on n'a pas à relancer le VPP.</p>
+
+<h3>A.7 La chaîne entière</h3>
+<div class="eq">$$\nabla_w G \;=\; \sum_c p_c\;\frac{dV_c}{dq}\;\sum_{a=1}^{125}\beta_a(x_c^*)\Big[\frac{\partial Y_a}{\partial\gamma}\,J_a^{-1}\,\Pi_a
++ \frac{\partial Y_a}{\partial P}\Big|_{\gamma}\Big]\;\frac{dP}{dw}$$</div>
+<p>De droite à gauche&nbsp;: NeuralFoil (A.1), la réponse des circulations et les efforts qui en sortent (A.2, A.3), le terme direct
+(A.4), la surface de réponse (A.5), les multiplicateurs du VPP (A.6), puis la moyenne pondérée sur le profil de vent. Coût&nbsp;: une
+évaluation de la chaîne, plus une résolution linéaire avec $J_a$ par attitude et par poids de Kulfan. Chaque maillon est vérifié
+séparément contre des différences finies (tableau de la section 4).</p>
+
+<p class="foot">Tous les nombres viennent des résultats enregistrés dans <code>results/</code>&nbsp;; cette page est produite par
+<code>results/lhs_run/build_reunion_html.py</code>. Figure interactive de la montée (section sous la souris)&nbsp;:
+<a href="results/exact_ascent_2026-12-04/ascent_alpha0_gain.html">ascent_alpha0_gain.html</a>. Détail de la théorie&nbsp;: <code>README.md</code>
+et le notebook <code>chaine_invariance_derivees.ipynb</code>.</p>
+
+</main>
+</body>
+</html>

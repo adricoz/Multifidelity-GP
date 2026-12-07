@@ -1,0 +1,4 @@
+﻿2026-12-03 16:31:51 start: e00033 of results\night_search_2026-12-02\evaluations.csv; Ixx/v 1.661 x MC2, alpha0 -2.17 deg
+2026-12-03 16:31:51 10 characteristics: ['K1', 'B1', 'K2', 'B2', 'K3', 'B3', 'K4', 'B4', 'K5', 'B5']; 6053 linear rules; MC2 feasible: True; cavitation limits [-3.42 -4.14 -7.36]
+2026-12-03 16:36:37 iteration 1: gain +0.2636 kt, alpha0 -2.17 deg, slope 0.045 kt per spread (1 % along alpha0), 0 neighbours on another equilibrium and 0 (component, node) pairs left out of the gradient | radius 0.200: candidates +0.0046 (model +0.0045), +0.0092 (model +0.0089), +0.0182 (model +0.0178), +0.0284 (model +0.0356) | kept i01_c3 | active: none | 285 s
+2026-12-03 16:36:37 end: gain +0.2920 kt after 1 iterations, radius 0.8000

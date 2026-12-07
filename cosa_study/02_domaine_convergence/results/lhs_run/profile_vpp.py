@@ -89,7 +89,7 @@ def gains(run_dir, profile_name, reference=None):
 
 
 if __name__ == "__main__":
-    ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x4000)
+    ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x4000)
     request_file = Path(sys.argv[1]).resolve()
     profile_name = sys.argv[2] if len(sys.argv) > 2 else "profile_v2"
     rule = sys.argv[3] if len(sys.argv) > 3 else "single"

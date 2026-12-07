@@ -104,9 +104,10 @@ def main():
     parser.add_argument("--hours", type=float, default=1.0)
     parser.add_argument("--profile", default="profile_v2")
     parser.add_argument("--iterations", type=int, default=40)
+    parser.add_argument("--sections", type=int, default=None, help="budget: no new iteration once this many sections are computed")
     parser.add_argument("--start", default=None, help="FILE.csv:ID, a section given by its scores z0..z9 in a csv (default: MC2)")
     args = parser.parse_args()
-    ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x4000)
+    ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x4000)
     run_dir = Path(args.run_dir).resolve()
     run_dir.mkdir(parents=True, exist_ok=True)
     deadline = time.time() + 3600 * args.hours
@@ -160,7 +161,9 @@ def main():
             assert feasible(p, x), "the start is not admissible (rules of the domain, box of the scores or Ixx / v)"
             log(f"start: {start_id} of {file}; Ixx/v {p['stiff'](x):.3f} x MC2, alpha0 {describe(x)['alpha0']:.2f} deg")
         log(f"{n} characteristics: {ch.keys}; {len(p['b'])} linear rules; MC2 feasible: {feasible(p, x)}; cavitation limits {np.round(cp_limit, 2)}")
-        while it < args.iterations and t >= T_MIN and time.time() < deadline - 420:
+        computed = lambda: 1 + 2 * n * len({h['id'] for h in history}) + len(evaluations)      # MC2, the gradients, the candidates
+        while (it < args.iterations and t >= T_MIN and time.time() < deadline - 420
+               and (args.sections is None or computed() < args.sections)):
             it += 1
             started = time.time()
             if g is None:                                             # 1. the gradient by the chain

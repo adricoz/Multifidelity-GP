@@ -1,0 +1,29 @@
+{
+  "key": "b52e8356c66140a6fddc2ef82dbf5889e4062147f58a04fda6be42899d608a23",
+  "n_filled": 0,
+  "npane_used": 250,
+  "section_name": "kfa8fa9e26645",
+  "section_path": "C:\\Users\\SIM\\Desktop\\Code-Adri\\Multifidelity-GP-Clean\\vpp_acceleration\\runs\\2026-11-25_1957_ixxv095_rigidcodes_fsi_k10\\cpmin_eval\\sections\\best\\kfa8fa9e26645.xf",
+  "section_sha256": "255a3b81f1cf748fbda34a5bf39aafae1b91413b891bd580f86a80d665fa4cbd",
+  "spec": {
+    "alpha": [
+      -12.0,
+      12.0,
+      0.5
+    ],
+    "mach": 0.0,
+    "ncrit": 1.0,
+    "niter": 100,
+    "npane": 250,
+    "ppar_r": 0.02,
+    "ppar_t": 0.5,
+    "re": 3162277.6601683795,
+    "xtr": [
+      0.03,
+      0.03
+    ]
+  },
+  "spec_json": "{\"alpha\":[-12.0,12.0,0.5],\"mach\":0.0,\"ncrit\":1.0,\"niter\":100,\"npane\":250,\"ppar_r\":0.02,\"ppar_t\":0.5,\"re\":3162277.6601683795,\"xtr\":[0.03,0.03]}",
+  "xfoil_exe_sha256": "c17342f84ae260c2b11a74cd0e2fb8189a5f8954c6bb7a8467a0f27055c7faea",
+  "xfoil_script_version": "2"
+}

@@ -29,7 +29,7 @@ N_WORKERS, N_AERO = 4, 3                          # shared machine: 12 processes
 CAV_LIFTS, CAV_K, CAV_SLACK = [0.2, 0.45, 0.8], 9.2, 0.02     # the cavitation rule of night_search.py
 
 if __name__ == "__main__":
-    ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x4000)
+    ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x4000)
     run_dir = st.OUT / f"cosa_bests_{PROFILE}"
     queue = run_dir / "queue"
     queue.mkdir(parents=True, exist_ok=True)

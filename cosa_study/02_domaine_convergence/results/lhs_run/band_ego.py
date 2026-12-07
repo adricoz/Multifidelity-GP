@@ -8,6 +8,8 @@ whose zero-lift angle lies in ALPHA0_BAND. alpha0 is exactly linear in the score
 default band is where the night search of 02/12 put 95 % of its sections.
 Variables of the Gaussian process: the geometric characteristics of outils_sections.characteristics, gap to MC2 in
 spreads (alpha0 first).
+The band can also come from the first gradients of a coupled ascent alone (--band_from: the "combo", see
+band_from_gradients). With --around the search is local, in a ball around the end of an ascent.
 One iteration: fit of the model on every section computed; candidates drawn UNIFORMLY in the band (global search) and
 around the best sections (refinement), all admissible; q of them chosen by mfego's merit one after the other (kriging
 believer); their cavitation by XFOIL (rule of night_search.py), then their gain by the chain.
@@ -80,6 +82,24 @@ def sampler(p, band, rng, ball=None):
     return draw
 
 
+def band_from_gradients(run_dir, n_gradients, loss, spread_alpha0):
+    """Band of alpha0 from the first gradients of a coupled ascent (no other information).
+    The slope of the gain along alpha0, s = d gain / d alpha0 [kt per deg], is read at the first n_gradients sections of
+    the ascent and taken linear in alpha0 (least squares; two gradients: the straight line through them):
+    s(alpha0) = kappa (alpha0 - top), kappa < 0. Then gain = gain_top + kappa / 2 (alpha0 - top)^2 along alpha0, and the
+    band is where this parabola loses less than `loss` [kt]: top +- sqrt(2 loss / -kappa).
+    Returns (low, high), top, kappa, and the number of sections these gradients cost (MC2, the neighbours of the
+    gradients, the candidates of the steps between them)."""
+    history, tried = pd.read_csv(Path(run_dir) / "history.csv"), pd.read_csv(Path(run_dir) / "evaluations.csv")
+    steps = history.dropna(subset=["slope"]).drop_duplicates("id").head(n_gradients)
+    kappa, intercept = np.polyfit(steps["alpha0"], steps["g0"] / spread_alpha0, 1)
+    assert kappa < 0, "the slope along alpha0 does not decrease: no top of the gain along alpha0 between these gradients"
+    top, half = -intercept / kappa, float(np.sqrt(2 * loss / -kappa))
+    n_x = sum(c[0] == "g" and c[1:].isdigit() for c in history.columns)
+    cost = 1 + 2 * n_x * len(steps) + int((tried["iteration"] < steps["iteration"].iloc[-1]).sum())
+    return (float(top - half), float(top + half)), float(top), float(kappa), cost
+
+
 def ascent_points(run_dir, profile):
     """Every section a coupled ascent computed by the chain, with its characteristics x: the sections kept, the
     candidates and the finite-difference neighbours. DataFrame id, gain, x0.., from a run folder of coupled_ascent.py."""
@@ -102,17 +122,22 @@ def main():
     parser.add_argument("--sections", type=int, default=220, help="sections computed by the chain in all (the budget)")
     parser.add_argument("--hours", type=float, default=1.5)
     parser.add_argument("--profile", default="profile_v2")
+    parser.add_argument("--seed", type=int, default=SEED, help="seed of the draws (initial design, candidates) and of the model")
     parser.add_argument("--band", default=",".join(map(str, ALPHA0_BAND)), help="'lo,hi' [deg] or 'none'")
+    parser.add_argument("--band_from", default=None, help="run folder of coupled_ascent.py: the band comes from its first gradients "
+                        "(band_from_gradients), instead of --band")
+    parser.add_argument("--gradients", type=int, default=2, help="gradients of --band_from used")
+    parser.add_argument("--loss", type=float, default=0.05, help="loss of gain tolerated at the edges of the band of --band_from [kt]")
     parser.add_argument("--initial", type=int, default=N_INITIAL, help="sections of the initial design, uniform in the domain")
     parser.add_argument("--around", default=None, help="run folders of coupled_ascent.py (comma separated): the search is LOCAL, in a ball "
                         "around the end of the best ascent, and starts with the sections these ascents computed inside the ball")
     parser.add_argument("--radius", type=float, default=0.4, help="radius of the ball of --around [spreads of the characteristics]")
     args = parser.parse_args()
-    ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x4000)
+    ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x4000)
     run_dir = Path(args.run_dir).resolve()
     run_dir.mkdir(parents=True, exist_ok=True)
     deadline = time.time() + 3600 * args.hours
-    rng = np.random.default_rng(SEED)
+    rng = np.random.default_rng(args.seed)
 
     def log(text):
         line = f"{time.strftime('%Y-%m-%d %H:%M:%S')} {text}"
@@ -122,7 +147,13 @@ def main():
 
     p = setup()
     data, ch, n = p["data"], p["ch"], p["n"]
-    band = None if args.band == "none" else tuple(float(v) for v in args.band.split(","))
+    band, origin = (None if args.band == "none" else tuple(float(v) for v in args.band.split(","))), "given"
+    if args.band_from:
+        band, top, kappa, gradient_cost = band_from_gradients(args.band_from, args.gradients, args.loss, ch.spread[0])
+        origin = (f"from the first {args.gradients} gradients of {Path(args.band_from).name} ({gradient_cost} sections): top of the gain along "
+                  f"alpha0 at {top:.2f} deg, curvature {kappa:.3f} kt/deg^2, loss tolerated {args.loss} kt")
+        (run_dir / "combo.json").write_text(json.dumps({"band": band, "top": top, "curvature": kappa, "loss": args.loss, "gradients": args.gradients,
+                                                        "gradient_sections": gradient_cost, "ascent": Path(args.band_from).name}, indent=1))
     ball, given = None, pd.DataFrame()
     if args.around:                                                   # local search around the end of the best ascent
         folders = [Path(f) for f in args.around.split(",")]
@@ -155,11 +186,11 @@ def main():
     sample = draw(6000)
     span = sample.max(axis=0) - sample.min(axis=0)
     box = [(float(a), float(b)) for a, b in zip(sample.min(axis=0) - 0.05 * span, sample.max(axis=0) + 0.05 * span)]
-    model = MultifidelityModel(l=1, kernel_class=Matern52Kernel, seed=SEED, use_map=True)
+    model = MultifidelityModel(l=1, kernel_class=Matern52Kernel, seed=args.seed, use_map=True)
     design = ExperimentData(bounds=box, costs=[1.0])
-    ego = PoolEGO(data=design, model=model, simulator=None, seed=SEED, save_state_path=str(run_dir / "mfego_state.json"),
+    ego = PoolEGO(data=design, model=model, simulator=None, seed=args.seed, save_state_path=str(run_dir / "mfego_state.json"),
                   acquisition=ConstrainedAcquisition(model, design, constraints=[]))
-    log(f"band of alpha0: {band} deg; " + (f"ball of radius {ball[1]} around the end of an ascent (gain {end['gain_vs_mc2_kt']:+.4f} kt), "
+    log(f"seed {args.seed}; band of alpha0: {None if band is None else tuple(np.round(band, 2))} deg ({origin}); " + (f"ball of radius {ball[1]} around the end of an ascent (gain {end['gain_vs_mc2_kt']:+.4f} kt), "
                                              f"{len(given)} sections of the ascents inside it; " if ball else "")
         + f"{n} characteristics {ch.keys}; budget {args.sections} sections; cavitation limits {np.round(cp_limit, 2)}")
 

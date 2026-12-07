@@ -1,0 +1,29 @@
+{
+  "key": "3c56ea1a9c8635011d8d54bb55c4143c448de94558fed6f471d98cc8040d2efc",
+  "n_filled": 0,
+  "npane_used": 265,
+  "section_name": "k8ce597e77a15",
+  "section_path": "C:\\Users\\SIM\\AppData\\Local\\Temp\\vppc_yokpig5p\\k8ce597e77a15.xf",
+  "section_sha256": "5365b43f7cca3e919e36b39e0b85b1e9161831db5309a53b96f8cec7ab8624af",
+  "spec": {
+    "alpha": [
+      -12.0,
+      12.0,
+      0.5
+    ],
+    "mach": 0.0,
+    "ncrit": 1.0,
+    "niter": 100,
+    "npane": 250,
+    "ppar_r": 0.02,
+    "ppar_t": 0.5,
+    "re": 5623413.251903491,
+    "xtr": [
+      0.03,
+      0.03
+    ]
+  },
+  "spec_json": "{\"alpha\":[-12.0,12.0,0.5],\"mach\":0.0,\"ncrit\":1.0,\"niter\":100,\"npane\":250,\"ppar_r\":0.02,\"ppar_t\":0.5,\"re\":5623413.251903491,\"xtr\":[0.03,0.03]}",
+  "xfoil_exe_sha256": "c17342f84ae260c2b11a74cd0e2fb8189a5f8954c6bb7a8467a0f27055c7faea",
+  "xfoil_script_version": "2"
+}

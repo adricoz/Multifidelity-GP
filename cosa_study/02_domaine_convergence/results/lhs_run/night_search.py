@@ -30,7 +30,9 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))                      # the folder of outils_sections.py
+sys.path.insert(0, str(HERE))
 import outils_sections as st  # noqa: E402
+import profile_vpp as pv  # noqa: E402
 
 sys.path.insert(1, str(st.ROOT / "mfego"))
 from src.constrained import ConstrainedAcquisition, ConstrainedBatchEGO  # noqa: E402
@@ -82,8 +84,13 @@ def main():
     parser.add_argument("--cap", type=int, default=400, help="largest number of points per level given to the model")
     parser.add_argument("--pool", type=int, default=3000, help="size of the global pool of admissible candidates")
     parser.add_argument("--initial_low", type=int, default=300, help="sections of the pool evaluated at level 1 at the start")
+    parser.add_argument("--profile_file", default=None, help="csv of the equilibria of MC2 and of the random sections at the nodes of the profile "
+                        "(default: results/profile_<profile>_nf_llt.csv, one VPP start per node; profile_fastest.py writes the 'fastest' one)")
+    parser.add_argument("--rule", default=None, help="'single' or 'fastest': the search starts its own VPP workers with this equilibrium rule "
+                        "(default: the workers are started by the launcher, rule 'single')")
+    parser.add_argument("--sections", type=int, default=None, help="budget: no new iteration once the search has this many sections computed with the VPP")
     args = parser.parse_args()
-    ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x4000)
+    ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x4000)
     run_dir = Path(args.run_dir).resolve()
     queue = run_dir / "queue"
     queue.mkdir(parents=True, exist_ok=True)
@@ -103,7 +110,7 @@ def main():
     drag_mc2 = drag[0].copy()
     z_mc2, w_mc2, lower, upper = data.scores[0], data.weights[0], data.family.lower, data.family.upper
     ixxv_mc2 = st.stiffness(w_mc2)[1][0]
-    profile = pd.read_csv(st.OUT / f"profile_{args.profile}_nf_llt.csv")
+    profile = pd.read_csv(args.profile_file or st.OUT / f"profile_{args.profile}_nf_llt.csv")
     profile = profile[profile["converged"] == True]                                    # noqa: E712
     mc2_nodes = profile[profile["section_file"] == data.names[0]].set_index("node")
     nodes = mc2_nodes[["twa", "tws", "weight", "mode"]].sort_index()                   # the nodes where MC2 has an equilibrium
@@ -275,8 +282,10 @@ def main():
                     pass
         return results
 
+    workers = pv.start_workers(run_dir, args.profile, args.rule) if args.rule else []
+    vpp_done = lambda: sum(r["source"] == "ego" and int(r["level"]) == 2 and np.isfinite(float(r["high"])) for r in rows)   # paid by the search
     iteration = 0
-    while time.time() < deadline - 300:
+    while time.time() < deadline - 300 and (args.sections is None or vpp_done() < args.sections):
         iteration += 1
         started = time.time()
         try:
@@ -343,7 +352,12 @@ def main():
             log(f"iteration {iteration} FAILED: {error!r}")
             time.sleep(30)
     (queue / "STOP").write_text("stop")
-    log("deadline reached: workers told to stop")
+    log("deadline or budget reached: workers told to stop")
+    for worker in workers:
+        worker.wait()
+    done = pd.DataFrame(rows)
+    done = done[(done["level"] == 2) & done["high"].notna() & (done["admissible"] == True)]                     # noqa: E712
+    log(f"end: best admissible gain {done['high'].max():+.4f} kt after {vpp_done()} sections computed with the VPP by the search")
 
 
 if __name__ == "__main__":

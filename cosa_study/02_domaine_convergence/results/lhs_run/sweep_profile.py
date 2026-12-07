@@ -19,7 +19,7 @@ N_PROCESSES = 6                   # shared machine: a few processes, below norma
 N_SECTIONS = 120                  # sections of the hypercube computed (drawn at random, seed 0)
 
 if __name__ == "__main__":
-    ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x4000)
+    ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x4000)
     here = Path(__file__).resolve().parent
     out = here.parent
     name = sys.argv[1]

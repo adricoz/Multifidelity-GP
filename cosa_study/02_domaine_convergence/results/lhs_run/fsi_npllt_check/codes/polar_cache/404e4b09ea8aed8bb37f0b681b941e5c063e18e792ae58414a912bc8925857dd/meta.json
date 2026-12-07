@@ -1,0 +1,29 @@
+{
+  "key": "404e4b09ea8aed8bb37f0b681b941e5c063e18e792ae58414a912bc8925857dd",
+  "n_filled": 0,
+  "npane_used": 250,
+  "section_name": "kbc8014baad01",
+  "section_path": "C:\\Users\\SIM\\AppData\\Local\\Temp\\vppc_aagbs98n\\kbc8014baad01.xf",
+  "section_sha256": "3b1867f2bbbb77e9ea7748872db3e1e77380f4fac18f113b9c38548871d5725c",
+  "spec": {
+    "alpha": [
+      -12.0,
+      12.0,
+      0.5
+    ],
+    "mach": 0.0,
+    "ncrit": 1.0,
+    "niter": 100,
+    "npane": 250,
+    "ppar_r": 0.02,
+    "ppar_t": 0.5,
+    "re": 4216965.034285823,
+    "xtr": [
+      0.03,
+      0.03
+    ]
+  },
+  "spec_json": "{\"alpha\":[-12.0,12.0,0.5],\"mach\":0.0,\"ncrit\":1.0,\"niter\":100,\"npane\":250,\"ppar_r\":0.02,\"ppar_t\":0.5,\"re\":4216965.034285823,\"xtr\":[0.03,0.03]}",
+  "xfoil_exe_sha256": "c17342f84ae260c2b11a74cd0e2fb8189a5f8954c6bb7a8467a0f27055c7faea",
+  "xfoil_script_version": "2"
+}

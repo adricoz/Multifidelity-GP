@@ -10,7 +10,7 @@ from pathlib import Path
 import nbformat
 
 if __name__ == "__main__":
-    ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x4000)   # below normal, shared machine
+    ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x4000)   # below normal, shared machine
     here = Path(__file__).resolve().parent
     cells = [c.source for c in nbformat.read(here / "convergence_attitude_frozen.ipynb", as_version=4).cells
              if c.cell_type == "code"]
