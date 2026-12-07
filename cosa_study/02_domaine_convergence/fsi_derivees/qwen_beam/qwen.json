@@ -1,7 +1,9 @@
 {
- "deliverables": [
-  "module.py",
-  "tests/test_module.py"
- ],
- "test_cmd": "-m pytest -q tests"
+ "deliverables": ["fsiad/beam.py"],
+ "test_cmd": "self_check.py",
+ "read_root": "C:/Users/SIM/Desktop/Code-Adri/bdToolbox",
+ "effort": "medium",
+ "max_steps": 80,
+ "max_minutes": 40,
+ "rounds": 3
 }

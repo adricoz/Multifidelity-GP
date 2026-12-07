@@ -1,0 +1,7 @@
+{
+ "nf_vs_tables_max_abs": 5.495603971894525e-15,
+ "J_norm": 93.53127006938831,
+ "refit_minus_w_max": 2.5951463200613034e-15,
+ "refit_jacobian_minus_identity_max": 2.501471252358556e-12,
+ "refit_jacobian_LE_TE_max": 5.822420867346726e-13
+}

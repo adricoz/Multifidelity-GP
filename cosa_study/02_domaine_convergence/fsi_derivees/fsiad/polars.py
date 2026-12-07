@@ -68,3 +68,35 @@ def replaced(tables, P: np.ndarray):
                   for j, polar in enumerate(table.polars)]
         out.append(dataclasses.replace(table, polars=tuple(polars)))
     return {k: t for k, t in zip(tables.keys(), out)} if isinstance(tables, dict) else out
+
+
+def dP_dw(tables, section_sha256: str) -> tuple[np.ndarray, np.ndarray]:
+    """(P_nf, J): the cells recomputed by NeuralFoil in CasADi at the Kulfan parameters bdfoil_v1 refitted from the .xf
+    (neuralfoil_polars.kulfan_fit, what it fed NeuralFoil), and J = dP/dw (layout size, 16) with respect to the 16 Kulfan
+    weights (upper 8, lower 8) of the section ``section_sha256``; cells of other sections get 0.
+    The refit is a linear least squares on coordinates that normalize() leaves unchanged (LE at (0, 0), TE mid-point at
+    (1, 0) for every w), so d(refit)/dw = identity on the 16 weights and 0 on the LE weight and TE thickness: exact
+    (checks/check_polars.py verifies it). Requires polars without NeuralFoil confidence cut (no filled point)."""
+    import sys  # noqa: PLC0415
+    from pathlib import Path  # noqa: PLC0415
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "results" / "lhs_run"))
+    from chain_derivatives import neuralfoil_jacobian  # noqa: PLC0415
+    from bdfoil_v1 import neuralfoil_polars as nfp  # noqa: PLC0415
+    lay = layout(tables)
+    P_nf = np.full(lay.size, np.nan)
+    J = np.zeros((lay.size, 16))
+    for k, table in enumerate(_tables(tables)):
+        if table.section.sha256 != section_sha256:
+            P_nf[[i for key, off, n in zip(lay.keys, lay.offsets, lay.sizes) if key[0] == k
+                  for i in range(off, off + n)]] = vector([table])
+            continue
+        for polar in table.polars:
+            if np.any(np.asarray(polar.filled, bool)) or len(polar.alpha) != len(table.polars[0].alpha):
+                raise NotImplementedError("NeuralFoil polar cut or filled by the confidence rule: not differentiable")
+        value, jac = neuralfoil_jacobian(nfp.kulfan_fit(table.section).parameters, list(table.polars))
+        for j in range(len(table.polars)):
+            for ci, c in enumerate(COLUMNS):
+                s = lay.slice(k, j, c)
+                P_nf[s] = value[ci, j]
+                J[s] = jac[ci, j]
+    return P_nf, J
