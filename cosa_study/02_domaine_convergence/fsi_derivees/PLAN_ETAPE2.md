@@ -60,4 +60,15 @@ Total estimé : 4 à 5 h. Les jetons Claude vont surtout aux sous-agents Sonnet 
 - **D3. Arrondi du `.xf` à 8 décimales dans cosa.** Il donne un écart de 3e-7 sur le w que bdfoil_v1 réajuste. La dérivée est prise sur les coordonnées exactes. Faut-il écrire le `.xf` à 17 chiffres dans le pipeline ?
 - **D4. Bande de coin à la paroi.** Elle est singulière en potentiel et déjà signalée. La dérivée l'inclut, telle que le modèle la calcule.
 - **D5. Où vit le code.** `fsiad` reste dans `cosa_study` (bdfoil_v1 n'est pas touché). Faut-il le proposer à Antoine plus tard ?
-- **D6. Ensuite (étape 3, hors de ce plan).** Ajouter la vitesse comme entrée (surface de réponse 4D), puis la montée exacte.
+- **D6. La suite (section 4)** est à valider aussi, dans son principe.
+
+## 4. Après l'étape 2 : de dY/dw au gain de vitesse
+
+| Étape | Contenu | Méthode | Contrôle | Coût estimé |
+|---|---|---|---|---|
+| 3a | Surface de réponse FSI avec la vitesse comme 4e entrée (cant, rake, yaw, V) | La FSI dépend de la vitesse par q et Re ; on fait une FSI NPLLT × NeuralFoil à chaque nœud de Chebyshev 4D (~625 états par section) | Erreur de la surface sur des états hors nœuds, et contre l'AVL × XFOIL de l'étape 1 | ~18 min CPU par section |
+| 3b | dS/dw de la surface | dY/dw de l'étape 2 à chaque nœud, puis la surface linéaire en ses valeurs nodales donne dS/dw exactement | dS/dw contre les différences finies de la surface entière dans 2 directions | ~10–20 min (1 solve de taille ~390 à 16 seconds membres par nœud) |
+| 3c | Gradient de vitesse VPP | dV/dw = (dV/dq)·dS/dw à l'équilibre (théorème de l'enveloppe), avec les multiplicateurs de `vpp_multipliers.py`, sur les nœuds à équilibre unique | Différences finies du VPP complet dans 2 directions | ~10 min |
+| 4 | Montée exacte de la section avec FSI | Montée du type `exact_ascent` avec ce gradient, sous les contraintes (Ixx/v, épaisseur...) ; comparaison avec l'optimum rigide | Contrôle final de l'optimum par la chaîne AVL × XFOIL FSI | Une nuit de calcul |
+
+Ces étapes ne commencent qu'après la validation de l'étape 2 (P5).
