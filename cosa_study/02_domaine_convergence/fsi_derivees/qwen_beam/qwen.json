@@ -1,0 +1,7 @@
+{
+ "deliverables": [
+  "module.py",
+  "tests/test_module.py"
+ ],
+ "test_cmd": "-m pytest -q tests"
+}

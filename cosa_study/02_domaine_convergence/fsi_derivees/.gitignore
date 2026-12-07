@@ -1,0 +1,3 @@
+reference/*.pkl
+__pycache__/
+*.log
