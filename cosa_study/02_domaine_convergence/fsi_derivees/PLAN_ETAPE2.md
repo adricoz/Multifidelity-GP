@@ -30,6 +30,10 @@ sont dans `SPEC.md`.
 ## 0. Reprise sur un autre poste
 
 Disposition des dépôts : les chemins sont relatifs, il faut des dépôts frères sous une même racine `<racine>`.
+Sous Windows, cloner avec `git clone -c core.longpaths=true …` : certains chemins du cache de polaires de
+`results/lhs_run` sont longs.
+Test fait le 08/12 sur un clone neuf de ce dépôt : `check_cas` et `check_polars` passent, et l'état 32/14
+reconstruit depuis git seul est identique à l'original (Cy à 15 chiffres, écart de point fixe 7,7e-13 m).
 
 | Dossier | Dépôt | Branche | Rôle |
 |---|---|---|---|
