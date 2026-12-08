@@ -1,7 +1,7 @@
-"""fsiad.interface.StructureModel against Antoine's code (bdfoil_v1 fsi + bdStructure) on two reference states.
+"""fsiad.interface.StructureModel against the reference code (bdfoil_v1 fsi + bdStructure) on two reference states.
 
 1. values at the reference: every output vs the objects of ``ref`` (setup, planform, p_jig, tr, bdStructure's results.F);
-2. derivatives: CasADi forward derivatives vs central finite differences of ANTOINE's functions along random directions
+2. derivatives: CasADi forward derivatives vs central finite differences of the REFERENCE functions along random directions
    (u; Ps; F; M; the stiffness inputs sprops through coupling.build_setup re-run with coupling._station_stiffness
    monkeypatched in this process).
 
@@ -30,7 +30,7 @@ N_DIR = 2
 GEOM_TOL = 1e-9
 
 
-# ------------------------------------------------------------------ Antoine's chain (the oracle)
+# ------------------------------------------------------------------ reference chain (the oracle)
 class Oracle:
     def __init__(self, ref, structure):
         from bdfoil_v1.fsi import bdstructure as bds, coupling, interface as itf, transfer as trf  # noqa: PLC0415

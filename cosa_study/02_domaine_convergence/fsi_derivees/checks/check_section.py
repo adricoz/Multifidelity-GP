@@ -26,7 +26,7 @@ CHORDS = (0.7, 0.5, 0.9)                 # the reference planform is constant-ch
 PROPS = S.PROPS
 
 
-def antoine(profile, chord, structure, frozen_on=None):
+def reference_chain(profile, chord, structure, frozen_on=None):
     """bdStructure foil_section with the arguments bdfoil_v1 composite_stiffness gives it -> (props (7,), mesh).
     ``frozen_on`` = a SectionModel: bdStructure's _inner_skin is then monkeypatched (this process only) so that the
     solid columns keep the argmax sample of the reference profile (near the trailing edge the distance is a plateau
@@ -55,7 +55,7 @@ def antoine(profile, chord, structure, frozen_on=None):
                              np.repeat(region[ok], 2), tuple(region_names))
         sc._inner_skin, sc.structured_mesh = skin, mesh
         try:
-            return antoine(profile, chord, structure)
+            return reference_chain(profile, chord, structure)
         finally:
             sc._inner_skin, sc.structured_mesh = orig_skin, orig_mesh
     sec = structure["sections"]
@@ -83,7 +83,7 @@ STEPS = (1e-6, 3e-6, 1e-5)               # y/c steps (max |dy| of the unit direc
 
 def fd_check(model, profile, chord, structure, dirs, label, A=None):
     """Directional derivatives J dy (dy = unit sup-norm direction in y, or A dw normalised) against 3-point central
-    differences of antoine() (decisions frozen, see antoine) at the steps STEPS (in y/c)."""
+    differences of reference_chain() (decisions frozen, see reference_chain) at the steps STEPS (in y/c)."""
     J = model.jacobian()
     d0 = model.decisions(profile[:, 1])
     out = []
@@ -99,7 +99,7 @@ def fd_check(model, profile, chord, structure, dirs, label, A=None):
                 p = profile.copy()
                 p[:, 1] += k * h * dy
                 same &= SectionModel_same(model, d0, p[:, 1])
-                vals.append(antoine(p, chord, structure, frozen_on=model)[0])
+                vals.append(reference_chain(p, chord, structure, frozen_on=model)[0])
             fd = (vals[0] - vals[1]) / (2.0 * h)
             err = np.abs(pred - fd) / np.maximum(np.maximum(np.abs(pred), np.abs(fd)), 1e-300)
             rows[f"{h:.0e}"] = dict(same_decisions=bool(same), rel_err=err.tolist(), max_rel_err=float(err.max()))
@@ -120,7 +120,7 @@ def function_noise(model, profile, chord, structure):
     for k in ks:
         p = profile.copy()
         p[:, 1] += k * 1e-9 * u
-        V.append(antoine(p, chord, structure, frozen_on=model)[0])
+        V.append(reference_chain(p, chord, structure, frozen_on=model)[0])
     V = np.array(V)
     return {nm: float(np.std(V[:, o] - np.polyval(np.polyfit(ks, V[:, o], 2), ks)) / abs(V[4, o]))
             for o, nm in enumerate(PROPS)}
@@ -173,7 +173,7 @@ def main():
                                   dprops_dw_shape=list(dpdw_st.shape))
     print("values vs setup.stiffness (all stations):", res["values_stations"], flush=True)
 
-    # ---------------------------------------------------------------- models at the chords; mesh + values vs Antoine
+    # ---------------------------------------------------------------- models at the chords; mesh + values vs the reference
     models, res["chords"] = {}, {}
     for chord in CHORDS:
         t = time.perf_counter()
@@ -188,7 +188,7 @@ def main():
             m.jacobian()
         t_jac = (time.perf_counter() - t) / 20
         t = time.perf_counter()
-        want_c, mesh = antoine(profile, chord, structure)
+        want_c, mesh = reference_chain(profile, chord, structure)
         t_ant = time.perf_counter() - t
         mesh_err = float(np.abs(np.column_stack([m.xn, m.y0_nodes]) - mesh.nodes).max())
         models[chord] = m
@@ -197,10 +197,10 @@ def main():
             max_rel_err_values=float(rel(v, want_c).max()), rel_err_by_prop=dict(zip(PROPS, rel(v, want_c).tolist())),
             mesh_nodes_max_abs_diff=mesh_err, mesh_triangles_equal=bool(np.array_equal(m.tri, mesh.triangles)),
             mesh_regions_equal=bool(np.array_equal(m.region, mesh.region)) and m.region_names == mesh.region_names,
-            time_build_s=t_build, time_value_s=t_val, time_value_and_jacobian_s=t_jac, time_antoine_foil_section_s=t_ant)
+            time_build_s=t_build, time_value_s=t_val, time_value_and_jacobian_s=t_jac, time_reference_foil_section_s=t_ant)
         print(f"chord {chord}: values {res['chords'][str(chord)]['max_rel_err_values']:.1e}, mesh {mesh_err:.1e}, "
               f"tri equal {res['chords'][str(chord)]['mesh_triangles_equal']}, build {t_build:.2f}s, value {t_val*1e3:.1f}ms, "
-              f"value+jac {t_jac*1e3:.1f}ms (Antoine {t_ant:.2f}s)", flush=True)
+              f"value+jac {t_jac*1e3:.1f}ms (reference {t_ant:.2f}s)", flush=True)
 
     # ---------------------------------------------------------------- exact analytic test: vertical translation
     res["translation"] = {}
@@ -216,7 +216,7 @@ def main():
     res["function_noise_relative_chord_0.7"] = function_noise(models[0.7], profile, 0.7, structure)
     print("noise of bdStructure's function (relative):", res["function_noise_relative_chord_0.7"], flush=True)
 
-    # ---------------------------------------------------------------- derivatives vs finite differences of Antoine
+    # ---------------------------------------------------------------- derivatives vs finite differences of the reference code
     rng = np.random.default_rng(7)
     dirs_y = [("y_noise_%d" % k, (lambda u: u / np.abs(u).max())(rng.normal(size=len(profile)))) for k in range(2)]
     smooth = np.cos(np.pi * np.linspace(0, 1, len(profile)) * rng.integers(1, 4)) * rng.normal()
@@ -235,7 +235,7 @@ def main():
     pb = profile.copy()
     pb[:, 1] = A @ wb + y0
     mb = S.SectionModel(pb, 0.7, structure)
-    want_b, _ = antoine(pb, 0.7, structure)
+    want_b, _ = reference_chain(pb, 0.7, structure)
     res["other_section"] = dict(max_rel_err_values=float(rel(mb.props(), want_b).max()), info=mb.info)
     print("other section: values", res["other_section"]["max_rel_err_values"], mb.info["branches"], flush=True)
     res["derivatives"]["other_section_0.7"] = dict(

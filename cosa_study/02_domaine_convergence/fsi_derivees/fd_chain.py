@@ -1,4 +1,4 @@
-"""Central finite differences of ANTOINE's full NP-LLT x NeuralFoil FSI chain (bdfoil_v1 + bdStructure, unchanged) with
+"""Central finite differences of the REFERENCE full NP-LLT x NeuralFoil FSI chain (bdfoil_v1 + bdStructure, unchanged) with
 respect to the 16 Kulfan weights w of the section, at the reference states: the independent check of fsiad's exact dY/dw.
 
 For a direction d and a step h, the section w0 +- h d is written as a .xf at full precision (17 digits, same file name as

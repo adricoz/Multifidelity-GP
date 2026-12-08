@@ -2,7 +2,7 @@
 
 Write `fsiad/beam.py` in the working directory. `fsiad/cas.py` (CasADi helpers) and `fsiad/__init__.py` are already there:
 read `fsiad/cas.py` first (`dm`, `cross`, `dot`, `norm`, `fn`...). It is the 3rd module of a CasADi re-implementation of
-Antoine's numpy/bdStructure code; the goal is the EXACT derivative of the stiffness with respect to the geometry and
+the bdfoil_v1/bdStructure numpy code; the goal is the EXACT derivative of the stiffness with respect to the geometry and
 the section properties. So the port must reproduce bdStructure's numbers to round-off (~1e-13 relative) and must be built
 with symbolic CasADi SX expressions.
 

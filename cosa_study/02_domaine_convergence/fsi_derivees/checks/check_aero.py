@@ -1,10 +1,10 @@
-"""fsiad.aero (module 1) against Antoine's NP-LLT chain (reference.aero_factory, without a session).
+"""fsiad.aero (module 1) against bdfoil_v1's NP-LLT chain (reference.aero_factory, without a session).
 
 1. Values at the reference state: R, Y (case.values), Ps/F/M (loads), the intermediates (stations, influence matrix,
-   alpha, cl), and the same outputs with Antoine's own lifting line fed to the post-velocity piece (isolates the port of
+   alpha, cl), and the same outputs with bdfoil_v1's own lifting line fed to the post-velocity piece (isolates the port of
    everything after the geometry from the round-off of the geometry, which the tip panels amplify).
 2. Total derivatives dY = Y_x - Y_G R_G^-1 R_x (same for Ps, F, M) along random directions in (le, twist) and in P
-   against central finite differences of the full Antoine chain solved to 1e-13.
+   against central finite differences of the full reference chain solved to 1e-13.
 
 python checks/check_aero.py [all]        default states (32, 14) and (91.5022, 15.4471); `all`: reference.STATES
 Writes checks/results/aero.json.
@@ -39,8 +39,8 @@ def rel(a, b):
     return float(np.abs(a - b).max() / max(np.abs(b).max(), 1e-300))
 
 
-def antoine(ref, le, twist, P=None):
-    """Antoine's NP-LLT chain at a deformed planform (reference.aero_factory without a session)."""
+def reference_chain(ref, le, twist, P=None):
+    """bdfoil_v1's NP-LLT chain at a deformed planform (reference.aero_factory without a session)."""
     from bdfoil_v1 import campaign, geometry  # noqa: PLC0415
     from bdfoil_v1.fsi import transfer as trf  # noqa: PLC0415
     from fsiad import polars  # noqa: PLC0415
@@ -65,7 +65,7 @@ def check_values(ref, model, f, dbg, x, rec):
     circ, geom, stn = ref["raw"].circulation, ref["geom"], ref["stations"]
     scale_cl = float(np.abs(circ.cl).max())
     v = {"R_abs_max": float(np.abs(R).max()), "R_rel_to_max_cl": float(np.abs(R).max() / scale_cl),
-         "ref_residual_max_antoine": float(circ.residual_max)}
+         "ref_residual_max_reference": float(circ.residual_max)}
     v["Y_rel"] = rel(Y.ravel(), [case.values[k] for k in KEYS])
     v["Y_abs"] = float(np.abs(Y.ravel() - [case.values[k] for k in KEYS]).max())
     v["Ps_rel"], v["F_rel"], v["M_rel"] = rel(Ps, loads.P), rel(F, loads.F), rel(M, loads.M)
@@ -81,25 +81,25 @@ def check_values(ref, model, f, dbg, x, rec):
     v["alpha_rel"] = rel(o["alpha"].ravel(), circ.alpha)
     v["cl_rel"] = rel(o["cl"].ravel(), circ.cl)
     v["re_rel"] = rel(o["re"].ravel(), circ.re)
-    # post-geometry piece on Antoine's own lifting line and influence matrix
+    # post-geometry piece on bdfoil_v1's own lifting line and influence matrix
     tail = model._build()["tail_fn"]                                                # noqa: SLF001
     outs = tail(*model.line_arguments(geom.line, geom.v_mat, x["G"], x["P"]))
     names = tail.name_out()
     t = {n: np.array(outs[i]) for i, n in enumerate(names)}
-    v["tail_on_antoine_geometry"] = {
+    v["tail_on_reference_geometry"] = {
         "R_abs_max": float(np.abs(t["R"]).max()), "alpha_rel": rel(t["alpha"].ravel(), circ.alpha),
         "cl_rel": rel(t["cl"].ravel(), circ.cl), "Y_rel": rel(t["Y"].ravel(), [case.values[k] for k in KEYS]),
         "Y_abs": float(np.abs(t["Y"].ravel() - [case.values[k] for k in KEYS]).max()),
         "Ps_rel": rel(t["Ps"], loads.P), "F_rel": rel(t["F"], loads.F), "M_rel": rel(t["M"], loads.M)}
-    # Antoine's own residual at his G (kernels.induced_state + section_lift), the scale of R
+    # bdfoil_v1's own residual at its G (kernels.induced_state + section_lift), the scale of R
     from bdfoil_v1.solvers.npllt import kernels, solver as nsolver  # noqa: PLC0415
     line = geom.line
     w, vn, va, alpha = kernels.induced_state(line.n, np.array([1.0, 0, 0]), geom.v_mat, circ.G, line.zeta, line.u_n,
                                              line.u_a)
     cl, *_ = nsolver.section_lift(ref["tables"], line.section_idx, alpha, circ.re)
     r_ant = 2.0 * np.linalg.norm(w, axis=1) * circ.G - cl
-    v["R_antoine_abs_max"] = float(np.abs(r_ant).max())
-    # Antoine's own code with 1e-15 absolute noise on the nodes and control points: the conditioning of R (tip panels
+    v["R_reference_abs_max"] = float(np.abs(r_ant).max())
+    # bdfoil_v1's own code with 1e-15 absolute noise on the nodes and control points: the conditioning of R (tip panels
     # are ~4e-4 m wide on coordinates of ~3 m), i.e. the floor of any reimplementation of the geometry
     noise = {}
     for amp in (1e-16, 1e-15):
@@ -114,13 +114,13 @@ def check_values(ref, model, f, dbg, x, rec):
             cl2, *_ = nsolver.section_lift(ref["tables"], line.section_idx, al2, circ.re)
             r2.append(float(np.abs(2.0 * np.linalg.norm(w2, axis=1) * circ.G - cl2).max()))
         noise[f"{amp:g}"] = {"R_abs_max_min": min(r2), "R_abs_max_max": max(r2)}
-    v["antoine_R_under_geometry_noise"] = noise
+    v["reference_R_under_geometry_noise"] = noise
     rec["values"] = v
     return v
 
 
 def signature_at(ref, a, AeroModel):
-    """Decision signature of the model built at the state of an Antoine solve ``a`` (None: a frozen test is false)."""
+    """Decision signature of the model built at the state of a reference solve ``a`` (None: a frozen test is false)."""
     ref2 = {**ref, "planform": a["pf"], "raw": a["raw"], "tables": a["tables"]}
     try:
         return AeroModel(ref2).signature()
@@ -165,12 +165,12 @@ def check_derivs(ref, model, x, rec, rng, dirs=("mixed_1", "mixed_2", "le_only",
         return v if k == "Y" else v.reshape(3, n).T      # column-major vec of an (n, 3) array
 
     def run(name, d_le, d_tw, dP, steps, ad):
-        """Central differences of Antoine's chain at each step, with the check that no frozen decision changed."""
+        """Central differences of bdfoil_v1's chain at each step, with the check that no frozen decision changed."""
         per_h, fds = {}, {}
         for h in steps:
             pts = []
             for sgn in (1.0, -1.0):
-                a = antoine(ref, x["le"] + sgn * h * d_le, x["twist"] + sgn * h * d_tw,
+                a = reference_chain(ref, x["le"] + sgn * h * d_le, x["twist"] + sgn * h * d_tw,
                             None if dP is None else x["P"].ravel() + sgn * h * dP)
                 assert a["converged"]
                 pts.append((a, same(signature_at(ref, a, AeroModel), sig0)))
@@ -229,7 +229,7 @@ def freeze_summary(model):
 
 def make_variant(ref, name):
     """Reference dict with one branch of the port exercised that the reference states do not reach (wave drag on, Reynolds
-    numbers outside the polar nodes on either side, a one-node polar table); Antoine's chain is re-solved there."""
+    numbers outside the polar nodes on either side, a one-node polar table); bdfoil_v1's chain is re-solved there."""
     from bdfoil_v1 import polartable as pt  # noqa: PLC0415
     r = dict(ref)
     att = ref["attitude"]
@@ -243,7 +243,7 @@ def make_variant(ref, name):
     else:
         raise KeyError(name)
     pf = ref["planform"]
-    a = antoine(r, np.column_stack([pf.x, pf.y, pf.z]), np.asarray(pf.twist).reshape(-1, 1))
+    a = reference_chain(r, np.column_stack([pf.x, pf.y, pf.z]), np.asarray(pf.twist).reshape(-1, 1))
     r["raw"] = a["raw"]
     return r, a
 
@@ -297,15 +297,15 @@ def main():
             f(x["le"], x["twist"], x["G"], x["P"])
         rec["times"]["eval_s"] = (time.perf_counter() - t0) / 20
         t0 = time.perf_counter()
-        antoine(ref, x["le"], x["twist"])
-        rec["times"]["antoine_solve_s"] = time.perf_counter() - t0
+        reference_chain(ref, x["le"], x["twist"])
+        rec["times"]["reference_solve_s"] = time.perf_counter() - t0
         rec["frozen"] = freeze_summary(model)
         v = check_values(ref, model, f, dbg, x, rec)
         print(f"== state {key}  frozen: {rec['frozen']}")
         print("values:", json.dumps({k: v[k] for k in v if not isinstance(v[k], dict)}, indent=1))
         print("  stations rel", v["stations_rel"])
-        print("  tail on Antoine geometry", v["tail_on_antoine_geometry"])
-        print("  Antoine R under geometry noise", v["antoine_R_under_geometry_noise"])
+        print("  tail on the bdfoil_v1 geometry", v["tail_on_reference_geometry"])
+        print("  bdfoil_v1 R under geometry noise", v["reference_R_under_geometry_noise"])
         check_derivs(ref, model, x, rec, np.random.default_rng(1234))
         show(rec)
         print("times", rec["times"], "cond(R_G)", rec["cond_R_G"], flush=True)

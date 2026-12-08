@@ -1,6 +1,6 @@
 """Reference FSI states for the checks of the fsiad port (step 2 of option A).
 
-One state = Antoine's FSI loop (bdfoil_v1 fsi.coupling.evaluate, unchanged) with the NP-LLT x NeuralFoil aero of step 1
+One state = bdfoil_v1's FSI loop (bdfoil_v1 fsi.coupling.evaluate, unchanged) with the NP-LLT x NeuralFoil aero of step 1
 (results/lhs_run/fsi_npllt_check.py: foil through the hull wall, fixed resample count), converged with TIGHT tolerances
 (FSI tol_u = tol_theta = 1e-11, tol_f = 1e-9; Newton of the NP-LLT 1e-13), then one more iteration done here at the final
 displacement u with every intermediate object kept. Nothing of bdfoil_v1 or bdStructure is modified.

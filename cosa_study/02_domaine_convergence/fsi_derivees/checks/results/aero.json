@@ -5,7 +5,7 @@
    "function_build_s": 0.40763349999906495,
    "first_eval_s": 0.003771999996388331,
    "eval_s": 0.0036974049988202752,
-   "antoine_solve_s": 0.0486244999920018,
+   "reference_solve_s": 0.0486244999920018,
    "jacobian_function_build_s": 9.218399500008672,
    "jacobian_first_eval_s": 2.1374311999825295,
    "jacobian_second_eval_s": 1.975100800016662
@@ -39,7 +39,7 @@
   "values": {
    "R_abs_max": 5.385497603427325e-12,
    "R_rel_to_max_cl": 6.8460707325744195e-12,
-   "ref_residual_max_antoine": 2.9976021664879227e-15,
+   "ref_residual_max_reference": 2.9976021664879227e-15,
    "Y_rel": 1.6789301367109135e-15,
    "Y_abs": 1.4432899320127035e-15,
    "Ps_rel": 4.87970337453869e-16,
@@ -67,7 +67,7 @@
    "alpha_rel": 1.2531286666723336e-11,
    "cl_rel": 6.868501914219986e-12,
    "re_rel": 4.603275266555176e-16,
-   "tail_on_antoine_geometry": {
+   "tail_on_reference_geometry": {
     "R_abs_max": 3.2751579226442118e-15,
     "alpha_rel": 1.6719249734625289e-15,
     "cl_rel": 9.173585887294167e-16,
@@ -77,8 +77,8 @@
     "F_rel": 1.1581246042121269e-15,
     "M_rel": 1.6017281079513275e-16
    },
-   "R_antoine_abs_max": 2.9976021664879227e-15,
-   "antoine_R_under_geometry_noise": {
+   "R_reference_abs_max": 2.9976021664879227e-15,
+   "reference_R_under_geometry_noise": {
     "1e-16": {
      "R_abs_max_min": 1.147892544905993e-12,
      "R_abs_max_max": 4.2537641811724036e-11

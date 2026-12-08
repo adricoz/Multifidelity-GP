@@ -1,12 +1,12 @@
 # fsiad: exact derivatives of the NP-LLT FSI of bdfoil_v1 (specification for the modules)
 
 Goal: d(6 foil coefficients)/d(16 Kulfan weights w) at a converged FSI state (attitude, speed fixed), EXACT:
-CasADi re-implementation ("port") of Antoine's numpy code (bdfoil_v1, bdStructure) with every discrete decision
+CasADi re-implementation ("port") of the numpy code of bdfoil_v1 and bdStructure with every discrete decision
 FROZEN at the reference state (segment/interval indices, branch of a limiter, clip side, nearest element, crossing
 segment, grid allocation...). Frozen = exact on the active piece. Then the coupled implicit-function theorem.
 
 ## Hard rules
-- NO approximation, no simplification of the physics, no "nearly equal" formula: the port must reproduce Antoine's
+- NO approximation, no simplification of the physics, no "nearly equal" formula: the port must reproduce bdfoil_v1's
   numbers to ~1e-12 relative (round-off only). Finite differences are ONLY used as checks, never in fsiad.
 - Never modify bdfoil_v1, bdStructure, MDS or cosa files. Monkeypatching inside a check process is allowed.
 - Shared machine: run python at BelowNormal priority (`ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x4000)`),
@@ -16,15 +16,15 @@ segment, grid allocation...). Frozen = exact on the active piece. Then the coupl
 - No new dependency. CasADi 3.6.5 (SX for everything; MX only where a large sparse linear solve is needed).
 
 ## Environment
-- Python: `C:/Users/SIM/Desktop/Code-Adri/Multifidelity-GP-Clean/.venv-mds/Scripts/python.exe`
+- Python: `<root>/Multifidelity-GP-Clean/.venv-mds/Scripts/python.exe` (Python 3.10.14, packages in requirements.txt)
 - Folder: `cosa_study/02_domaine_convergence/fsi_derivees/` (this file). Package `fsiad/`, checks in `checks/`.
 - `import reference` (from this folder) puts bdfoil_v1, bdToolbox (bdStructure) and cosa on sys.path.
   `ref = reference.load_state(32.0, 14.0)` returns the reference dict (see reference.py docstring: setup, tables,
   attitude, u, planform, extended, stations, geom, raw, case, loads, body, def_frames, def_q, p_jig, tr, results,
   weights, xf, structure...). Cached pickle in `reference/`. States: `reference.STATES`.
-- Antoine's code: `C:/Users/SIM/Desktop/Code-Adri/bdfoil_v1/src/bdfoil_v1/` (geometry.py, solvers/npllt/{line,kernels,
+- bdfoil_v1's code: `<root>/bdfoil_v1/src/bdfoil_v1/` (geometry.py, solvers/npllt/{line,kernels,
   solver,backend}.py, polartable.py, post.py, forces.py, campaign.py (postprocess, _npllt_mesh), fsi/{interface,
-  transfer,coupling,bdstructure}.py) and `C:/Users/SIM/Desktop/Code-Adri/bdToolbox/bdStructure/Code/` (element3d.py,
+  transfer,coupling,bdstructure}.py) and `<root>/bdToolbox/bdStructure/Code/` (element3d.py,
   solver3d.py, model3d.py, section_composite.py). Step-1 driver: `../results/lhs_run/fsi_npllt_check.py` (through_wall,
   npllt_aero). The NP-LLT aero of a deformed planform = reference.aero_factory (copy of npllt_aero).
 
@@ -34,7 +34,7 @@ segment, grid allocation...). Frozen = exact on the active piece. Then the coupl
   np.interp with frozen segments; `cas.cross/dot/norm/scale_rows`; `cas.rodrigues_increment`; `cas.newton_root`
   (replaces brentq/bisection: Newton steps from the reference root = exact root and exact implicit derivative);
   `cas.rot_axis`. `fsiad/polars.py`: the polar cells P as one vector (layout, vector, view, replaced).
-- Freeze decisions FROM THE REFERENCE NUMBERS (recompute them with numpy exactly as Antoine's code does, or read them
+- Freeze decisions FROM THE REFERENCE NUMBERS (recompute them with numpy exactly as bdfoil_v1's code does, or read them
   from his objects), never from symbols.
 
 ## Modules and interfaces (each a class built from `ref`, exposing `function()` -> ca.Function with named I/O)
@@ -70,8 +70,8 @@ segment, grid allocation...). Frozen = exact on the active piece. Then the coupl
 5. `fsiad/polars.py` dP/dw (NeuralFoil in CasADi) and `fsiad/coupled.py` (IFT) - written by the coordinator.
 
 ## Checks (one script per module in checks/, writes checks/results/<module>.json with the numbers)
-- Values at the reference state(s): port vs Antoine, max abs error / scale <= 1e-12 (report it; if larger, find why).
-- Derivatives: CasADi jacobian vs central finite differences of ANTOINE's code (not of the port) along a few random
+- Values at the reference state(s): port vs the reference, max abs error / scale <= 1e-12 (report it; if larger, find why).
+- Derivatives: CasADi jacobian vs central finite differences of the REFERENCE code (not of the port) along a few random
   directions, relative error ~1e-6 or better (state the step and the FD noise). Through the solved G for aero:
   total dY = Y_x - Y_G R_G^-1 R_x.
 - Run the checks on at least 2 of reference.STATES.

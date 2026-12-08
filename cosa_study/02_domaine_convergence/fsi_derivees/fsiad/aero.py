@@ -2,7 +2,7 @@
 
 Port of the chain reference.aero_factory (through_wall -> geometry.position -> line.build_line -> kernels.velocity_matrix
 -> Phillips residual with PolarTable.at_alpha -> backend.solve forces -> campaign.postprocess (post.strip_post,
-forces.coefficients) -> transfer.strip_loads), exact on the active piece: every discrete decision of Antoine's code is
+forces.coefficients) -> transfer.strip_loads), exact on the active piece: every discrete decision of bdfoil_v1's code is
 FROZEN at the numbers of the reference state ``ref`` (recomputed here with his own functions, see ``_Frozen``).
 
     model = AeroModel(ref)
@@ -54,7 +54,7 @@ def _tables_list(tables):
 
 
 # =====================================================================================================================
-# numeric replay of Antoine's code: the frozen decisions
+# numeric replay of bdfoil_v1's code: the frozen decisions
 # =====================================================================================================================
 @dataclasses.dataclass
 class _Frozen:
@@ -121,7 +121,7 @@ def _chord_segments(x, y, z, c, m):
 
 
 def _freeze(planform, ext, att, settings, npllt, zsym):
-    """Run Antoine's geometry/line numerically at the reference and record every decision."""
+    """Run bdfoil_v1's geometry/line numerically at the reference and record every decision."""
     from bdfoil_v1 import geometry as geo  # noqa: PLC0415
     from bdfoil_v1.model import kind_rules  # noqa: PLC0415
     from bdfoil_v1.solvers.npllt import backend as nb, line as nline  # noqa: PLC0415
@@ -792,7 +792,7 @@ class AeroModel:
         return out
 
     def line_arguments(self, line, v_mat, G, P) -> list:
-        """Numeric arguments of the post-velocity piece (tail) built from Antoine's own LiftingLine and influence
+        """Numeric arguments of the post-velocity piece (tail) built from bdfoil_v1's own LiftingLine and influence
         matrix: isolates the port of everything after the geometry from the geometry round-off."""
         b = self._build()
         geo = {"nodes": line.nodes, "cps": line.control_points, "c_bar": np.asarray(line.c_bar).reshape(-1, 1),
