@@ -136,3 +136,26 @@ Total estimé : 4 à 5 h.
 | 4 | Montée exacte de la section avec FSI | Montée du type `exact_ascent` avec ce gradient, sous les contraintes (Ixx/v, épaisseur...) ; comparaison avec l'optimum rigide | Contrôle final de l'optimum par la chaîne AVL × XFOIL FSI | Une nuit de calcul |
 
 Ces étapes ne commencent qu'après la validation de l'étape 2 (P5).
+
+## 5. Révision du 08/12 : la suite du plan
+
+Le plan a été repris et approuvé le 08/12. Sa version complète, avec la dérivation de la formule, les figures et le
+journal, est dans le dépôt bdfoil_v1 : `doc/PLAN_derivees_fsi.md`. Ce qui change pour ce dossier :
+
+| Décision | Tranché le 08/12 |
+|---|---|
+| D1, section non lisse | Le mailleur de bdStructure change : la diagonale d'une maille suit la parité de ses indices (i + j), plus sa longueur. `fsiad/section.py` suit la même règle. Mesuré : seul le centre de cisaillement sautait, de 2 à 6e-8 en relatif ; il ne saute plus |
+| D5, où vit le code | Outil durable : `fsiad` est reversé dans bdfoil_v1 après la validation de l'étape 2 |
+| Règle de racine du NP-LLT en FSI (`through_wall`) | Adoptée comme règle de bdfoil_v1 |
+| Confiance de NeuralFoil | Champ de cas `polars.min_confidence`, défaut 0,90 ; la dérivée exige 0 |
+| Environnement | Tout tourne dans le venv de bdToolbox (Python 3.14, CasADi 3.8.2, NeuralFoil 0.3.3) ; les états de référence et les différences finies sont refaits dans cet environnement, ceux du 07/12 restent en archive |
+| Contrôle avant la montée | Pas finis de 0,5 et 1 mm comparés entre polaires NeuralFoil et XFOIL, avant de lancer l'étape 4 |
+
+Travail restant, dans l'ordre : états de référence et différences finies refaits ; `aero.py` (dérivées à deux
+états) ; `beam.py` ; `coupled.py`, part polaires puis part structure ; validation contre les différences finies ;
+puis le reversement dans bdfoil_v1. Critères : valeurs à 1e-12 ; dérivées d'un module jugées par leur convergence en
+h² ; dérivée de la chaîne à 1e-5.
+
+Journal :
+- 08/12 : `fsiad/section.py` suit la nouvelle règle de diagonale de bdStructure ; il redonne bdStructure à 3,0e-12
+  près sur la section de l'étude (au-dessus du critère de 1e-12, à regarder).

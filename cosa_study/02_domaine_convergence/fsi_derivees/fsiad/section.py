@@ -278,7 +278,9 @@ class SectionModel:
         nodes = np.column_stack([X.ravel(), Y.ravel()])
         a, b, cc, d = idx[:-1, :-1], idx[1:, :-1], idx[1:, 1:], idx[:-1, 1:]
         if short is None:
-            short = ((nodes[a] - nodes[cc]) ** 2).sum(-1) <= ((nodes[b] - nodes[d]) ** 2).sum(-1)
+            # bdStructure's rule since 2026-12-08 (THEORY.md §10.5): the diagonal follows the parity of i + j, no longer
+            # the lengths of the diagonals, so it is the same for every profile (nothing to freeze any more)
+            short = (np.add.outer(np.arange(ni), np.arange(nj)) % 2) == 0
         t = np.where(short[..., None, None], np.stack([a, b, cc, a, cc, d], -1).reshape(ni, nj, 2, 3),
                      np.stack([a, b, d, b, cc, d], -1).reshape(ni, nj, 2, 3))
         ok = reg >= 0
