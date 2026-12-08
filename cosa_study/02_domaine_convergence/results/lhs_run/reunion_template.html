@@ -146,7 +146,7 @@ lequel suit le yaw d'équilibre.</p>
 <div class="figure">
   <h3>Un seul mode suit le yaw&nbsp;: le premier mode de cambrure</h3>
   <p class="cap">Part du yaw d'équilibre expliquée par chaque mode pris seul (TWA 45°, vent 14 nœuds, [[n14]] sections), mesurée par le
-  $R^2$ d'une droite ajustée. Le mode 3 de cambrure doit environ la moitié de ses [[r2_k3]] % à sa corrélation avec le mode 1 dans
+  $R^2$ d'une droite ajustée (<a href="#annexe-r2">annexe B</a>). Le mode 3 de cambrure doit environ la moitié de ses [[r2_k3]] % à sa corrélation avec le mode 1 dans
   notre tirage&nbsp;; ajouté au mode 1, il n'apporte que [[k3_adds]] points.</p>
   <div class="nomath">[[FIG2M]]</div>
 </div>
@@ -211,7 +211,7 @@ par le poids <em>et la courbure</em>. Or le portant est environ 3,5 fois plus co
 </div>
 
 <div class="key"><span class="t">À retenir.</span> Sur le profil, $\alpha_0$ seul explique <b>[[r2_cloud]] %</b> du gain moyen (sur des
-sections non vues). Le sommet est vers <b>[[top_cloud]]°</b>, alors que MC2 est à [[a0_mc2]]° (réglée pour le près). À $\alpha_0$
+sections non vues, <a href="#annexe-r2">annexe B</a>). Le sommet est vers <b>[[top_cloud]]°</b>, alors que MC2 est à [[a0_mc2]]° (réglée pour le près). À $\alpha_0$
 donné, le reste de la forme déplace encore le gain de ± [[spread]] nœud.</div>
 <p>Deux réserves. Ces lois sont des <b>ajustements</b>&nbsp;: elles orientent, mais ne prouvent rien. Et le nuage a peu de sections
 au-delà de −2°&nbsp;: le côté droit du sommet est mal connu. Pour chercher l'optimum et surtout le justifier, il faut un outil exact.</p>
@@ -522,6 +522,46 @@ l'enveloppe)&nbsp;: on n'a pas à relancer le VPP.</p>
 (A.4), la surface de réponse (A.5), les multiplicateurs du VPP (A.6), puis la moyenne pondérée sur le profil de vent. Coût&nbsp;: une
 évaluation de la chaîne, plus une résolution linéaire avec $J_a$ par attitude et par poids de Kulfan. Chaque maillon est vérifié
 séparément contre des différences finies (tableau de la section 4).</p>
+
+<!-- ============================================================================================================== -->
+<h2 id="annexe-r2"><span class="n">B</span>Annexe&nbsp;: la mesure $R^2$, la part expliquée</h2>
+<p><b>La question.</b> Une grandeur $y$ varie d'une section à l'autre (par exemple le yaw d'équilibre). Une loi $f$ (par exemple une
+droite en $\alpha_0$) en suit une partie. Quelle part de la variation de $y$ cette loi rend-elle&nbsp;?</p>
+<div class="eq">$$R^2 \;=\; 1 - \frac{\sum_i \big(y_i - f(x_i)\big)^2}{\sum_i \big(y_i - \bar y\big)^2}$$</div>
+<p>Au dénominateur, la variation totale de $y$ autour de sa moyenne $\bar y$. Au numérateur, ce qui reste une fois la loi
+retirée&nbsp;: les résidus. $R^2 = 1$&nbsp;: la loi passe par tous les points. $R^2 = 0$&nbsp;: elle ne fait pas mieux que la moyenne.
+$R^2 = 95\,\%$&nbsp;: la variance des résidus vaut 5&nbsp;% de la variance totale.</p>
+
+<h3>B.1 En degrés&nbsp;: ce qui reste à expliquer</h3>
+<p>L'écart-type des résidus vaut $\sqrt{1-R^2}$ fois l'écart-type de $y$. Au près, vent de 14 nœuds&nbsp;: d'une section à l'autre,
+le yaw d'équilibre varie de $\sigma$ = [[yaw_sd]]°. Une fois $\alpha_0$ connu ($R^2$ = [[r2_yaw]] %), il ne reste que [[yaw_res_sd]]°,
+soit [[res_share]] % de l'écart de départ. C'est ce qui fait de $\alpha_0$ « presque » le seul nombre qui place une section.</p>
+
+<h3>B.2 Une droite, plusieurs modes</h3>
+<ul>
+  <li><b>Une seule variable, une droite</b> (la tuile [[r2_yaw]] %, la section 2, le survol de la figure des corrélations de rang de la section 2)&nbsp;: $R^2$ est
+  le carré de la corrélation ordinaire $r$ entre $\alpha_0$ et le yaw.</li>
+  <li><b>Plusieurs variables</b> (les modes de cambrure et d'épaisseur)&nbsp;: même formule, avec pour $f$ la meilleure combinaison
+  linéaire des modes au sens des moindres carrés. Sur les points ajustés, ajouter une variable ne peut qu'augmenter $R^2$. C'est
+  pourquoi on donne ce qu'un mode <i>ajoute</i> à $\alpha_0$ (le mode 3 de cambrure ajoute [[k3_adds]] points), et pas seulement son
+  $R^2$ seul.</li>
+</ul>
+
+<h3>B.3 $R^2$ et corrélation de rang ne mesurent pas la même chose</h3>
+<p>$R^2$ regarde les <b>valeurs</b>&nbsp;: les points sont-ils près de la loi (ici une droite)&nbsp;? La corrélation de Spearman
+(section 1) ne regarde que <b>l'ordre</b>. Une relation courbe mais toujours croissante donne une corrélation de rang de 1 et un
+$R^2$ de droite inférieur à 1. Ici, les deux sont élevés&nbsp;: le yaw suit $\alpha_0$ dans l'ordre et presque en ligne droite.</p>
+
+<h3>B.4 Sur des sections non vues&nbsp;: la validation croisée</h3>
+<p>Un $R^2$ calculé sur les points mêmes qui ont servi à ajuster la loi est optimiste, d'autant plus que la loi a plus de paramètres.
+Pour le gain moyen sur le profil (section 3, parabole en $\alpha_0$ sur [[n_cloud]] sections), on calcule donc chaque résidu
+avec la loi ajustée <b>sans</b> la section concernée («&nbsp;leave-one-out&nbsp;»)&nbsp;:</p>
+<div class="eq">$$R^2_{\text{LOO}} \;=\; 1 - \frac{\sum_i \big(y_i - f_{-i}(x_i)\big)^2}{\sum_i \big(y_i - \bar y\big)^2},
+\qquad y_i - f_{-i}(x_i) \;=\; \frac{y_i - f(x_i)}{1 - h_{ii}}$$</div>
+<p>Pour les moindres carrés, il n'y a pas besoin de refaire $n$ ajustements&nbsp;: le résidu sans la section $i$ est le résidu ordinaire
+divisé par $1 - h_{ii}$, où $h_{ii}$ (le «&nbsp;levier&nbsp;», entre 0 et 1) mesure le poids de la section $i$ dans sa propre
+prédiction. Sur ce nuage&nbsp;: $R^2$ = [[r2_cloud_fit]] % sur les points ajustés, [[r2_cloud]] % en validation croisée. C'est ce second
+nombre que la page cite.</p>
 
 <p class="foot">Tous les nombres viennent des résultats enregistrés dans <code>results/</code>&nbsp;; cette page est produite par
 <code>results/lhs_run/build_reunion_html.py</code>. Figure interactive de la montée (section sous la souris)&nbsp;:

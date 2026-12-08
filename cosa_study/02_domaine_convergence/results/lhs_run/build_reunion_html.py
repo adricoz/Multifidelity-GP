@@ -129,6 +129,9 @@ def main():
     a0, yaw = data.alpha0[rows], d["yaw"].to_numpy()
     line = np.polyfit(a0, yaw, 1)
     N["r2_yaw"] = 100 * (1 - ((yaw - np.polyval(line, a0)) ** 2).sum() / ((yaw - yaw.mean()) ** 2).sum())
+    N["yaw_sd"], N["yaw_res_sd"] = yaw.std(), (yaw - np.polyval(line, a0)).std()
+    assert abs(1 - N["r2_yaw"] / 100 - (N["yaw_res_sd"] / N["yaw_sd"]) ** 2) < 1e-12      # annex B: residual = sqrt(1 - R2) x spread
+    assert abs(100 * np.corrcoef(a0, yaw)[0, 1] ** 2 - N["r2_yaw"]) < 1e-9               # annex B: one straight line, R2 = r^2
     N["slope_yaw"] = line[0]
     grid = np.linspace(a0.min(), a0.max(), 80)
     mc2_14 = data.mc2_runs.loc[14.0]
@@ -212,7 +215,7 @@ def main():
     cloud = prof.groupby("section_file")["part"].sum()
     cloud_a0 = st.alpha0_of(np.array([np.load(st.EFFORTS / f"{n}.npz")["weights"] for n in cloud.index]))
     c36, r2_36, loo36, top36 = parabola(cloud_a0, cloud.to_numpy())
-    N.update(n_cloud=len(cloud), r2_cloud=100 * loo36, top_cloud=top36, spread=float(np.std(cloud.to_numpy() - np.polyval(c36[::-1], cloud_a0))),
+    N.update(n_cloud=len(cloud), r2_cloud=100 * loo36, r2_cloud_fit=100 * r2_36, top_cloud=top36, spread=float(np.std(cloud.to_numpy() - np.polyval(c36[::-1], cloud_a0))),
              best_cloud=float(cloud.max()), weight_sum=float(start["weight"].sum()), n_nodes=len(start))
     grid = np.linspace(cloud_a0.min(), cloud_a0.max(), 80)
 
@@ -334,7 +337,8 @@ def main():
         "cant_extent": fr(N["cant_extent"], 1), "rake_extent": fr(N["rake_extent"], 1),
         "n_rank": str(N["n_rank"]), "order45": fr(N["order45"], 3), "order_min": fr(N["order_min"], 3), "order_twa": fr(N["order_twa"], 3),
         **{f"{k}{t}_{e}": fr(N[f"{k}{t}_{e}"], 3 if k == "rho" else 2) for t in (45, 90) for k in ("rho", "slope") for e in ("lo", "hi")},
-        "r2_yaw": fr(N["r2_yaw"], 0), "slope_yaw": fr(N["slope_yaw"], 2), "top14": fr(N["top14"], 1), "best14": fr(N["best14"], 2, True),
+        "yaw_sd": fr(N["yaw_sd"], 2), "yaw_res_sd": fr(N["yaw_res_sd"], 2), "res_share": fr(100 * N["yaw_res_sd"] / N["yaw_sd"], 0),
+        "r2_cloud_fit": fr(N["r2_cloud_fit"], 0), "r2_yaw": fr(N["r2_yaw"], 0), "slope_yaw": fr(N["slope_yaw"], 2), "top14": fr(N["top14"], 1), "best14": fr(N["best14"], 2, True),
         "a0_mc2": fr(a0_mc2, 2), "n_cloud": str(N["n_cloud"]), "r2_cloud": fr(N["r2_cloud"], 0), "top_cloud": fr(N["top_cloud"], 1),
         "spread": fr(N["spread"], 2), "best_cloud": fr(N["best_cloud"], 2, True), "weight_sum": fr(N["weight_sum"], 2), "n_nodes": str(N["n_nodes"]),
         "gain": fr(N["gain"], 3, True), "gain4": fr(N["gain"], 4, True), "gain5": fr(N["gain5"], 2, True),
