@@ -76,18 +76,19 @@ def main():
     a0_mc2 = float(data.alpha0[0])
     N = {}                                                      # the numbers quoted in the text
 
-    # --- figure 1: the cloud of equilibria, three wind speeds -------------------------------------------------------
+    # --- figure 1: the cloud of equilibria, wind 6 to 15 kt every knot ----------------------------------------------
     f1, labels3d = go.Figure(), []
-    for tws in (8.0, 11.0, 14.0):
+    for tws in map(float, range(6, 16)):
         rows, dv, d = st.speeds_at(data, tws)
         f1.add_scatter3d(x=d["cant"], y=d["rake"], z=d["yaw"], mode="markers", name=f"vent {tws:g} nœuds",
-                         marker=dict(size=2.6, color=data.alpha0[rows], colorscale=SEQUENTIAL, cmin=-6.8, cmax=-1.3, showscale=tws == 14.0,
+                         marker=dict(size=2.6, color=data.alpha0[rows], colorscale=SEQUENTIAL, cmin=-6.8, cmax=-1.3, showscale=tws == 15.0,
                                      colorbar=dict(title=dict(text="α0 [°]", font=dict(color=INK2)), len=0.6, thickness=12, tickfont=dict(color=INK2))),
                          customdata=np.column_stack([data.alpha0[rows], d["speed"]]),
                          hovertemplate=f"vent {tws:g} nœuds<br>α0 %{{customdata[0]:.2f}}°<br>cant %{{x:.2f}}°, rake %{{y:.2f}}°, yaw %{{z:.2f}}°"
                                        "<br>vitesse %{customdata[1]:.2f} nœuds<extra></extra>")
-        labels3d.append(dict(x=float(d["cant"].mean()), y=float(d["rake"].max()), z=float(d["yaw"].max()) + 0.15, text=f"vent {tws:g} nœuds",
-                             showarrow=False, yshift=12, font=dict(color=INK, size=12, family=FONT)))
+        if tws % 2 == 0 or tws == 15.0:                         # one label in two: the low-wind clouds are close in cant
+            labels3d.append(dict(x=float(d["cant"].mean()), y=float(d["rake"].max()), z=float(d["yaw"].max()) + 0.15, text=f"{tws:g} nœuds",
+                                 showarrow=False, yshift=12, font=dict(color=INK, size=12, family=FONT)))
         m = data.mc2_runs.loc[tws]
         f1.add_scatter3d(x=[m["cant"]], y=[m["rake"]], z=[m["yaw"]], mode="markers", marker=dict(size=5, color=INK, symbol="diamond"),
                          hovertemplate=f"MC2, vent {tws:g} nœuds<extra></extra>")
