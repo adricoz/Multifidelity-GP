@@ -19,17 +19,23 @@ HERE = Path(__file__).resolve().parent
 STUDY = HERE.parents[1]
 sys.path.insert(0, str(STUDY))
 import outils_sections as st  # noqa: E402
+from src.section_pca import bernstein_matrix, class_function  # noqa: E402  (cosa, on st's path)
 
-RUN = st.OUT / "exact_ascent_2026-12-04"
+RUN = st.OUT / "exact_ascent_weights_2026-12-08"          # the ascent of the page: ordinary gradient ascent on the 16 weights
+STARTS = {"Bout haut du nuage": st.OUT / "exact_ascent_weights_from_high_2026-12-08",     # the ascent of the page from other sections of
+          "Bout bas du nuage": st.OUT / "exact_ascent_weights_from_low_2026-12-08"}       # the LHS cloud (launch_exact_ascent_starts.ps1)
+RUN_RMS = st.OUT / "exact_ascent_2026-12-04"              # the same ascent with the step measured in mm rms (annex C)
 BOX = np.array([(0.0, 8.0), (-1.5, 1.5), (-6.0, 6.0)])   # cant, rake, yaw box of the response surface [deg] (= vpp_multipliers.BOX)
-ANNEX_NODE = 32                                          # the equilibrium shown in the annex (MC2)
+CHORD_MM = 700.0                                         # chord of the C-foil sections [mm] (= section_direction.CHORD_MM)
+ANNEX_NODE = 32                                        # the equilibrium shown in the annex (MC2)
 INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 BLUE, ORANGE, GREY = "#257de0", "#f47230", "#b9b9b9"            # categorical slots 1-2 (validated), context grey
 BLUE_LIGHT, BLUE_DARK, RED = "#84b9f3", "#1757ac", "#ec4647"
 SEQUENTIAL = [[0.0, "#9dc8f7"], [0.5, "#338ced"], [1.0, "#0e3d7e"]]      # one hue, light -> dark
 DIVERGING = [[0.0, RED], [0.5, "#efefef"], [1.0, BLUE]]                  # loss - nothing - gain
 FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif'
-OTHERS = {"ascent 03/12 (finite differences)": "Montée par différences finies (03/12)",
+OTHERS = {"exact ascent, step in mm rms (04/12)": "Montée à gradient exact, pas en mm rms (04/12)",
+          "ascent 03/12 (finite differences)": "Montée par différences finies (03/12)",
           "night search 02/12": "EGO de nuit, section épaisse (02/12)",
           "EGO in the alpha0 band 03/12": "EGO dans la bande d'α0 (03/12)",
           "COSA best (11/09, Ixx/v >= 0.90)": "COSA du 09/11 (Ixx/v ≥ 0,90)",
@@ -38,6 +44,12 @@ OTHERS = {"ascent 03/12 (finite differences)": "Montée par différences finies 
 
 def fr(x, digits=2, sign=False):
     return f"{x:{'+' if sign else ''}.{digits}f}".replace(".", ",").replace("-", "−")
+
+
+def sci(x, digits=1):
+    """French scientific notation in plain text: 5,4·10⁻⁴."""
+    mantissa, exponent = f"{x:.{digits}e}".split("e")
+    return f"{mantissa.replace('.', ',')}·10{str(int(exponent)).translate(str.maketrans('-0123456789', '⁻⁰¹²³⁴⁵⁶⁷⁸⁹'))}"
 
 
 def style(fig, height, x_title, y_title, legend=False):
@@ -68,6 +80,41 @@ def parabola(x, y):
     r2 = 1 - ((y - A @ c) ** 2).sum() / ((y - y.mean()) ** 2).sum()
     loo = 1 - (((y - A @ c) / (1 - h)) ** 2).mean() / y.var()
     return c, r2, loo, -c[1] / (2 * c[2])
+
+
+def ascent_path(run):
+    """The accepted sections of an exact ascent, in order, with the true distance from MC2 [mm rms] and the elapsed minutes."""
+    ev = pd.read_csv(run / "evaluations.csv")
+    path = ev[ev["kind"].isin(["start", "candidate"]) & (ev["accepted"] == True)].sort_values("iteration").reset_index(drop=True)  # noqa: E712
+    if "rms_mm" in path:                                   # --metric weights: distance_mm is in units of the weight norm
+        path["distance_mm"] = path["rms_mm"]
+    stamps = pd.to_datetime([line[:19] for line in (run / "ascent.log").read_text(encoding="utf-8").splitlines() if " start: " in line or " iteration " in line])
+    log = (run / "ascent.log").read_text(encoding="utf-8")
+    path.attrs["end"] = "convergée" if "-> converged" in log else "limite de temps" if " end: " in log else "interrompue"
+    return path, (stamps[-1] - stamps[0]).total_seconds() / 60
+
+
+def section_distances(x, upper, lower, n):
+    """Five distances between two sections of n Kulfan weights per face: {French label: M}, |dw|^2 = dw^T M dw.
+    x (p,): fine chordwise grid, upper / lower (p,): the reference section, which the last two distances need."""
+    faces = lambda gu, gl: np.block([[gu, np.zeros_like(gu)], [np.zeros_like(gu), gl]]) / 2          # noqa: E731
+
+    def gram(weight, xs=x, measure=None):
+        s = class_function(xs)[:, None] * bernstein_matrix(xs, n)
+        return np.trapz(s[:, :, None] * s[:, None, :] * weight[:, None, None], xs if measure is None else measure, axis=0)
+
+    g_x = gram(np.ones_like(x))
+    theta = np.linspace(0, np.pi, 4001)                                    # x = (1 - cos theta) / 2: the two edges weigh more
+    g_theta = gram(np.ones_like(theta), (1 - np.cos(theta)) / 2, theta) / np.pi
+    cos_u, cos_l = (1 / np.sqrt(1 + np.gradient(y, x) ** 2) for y in (upper, lower))         # dn = dy cos(phi), ds = dx / cos(phi)
+    g_thick = gram(1 / (upper - lower)[1:-1] ** 2, x[1:-1])                # interior points: 0 / 0 at the leading edge
+    return {"<b>mm rms</b>&nbsp;: rms de $\\delta y$, uniforme en $x$ (la montée du 04/12)": faces(g_x, g_x),
+            "rms du déplacement <b>normal</b> à la surface, le long de l'arc":
+                faces(gram(cos_u) / np.trapz(1 / cos_u, x), gram(cos_l) / np.trapz(1 / cos_l, x)),
+            "rms de $\\delta y$, uniforme en $\\theta$ avec $x = (1-\\cos\\theta)/2$&nbsp;: les deux bords pèsent plus": faces(g_theta, g_theta),
+            f"<b>Celle de la page</b>&nbsp;: somme des carrés des {2 * n} changements de poids": np.eye(2 * n),
+            "rms de $\\delta y$ / épaisseur locale de MC2 (sans dimension)&nbsp;: 1 mm compte plus là où la section est mince":
+                faces(g_thick, g_thick)}
 
 
 def main():
@@ -205,8 +252,10 @@ def main():
     # --- figure 3: the whole profile (the 36 conditions of the ascent's objective) ----------------------------------
     nodes = pd.read_csv(RUN / "nodes.csv")
     start = nodes[nodes["id"] == 0].set_index("node")
-    ev = pd.read_csv(RUN / "evaluations.csv")
-    path = ev[ev["kind"].isin(["start", "candidate"]) & (ev["accepted"] == True)].sort_values("iteration").reset_index(drop=True)  # noqa: E712
+    (path, minutes), (path_rms, minutes_rms) = ascent_path(RUN), ascent_path(RUN_RMS)
+    starts = {label: ascent_path(folder) for label, folder in STARTS.items() if (folder / "evaluations.csv").exists()}
+    ev_all = pd.read_csv(RUN / "evaluations.csv")
+    ev_all = ev_all[ev_all["iteration"] > 0]                                # every candidate of the ascent, accepted or not
     last = nodes[nodes["id"] == int(path["id"].iloc[-1])].set_index("node").loc[start.index]
     prof = pd.read_csv(st.OUT / "profile_profile_v2_nf_llt.csv")
     prof = prof[prof["node"].isin(start.index) & (prof["converged"] == True) & (prof["section_file"] != data.names[0])].copy()  # noqa: E712
@@ -226,6 +275,15 @@ def main():
         fig.add_scatter(x=grid, y=np.polyval(c36[::-1], grid), mode="lines", line=dict(color=GREY if with_path else BLUE, width=2),
                         name="parabole ajustée", hoverinfo="skip")
         if with_path:
+            fig.add_scatter(x=path_rms["alpha0"], y=path_rms["gain"], mode="lines", line=dict(color=BLUE_LIGHT, width=2, dash="dot"),
+                            name="même montée, pas mesuré en mm rms", customdata=path_rms["iteration"],
+                            hovertemplate="pas en mm rms, itération %{customdata}<br>α0 %{x:.2f}°<br>gain %{y:+.4f} nœud<extra></extra>")
+            for k, (label, (p, _)) in enumerate(starts.items()):
+                fig.add_scatter(x=p["alpha0"], y=p["gain"], mode="lines+markers", line=dict(color=BLUE_DARK, width=2, dash="dash"),
+                                marker=dict(size=5, color=BLUE_DARK), name="même montée, autres départs", legendgroup="starts", showlegend=k == 0,
+                                customdata=p["iteration"],
+                                hovertemplate=label + ", itération %{customdata}<br>α0 %{x:.2f}°<br>gain %{y:+.4f} nœud<extra></extra>")
+                note(fig, p["alpha0"][0], p["gain"][0], "autre départ", ax=40, ay=30)
             fig.add_scatter(x=path["alpha0"], y=path["gain"], mode="lines+markers", line=dict(color=BLUE, width=2), name="montée à gradient exact",
                             marker=dict(size=7, color=BLUE, line=dict(color="white", width=1)), customdata=path["iteration"],
                             hovertemplate="itération %{customdata}<br>α0 %{x:.2f}°<br>gain %{y:+.4f} nœud<extra></extra>")
@@ -234,7 +292,7 @@ def main():
                             marker=dict(size=10, color=ORANGE, symbol="diamond", line=dict(color="white", width=2)), text=list(OTHERS.values()),
                             hovertemplate="%{text}<br>α0 %{x:.2f}°<br>gain %{y:+.4f} nœud<extra></extra>")
             note(fig, path["alpha0"].iloc[-1], path["gain"].iloc[-1], f"arrivée : {fr(path['gain'].iloc[-1], 3, True)} nœud", ax=70, ay=-18)
-            note(fig, path["alpha0"][1], path["gain"][1], "1er pas : 1 mm", ax=-50, ay=-20)
+            note(fig, path["alpha0"][1], path["gain"][1], f"1er pas : {fr(path['distance_mm'][1], 1)} mm", ax=46, ay=34)
         else:
             note(fig, top36, float(np.polyval(c36[::-1], top36)), f"sommet : {fr(top36, 1)}°", ay=-30)
         fig.add_scatter(x=[a0_mc2], y=[0.0], mode="markers", marker=dict(size=11, color=INK, symbol="diamond", line=dict(color="white", width=2)),
@@ -253,17 +311,75 @@ def main():
     for values, colour, name in ((g_norm, BLUE, "gradient (sans contrainte)"), (r_norm, ORANGE, "pente admissible (contraintes retirées)")):
         f6.add_scatter(x=path["iteration"], y=values, mode="lines+markers", line=dict(color=colour, width=2), marker=dict(size=6, color=colour),
                        name=name, hovertemplate="itération %{x}<br>%{y:.2e} nœud/mm<extra>" + name + "</extra>")
-    note(f6, 36, np.log10(g_norm[-1]), f"{fr(g_norm[-1], 3)} : bloqué par les contraintes", ax=-90, ay=-22)
-    note(f6, 36, np.log10(r_norm[-1]), "5·10⁻⁴ : 0,2 % du départ", ax=-70, ay=26)
+    last_it = int(path["iteration"].iloc[-1])
+    note(f6, last_it, np.log10(g_norm[-1]), f"{fr(g_norm[-1], 3)} : bloqué par les contraintes", ax=-90, ay=-22)
+    note(f6, last_it, np.log10(r_norm[-1]), f"{sci(r_norm[-1])} : {fr(100 * r_norm[-1] / g_norm[0], 1)} % du départ", ax=-70, ay=26)
     style(f6, 300, "itération", "pente [nœud par mm]", legend=True)
     f6.update_yaxes(type="log", dtick=1)
     N.update(g0=g_norm[0], g_end=g_norm[-1], r_end=r_norm[-1], gain=float(path["gain"].iloc[-1]), gain5=float(path["gain"][5]),
              a0_end=float(path["alpha0"].iloc[-1]), a0_5=float(path["alpha0"][5]), iterations=int(path["iteration"].iloc[-1]),
              distance=float(path["distance_mm"].iloc[-1]))
 
+    # --- section 6: the first step of the ascent, as exact_ascent.py built it -----------------------------------------
+    weight_cols = [f"w{j}" for j in range(16)]
+    first, w_mc2 = path.iloc[1], path.iloc[0][weight_cols].to_numpy(float)
+    w1 = first[weight_cols].to_numpy(float)
+    unit = np.linalg.norm(w1 - w_mc2) / float(first["step_mm"])          # weight norm of one length unit of the run (exact_ascent.WEIGHT_UNIT)
+    sd = json.loads((st.OUT / "section_direction.json").read_text())     # the exact gradient at MC2 (section_direction.py)
+    g_norm_w = float(np.linalg.norm(sd["gradient_w"]))                   # kt per unit weight
+    domain = data.family.domain
+    margin = (domain.g @ w1 - domain.h) / np.linalg.norm(domain.g, axis=1)
+    active = pd.Series(np.asarray(domain.row_names)[margin < 1e-9]).value_counts()
+    at_bound = np.where(np.minimum(w1 - domain.box_lower, domain.box_upper - w1) < 1e-9)[0]
+    assert len(at_bound) == active.get("kulfan_box", 0), "the box of the domain is not the bounds read here"
+    rule_names = {"kulfan_box": "bornes de la boîte de Kulfan", "crossing": "règles de non-croisement", "leading_edge": "règles de bord d'attaque"}
+    faces_fr = [", ".join(str(j % 8 + 1) for j in at_bound if (j < 8) == upper) for upper in (True, False)]
+    stiff_active = bool(first["ixxv_ratio"] - 1 < 1e-6)
+    active_fr = [f"{n} {rule_names[k]}" + (f" (extrados&nbsp;: poids {faces_fr[0] or 'aucun'}&nbsp;; intrados&nbsp;: poids {faces_fr[1] or 'aucun'})"
+                                            if k == "kulfan_box" else "") for k, n in active.items()] + ["la raideur $I_{xx}/v$"] * stiff_active
+    radii = unit * path["radius_mm"].dropna().to_numpy()
+    N.update(step1_radius=unit * float(first["radius_mm"]), step1_pred=float(first["predicted"]), step1_real=float(first["gain"]), step1_rho=float(first["rho"]),
+             step1_free=7 / 8 * g_norm_w * unit * float(first["radius_mm"]),      # B0 = |g| / (4 t0) I: m(t0 g / |g|) = 7/8 |g| t0
+             step1_a0=float(first["alpha0"]) - a0_mc2, step1_mm=float(first["distance_mm"]), g_norm_w=g_norm_w, radius_max=float(radii.max()),
+             radius_steps=int(np.argmax(radii)) + 1, eta0=unit * float(first["radius_mm"]) / g_norm_w, refused=int((ev_all["accepted"] == False).sum()),  # noqa: E712
+             step1_active=" et ".join(active_fr) or "aucune")
+
+    # --- annex C: the same exact gradient at MC2 (section_direction.py), measured with five distances ----------------
+    geo = np.load(st.OUT / "section_direction.npz")
+    g_w, a_w = np.array(sd["gradient_w"]), np.array(sd["alpha0_gradient_w"])        # kt, deg per unit Kulfan weight
+    assert abs(np.sqrt(g_w @ np.linalg.solve(geo["M"], g_w)) / CHORD_MM - sd["steepest_kt_per_mm"]) < 1e-12
+    distances = section_distances(geo["x"], geo["mc2"], geo["mc2_lower"], len(g_w) // 2)
+    assert np.abs(next(iter(distances.values())) - geo["M"]).max() < 1e-6, "the first distance is not the mm rms of the 04/12 ascent"
+    page_label = next(k for k in distances if "Celle de la page" in k)
+    distances = {page_label: distances[page_label], **distances}            # the page's distance first
+    M_page = distances[page_label]
+    assert abs(sd["steepest_kt_per_mm"] - N["g0"]) < 1e-6, "section_direction.json is not the gradient of the ascent's start"
+    steep_page, dist_rows, shares = np.linalg.solve(M_page, g_w), "", []
+    for label, M in distances.items():
+        steep, a_dir = np.linalg.solve(M, g_w), np.linalg.solve(M, a_w)
+        shares.append(100 * (g_w @ a_dir) ** 2 / ((g_w @ steep) * (a_w @ a_dir)))    # squared cosine of the two gradients
+        same = 100 * steep @ M_page @ steep_page / np.sqrt((steep @ M_page @ steep) * (steep_page @ M_page @ steep_page))
+        dist_rows += f"<tr><td>{label}</td><td>{fr(shares[-1], 0)} %</td><td>{fr(same, 1 if same > 95 else 0)} %</td></tr>"
+    assert abs(shares[1] - 100 * sd["cosine_gain_alpha0"] ** 2) < 1e-3
+    N.update(a0_share=shares[0], a0_share_rms=shares[1], a0_share_lo=min(shares), a0_share_hi=max(shares),
+             slope_a0=sd["gain_along_alpha0_kt_per_mm"], slope_rest=sd["gain_at_fixed_alpha0_kt_per_mm"])
+    # annex C.1: the steepest deformation itself, in mm of face displacement per mm rms
+    steep = geo["shape_steepest"].reshape(2, -1)                             # (upper, lower) on the grid x
+    peak = np.abs(steep).argmax(axis=1)
+    assert np.prod(steep[[0, 1], peak]) > 0 and np.ptp(geo["x"][peak]) < 0.02, "the two faces no longer move together at one place"
+    fc = go.Figure()
+    for y, colour, name in zip(steep, (BLUE, ORANGE), ("extrados", "intrados")):
+        fc.add_scatter(x=100 * geo["x"][::10], y=y[::10], mode="lines", line=dict(color=colour, width=2), name=name,
+                       hovertemplate=name + "<br>%{x:.0f} % de la corde<br>%{y:+.2f} mm<extra></extra>")
+    style(fc, 300, "position sur la corde [%]", "déplacement de la face [mm]", legend=True)
+    N.update(steep_up=float(np.abs(steep[0]).max()), steep_lo=float(np.abs(steep[1]).max()), steep_x=float(100 * geo["x"][peak].mean()),
+             steep_front=float(np.abs(steep[:, geo["x"] <= 0.7]).max()), a0_rise=N["a0_end"] - a0_mc2,
+             **{f"n_{k}": int(n) for k, n in pd.Series(np.asarray(domain.row_names)).value_counts().items()})
+    assert {"n_kulfan_box", "n_crossing", "n_leading_edge"} <= set(N) and len(domain.row_names) == N["n_kulfan_box"] + N["n_crossing"] + N["n_leading_edge"]
+
     # --- figure 7: NeuralFoil -> XFOIL, one row per section ---------------------------------------------------------
     xf = pd.read_csv(RUN / "xfoil_check.csv").set_index("section")
-    labels = {"exact ascent (now)": "Montée à gradient exact (04/12)", **OTHERS}
+    labels = {"exact ascent (now)": "Montée à gradient exact (08/12)", **OTHERS}
     xf = xf.loc[list(labels)].sort_values("gain_xfoil [kt]")
     f7 = go.Figure()
     for name, row in xf.iterrows():
@@ -284,12 +400,69 @@ def main():
     N.update(xf_exact=float(xf.loc["exact ascent (now)", "gain_xfoil [kt]"]), xf_night=float(xf.loc["night search 02/12", "gain_xfoil [kt]"]),
              nf_night=float(xf.loc["night search 02/12", "gain_neuralfoil [kt]"]))
 
+    # --- section 7 a: the KKT certificate of the final section (kkt_certificate.py RUN) ---------------------------------
+    kkt = json.loads((RUN / "kkt_certificate.json").read_text())
+    lam = kkt["lambda"]
+    kinds = pd.Series([k.split(" #")[0] for k in lam]).value_counts()
+    stiff_lam = next((v for k, v in lam.items() if k.startswith("Ixx/v")), None)
+    blocking = ["$I_{xx}/v$"] * (stiff_lam is not None) + [f"<b>{n} {rule_names[k]}</b>" for k, n in kinds.items() if k in rule_names]
+    fd = kkt["fd_slope_along_r_kt_per_mm"]
+    steps_fd = sorted(fd, key=float, reverse=True)
+    r_exact = float(np.linalg.norm(found[int(path["id"].iloc[-1])][1]))
+    N.update(kkt_blocking=" et ".join(blocking), kkt_box_price=float(pd.read_csv(RUN / "kkt_active.csv")["gain_if_10pct_wider_kt"].sum()),
+             kkt_stiff_price=0.01 * stiff_lam if stiff_lam is not None else 0.0, kkt_r=r_exact,
+             kkt_fd_ratio=(fd[steps_fd[0]] - r_exact) / (fd[steps_fd[1]] - r_exact))
+
+    # --- annex C: the two ascents side by side (same problem, the step measured two ways) ------------------------------
+    xf_all = pd.read_csv(RUN / "xfoil_check.csv").set_index("section")["gain_xfoil [kt]"]
+    w_end, w_end_rms = path.iloc[-1][weight_cols].to_numpy(float), path_rms.iloc[-1][weight_cols].to_numpy(float)
+    gap = w_end - w_end_rms
+    faces_gap = [CHORD_MM * (a[0] - b[0]) for a, b in zip(st.shape_of(w_end)[:2], st.shape_of(w_end_rms)[:2])]
+    cmp_rows = ""
+    for label, pth, mins, key in (("<b>Somme des carrés des poids</b> (la page)", path, minutes, "exact ascent (now)"),
+                                  ("mm rms (04/12)", path_rms, minutes_rms, "exact ascent, step in mm rms (04/12)")):
+        cmp_rows += (f"<tr><td>{label}</td><td>{fr(pth['gain'][1], 3, True)}</td><td>{fr(pth['gain'][5], 3, True)}</td><td>{fr(pth['gain'].iloc[-1], 4, True)}</td>"
+                     f"<td>{int(pth['iteration'].iloc[-1])}</td><td>{fr(mins, 0)}&nbsp;min</td><td>{fr(pth['alpha0'].iloc[-1], 2)}°</td>"
+                     f"<td>{fr(pth['distance_mm'].iloc[-1], 1)} mm</td><td>{fr(xf_all[key], 3, True)}</td></tr>")
+    # section 7 d: the same ascent from other sections of the cloud
+    tc = lambda w: 100 * float(st.shape_of(w)[3].max())                                                 # noqa: E731
+
+    def start_row(label, p, mins):
+        w_last = p.iloc[-1][weight_cols].to_numpy(float)
+        away = w_end - w_last
+        far = "—" if p is path else f"{fr(CHORD_MM * np.sqrt(away @ geo['M'] @ away), 1)} mm"
+        return (f"<tr><td>{label}</td><td>{fr(p['alpha0'][0], 2)}°</td><td>{fr(p['gain'][0], 3, True)}</td><td>{fr(p['gain'].iloc[-1], 4, True)}</td>"
+                f"<td>{fr(p['alpha0'].iloc[-1], 2)}°</td><td>{fr(tc(w_last), 1)} %</td><td>{fr(p['ixxv_ratio'].iloc[-1], 3)}</td>"
+                f"<td>{int(p['iteration'].iloc[-1])}</td><td>{fr(mins, 0)}&nbsp;min</td><td>{p.attrs['end']}</td><td>{far}</td></tr>")
+
+    hi_rows = start_row("<b>MC2</b> (la page)", path, minutes) + "".join(start_row(label, p, m) for label, (p, m) in starts.items())
+    finals = [float(p["gain"].iloc[-1]) for p, _ in starts.values()] + [float(path["gain"].iloc[-1])]
+    rms_mm = lambda dw: float(CHORD_MM * np.sqrt(dw @ geo["M"] @ dw))                                    # noqa: E731
+    at_bounds = lambda w: set(np.where(np.minimum(w - domain.box_lower, domain.box_upper - w) < 1e-9)[0])   # noqa: E731
+    ends = {"la page": w_end, "mm rms": w_end_rms, **{label: p.iloc[-1][weight_cols].to_numpy(float) for label, (p, _) in starts.items()}}
+    starts_txt = (f"Les {len(starts) + 1} montées arrivent au même niveau&nbsp;: {fr(max(finals) - min(finals), 4)} nœud entre le meilleur et le moins "
+                  f"bon gain final, et {fr(min(p['alpha0'].iloc[-1] for p in [path] + [q for q, _ in starts.values()]), 2)}° à "
+                  f"{fr(max(p['alpha0'].iloc[-1] for p in [path] + [q for q, _ in starts.values()]), 2)}° pour $\\alpha_0$.")
+    for label, (p, _) in starts.items():
+        if p.attrs["end"] == "convergée":
+            same = at_bounds(ends[label]) == at_bounds(w_end_rms)
+            starts_txt += (f" La montée «&nbsp;{label.lower()}&nbsp;» a convergé&nbsp;: sa section finale est à {fr(rms_mm(ends[label] - w_end_rms), 1)} mm rms de "
+                           f"celle de la montée en mm rms du 04/12 (annexe C.3), à {fr(abs(p['gain'].iloc[-1] - path_rms['gain'].iloc[-1]), 5)} nœud près"
+                           + (", avec les mêmes bornes de la boîte de Kulfan actives" if same else "") + ".")
+    far = max(rms_mm(a - c) for a in ends.values() for c in ends.values())
+    starts_txt += (f" Des départs et des mesures du pas différents mènent donc à la même section&nbsp;: les {len(ends)} sections finales sont à "
+                   f"{fr(far, 1)} mm rms au plus les unes des autres.")
+    N.update(starts_spread=max(finals) - min(finals), starts_n=len(starts) + 1, starts_far=far)
+    N.update(cmp_dist=float(CHORD_MM * np.sqrt(gap @ geo["M"] @ gap)), cmp_max=float(max(np.abs(f).max() for f in faces_gap)),
+             cmp_gain_gap=float(path["gain"].iloc[-1] - path_rms["gain"].iloc[-1]), minutes=minutes)
+
     # --- figure 8: where the final section gains and loses -----------------------------------------------------------
     dv_node = (last["speed"] - start["speed"]).to_numpy()
     part = start["weight"].to_numpy() * dv_node
     big = dv_node > 0.6
     N.update(n_big=int(big.sum()), part_big=float(part[big].sum()), weight_big=float(start["weight"].to_numpy()[big].sum()), dv_max=float(dv_node.max()),
-             dv_min=float(dv_node.min()), part_neg=float(part[part < 0].sum()), part_pos=float(part[part > 0].sum()), big_low=float(dv_node[big].min()))
+             dv_min=float(dv_node.min()), part_neg=float(part[part < 0].sum()), part_pos=float(part[part > 0].sum()), big_low=float(dv_node[big].min()),
+             **{f"big_{c}_{e}": float(f(start[c].to_numpy()[big])) for c in ("twa", "tws") for e, f in (("lo", np.min), ("hi", np.max))})
     f8 = go.Figure()
     f8.add_scatter(x=start["twa"], y=start["tws"], mode="markers",
                    marker=dict(size=70 * np.sqrt(start["weight"] / start["weight"].max()) / 2.6, color=dv_node, colorscale=DIVERGING, cmin=-2, cmax=2,
@@ -329,7 +502,7 @@ def main():
 
     # --- the page ------------------------------------------------------------------------------------------------------
     payload = {       # inserted after the numbers of the text, the libraries last
-        "FIG1": div(f1), "FIG1B": div(f1b), "FIG2M": div(f2m), "FIG2A": div(f2a), "FIG2B": div(f2b), "FIG2R": div(f2r), "FIG3": div(f3), "FIG5": div(f5), "FIG6": div(f6), "FIG7": div(f7), "FIG8": div(f8),
+        "FIG1": div(f1), "FIG1B": div(f1b), "FIG2M": div(f2m), "FIG2A": div(f2a), "FIG2B": div(f2b), "FIG2R": div(f2r), "FIG3": div(f3), "FIG5": div(f5), "FIG6": div(f6), "FIG7": div(f7), "FIG8": div(f8), "FIGC": div(fc),
         "GIF": base64.b64encode((RUN / "section_evolution_fr.gif").read_bytes()).decode(),      # section_video.py RUN fr
         "PLOTLY": get_plotlyjs().replace("</script", "<\\/script"), "MATHJAX": mathjax.replace("</script", "<\\/script")}
     tokens = {
@@ -351,6 +524,26 @@ def main():
         "ann_node": str(ANNEX_NODE), "ann_twa": fr(example["twa"], 1), "ann_tws": fr(example["tws"], 2), "ann_speed": fr(example["speed"], 2),
         "ann_gap": f"{N['ann_gap']:.0e}".replace("e-", "·10<sup>−").replace("e+", "·10<sup>") + "</sup>",
         "ann_ell_rows": ell_rows, "ann_beta_rows": beta_rows, **{k: v for k, v in N.items() if k.startswith("rk_")},
+        "step1_radius": fr(N["step1_radius"], 2), "step1_mm": fr(N["step1_mm"], 1), "g_norm_w": fr(N["g_norm_w"], 2), "radius_max": fr(N["radius_max"], 2),
+        "radius_steps": str(N["radius_steps"]), "eta0": fr(N["eta0"], 4), "refused_txt": (f"aucun des {len(ev_all)} candidats n'est refusé" if N["refused"] == 0 else f"{N['refused']} candidats sur {len(ev_all)} sont refusés"), "minutes": fr(N["minutes"], 0),
+        "n_candidates": str(len(ev_all)), "a0_share_rms": fr(N["a0_share_rms"], 0), "a0_rest_rms": fr(100 - N["a0_share_rms"], 0),
+        "rms_step1_real": fr(path_rms["gain"][1], 3, True), "rms_step1_a0": fr(path_rms["alpha0"][1] - a0_mc2, 2, True),
+        "rms_distance": fr(path_rms["distance_mm"].iloc[-1], 0), "rms_gain": fr(path_rms["gain"].iloc[-1], 3, True),
+        "rms_a0_rise": fr(path_rms["alpha0"].iloc[-1] - a0_mc2, 2, True),
+        "kkt_blocking": N["kkt_blocking"], "kkt_box_price": fr(N["kkt_box_price"], 4, True), "kkt_stiff_price": fr(N["kkt_stiff_price"], 4, True),
+        "kkt_r": sci(N["kkt_r"], 2), "kkt_fd_steps": " / ".join(k.replace(".", ",") for k in steps_fd),
+        "kkt_fd_values": " / ".join(sci(abs(fd[k]), 2) if fd[k] > 0 else "−" + sci(abs(fd[k]), 2) for k in steps_fd), "kkt_fd_ratio": fr(N["kkt_fd_ratio"], 0),
+        "hi_rows": hi_rows, "starts_n": str(N["starts_n"]),
+        "starts_txt": starts_txt,
+        "cmp_rows": cmp_rows, "cmp_dist": fr(N["cmp_dist"], 1), "cmp_max": fr(N["cmp_max"], 1), "cmp_gain_gap": fr(abs(N["cmp_gain_gap"]), 4),
+        "big_twa_lo": fr(N["big_twa_lo"], 0), "big_twa_hi": fr(N["big_twa_hi"], 0), "big_tws_lo": fr(N["big_tws_lo"], 1), "big_tws_hi": fr(N["big_tws_hi"], 1), "step1_pred": fr(N["step1_pred"], 3, True), "step1_real": fr(N["step1_real"], 3, True),
+        "step1_free": fr(N["step1_free"], 3, True), "step1_rho": fr(N["step1_rho"], 2), "step1_a0": fr(N["step1_a0"], 2, True),
+        "step1_active": N["step1_active"], "steep_a0": fr(sd["alpha0_along_steepest_deg_per_mm"], 1, True),
+        "steep_up": fr(N["steep_up"], 1), "steep_lo": fr(N["steep_lo"], 1), "steep_x": fr(N["steep_x"], 0), "steep_front": fr(np.ceil(10 * N["steep_front"]) / 10, 1),
+        "a0_rise": fr(N["a0_rise"], 2, True), "n_box": str(N["n_kulfan_box"]), "n_cross": f"{N['n_crossing']:,}".replace(",", " "), "n_le": f"{N['n_leading_edge']:,}".replace(",", " "),
+        "dist_rows": dist_rows, "a0_share": fr(N["a0_share"], 0), "a0_share_lo": fr(N["a0_share_lo"], 0), "a0_share_hi": fr(N["a0_share_hi"], 0),
+        "a0_rest": fr(100 - N["a0_share"], 0), **{k + "_m": fr(N[k], 3).replace(",", "{,}") for k in ("g0", "slope_a0", "slope_rest")},   # inside an equation
+        "chord": fr(CHORD_MM, 0), "mm_pct": fr(100 / CHORD_MM, 2), "distance_pct": fr(100 * N["distance"] / CHORD_MM, 1),
     }
     html = (HERE / "reunion_template.html").read_text(encoding="utf-8")
     for key, value in tokens.items():

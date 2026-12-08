@@ -24,6 +24,8 @@ from chain_structure import st  # noqa: E402
 
 COSA = {"COSA best (11/09, Ixx/v >= 0.90)": "2026-11-09_1325_xtr010_from5_rigid_convex_k10",
         "COSA best with Ixx/v >= 0.95 (11/11)": "2026-11-11_1245_ixxv095_rigid_xtr003_k10_cfd3d"}
+EXACT = {"exact ascent, step in mm rms (04/12)": "exact_ascent_2026-12-04",          # the other exact ascents: shown when RUN is not theirs
+         "exact ascent, step in weight norm (08/12)": "exact_ascent_weights_2026-12-08"}
 
 
 def kulfan(file):
@@ -38,6 +40,8 @@ def candidate_sections(run, data):
     return {
         "MC2": (data.weights[0], "grey", "-"),
         "exact ascent (now)": (np.array(json.loads((run / "best.json").read_text())["weights"]), "#257de0", "-"),
+        **{label: (np.array(json.loads((st.OUT / name / "best.json").read_text())["weights"]), "#84b9f3", "-.")
+           for label, name in EXACT.items() if (st.OUT / name).resolve() != run},
         "ascent 03/12 (finite differences)": (data.weights[0] + (old[[f"z{j}" for j in range(10)]].to_numpy(float) - data.scores[0]) @ data.B_z,
                                               "#f47230", "--"),
         "night search 02/12": (kulfan(st.OUT / "night_search_2026-12-02" / "best.json"), "#00b894", "--"),

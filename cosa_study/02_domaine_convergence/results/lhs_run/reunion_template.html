@@ -65,7 +65,7 @@
 <main>
 
 <h1>Du nuage des équilibres au gradient exact</h1>
-<p class="sub">Recherche de la section du C-foil (Intens SY) · chaîne NPLLT × NeuralFoil, foil rigide · point d'étape du 07/12/2026</p>
+<p class="sub">Recherche de la section du C-foil (Intens SY) · chaîne NPLLT × NeuralFoil, foil rigide · point d'étape du 08/12/2026</p>
 
 <p><b>La question.</b> COSA trouve des sections plus rapides, mais peut-on <em>justifier</em> un optimum, et le trouver sans des
 milliers de calculs&nbsp;? <b>La réponse en quatre nombres&nbsp;:</b></p>
@@ -73,7 +73,7 @@ milliers de calculs&nbsp;? <b>La réponse en quatre nombres&nbsp;:</b></p>
 <div class="tiles">
   <div class="tile"><div class="v">[[r2_yaw]] %</div><div class="l">de la position d'équilibre du foil expliqués par un seul nombre de la section&nbsp;: son angle de portance nulle $\alpha_0$</div></div>
   <div class="tile"><div class="v">0,003 %</div><div class="l">d'écart entre notre gradient exact de toute la chaîne et les différences finies</div></div>
-  <div class="tile"><div class="v">[[gain]] nœud</div><div class="l">trouvés en 27 min sur un seul processus ([[iterations]] itérations), au niveau du meilleur EGO (4 208 sections, 13 h)</div></div>
+  <div class="tile"><div class="v">[[gain]] nœud</div><div class="l">trouvés en [[minutes]] min sur un seul processus ([[iterations]] itérations), au niveau du meilleur EGO (4 208 sections, 13 h)</div></div>
   <div class="tile"><div class="v">[[r_share]] %</div><div class="l">de la pente de départ reste à l'arrivée&nbsp;: la section est presque un optimum sous contraintes, et on sait le mesurer</div></div>
 </div>
 
@@ -83,6 +83,7 @@ milliers de calculs&nbsp;? <b>La réponse en quatre nombres&nbsp;:</b></p>
   <li><b>03/12</b>Montées par différences finies et EGO&nbsp;: 12 recherches, toutes à $\alpha_0 \approx -2°$</li>
   <li><b>04/12</b>Dérivée exacte de la chaîne, puis montée sous contraintes</li>
   <li><b>07/12</b>Certificat d'optimalité (KKT) de la section trouvée</li>
+  <li><b>08/12</b>La même montée en plus simple&nbsp;: un pas mesuré par la somme des carrés des poids</li>
 </ol>
 
 <!-- ============================================================================================================== -->
@@ -99,20 +100,10 @@ dans toute la chaîne (125 calculs NPLLT × NeuralFoil, une surface de réponse 
   <div class="nomath">[[FIG1]]</div>
 </div>
 
-<p><b>Les sections gardent-elles leur place d'une ligne à l'autre&nbsp;?</b> Les yaws eux-mêmes changent avec le vent, puisque la ligne
-se déplace et s'étire. On compare donc seulement <b>la place</b> de chaque section dans sa ligne, avec la <b>corrélation de rang de
-Spearman</b>&nbsp;:</p>
-<ol>
-  <li>À chaque vitesse de vent, on classe les $n$ sections par yaw d'équilibre croissant&nbsp;: rang 1 pour le plus petit, rang $n$
-  pour le plus grand.</li>
-  <li>Entre deux vitesses de vent, on note pour chaque section son écart de rang $d_i$ = rang à la première − rang à la seconde.</li>
-  <li>On résume tous les écarts en un seul nombre&nbsp;:</li>
-</ol>
-<div class="eq">$$\rho \;=\; 1 - \frac{6\,\sum_{i=1}^{n} d_i^{\,2}}{n\,(n^2-1)}$$</div>
-<p>C'est la corrélation ordinaire, calculée sur les rangs au lieu des valeurs. La formule est exacte ici, car aucun yaw n'est ex
-aequo. $\rho = 1$&nbsp;: exactement le même ordre (tous les $d_i$ sont nuls)&nbsp;; $\rho = -1$&nbsp;: l'ordre inversé&nbsp;;
-$\rho \approx 0$&nbsp;: aucun lien entre les deux classements. Le déplacement de la ligne, son étirement ou toute déformation qui
-garde l'ordre ne changent pas $\rho$&nbsp;: seul l'ordre compte.</p>
+<p><b>Les sections gardent-elles leur place d'une ligne à l'autre&nbsp;?</b> Les yaws eux-mêmes changent avec le vent. On compare donc
+seulement <b>la place</b> de chaque section dans sa ligne, avec la <b>corrélation de rang de Spearman</b> $\rho$
+(<a href="#annexe-spearman">annexe B.1</a>)&nbsp;: $\rho = 1$ quand l'ordre est exactement le même, $\rho \approx 0$ quand les deux
+classements n'ont aucun lien.</p>
 
 <div class="figure">
   <h3>Le même classement à [[rk_t1]] et à [[rk_t2]] nœuds</h3>
@@ -122,10 +113,8 @@ garde l'ordre ne changent pas $\rho$&nbsp;: seul l'ordre compte.</p>
   <div class="nomath">[[FIG1B]]</div>
 </div>
 
-<p><b>Ce que vaut $\rho$ = [[rk_rho]] en places.</b> Entre ces deux vitesses, une section bouge de [[rk_med]] places en médiane
-(moyenne quadratique [[rk_rms]]), et au plus de [[rk_max]], sur [[rk_n]]&nbsp;; [[rk_10]] % des sections bougent de 10 places ou
-moins. Si l'ordre était tiré au hasard ($\rho \approx 0$), une section bougerait d'environ [[rk_random]] places. Toutes les autres
-paires de vitesses donnent un $\rho$ encore plus proche de 1.</p>
+<p><b>En places.</b> Entre ces deux vitesses, une section bouge de [[rk_med]] places en médiane, sur [[rk_n]]. Avec un ordre tiré au
+hasard, elle bougerait d'environ [[rk_random]] places.</p>
 
 <div class="key"><span class="t">À retenir.</span> À une condition de vent donnée, les équilibres ne remplissent pas un volume&nbsp;:
 ils s'alignent sur <b>une ligne</b>. Et les sections s'y rangent dans le même ordre à toutes les vitesses de vent (corrélation de
@@ -174,7 +163,7 @@ environ 1° plus haut.</p>
 </div>
 
 <p><b>Est-ce vrai partout&nbsp;?</b> On range les sections deux fois&nbsp;: par $\alpha_0$, puis par leur yaw d'équilibre, et on compare
-les deux ordres par la corrélation de rang de Spearman (section 1&nbsp;: 1 = exactement le même ordre). On le fait à chaque vitesse de vent, au près
+les deux ordres par la corrélation de rang de Spearman (1 = exactement le même ordre). On le fait à chaque vitesse de vent, au près
 (TWA 45°) et au travers (TWA 90°).</p>
 
 <div class="figure">
@@ -248,12 +237,12 @@ environ 125 résolutions linéaires, contre 20 évaluations par différences fin
 
 <!-- ============================================================================================================== -->
 <h2><span class="n">5</span>Ce que dit le gradient à MC2</h2>
-<p>Pour parler de «&nbsp;plus grande pente&nbsp;», on mesure la distance entre deux sections par le déplacement moyen (rms) de leurs deux
-faces, en millimètres (corde $c$ = 700 mm). Cette distance ne dépend pas du paramétrage&nbsp;:</p>
-<div class="eq">$$d \;=\; c\,\sqrt{\tfrac12\int_0^1 \big(\delta y_{\text{extrados}}^2 + \delta y_{\text{intrados}}^2\big)\,dx}$$</div>
+<p>Le gradient est la liste des 16 sensibilités du gain aux poids de Kulfan, $\partial G/\partial w_i$, en nœud par unité de poids.
+Sa norme à MC2 vaut [[g_norm_w]]. Ce qu'il dit&nbsp;:</p>
 <ul>
-  <li>Pente à MC2&nbsp;: <b>[[g0]] nœud par mm</b>.</li>
-  <li><b>96 %</b> de cette pente passe par $\alpha_0$. Dérivée exacte&nbsp;: $dG/d\alpha_0 = +0{,}189$ nœud par degré.</li>
+  <li>Dérivée exacte par rapport à $\alpha_0$&nbsp;: $dG/d\alpha_0 = +0{,}189$ nœud par degré (on décale la polaire en incidence).</li>
+  <li><b>[[a0_share]] %</b> du carré de la pente passe par $\alpha_0$ ([[a0_share_lo]] à [[a0_share_hi]] % selon la façon de mesurer
+  un pas, <a href="#annexe-distance">annexe C.4</a>).</li>
   <li>92 à 96 % de la sensibilité du gain à la polaire se trouve entre −4° et +3° d'incidence&nbsp;: c'est là que le code de polaire doit être juste.</li>
 </ul>
 <div class="key"><span class="t">À retenir.</span> Le calcul exact retrouve, par une voie indépendante, ce que le nuage suggérait&nbsp;:
@@ -263,36 +252,69 @@ la première chose à faire est de <b>relever $\alpha_0$</b>.</div>
 
 <!-- ============================================================================================================== -->
 <h2><span class="n">6</span>La montée à gradient exact, sous contraintes</h2>
-<ul>
-  <li><b>Pas à pas dans une région de confiance</b>&nbsp;: un rayon en mm dans lequel on fait confiance au modèle local (gradient exact + courbure apprise des gradients successifs, BFGS).</li>
-  <li><b>Contraintes tenues exactement</b>&nbsp;: $I_{xx}/v \ge$ celui de MC2, les 6 033 règles linéaires du domaine (boîte de Kulfan, faces qui ne se croisent pas, bord d'attaque)&nbsp;; la cavitation (XFOIL) sert de filtre.</li>
-  <li><b>Chaque candidat est recalculé par la vraie chaîne</b> avant d'être accepté.</li>
-</ul>
+<p>C'est une <b>montée de gradient ordinaire sur les 16 poids</b>, avec trois ajouts&nbsp;: le pas respecte des contraintes, sa
+longueur se règle toute seule, et une correction de courbure vient à la fin. Le détail est en <a href="#annexe-pas">annexe D</a>.</p>
+<ol>
+  <li><b>La montée de gradient ordinaire.</b> Pour un petit changement $d$ des 16 poids, les gains s'additionnent&nbsp;:
+  $\delta G = \sum_i \frac{\partial G}{\partial w_i}\,d_i = g^{\top} d$. Le gradient $g_k = \nabla_w G(w_k)$ vient de la chaîne, avec le
+  gain. On avance dans son sens, d'un pas de longueur $t_k$, la longueur étant la norme ordinaire $\|d\|^2 = \sum_i d_i^2$&nbsp;:
+  <div class="eq">$$w_{k+1} \;=\; w_k + t_k\,\frac{g_k}{\|g_k\|}$$</div></li>
+  <li><b>Respecter les contraintes.</b> Le pas $d_k$ est celui de plus grand gain prédit parmi les pas permis&nbsp;: la longueur
+  maximale $t_k$, les 6 033 règles linéaires du domaine (boîte de Kulfan, faces qui ne se croisent pas, bord d'attaque) et la raideur
+  $s = (I_{xx}/v)\,/\,(I_{xx}/v)_{\text{MC2}}$. Elles sont tenues exactement.
+  <div class="eq">$$d_k \;=\; \arg\max_{d}\; \big[\text{gain prédit}(d)\big] \qquad \text{sous} \qquad \|d\| \le t_k, \qquad A\,(w_k + d) \ge b, \qquad s(w_k + d) \ge 1$$</div></li>
+  <li><b>Contrôler par la vraie chaîne.</b> Elle recalcule le candidat $w_k + d_k$, après un filtre de cavitation (XFOIL). Il est
+  accepté si le gain réel monte. Le rapport $\rho_k$ règle la longueur du pas suivant&nbsp;: elle double si la prédiction est bonne,
+  elle est réduite sinon. Il n'y a pas de taux d'apprentissage choisi à la main.
+  <div class="eq">$$\rho_k \;=\; \frac{\text{gain réel}}{\text{gain prédit}} \;=\; \frac{G(w_k + d_k) - G_k}{\text{gain prédit}(d_k)}$$</div></li>
+  <li><b>Pour finir, la courbure $B$.</b> Le gain prédit le plus simple est $g_k^{\top} d$&nbsp;: il suppose que la pente reste la
+  même tout le long du pas. Or elle s'éteint. On retire donc un terme de courbure&nbsp;:
+  <div class="eq">$$\text{gain prédit}(d) \;=\; m_k(d) \;=\; g_k^{\top} d \;-\; \tfrac12\, d^{\top} B_k\, d$$</div>
+  À une dimension, le meilleur pas est alors pente / courbure&nbsp;; à 16 dimensions, $d = B_k^{-1} g_k$&nbsp;: un pas court là où
+  la pente s'éteint vite, long là où elle dure. $B$ n'est jamais calculée directement&nbsp;: elle s'apprend des gradients exacts
+  successifs (BFGS), en imposant <span style="white-space: nowrap">$B_{k+1}\,d_k = g_k - g_{k+1}$.</span> <b>Au premier pas</b>
+  elle est la même dans toutes les directions, et le pas libre est exactement celui de la montée ordinaire.</li>
+</ol>
+
+<div class="figure">
+  <h3>Le premier pas, de longueur $t_0$ = [[step1_radius]]</h3>
+  <p class="cap">$\|g_0\|$ = [[g_norm_w]] nœud par unité de poids, donc un taux d'apprentissage de départ $t_0/\|g_0\|$ = [[eta0]].
+  Ce pas déplace la surface de [[step1_mm]] mm (rms).</p>
+  <table>
+    <tr><th>Gain du premier pas</th><th>nœud</th></tr>
+    <tr><td>Prédit sans les contraintes</td><td>[[step1_free]]</td></tr>
+    <tr><td>Prédit avec les contraintes</td><td>[[step1_pred]]</td></tr>
+    <tr><td><b>Calculé par la vraie chaîne</b></td><td><b>[[step1_real]]</b> ($\rho$ = [[step1_rho]])</td></tr>
+  </table>
+  <p class="cap">Contraintes actives à l'arrivée&nbsp;: [[step1_active]].</p>
+</div>
+<p>Le gain réel suit la prédiction&nbsp;: la longueur du pas double à chaque itération, de [[step1_radius]] à [[radius_max]] en
+[[radius_steps]] pas. Sur toute la montée, [[refused_txt]].</p>
 
 <div class="figure">
   <h3>Le chemin de la montée, sur le nuage de la partie 3</h3>
-  <p class="cap">Même objectif pour tous les points. Les losanges sont les meilleures sections des autres recherches, recalculées sur cet objectif.</p>
+  <p class="cap">Même objectif pour tous les points. Les losanges sont les meilleures sections des autres recherches, recalculées sur cet objectif. Pointillé&nbsp;: la même montée avec un pas mesuré en mm rms (<a href="#annexe-distance">annexe C.3</a>).</p>
   <div class="nomath">[[FIG5]]</div>
 </div>
 
 <div class="figure">
   <h3>La section au fil des itérations</h3>
-  <p class="cap">Une image par section acceptée (animation en boucle, 17 s). Pointillé rouge&nbsp;: MC2.</p>
-  <img class="gif" alt="Évolution de la section de MC2 à l'itération 36" src="data:image/gif;base64,[[GIF]]">
+  <p class="cap">Une image par section acceptée (animation en boucle). Pointillé rouge&nbsp;: MC2.</p>
+  <img class="gif" alt="Évolution de la section de MC2 à la dernière itération" src="data:image/gif;base64,[[GIF]]">
 </div>
 
 <div class="figure">
   <h3>La pente s'éteint</h3>
-  <p class="cap">Pente du gain à chaque itération, échelle logarithmique. Le gradient plafonne&nbsp;: ce sont les contraintes qui le retiennent.</p>
+  <p class="cap">Pente du gain à chaque itération, en nœud par mm rms (<a href="#annexe-distance">annexe C.5</a>), échelle logarithmique. Le gradient plafonne&nbsp;: ce sont les contraintes qui le retiennent.</p>
   <div class="nomath">[[FIG6]]</div>
 </div>
 
-<div class="key"><span class="t">À retenir.</span> <b>[[gain4]] nœud</b> en [[iterations]] itérations (27 min, un processus). $\alpha_0$ passe de
-[[a0_mc2]]° à [[a0_end]]°&nbsp;; la section finit à [[distance]] mm rms de MC2, exactement sur la contrainte $I_{xx}/v$. Deux phases&nbsp;:
+<div class="key"><span class="t">À retenir.</span> <b>[[gain4]] nœud</b> en [[iterations]] itérations ([[minutes]] min, un processus). $\alpha_0$ passe de
+[[a0_mc2]]° à [[a0_end]]°&nbsp;; la section finit à [[distance]] mm de MC2 (déplacement rms de ses deux faces, [[distance_pct]] % de la corde), exactement sur la contrainte $I_{xx}/v$. Deux phases&nbsp;:
 5 pas amènent $\alpha_0$ vers [[a0_5]]° et donnent déjà [[share5]] % du gain&nbsp;; ensuite c'est le reste de la forme qui travaille.</div>
 
 <!-- ============================================================================================================== -->
-<h2><span class="n">7</span>Est-ce bien un optimum&nbsp;? Trois vérifications</h2>
+<h2><span class="n">7</span>Est-ce bien un optimum&nbsp;? Quatre vérifications</h2>
 
 <p><b>a) Le certificat KKT.</b> À un maximum sous contraintes, le gradient du gain est entièrement bloqué par les contraintes actives
 $c_i \ge 0$&nbsp;:</p>
@@ -300,12 +322,12 @@ $c_i \ge 0$&nbsp;:</p>
 <p>On calcule les $\lambda_i$ et ce qui reste du gradient&nbsp;: la <b>pente encore disponible</b> dans une direction admissible.</p>
 <table>
   <tr><th>Ce qu'on mesure à la section finale</th><th>Résultat</th></tr>
-  <tr><td>Pente encore disponible</td><td><b>$5{,}35\cdot10^{-4}$ nœud/mm, soit [[r_share]] % de la pente de départ</b> (gain restant dans cette direction&nbsp;: environ $2\cdot10^{-6}$ nœud)</td></tr>
-  <tr><td>Contraintes qui bloquent (tous les $\lambda_i > 0$)</td><td>$I_{xx}/v$ et <b>6 bornes de la boîte de Kulfan</b></td></tr>
-  <tr><td>Prix des contraintes</td><td>$I_{xx}/v$ relâché de 1 %&nbsp;: +0,0006 nœud&nbsp;; boîte élargie de 10 %&nbsp;: +0,0005 nœud</td></tr>
-  <tr><td>Contrôle par différences finies sur toute la chaîne (pas 0,2 / 0,05 / 0,0125 mm)</td><td>$-3{,}6\cdot10^{-3}$ / $3{,}0\cdot10^{-4}$ / $5{,}21\cdot10^{-4}$&nbsp;: converge vers la valeur exacte, l'écart est divisé par 16 quand le pas est divisé par 4</td></tr>
+  <tr><td>Pente encore disponible</td><td><b>[[kkt_r]] nœud par mm rms, soit [[r_share]] % de la pente de départ</b></td></tr>
+  <tr><td>Contraintes qui bloquent (tous les $\lambda_i > 0$)</td><td>[[kkt_blocking]]</td></tr>
+  <tr><td>Prix des contraintes</td><td>$I_{xx}/v$ relâché de 1 %&nbsp;: [[kkt_stiff_price]] nœud&nbsp;; boîte élargie de 10 %&nbsp;: [[kkt_box_price]] nœud</td></tr>
+  <tr><td>Contrôle par différences finies sur toute la chaîne (pas [[kkt_fd_steps]] mm)</td><td>[[kkt_fd_values]]&nbsp;: converge vers la valeur exacte, l'écart est divisé par [[kkt_fd_ratio]] quand le pas est divisé par 4</td></tr>
 </table>
-<p>Ce n'est pas encore un point KKT exact (la montée s'est arrêtée sur son nombre d'itérations), mais ce qui reste est négligeable.
+<p>Ce n'est pas encore un point KKT exact (la montée a été interrompue après [[minutes]] min, annexe D.4).
 Le certificat apprend surtout que <b>la boîte de Kulfan</b>, qui est une borne de recherche et non une contrainte physique, façonne
 en partie la section.</p>
 
@@ -319,9 +341,24 @@ en partie la section.</p>
 sur les sections épaisses, NeuralFoil donne une traînée trop basse de 5 à 6 points, et son indice de confiance ne le signale pas.
 L'EGO avait en partie exploité cette erreur du code.</p>
 
-<p><b>c) Le recoupement.</b> Avec XFOIL, les quatre meilleures sections sont à moins de 0,005 nœud les unes des autres. Elles viennent
+<p><b>c) Le recoupement.</b> Avec XFOIL, les cinq meilleures sections sont à moins de 0,006 nœud les unes des autres. Elles viennent
 de méthodes différentes (dont une de COSA, à rigidité plus lâche), ont des formes différentes (épaisseur de 11,2 à 12,2 %), et
 toutes un $\alpha_0$ entre −1,9° et −2,0°.</p>
+
+<p><b>d) D'autres départs.</b> La même montée, lancée depuis deux autres sections du nuage, de part et d'autre du sommet&nbsp;: la
+section admissible de plus haut $\alpha_0$, et la plus basse en $\alpha_0$ d'où le départ est possible. Plus bas que celle-ci, le VPP
+ne converge pas à une ou deux des 36 conditions (TWA 100° par 5 nœuds, TWA 110° par 8 nœuds) en partant des équilibres de MC2, ou
+bien le filtre de cavitation refuse la section.</p>
+<div class="figure">
+  <h3>[[starts_n]] départs</h3>
+  <p class="cap">Même montée, mêmes contraintes, même objectif. Les chemins des autres départs sont les tiretés foncés de la figure de la
+  section 6. Dernière colonne&nbsp;: la distance entre la section finale et celle de la page.</p>
+  <table>
+    <tr><th>Départ</th><th>$\alpha_0$ de départ</th><th>Gain de départ</th><th>Gain final</th><th>$\alpha_0$ final</th><th>Épaisseur finale</th><th>$I_{xx}/v$ final</th><th>Itérations</th><th>Durée</th><th>Fin</th><th>Écart à la page (rms)</th></tr>
+    [[hi_rows]]
+  </table>
+</div>
+<p>[[starts_txt]]</p>
 
 <!-- ============================================================================================================== -->
 <h2><span class="n">8</span>Lire les écarts de vitesse</h2>
@@ -334,7 +371,7 @@ MC2 était déjà au sommet (partie 2).</p>
   <div class="nomath">[[FIG8]]</div>
 </div>
 <ul>
-  <li><b>[[n_big]] conditions</b> (TWA 68 à 110°, vent de 12,5 à 15,4 nœuds, [[weight_big]] % du poids) font <b>[[part_big]] des [[gain]] nœud</b>&nbsp;: de [[big_low]] à [[dv_max]] nœud chacune. C'est la zone où la vitesse du bateau grimpe vite avec le vent et où le foil soulage la coque.</li>
+  <li><b>[[n_big]] conditions</b> (TWA [[big_twa_lo]] à [[big_twa_hi]]°, vent de [[big_tws_lo]] à [[big_tws_hi]] nœuds, [[weight_big]] % du poids) font <b>[[part_big]] des [[gain]] nœud</b>&nbsp;: de [[big_low]] à [[dv_max]] nœud chacune. C'est la zone où la vitesse du bateau grimpe vite avec le vent et où le foil soulage la coque.</li>
   <li>Au près par vent de 9,5 nœuds et plus, la section perd jusqu'à [[dv_min]] nœud. Total des pertes dans la moyenne&nbsp;: [[part_neg]] nœud.</li>
 </ul>
 
@@ -524,7 +561,27 @@ l'enveloppe)&nbsp;: on n'a pas à relancer le VPP.</p>
 séparément contre des différences finies (tableau de la section 4).</p>
 
 <!-- ============================================================================================================== -->
-<h2 id="annexe-r2"><span class="n">B</span>Annexe&nbsp;: la mesure $R^2$, la part expliquée</h2>
+<h2 id="annexe-r2"><span class="n">B</span>Annexe&nbsp;: deux mesures, la corrélation de rang et le $R^2$</h2>
+<h3 id="annexe-spearman">B.1 La corrélation de rang de Spearman</h3>
+<p><b>La question.</b> Deux classements des mêmes $n$ sections (par exemple leur yaw d'équilibre à deux vitesses de vent) sont-ils le
+même ordre&nbsp;?</p>
+<ol>
+  <li>Dans chaque classement, on donne à chaque section son rang&nbsp;: 1 pour la plus petite valeur, $n$ pour la plus grande.</li>
+  <li>Pour chaque section, on note son écart de rang $d_i$ = rang dans le premier − rang dans le second.</li>
+  <li>On résume tous les écarts en un seul nombre&nbsp;:</li>
+</ol>
+<div class="eq">$$\rho \;=\; 1 - \frac{6\,\sum_{i=1}^{n} d_i^{\,2}}{n\,(n^2-1)}$$</div>
+<p>C'est la corrélation ordinaire, calculée sur les rangs au lieu des valeurs. La formule est exacte ici, car aucun yaw n'est ex
+aequo. $\rho = 1$&nbsp;: exactement le même ordre (tous les $d_i$ sont nuls)&nbsp;; $\rho = -1$&nbsp;: l'ordre inversé&nbsp;;
+$\rho \approx 0$&nbsp;: aucun lien entre les deux classements. Déplacer la ligne des équilibres, l'étirer ou la déformer en gardant
+l'ordre ne change pas $\rho$&nbsp;: seul l'ordre compte.</p>
+<p><b>Ce que vaut $\rho$ = [[rk_rho]] en places</b> (figure de la section 1, vent de [[rk_t1]] et [[rk_t2]] nœuds, la paire dont les
+classements diffèrent le plus parmi les [[rk_speeds]] vitesses calculées). Une section bouge de [[rk_med]] places en médiane
+(moyenne quadratique [[rk_rms]]) et au plus de [[rk_max]], sur [[rk_n]]&nbsp;; [[rk_10]] % des sections bougent de 10 places ou
+moins. Avec un ordre tiré au hasard ($\rho \approx 0$), une section bougerait d'environ [[rk_random]] places.</p>
+
+<h3>B.2 Le $R^2$, la part expliquée</h3>
+
 <p><b>La question.</b> Une grandeur $y$ varie d'une section à l'autre (par exemple le yaw d'équilibre). Une loi $f$ (par exemple une
 droite en $\alpha_0$) en suit une partie. Quelle part de la variation de $y$ cette loi rend-elle&nbsp;?</p>
 <div class="eq">$$R^2 \;=\; 1 - \frac{\sum_i \big(y_i - f(x_i)\big)^2}{\sum_i \big(y_i - \bar y\big)^2}$$</div>
@@ -532,12 +589,12 @@ droite en $\alpha_0$) en suit une partie. Quelle part de la variation de $y$ cet
 retirée&nbsp;: les résidus. $R^2 = 1$&nbsp;: la loi passe par tous les points. $R^2 = 0$&nbsp;: elle ne fait pas mieux que la moyenne.
 $R^2 = 95\,\%$&nbsp;: la variance des résidus vaut 5&nbsp;% de la variance totale.</p>
 
-<h3>B.1 En degrés&nbsp;: ce qui reste à expliquer</h3>
+<h3>B.3 En degrés&nbsp;: ce qui reste à expliquer</h3>
 <p>L'écart-type des résidus vaut $\sqrt{1-R^2}$ fois l'écart-type de $y$. Au près, vent de 14 nœuds&nbsp;: d'une section à l'autre,
 le yaw d'équilibre varie de $\sigma$ = [[yaw_sd]]°. Une fois $\alpha_0$ connu ($R^2$ = [[r2_yaw]] %), il ne reste que [[yaw_res_sd]]°,
 soit [[res_share]] % de l'écart de départ. C'est ce qui fait de $\alpha_0$ « presque » le seul nombre qui place une section.</p>
 
-<h3>B.2 Une droite, plusieurs modes</h3>
+<h3>B.4 Une droite, plusieurs modes</h3>
 <ul>
   <li><b>Une seule variable, une droite</b> (la tuile [[r2_yaw]] %, la section 2, le survol de la figure des corrélations de rang de la section 2)&nbsp;: $R^2$ est
   le carré de la corrélation ordinaire $r$ entre $\alpha_0$ et le yaw.</li>
@@ -547,12 +604,12 @@ soit [[res_share]] % de l'écart de départ. C'est ce qui fait de $\alpha_0$ « 
   $R^2$ seul.</li>
 </ul>
 
-<h3>B.3 $R^2$ et corrélation de rang ne mesurent pas la même chose</h3>
+<h3>B.5 $R^2$ et corrélation de rang ne mesurent pas la même chose</h3>
 <p>$R^2$ regarde les <b>valeurs</b>&nbsp;: les points sont-ils près de la loi (ici une droite)&nbsp;? La corrélation de Spearman
-(section 1) ne regarde que <b>l'ordre</b>. Une relation courbe mais toujours croissante donne une corrélation de rang de 1 et un
+(B.1) ne regarde que <b>l'ordre</b>. Une relation courbe mais toujours croissante donne une corrélation de rang de 1 et un
 $R^2$ de droite inférieur à 1. Ici, les deux sont élevés&nbsp;: le yaw suit $\alpha_0$ dans l'ordre et presque en ligne droite.</p>
 
-<h3>B.4 Sur des sections non vues&nbsp;: la validation croisée</h3>
+<h3>B.6 Sur des sections non vues&nbsp;: la validation croisée</h3>
 <p>Un $R^2$ calculé sur les points mêmes qui ont servi à ajuster la loi est optimiste, d'autant plus que la loi a plus de paramètres.
 Pour le gain moyen sur le profil (section 3, parabole en $\alpha_0$ sur [[n_cloud]] sections), on calcule donc chaque résidu
 avec la loi ajustée <b>sans</b> la section concernée («&nbsp;leave-one-out&nbsp;»)&nbsp;:</p>
@@ -562,6 +619,211 @@ avec la loi ajustée <b>sans</b> la section concernée («&nbsp;leave-one-out&nb
 divisé par $1 - h_{ii}$, où $h_{ii}$ (le «&nbsp;levier&nbsp;», entre 0 et 1) mesure le poids de la section $i$ dans sa propre
 prédiction. Sur ce nuage&nbsp;: $R^2$ = [[r2_cloud_fit]] % sur les points ajustés, [[r2_cloud]] % en validation croisée. C'est ce second
 nombre que la page cite.</p>
+
+<!-- ============================================================================================================== -->
+<h2 id="annexe-distance"><span class="n">C</span>Annexe&nbsp;: comment mesurer la longueur d'un pas</h2>
+<p>La montée de la page mesure un pas par la somme des carrés des changements de poids&nbsp;: c'est la montée de gradient ordinaire.
+Une première version (04/12) le mesurait en millimètres de déplacement de la surface. Cette annexe explique la différence et
+compare les deux montées.</p>
+
+<h3>C.1 Pourquoi la mesure du pas compte</h3>
+<p><b>Le choix caché.</b> «&nbsp;Plus grande pente&nbsp;» veut dire&nbsp;: le meilleur changement <i>pour un pas de longueur donnée</i>.
+Tout dépend de la façon de mesurer cette longueur.</p>
+<ul>
+  <li><b>Montée habituelle, celle de la page</b>&nbsp;: longueur² $= \sum_i \delta w_i^2$. Maximiser $\delta G$ à longueur fixée donne
+  $\delta w \propto \nabla_w G$, la formule connue.</li>
+  <li><b>En mm rms</b> (la montée du 04/12)&nbsp;: longueur² $= \delta w^{\top} M\,\delta w$, le déplacement réel de la surface (C.2). Le même calcul donne
+  $\delta w \propto M^{-1}\,\nabla_w G$.</li>
+</ul>
+<p>Les sensibilités $\partial G/\partial w_i$ se combinent donc toujours par une simple somme. $M$ n'entre que par la mesure du
+pas.</p>
+<p><b>Pourquoi les poids se mélangent.</b> Le coût d'un pas est $\int \delta y^2\,dx$ avec $\delta y = \sum_i \delta w_i\,\varphi_i$.
+Le carré d'une somme contient des produits croisés&nbsp;:</p>
+<div class="eq">$$\int_0^1 \delta y^2\,dx \;=\; \sum_i \delta w_i^2 \int_0^1 \varphi_i^2\,dx \;+\; 2\sum_{i \lt j} \delta w_i\,\delta w_j \int_0^1 \varphi_i\,\varphi_j\,dx$$</div>
+<p>Si deux bosses se recouvrent, les bouger dans le même sens coûte cher (elles s'ajoutent), et en sens opposés coûte peu (elles se
+compensent).</p>
+<div class="figure">
+  <h3>Exemple à deux poids dont les bosses se recouvrent à 90 %</h3>
+  <p class="cap">$M = \begin{pmatrix}1 & 0{,}9\\ 0{,}9 & 1\end{pmatrix}$ et $\nabla_w G = (1{,}0\ ;\ 0{,}8)$&nbsp;: les deux sensibilités sont
+  positives.</p>
+  <table>
+    <tr><th>Pas</th><th>Direction $(\delta w_1\ ;\ \delta w_2)$</th><th>Gain par unité de distance</th></tr>
+    <tr><td>Gradient ordinaire, $\nabla_w G$</td><td>$(1{,}0\ ;\ 0{,}8)$</td><td>0,93</td></tr>
+    <tr><td>Plus grande pente dans la distance, $M^{-1}\nabla_w G$</td><td>$(1{,}47\ ;\ -0{,}53)$</td><td><b>1,03</b></td></tr>
+  </table>
+</div>
+<p>Le meilleur pas <b>baisse</b> le poids 2 alors que sa sensibilité est positive. Monter les deux poids ensemble déplace surtout leur
+forme commune, ce qui coûte cher&nbsp;; leur différence de sensibilité s'exploite presque gratuitement en les bougeant en sens
+opposés. Avec 16 poids, c'est ce qui donne à la meilleure déformation des poids voisins de signes alternés, pour un déplacement concentré au bord de fuite (figure de C.5).</p>
+<p><b>Les variables où tout redevient ordinaire.</b> Avec $u = c\,L^{\top}\delta w$ (C.2), la longueur est $\sum_i u_i^2$ et le pas
+libre est $u \leftarrow u + \eta\,g$. $L$ remplace les 16 bosses qui se recouvrent par 16 formes indépendantes.</p>
+
+<h3>C.2 La distance en mm rms</h3>
+<p>C'est le déplacement moyen (rms) des deux faces de la section, en millimètres (corde $c$ = [[chord]] mm, donc
+1 mm = [[mm_pct]] % de la corde). Elle ne dépend pas du paramétrage, et compte pareil un millimètre de cambrure $y_c$ et un
+millimètre de demi-épaisseur $e/2$&nbsp;:</p>
+<div class="eq">$$d \;=\; c\,\sqrt{\tfrac12\int_0^1 \big(\delta y_{\text{extrados}}^2 + \delta y_{\text{intrados}}^2\big)\,dx}
+\;=\; c\,\sqrt{\int_0^1 \Big(\delta y_c^{\,2} + \delta\big(\tfrac{e}{2}\big)^2\Big)\,dx}$$</div>
+<p><b>La matrice $M$&nbsp;: cette distance écrite avec les poids.</b></p>
+<p>Sur une face, bouger les poids de $\delta w$ déplace la surface de $\delta y(x) = \sum_i \delta w_i\,\varphi_i(x)$, où
+$\varphi_i(x) = C(x)\,B_i(x)$ est la «&nbsp;bosse&nbsp;» du poids $i$ ($C(x) = \sqrt{x}\,(1-x)$, $B_i$ le polynôme de Bernstein de
+degré 7). En mettant au carré et en intégrant&nbsp;:</p>
+<div class="eq">$$\int_0^1 \delta y^2\,dx \;=\; \sum_{i}\sum_{j} \delta w_i\,\delta w_j\,G_{ij} \;=\; \delta w^{\top} G\,\delta w,
+\qquad G_{ij} \;=\; \int_0^1 \varphi_i(x)\,\varphi_j(x)\,dx$$</div>
+<ul>
+  <li>$G_{ii}$ est la taille de la bosse $i$.</li>
+  <li>$G_{ij}$ est le recouvrement des bosses $i$ et $j$. Les polynômes de Bernstein se recouvrent beaucoup&nbsp;: c'est pourquoi
+  $\sum_i \delta w_i^2$ seul ne mesure pas le déplacement de la surface (C.1).</li>
+</ul>
+<p>On fait la moyenne des deux faces, d'où&nbsp;:</p>
+<div class="eq">$$d^2 \;=\; c^2\,\delta w^{\top} M\,\delta w, \qquad M \;=\; \frac12 \begin{pmatrix} G & 0 \\ 0 & G \end{pmatrix}$$</div>
+<p><b>Calcul.</b> $\varphi_i\,\varphi_j$ est un polynôme de degré 17&nbsp;: l'intégrale est exacte avec 12 points de Gauss-Legendre.
+$M$ ne dépend pas de la section, on la calcule une fois.</p>
+
+<p><b>La matrice $L$ et les variables $u$.</b></p>
+<p>$L$ est la matrice triangulaire telle que $M = L\,L^{\top}$ (factorisation de Cholesky). Elle existe parce que tout $\delta w$ non
+nul déplace la surface. C'est une «&nbsp;racine carrée&nbsp;» de $M$, qui sert à changer de variables&nbsp;:</p>
+<div class="eq">$$d^2 \;=\; c^2\,\delta w^{\top} L\,L^{\top} \delta w \;=\; \big\|\,c\,L^{\top} \delta w\,\big\|^2
+\qquad\Longrightarrow\qquad u \;=\; c\,L^{\top}\,(w - w_{\text{MC2}}) \quad [\text{mm}]$$</div>
+<ul>
+  <li>La distance entre deux sections est la longueur ordinaire $\|u - u'\|$, et $\|u\|$ est la distance à MC2.</li>
+  <li>Dans les poids $w$, les sections à 1 mm de MC2 forment un ellipsoïde très allongé. Dans les variables $u$, c'est une sphère de
+  rayon 1&nbsp;: la région de confiance devient une simple boule.</li>
+  <li>Le gradient suit le même changement&nbsp;: $g = \partial G/\partial u = \frac1c\,L^{-1}\,\nabla_w G$, en nœud par mm. Sa norme
+  $\|g\|$ est la pente en nœud par mm (C.5).</li>
+</ul>
+
+<h3>C.3 Les deux montées comparées</h3>
+<p>Même problème, même gradient exact, mêmes contraintes, même contrôle par la chaîne. Seule la mesure du pas change.</p>
+<div class="figure">
+  <h3>La montée de la page et la montée en mm rms</h3>
+  <p class="cap">Gains en nœud sur le même objectif. Dernière colonne&nbsp;: le gain recalculé avec NPLLT × XFOIL.</p>
+  <table>
+    <tr><th>Mesure du pas</th><th>Après 1 pas</th><th>Après 5 pas</th><th>Gain final</th><th>Itérations</th><th>Durée</th><th>$\alpha_0$ final</th><th>Distance à MC2</th><th>XFOIL</th></tr>
+    [[cmp_rows]]
+  </table>
+</div>
+<ul>
+  <li><b>Les deux arrivent au même niveau</b>&nbsp;: [[cmp_gain_gap]] nœud d'écart sur le gain final.</li>
+  <li><b>Les deux sections finales sont proches sans être identiques</b>&nbsp;: [[cmp_dist]] mm rms l'une de l'autre, [[cmp_max]] mm au plus
+  en un point d'une face.</li>
+  <li><b>Le chemin diffère</b>&nbsp;: en mm rms, le premier pas vise une déformation de bord de fuite que la boîte de Kulfan coupe
+  aussitôt&nbsp;; avec la somme des carrés des poids, le pas est une déformation lisse et les premiers pas sont plus longs.</li>
+</ul>
+
+<h3>C.4 Ce que la mesure du pas change à MC2</h3>
+<p>On sépare la plus grande pente en deux déformations perpendiculaires au sens de la distance&nbsp;: celle qui relève $\alpha_0$ avec
+le moins de déplacement, et le reste, à $\alpha_0$ fixé. Les deux pentes s'additionnent en carré, comme les côtés d'un triangle
+rectangle. À MC2, avec la distance en mm rms, en nœud par mm&nbsp;:</p>
+<div class="eq">$$\underbrace{[[g0_m]]^2}_{\text{plus grande pente}} \;=\; \underbrace{[[slope_a0_m]]^2}_{\text{par } \alpha_0\ :\ [[a0_share_rms]]\,\%}
+\;+\; \underbrace{[[slope_rest_m]]^2}_{\text{à } \alpha_0 \text{ fixé}\ :\ [[a0_rest_rms]]\,\%}$$</div>
+
+
+<div class="figure">
+  <h3>Ce que la distance change à MC2</h3>
+  <p class="cap">Le gradient est le même, seule la mesure du pas change. Dernière colonne&nbsp;: la part de la pente de la page que l'on
+  garde en suivant la plus grande pente de l'autre mesure&nbsp;; 100 % = la même déformation.</p>
+  <table>
+    <tr><th>Mesure du pas</th><th>Part de la pente par $\alpha_0$</th><th>Même déformation que la page</th></tr>
+    [[dist_rows]]
+  </table>
+</div>
+<p>«&nbsp;Relever $\alpha_0$ d'abord&nbsp;» tient avec les cinq mesures. Le pourcentage, lui, va de [[a0_share_lo]] à
+[[a0_share_hi]] %&nbsp;: il se cite avec sa mesure.</p>
+
+<h3>C.5 Lire «&nbsp;[[g0]] nœud par mm&nbsp;»</h3>
+<p>Les pentes de la figure «&nbsp;La pente s'éteint&nbsp;» et du certificat de la section 7 sont données en nœud par mm rms, pour les
+deux montées.</p>
+<p>Cette phrase ne dit pas «&nbsp;on bouge la section de 1 mm et on gagne [[g0]] nœud&nbsp;». Elle contient trois choses.</p>
+<p><b>1 mm est un budget, pas 1 mm partout.</b> La distance est une moyenne quadratique sur les deux faces. Deux déformations qui
+coûtent toutes les deux 1 mm&nbsp;: 1 mm partout sur les deux faces, ou 4 mm sur 6 % de la corde et rien ailleurs.</p>
+<p><b>La pente est donnée pour une seule déformation, la meilleure au sens des mm rms.</b> À MC2, elle est concentrée à l'arrière&nbsp;:</p>
+<div class="figure">
+  <h3>La déformation de plus grande pente à MC2, pour 1 mm rms</h3>
+  <p class="cap">Déplacement de chaque face le long de la corde. Les deux faces bougent dans le même sens&nbsp;: c'est la cambrure de
+  l'arrière qui change, comme avec un petit volet.</p>
+  <div class="nomath">[[FIGC]]</div>
+</div>
+<ul>
+  <li>Sur les 70 % avant de la corde, les faces bougent de moins de [[steep_front]] mm.</li>
+  <li>Vers [[steep_x]] % de la corde, elles bougent de [[steep_up]] mm (extrados) et [[steep_lo]] mm (intrados).</li>
+  <li>Cette déformation déplace $\alpha_0$ de [[steep_a0]]° par mm rms. C'est la théorie des profils minces&nbsp;: $\alpha_0$ dépend
+  surtout de la pente de la ligne de cambrure près du bord de fuite (section 2).</li>
+</ul>
+<p>Dans une autre direction, 1 mm rapporte moins&nbsp;; dans une direction perpendiculaire, il ne rapporte rien.</p>
+<p><b>C'est une tangente.</b> Elle vaut pour un petit pas. Les gains réels de la montée du 04/12, calculés par la chaîne&nbsp;:</p>
+<table>
+  <tr><th></th><th>Distance à MC2</th><th>Gain</th><th>$\alpha_0$</th></tr>
+  <tr><td>Tangente à MC2 (plus grande pente, sans contrainte)</td><td>1 mm</td><td>[[g0]] nœud, prédit</td><td>[[steep_a0]]°</td></tr>
+  <tr><td>Premier pas de la montée du 04/12</td><td>1 mm</td><td>[[rms_step1_real]] nœud</td><td>[[rms_step1_a0]]°</td></tr>
+  <tr><td>Fin de la montée du 04/12</td><td>[[rms_distance]] mm</td><td>[[rms_gain]] nœud</td><td>[[rms_a0_rise]]°</td></tr>
+</table>
+<p>Le premier pas donne moitié moins que la tangente parce que la boîte de Kulfan interdit la déformation idéale&nbsp;: plusieurs de ses bornes sont actives dès ce pas. Ensuite
+le gain s'aplatit&nbsp;: $\alpha_0$ approche de son sommet. Le «&nbsp;nœud par mm&nbsp;» sert donc à comparer des directions et des pentes (figure «&nbsp;La pente s'éteint&nbsp;», certificat de la section 7). Les nombres à citer sont les gains réels et le gain par degré d'$\alpha_0$.</p>
+
+<h3>C.6 Ce qui ne dépend pas de la mesure du pas</h3>
+<ul>
+  <li>Le gain de chaque section, et les contrôles par différences finies.</li>
+  <li>$dG/d\alpha_0 = +0{,}189$ nœud par degré&nbsp;: on décale la polaire en incidence, sans toucher à la géométrie.</li>
+  <li>La condition d'optimum de la section 7&nbsp;: $\nabla G + \sum_i \lambda_i \nabla c_i = 0$ ne contient pas de distance.</li>
+</ul>
+<p>La comparaison de C.3 le vérifie sur le gain&nbsp;: deux mesures du pas, deux chemins, le même niveau à l'arrivée.</p>
+
+<!-- ============================================================================================================== -->
+<h2 id="annexe-pas"><span class="n">D</span>Annexe&nbsp;: le détail d'un pas de la montée</h2>
+<p>Complète la section 6, dans le même ordre&nbsp;: les contraintes, le contrôle, et la courbure pour finir. Le programme est
+<code>results/lhs_run/exact_ascent.py</code>, lancé avec <code>--metric weights</code>.</p>
+
+<h3>D.1 Le sous-problème du pas</h3>
+<ul>
+  <li><b>Les règles linéaires</b> $A\,w \ge b$&nbsp;: [[n_box]] bornes de la boîte de Kulfan, [[n_cross]] règles pour que les faces ne
+  se croisent pas, [[n_le]] règles de bord d'attaque. Elles sont linéaires dans les poids.</li>
+  <li><b>La raideur</b> $s(w) \ge 1$&nbsp;: $I_{xx}/v$ rapporté à celui de MC2, avec sa valeur et son gradient exacts.</li>
+  <li><b>La résolution</b>&nbsp;: 16 inconnues, méthode SLSQP avec les gradients exacts du modèle et des contraintes, sans appeler la
+  chaîne.</li>
+  <li><b>Sans contrainte active</b>, la solution est $d_k = B_k^{-1}\,g_k$&nbsp;: la plus grande pente, corrigée par la courbure.</li>
+</ul>
+
+<h3>D.2 Le contrôle et la longueur du pas</h3>
+<ul>
+  <li><b>Départ</b>&nbsp;: la longueur maximale du pas vaut $t_0$ = [[step1_radius]] en norme des poids. C'est le seul réglage. À MC2, ce premier pas déplace la surface de [[step1_mm]] mm rms.</li>
+  <li><b>Filtre de cavitation</b>, avant d'appeler la chaîne&nbsp;: XFOIL donne le $C_{p,\min}$ du candidat à $c_l$ = 0,2 / 0,45 / 0,8.
+  Il doit rester au-dessus de $\min\big(C_{p,\min}^{\text{MC2}},\,-9{,}2\,c_l\big) - 0{,}02$. Sinon le candidat est refusé.</li>
+  <li><b>Acceptation</b>&nbsp;: le gain réel monte, $\rho_k > 0{,}05$, et aucun équilibre du VPP ne sort de la boîte de la surface de
+  réponse.</li>
+  <li><b>Refus</b>&nbsp;: on reste en $w_k$ et la longueur maximale est divisée par 4.</li>
+  <li>$\rho_k > 0{,}75$ avec un pas au bord de la région&nbsp;: le modèle est fiable, la longueur maximale double ([[radius_max]] au plus).</li>
+  <li>$\rho_k < 0{,}25$&nbsp;: le modèle est trop optimiste, elle est divisée par 2.</li>
+</ul>
+
+<h3>D.3 La matrice $B$&nbsp;: la courbure apprise</h3>
+<p>$B$ dit comment la pente change quand on avance&nbsp;: c'est une estimation de $-\partial^2 G/\partial w^2$, que l'on ne calcule
+jamais directement.</p>
+<p><b>Elle remplace le taux d'apprentissage.</b> À une dimension, avec une pente $g$ et une courbure $b$, le gain prédit pour un pas
+$d$ est $g\,d - \tfrac12\,b\,d^2$, maximal en $d = g/b$&nbsp;: le pas vaut pente / courbure, sans réglage. À 16 dimensions, le modèle
+est $m_k(d) = g_k^{\top} d - \tfrac12\,d^{\top} B_k\,d$ et son sommet est en $d = B_k^{-1} g_k$&nbsp;: chaque direction reçoit son propre
+pas.</p>
+<ul>
+  <li><b>Au départ</b> on ne sait rien&nbsp;: $B_0 = \dfrac{\|g_0\|}{4\,t_0}\,I$ avec $t_0$ = [[step1_radius]], la même courbure dans toutes les
+  directions. Le sommet du modèle est à 4 fois $t_0$&nbsp;: c'est la longueur maximale qui limite les premiers pas. Sans contrainte, le premier pas
+  est $t_0\,g_0/\|g_0\|$ et le modèle prédit $\tfrac78\,\|g_0\|\,t_0$.</li>
+  <li><b>Après chaque candidat calculé</b>, accepté ou non, on a deux gradients exacts. En une dimension, la courbure serait (pente
+  avant − pente après) / longueur du pas. En 16 dimensions, un pas ne renseigne que sur sa propre direction.</li>
+  <li><b>La formule BFGS</b> remplace ce que $B_k$ croyait le long du pas par ce qu'on vient de mesurer, et garde le reste.</li>
+</ul>
+<p>Avec $y = g_k - g_{k+1}$ le changement de gradient mesuré&nbsp;:</p>
+<div class="eq">$$B_{k+1} \;=\; B_k \;-\; \frac{B_k d_k\, d_k^{\top} B_k}{d_k^{\top} B_k d_k} \;+\; \frac{\bar y\, \bar y^{\top}}{d_k^{\top} \bar y},
+\qquad \bar y = \theta\, y + (1-\theta)\, B_k d_k$$</div>
+<p>$\theta = 1$ si $d_k^{\top} y \ge 0{,}2\; d_k^{\top} B_k d_k$, et alors $B_{k+1} d_k = y$ exactement. Sinon
+$\theta = \dfrac{0{,}8\; d_k^{\top} B_k d_k}{d_k^{\top} B_k d_k - d_k^{\top} y}$ (amortissement de Powell)&nbsp;: la courbure mesurée est
+trop faible ou négative, et on n'en prend qu'une partie pour que le modèle garde un sommet.</p>
+<p>Une erreur sur $B$ ne fausse aucun résultat&nbsp;: elle rend seulement les pas moins efficaces, puisque chaque candidat est
+recalculé par la vraie chaîne.</p>
+
+<h3>D.4 L'arrêt</h3>
+<p>La montée s'arrête quand le modèle prédit moins de $10^{-6}$ nœud dans la longueur permise (convergé), quand cette longueur
+passe sous un centième de sa valeur de départ, ou quand la limite de temps ou d'itérations est atteinte. La montée de cette page
+a été interrompue à l'itération [[iterations]], après [[minutes]] min, 2 min avant sa limite de 40 min&nbsp;: son processus s'est arrêté sans message d'erreur, et la cause n'est pas identifiée. Elle ne gagnait plus alors que 0,00001 nœud par pas.</p>
 
 <p class="foot">Tous les nombres viennent des résultats enregistrés dans <code>results/</code>&nbsp;; cette page est produite par
 <code>results/lhs_run/build_reunion_html.py</code>. Figure interactive de la montée (section sous la souris)&nbsp;:

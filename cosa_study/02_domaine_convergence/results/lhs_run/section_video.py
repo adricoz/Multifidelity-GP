@@ -50,6 +50,8 @@ def main():
     T = TEXT[lang]
     ev = pd.read_csv(run / "evaluations.csv")
     path = ev[ev["kind"].isin(["start", "candidate"]) & (ev["accepted"] == True)].sort_values("iteration").reset_index(drop=True)  # noqa: E712
+    if "rms_mm" in path:                               # runs with --metric weights: distance_mm is not in mm
+        path["distance_mm"] = path["rms_mm"]
     found = {int(i): a for f in glob.glob(str(run / "gradients_*.npz")) for i, a in zip(np.load(f)["ids"], np.load(f)["active"])}
     up, lo, cam, th = st.shape_of(path[[f"w{j}" for j in range(16)]].to_numpy(float))
     d_up, d_lo = (up - up[0]) * CHORD_MM, (lo - lo[0]) * CHORD_MM

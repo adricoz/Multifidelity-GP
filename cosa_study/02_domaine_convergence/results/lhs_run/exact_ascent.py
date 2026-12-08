@@ -7,7 +7,9 @@ started at the node's previous equilibrium, so the equilibrium branch is followe
 Gradient: exact, in the same pass as the gain: NeuralFoil dP/dw by CasADi, NP-LLT by the implicit function theorem at
 the 125 attitudes, the surface (linear), the VPP by its multipliers (envelope theorem).
 Variables: u = CHORD_MM L^T (w - w_MC2) [mm], M = L L^T the metric of section_direction.py: |u| is the rms displacement
-of the two faces in mm. No other penalty on the shape.
+of the two faces in mm. No other penalty on the shape. With --metric weights the length is the ordinary one of a gradient
+ascent, the Euclidean norm of the weight changes: u = (w - w_MC2) / WEIGHT_UNIT, and every length (radius, step, distance)
+is in units of WEIGHT_UNIT; the column rms_mm of evaluations.csv always gives the distance from MC2 in mm rms.
 Constraints: the linear rules of the section domain (leading edge, no crossing, Kulfan box: exact); Ixx / v >=
 STIFFNESS_MIN x MC2's (exact value, exact gradient, same formula and stations as cosa's section_stiffness); cavitation by
 XFOIL (rule of night_search.py / coupled_ascent.py): a candidate that breaks it is refused and the radius reduced.
@@ -18,7 +20,9 @@ rho < 0.25, is quartered on a refusal. Stops when the model predicts less than M
 when t < T_MIN, at the deadline, after the iterations, or on RUN/STOP.
 Run folder: ascent.log, evaluations.csv (every section computed), nodes.csv (every equilibrium), best.json; at the end,
 the best section of the coupled ascents of 03/12 is computed on the same objective.
-Usage, from the folder 02_domaine_convergence:  python results/lhs_run/exact_ascent.py RUN_FOLDER [--hours 1.5] [--iterations 60]"""
+Usage, from the folder 02_domaine_convergence:
+  python results/lhs_run/exact_ascent.py RUN_FOLDER [--hours 1.5] [--iterations 60] [--metric rms|weights] [--start SECTION]
+--start: a section of the LHS cloud (name of its efforts file) instead of MC2; the gain and Ixx / v stay relative to MC2."""
 import argparse
 import ctypes
 import glob
@@ -45,7 +49,9 @@ from mds.solve.polar import SPEED_GRAD, kkt_multipliers  # noqa: E402
 STIFFNESS_MIN = 1.0                                   # Ixx / v over MC2's (decided 04/12, as the ascent of 03/12)
 CAV_LIFTS, CAV_K, CAV_SLACK = [0.2, 0.45, 0.8], 9.2, 0.02     # the cavitation rule of night_search.py / coupled_ascent.py
 FLIP = 1.0                                            # heel change taken as another equilibrium branch [deg]
-T0, T_MIN, T_MAX = 1.0, 0.01, 8.0                     # trust radius [mm rms]
+T0, T_MIN, T_MAX = 1.0, 0.01, 8.0                     # trust radius [mm rms, or WEIGHT_UNIT with --metric weights]
+WEIGHT_UNIT = 0.02                                    # --metric weights: Euclidean weight change of one length unit (at MC2 the
+                                                      # steepest step of that metric is 0.0235 per mm rms: same order of radius)
 ETA = 0.05
 MIN_PREDICTED = 1e-6                                  # stop when the model sees less than this gain in the ball [kt]
 COLS = ("cl", "cd", "cm")
@@ -148,6 +154,8 @@ def main():
     parser.add_argument("run_dir")
     parser.add_argument("--hours", type=float, default=2.0)
     parser.add_argument("--iterations", type=int, default=120)
+    parser.add_argument("--metric", choices=("rms", "weights"), default="rms")
+    parser.add_argument("--start", default=None, help="section of the LHS cloud to start from (its efforts file); MC2 if omitted")
     args = parser.parse_args()
     ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x4000)   # below normal, shared machine
     cd.start_memory_guard()
@@ -169,8 +177,12 @@ def main():
     single = pd.read_csv(st.OUT / "vpp_multipliers.csv").dropna(subset=["dV_dq_exact"])["node"].unique()
     nodes = mc2[mc2["node"].isin(single)].sort_values(["twa", "tws"]).reset_index(drop=True)
     weight = nodes["weight"].to_numpy()
-    L = np.linalg.cholesky(metric())
-    W = np.linalg.inv(L.T) / CHORD_MM                                   # w = w0 + W u, u in mm rms
+    M = metric()
+    if args.metric == "rms":                                            # w = w0 + W u, u in mm rms
+        W, unit = np.linalg.inv(np.linalg.cholesky(M).T) / CHORD_MM, "mm"
+    else:                                                               # ordinary gradient ascent: |u| = |w - w0| / WEIGHT_UNIT
+        W, unit = WEIGHT_UNIT * np.eye(16), "units"
+    rms_mm = lambda u: float(CHORD_MM * np.sqrt((W @ u) @ M @ (W @ u)))
     weights_of = lambda u: w0 + W @ u
     domain = data.family.domain
     A_u, b_u = domain.g @ W, domain.h - domain.g @ w0                     # rules: A_u u - b_u >= 0
@@ -209,7 +221,7 @@ def main():
                      "accepted": extra.get("accepted"), "alpha0": float(st.alpha0_of(w)[0]), "ixxv_ratio": stiff(u),
                      "cav_margin": extra.get("cav"), "nf_confidence_min": extra.get("conf"), "heel_jump_max": heel_jump,
                      "out_of_box": res["out_of_box"], "vpp_ok": res["ok"], "rebuild_gap": res["rebuild"], "kkt_max": res["kkt"],
-                     "distance_mm": float(np.linalg.norm(u)), **{f"u{j}": v for j, v in enumerate(u)}, **{f"w{j}": v for j, v in enumerate(w)}})
+                     "distance_mm": float(np.linalg.norm(u)), "rms_mm": rms_mm(u), **{f"u{j}": v for j, v in enumerate(u)}, **{f"w{j}": v for j, v in enumerate(w)}})
         for i, node in nodes.iterrows():
             node_rows.append({"id": rows[-1]["id"], "node": node["node"], "twa": node["twa"], "tws": node["tws"], "weight": node["weight"],
                               "speed": res["V"][i], "heel": res["X"][i, 2], "cant": res["attitudes"][i, 0],
@@ -225,14 +237,25 @@ def main():
     res = evaluate(w0, current_X)
     assert res["ok"], "MC2 does not converge at every node"
     V0 = res["V"].copy()
-    G_k = record("start", 0, u_k, res, {"cav": cavitation(w0), "conf": confidence(w0), "accepted": True})
+    G_k = record("reference" if args.start else "start", 0, u_k, res, {"cav": cavitation(w0), "conf": confidence(w0), "accepted": True})
     g_k = weight @ res["dV"] @ W                                        # kt per mm
     current_X = res["X"]
     log(f"MC2: gain 0, speeds against the profile file {np.abs(V0 - nodes['speed'].to_numpy()).max():.1e} kt, "
-        f"slope {np.linalg.norm(g_k):.4f} kt per mm, efforts rebuilt to {res['rebuild']:.1e}, KKT residual "
+        f"slope {np.linalg.norm(g_k):.4f} kt per {unit} (metric {args.metric}), efforts rebuilt to {res['rebuild']:.1e}, KKT residual "
         f"{res['kkt']:.1e}, {res['out_of_box']} equilibria out of the surface box ({time.time() - t_start:.0f} s)")
+    if args.start:                                                      # another start: MC2 stays the reference of the gain and of Ixx / v
+        w_start = np.load(st.EFFORTS / f"{args.start}.npz")["weights"]
+        u_k = np.linalg.solve(W, w_start - w0)
+        assert (A_u @ u_k - b_u).min() >= -1e-9 and stiff(u_k) >= STIFFNESS_MIN, "the start section breaks the constraints"
+        res = evaluate(w_start, current_X)
+        assert res["ok"], "the start section does not converge at every node"
+        G_k = record("start", 0, u_k, res, {"cav": cavitation(w_start), "conf": confidence(w_start), "accepted": True})
+        g_k, current_X = weight @ res["dV"] @ W, res["X"]
+        log(f"start {args.start}: gain {G_k:+.5f} kt, alpha0 {rows[-1]['alpha0']:.3f} deg, Ixx/v {rows[-1]['ixxv_ratio']:.4f}, cavitation margin "
+            f"{rows[-1]['cav_margin']:.3f}, {rms_mm(u_k):.2f} mm rms from MC2, slope {np.linalg.norm(g_k):.4f} kt per {unit}, heel jump "
+            f"{rows[-1]['heel_jump_max']:.2f} deg, {res['out_of_box']} equilibria out of the surface box ({time.time() - t_start:.0f} s)")
     B = np.eye(16) * np.linalg.norm(g_k) / (4 * T0)                    # model optimum 4 radii away: the radius rules the first steps
-    t, best = T0, (0.0, u_k.copy(), 0)
+    t, best = T0, (G_k, u_k.copy(), 0)
 
     for iteration in range(1, args.iterations + 1):
         if time.time() > deadline or (run / "STOP").exists() or t < T_MIN:
@@ -252,7 +275,7 @@ def main():
             d *= 0.7
         predicted = float(g_k @ d - 0.5 * d @ B @ d)
         if predicted < MIN_PREDICTED:                                    # nothing left to gain in the ball: converged
-            log(f"iteration {iteration}: the model predicts {predicted:+.1e} kt in the ball of {t:.3g} mm -> converged")
+            log(f"iteration {iteration}: the model predicts {predicted:+.1e} kt in the ball of {t:.3g} {unit} -> converged")
             break
         u = u_k + d
         cav = cavitation(weights_of(u))
@@ -260,7 +283,7 @@ def main():
             rows.append({"id": len(rows), "kind": "refused: cavitation", "iteration": iteration, "radius_mm": t, "cav_margin": cav,
                          "step_mm": float(np.linalg.norm(d)), **{f"u{j}": v for j, v in enumerate(u)}})
             pd.DataFrame(rows).to_csv(run / "evaluations.csv", index=False)
-            log(f"iteration {iteration}: radius {t:.3g} mm, cavitation margin {cav:.3f} -> refused")
+            log(f"iteration {iteration}: radius {t:.3g} {unit}, cavitation margin {cav:.3f} -> refused")
             t /= 4
             continue
         res = evaluate(weights_of(u), current_X)
@@ -279,7 +302,7 @@ def main():
                 theta = 1.0 if sy >= 0.2 * sBs else 0.8 * sBs / (sBs - sy)
                 y = theta * y + (1 - theta) * Bs
                 B = B - np.outer(Bs, Bs) / sBs + np.outer(y, y) / (d @ y)
-        log(f"iteration {iteration}: radius {t:.3g} mm, step {np.linalg.norm(d):.3g} mm, predicted {predicted:+.5f}, gain {gain:+.5f} kt "
+        log(f"iteration {iteration}: radius {t:.3g} {unit}, step {np.linalg.norm(d):.3g} {unit}, {rms_mm(u):.3g} mm rms from MC2, predicted {predicted:+.5f}, gain {gain:+.5f} kt "
             f"(rho {rho:.2f}) -> {'ACCEPTED' if accepted else 'refused'}; alpha0 {rows[-1]['alpha0']:.3f} deg, Ixx/v {rows[-1]['ixxv_ratio']:.4f}, "
             f"cavitation margin {cav:.3f}, NeuralFoil confidence {extra['conf']:.3f}, heel jump {jump:.2f} deg"
             + (f" (BRANCH CHANGE at {int((np.abs(res['X'][:, 2] - current_X[:, 2]) > FLIP).sum())} nodes)" if jump > FLIP else "")
@@ -295,7 +318,7 @@ def main():
             t = min(T_MAX, 2 * t) if rho > 0.75 and on_edge else (t / 2 if rho < 0.25 else t)
         else:
             t /= 4
-    log(f"end: gain {best[0]:+.5f} kt at iteration {best[2]}, {np.linalg.norm(best[1]):.3f} mm rms from MC2, radius {t:.3g} mm")
+    log(f"end: gain {best[0]:+.5f} kt at iteration {best[2]}, {rms_mm(best[1]):.3f} mm rms from MC2, radius {t:.3g} {unit}")
 
     # the best section of the coupled ascents of 03/12, on the same objective
     found = pd.concat([pd.read_csv(f) for f in glob.glob(str(st.OUT / "coupled_ascent_2026-12-03*" / "evaluations.csv"))])
@@ -303,10 +326,10 @@ def main():
     z = found[[f"z{j}" for j in range(10)]].to_numpy(float)
     w_old = data.weights[0] + (z - data.scores[0]) @ data.B_z
     res = evaluate(w_old, evaluate.first, gradient=False)
-    u_old = CHORD_MM * L.T @ (w_old - w0)
+    u_old = np.linalg.solve(W, w_old - w0)
     gain_old = record("best of 03/12", -1, u_old, res, {"cav": float(found["cav_margin"]), "conf": confidence(w_old)})
     log(f"best section of the ascents of 03/12 (its own gain {found['gain']:+.4f} kt, rule 'fastest' on every node): "
-        f"{gain_old:+.5f} kt on this objective, {np.linalg.norm(u_old):.3f} mm rms from MC2, Ixx/v {stiff(u_old):.4f}")
+        f"{gain_old:+.5f} kt on this objective, {rms_mm(u_old):.3f} mm rms from MC2, Ixx/v {stiff(u_old):.4f}")
 
 
 if __name__ == "__main__":
