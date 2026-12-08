@@ -99,6 +99,34 @@ dans toute la chaîne (125 calculs NPLLT × NeuralFoil, une surface de réponse 
   <div class="nomath">[[FIG1]]</div>
 </div>
 
+<p><b>Les sections gardent-elles leur place d'une ligne à l'autre&nbsp;?</b> Les yaws eux-mêmes changent avec le vent, puisque la ligne
+se déplace et s'étire. On compare donc seulement <b>la place</b> de chaque section dans sa ligne, avec la <b>corrélation de rang de
+Spearman</b>&nbsp;:</p>
+<ol>
+  <li>À chaque vitesse de vent, on classe les $n$ sections par yaw d'équilibre croissant&nbsp;: rang 1 pour le plus petit, rang $n$
+  pour le plus grand.</li>
+  <li>Entre deux vitesses de vent, on note pour chaque section son écart de rang $d_i$ = rang à la première − rang à la seconde.</li>
+  <li>On résume tous les écarts en un seul nombre&nbsp;:</li>
+</ol>
+<div class="eq">$$\rho \;=\; 1 - \frac{6\,\sum_{i=1}^{n} d_i^{\,2}}{n\,(n^2-1)}$$</div>
+<p>C'est la corrélation ordinaire, calculée sur les rangs au lieu des valeurs. La formule est exacte ici, car aucun yaw n'est ex
+aequo. $\rho = 1$&nbsp;: exactement le même ordre (tous les $d_i$ sont nuls)&nbsp;; $\rho = -1$&nbsp;: l'ordre inversé&nbsp;;
+$\rho \approx 0$&nbsp;: aucun lien entre les deux classements. Le déplacement de la ligne, son étirement ou toute déformation qui
+garde l'ordre ne changent pas $\rho$&nbsp;: seul l'ordre compte.</p>
+
+<div class="figure">
+  <h3>Le même classement à [[rk_t1]] et à [[rk_t2]] nœuds</h3>
+  <p class="cap">Un point = une section&nbsp;: son rang à [[rk_t1]] nœuds en abscisse, son rang à [[rk_t2]] nœuds en ordonnée
+  ([[rk_n]] sections, TWA 45°). Sur la diagonale, une section garde sa place. Parmi les [[rk_speeds]] vitesses de vent calculées,
+  c'est la paire dont les classements diffèrent le plus&nbsp;: $\rho$ = [[rk_rho]].</p>
+  <div class="nomath">[[FIG1B]]</div>
+</div>
+
+<p><b>Ce que vaut $\rho$ = [[rk_rho]] en places.</b> Entre ces deux vitesses, une section bouge de [[rk_med]] places en médiane
+(moyenne quadratique [[rk_rms]]), et au plus de [[rk_max]], sur [[rk_n]]&nbsp;; [[rk_10]] % des sections bougent de 10 places ou
+moins. Si l'ordre était tiré au hasard ($\rho \approx 0$), une section bougerait d'environ [[rk_random]] places. Toutes les autres
+paires de vitesses donnent un $\rho$ encore plus proche de 1.</p>
+
 <div class="key"><span class="t">À retenir.</span> À une condition de vent donnée, les équilibres ne remplissent pas un volume&nbsp;:
 ils s'alignent sur <b>une ligne</b>. Et les sections s'y rangent dans le même ordre à toutes les vitesses de vent (corrélation de
 rang ≥ [[order45]]). Un seul nombre suffit donc presque à placer une section.</div>
@@ -146,7 +174,7 @@ environ 1° plus haut.</p>
 </div>
 
 <p><b>Est-ce vrai partout&nbsp;?</b> On range les sections deux fois&nbsp;: par $\alpha_0$, puis par leur yaw d'équilibre, et on compare
-les deux ordres par la corrélation de rang (Spearman&nbsp;: 1 = exactement le même ordre). On le fait à chaque vitesse de vent, au près
+les deux ordres par la corrélation de rang de Spearman (section 1&nbsp;: 1 = exactement le même ordre). On le fait à chaque vitesse de vent, au près
 (TWA 45°) et au travers (TWA 90°).</p>
 
 <div class="figure">

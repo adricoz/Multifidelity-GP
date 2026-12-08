@@ -100,6 +100,30 @@ def main():
                                 camera=dict(eye=dict(x=1.75, y=-2.0, z=0.6), center=dict(x=0, y=0, z=-0.12))),
                      hoverlabel=dict(bgcolor="white", bordercolor=AXIS, font=dict(color=INK, family=FONT, size=12)))
 
+    # --- figure 1b: Spearman between two wind speeds, on the pair of wind speeds whose orders differ the most -------
+    yaws = {}
+    for tws in sorted(data.runs["tws"].unique()):
+        rows_t, _, d_t = st.speeds_at(data, tws)
+        yaws[tws] = pd.Series(d_t["yaw"].to_numpy(), index=[data.names[r] for r in rows_t])
+    pairs = [(t1, t2) for i, t1 in enumerate(yaws) for t2 in list(yaws)[i + 1:]]
+    t1, t2 = min(pairs, key=lambda p: yaws[p[0]].corr(yaws[p[1]], method="spearman"))
+    ranks = pd.concat([yaws[t1], yaws[t2]], axis=1, join="inner").rank()
+    d_rank = (ranks.iloc[:, 0] - ranks.iloc[:, 1]).to_numpy()
+    n_r = len(ranks)
+    rho_r = 1 - 6 * (d_rank ** 2).sum() / (n_r * (n_r ** 2 - 1))
+    assert ranks.nunique().min() == n_r, "ties in the yaws: the formula of the page is no longer exact"
+    assert abs(rho_r - yaws[t1].corr(yaws[t2], method="spearman")) < 1e-12
+    N.update(rk_t1=fr(t1, 0), rk_t2=fr(t2, 0), rk_n=f"{n_r:d}", rk_rho=fr(rho_r, 5), rk_med=f"{np.median(np.abs(d_rank)):.0f}",
+             rk_rms=fr(np.sqrt((d_rank ** 2).mean()), 1), rk_max=f"{np.abs(d_rank).max():.0f}",
+             rk_10=f"{100 * (np.abs(d_rank) <= 10).mean():.0f}", rk_random=f"{np.sqrt((n_r ** 2 - 1) / 6):.0f}", rk_speeds=str(len(yaws)))
+    f1b = go.Figure()
+    f1b.add_scatter(x=[1, n_r], y=[1, n_r], mode="lines", line=dict(color=AXIS, width=1), hoverinfo="skip")
+    f1b.add_scatter(x=ranks.iloc[:, 0], y=ranks.iloc[:, 1], mode="markers", marker=dict(size=4, color=BLUE, opacity=0.6),
+                    customdata=np.abs(d_rank), hovertemplate=f"rang à {t1:g} nœuds %{{x:.0f}}<br>rang à {t2:g} nœuds %{{y:.0f}}"
+                                                              "<br>déplacement %{customdata:.0f} places<extra></extra>")
+    style(f1b, 420, f"rang du yaw d'équilibre à {t1:g} nœuds", f"rang du yaw d'équilibre à {t2:g} nœuds")
+    f1b.update_xaxes(range=[0, n_r + 5]).update_yaxes(range=[0, n_r + 5])
+
     # --- figure 2: one condition (TWA 45, 14 kt): yaw and speed against alpha0 --------------------------------------
     rows, dv, d = st.speeds_at(data, 14.0)
     a0, yaw = data.alpha0[rows], d["yaw"].to_numpy()
@@ -302,7 +326,7 @@ def main():
 
     # --- the page ------------------------------------------------------------------------------------------------------
     payload = {       # inserted after the numbers of the text, the libraries last
-        "FIG1": div(f1), "FIG2M": div(f2m), "FIG2A": div(f2a), "FIG2B": div(f2b), "FIG2R": div(f2r), "FIG3": div(f3), "FIG5": div(f5), "FIG6": div(f6), "FIG7": div(f7), "FIG8": div(f8),
+        "FIG1": div(f1), "FIG1B": div(f1b), "FIG2M": div(f2m), "FIG2A": div(f2a), "FIG2B": div(f2b), "FIG2R": div(f2r), "FIG3": div(f3), "FIG5": div(f5), "FIG6": div(f6), "FIG7": div(f7), "FIG8": div(f8),
         "GIF": base64.b64encode((RUN / "section_evolution_fr.gif").read_bytes()).decode(),      # section_video.py RUN fr
         "PLOTLY": get_plotlyjs().replace("</script", "<\\/script"), "MATHJAX": mathjax.replace("</script", "<\\/script")}
     tokens = {
@@ -322,7 +346,7 @@ def main():
         "part_neg": fr(N["part_neg"], 2, True), "part_pos": fr(N["part_pos"], 2, True),
         "ann_node": str(ANNEX_NODE), "ann_twa": fr(example["twa"], 1), "ann_tws": fr(example["tws"], 2), "ann_speed": fr(example["speed"], 2),
         "ann_gap": f"{N['ann_gap']:.0e}".replace("e-", "·10<sup>−").replace("e+", "·10<sup>") + "</sup>",
-        "ann_ell_rows": ell_rows, "ann_beta_rows": beta_rows,
+        "ann_ell_rows": ell_rows, "ann_beta_rows": beta_rows, **{k: v for k, v in N.items() if k.startswith("rk_")},
     }
     html = (HERE / "reunion_template.html").read_text(encoding="utf-8")
     for key, value in tokens.items():
