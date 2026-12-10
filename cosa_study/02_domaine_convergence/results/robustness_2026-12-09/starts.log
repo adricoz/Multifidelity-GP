@@ -1,0 +1,39 @@
+997 sections in the cloud, 959 inside the rules with Ixx/v >= 1; 8 starts wanted
+k050f15d02ff4 alpha0 -3.44 deg, Ixx/v 3.140, 23.4 mm rms from the nearest chosen section: gain -0.0504 kt -> KEPT
+kd39757311634 alpha0 -6.81 deg, Ixx/v 2.352, 21.3 mm rms from the nearest chosen section: cavitation margin -0.836 -> refused
+k0a17578e20e8 alpha0 -6.30 deg, Ixx/v 1.707, 19.7 mm rms from the nearest chosen section: cavitation margin -6.048 -> refused
+k60ec1461f8a6 alpha0 -5.03 deg, Ixx/v 2.305, 19.3 mm rms from the nearest chosen section: 1 nodes not converged, 0 equilibria out of the surface box -> refused
+k071a16f1aba2 alpha0 -5.59 deg, Ixx/v 2.101, 19.2 mm rms from the nearest chosen section: cavitation margin -1.007 -> refused
+k14c19fbe4680 alpha0 -6.30 deg, Ixx/v 2.397, 19.0 mm rms from the nearest chosen section: cavitation margin -1.769 -> refused
+kaf68c3cc7e36 alpha0 -4.72 deg, Ixx/v 1.289, 18.9 mm rms from the nearest chosen section: cavitation margin -4.831 -> refused
+kdc44969ab885 alpha0 -4.78 deg, Ixx/v 1.914, 18.9 mm rms from the nearest chosen section: cavitation margin -5.695 -> refused
+ka9793471739f alpha0 -5.73 deg, Ixx/v 1.364, 18.8 mm rms from the nearest chosen section: cavitation margin -2.056 -> refused
+kd3c2bee15063 alpha0 -5.34 deg, Ixx/v 2.299, 18.7 mm rms from the nearest chosen section: 2 nodes not converged, 0 equilibria out of the surface box -> refused
+k78ef33be42ed alpha0 -5.52 deg, Ixx/v 1.622, 18.6 mm rms from the nearest chosen section: cavitation margin -9.749 -> refused
+kf4c4989c63b8 alpha0 -5.25 deg, Ixx/v 1.311, 18.5 mm rms from the nearest chosen section: 1 nodes not converged, 0 equilibria out of the surface box -> refused
+k625d81eddf68 alpha0 -5.35 deg, Ixx/v 1.816, 18.4 mm rms from the nearest chosen section: cavitation margin -1.892 -> refused
+kdab53edae6ae alpha0 -6.38 deg, Ixx/v 2.339, 18.3 mm rms from the nearest chosen section: 3 nodes not converged, 0 equilibria out of the surface box -> refused
+kc2595049e7df alpha0 -5.82 deg, Ixx/v 2.361, 18.2 mm rms from the nearest chosen section: cavitation margin -2.888 -> refused
+k6a594384d3ad alpha0 -4.58 deg, Ixx/v 1.771, 18.2 mm rms from the nearest chosen section: cavitation margin -0.108 -> refused
+ke48d106152b4 alpha0 -4.47 deg, Ixx/v 2.650, 18.1 mm rms from the nearest chosen section: gain -0.3049 kt -> KEPT
+kd51875d4ca55 alpha0 -5.87 deg, Ixx/v 1.353, 17.9 mm rms from the nearest chosen section: cavitation margin -1.710 -> refused
+k21dcbab548ab alpha0 -5.16 deg, Ixx/v 1.194, 17.8 mm rms from the nearest chosen section: cavitation margin -5.640 -> refused
+kdd3cd7253704 alpha0 -5.53 deg, Ixx/v 1.140, 17.8 mm rms from the nearest chosen section: 1 nodes not converged, 0 equilibria out of the surface box -> refused
+ke7a96c7205fb alpha0 -6.70 deg, Ixx/v 1.828, 17.2 mm rms from the nearest chosen section: 3 nodes not converged, 0 equilibria out of the surface box -> refused
+k411c81bb078d alpha0 -6.09 deg, Ixx/v 1.111, 16.5 mm rms from the nearest chosen section: cavitation margin -7.023 -> refused
+k1446918ae086 alpha0 -3.79 deg, Ixx/v 2.110, 16.4 mm rms from the nearest chosen section: gain -0.0780 kt -> KEPT
+ka8f588c12f41 alpha0 -5.45 deg, Ixx/v 1.206, 16.2 mm rms from the nearest chosen section: cavitation margin -1.055 -> refused
+kaed0eb0809df alpha0 -3.76 deg, Ixx/v 2.216, 16.1 mm rms from the nearest chosen section: gain +0.0339 kt -> KEPT
+kb1c23b26622e alpha0 -4.95 deg, Ixx/v 1.307, 16.0 mm rms from the nearest chosen section: gain -0.2982 kt -> KEPT
+k469a76202a0d alpha0 -5.44 deg, Ixx/v 1.677, 16.0 mm rms from the nearest chosen section: 1 nodes not converged, 0 equilibria out of the surface box -> refused
+kb667a4081cc8 alpha0 -6.56 deg, Ixx/v 1.950, 15.9 mm rms from the nearest chosen section: 3 nodes not converged, 0 equilibria out of the surface box -> refused
+k51ff24e78936 alpha0 -5.32 deg, Ixx/v 1.435, 15.2 mm rms from the nearest chosen section: cavitation margin -2.353 -> refused
+keaad6c6aef55 alpha0 -5.54 deg, Ixx/v 2.291, 15.1 mm rms from the nearest chosen section: 1 nodes not converged, 0 equilibria out of the surface box -> refused
+k7fa1b10bfb7f alpha0 -3.40 deg, Ixx/v 1.244, 15.1 mm rms from the nearest chosen section: gain +0.1001 kt -> KEPT
+kc7bf7fe61d5b alpha0 -6.05 deg, Ixx/v 2.838, 15.1 mm rms from the nearest chosen section: 2 nodes not converged, 0 equilibria out of the surface box -> refused
+ka6ccfd1920e8 alpha0 -5.32 deg, Ixx/v 2.768, 14.9 mm rms from the nearest chosen section: 1 nodes not converged, 0 equilibria out of the surface box -> refused
+k899e88a03063 alpha0 -5.25 deg, Ixx/v 2.329, 14.8 mm rms from the nearest chosen section: 1 nodes not converged, 0 equilibria out of the surface box -> refused
+k65d7738103c0 alpha0 -3.96 deg, Ixx/v 2.041, 14.7 mm rms from the nearest chosen section: gain -0.0811 kt -> KEPT
+k328f01036775 alpha0 -6.65 deg, Ixx/v 1.647, 14.7 mm rms from the nearest chosen section: 3 nodes not converged, 0 equilibria out of the surface box -> refused
+k052b1911b398 alpha0 -3.36 deg, Ixx/v 1.208, 14.4 mm rms from the nearest chosen section: gain +0.0762 kt -> KEPT
+done

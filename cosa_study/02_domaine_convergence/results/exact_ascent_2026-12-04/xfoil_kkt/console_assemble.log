@@ -1,0 +1,7 @@
+nf 0.5 {'grad_norm': 0.021828164743743172, 'residual': 0.015495302354424667, 'residual_over_gradient': 0.7098765533582589, 'error_vs_nf_exact': 1.7880682072029659, 'cos_with_nf_exact': 0.3881841033654497, 'heel_flips': 0, 'failed': 0}
+nf 1.0 {'grad_norm': 0.037201706330077564, 'residual': 0.020560145491744435, 'residual_over_gradient': 0.5526667327923496, 'error_vs_nf_exact': 3.1402590758361777, 'cos_with_nf_exact': 0.282850688468419, 'heel_flips': 0, 'failed': 0}
+xfoil 0.5 {'grad_norm': 0.027846175817884105, 'residual': 0.024138210370040235, 'residual_over_gradient': 0.866841124896495, 'error_vs_nf_exact': 2.634156578132063, 'cos_with_nf_exact': 0.012936101338392854, 'heel_flips': 0, 'failed': 0}
+xfoil 1.0 {'grad_norm': 0.02953808363037023, 'residual': 0.020127376013389243, 'residual_over_gradient': 0.681404259844902, 'error_vs_nf_exact': 2.578008712590259, 'cos_with_nf_exact': 0.2130930646037784, 'heel_flips': 0, 'failed': 0}
+along r 0.5 {'central': 0.01887659627911318, 'plus': -0.012896406749379623, 'minus': 0.050649599307605986, 'predicted': 0.02012737601338924}
+along r 1.0 {'central': 0.023867805962002518, 'plus': -0.014272884717042343, 'minus': 0.06200849664104739, 'predicted': 0.02012737601338924}
+C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\cosa_study\02_domaine_convergence\results\exact_ascent_2026-12-04\xfoil_kkt\certificate.json

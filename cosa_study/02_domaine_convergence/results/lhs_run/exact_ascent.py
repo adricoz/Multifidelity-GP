@@ -21,8 +21,12 @@ when t < T_MIN, at the deadline, after the iterations, or on RUN/STOP.
 Run folder: ascent.log, evaluations.csv (every section computed), nodes.csv (every equilibrium), best.json; at the end,
 the best section of the coupled ascents of 03/12 is computed on the same objective.
 Usage, from the folder 02_domaine_convergence:
-  python results/lhs_run/exact_ascent.py RUN_FOLDER [--hours 1.5] [--iterations 60] [--metric rms|weights] [--start SECTION]
---start: a section of the LHS cloud (name of its efforts file) instead of MC2; the gain and Ixx / v stay relative to MC2."""
+  python results/lhs_run/exact_ascent.py RUN_FOLDER [--hours 1.5] [--iterations 60] [--metric rms|weights] [--start SECTION] [--box 2]
+--start: a section of the LHS cloud (name of its efforts file) or the best.json of a run, instead of MC2; the gain and
+Ixx / v stay relative to MC2. --box K: the Kulfan box K times wider around MC2 than the section domain's, the other rules unchanged.
+--confidence C: guard on the polar model, NeuralFoil's analysis confidence (lowest over the incidences -4 .. 3 deg) >= C.
+It enters the step as a constraint linearised at the current section (as an SQP method treats a non-linear constraint),
+so the ascent slides along it; the exact value is then checked on the candidate, refused without chain call if it fails."""
 import argparse
 import ctypes
 import glob
@@ -155,7 +159,9 @@ def main():
     parser.add_argument("--hours", type=float, default=2.0)
     parser.add_argument("--iterations", type=int, default=120)
     parser.add_argument("--metric", choices=("rms", "weights"), default="rms")
-    parser.add_argument("--start", default=None, help="section of the LHS cloud to start from (its efforts file); MC2 if omitted")
+    parser.add_argument("--start", default=None, help="section of the LHS cloud to start from (its efforts file) or a best.json; MC2 if omitted")
+    parser.add_argument("--box", type=float, default=1.0, help="width of the Kulfan box over the section domain's")
+    parser.add_argument("--confidence", type=float, default=0.0, help="lowest NeuralFoil confidence allowed (0: no guard)")
     args = parser.parse_args()
     ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x4000)   # below normal, shared machine
     cd.start_memory_guard()
@@ -185,7 +191,9 @@ def main():
     rms_mm = lambda u: float(CHORD_MM * np.sqrt((W @ u) @ M @ (W @ u)))
     weights_of = lambda u: w0 + W @ u
     domain = data.family.domain
-    A_u, b_u = domain.g @ W, domain.h - domain.g @ w0                     # rules: A_u u - b_u >= 0
+    h_rules = domain.h.copy()                                             # --box: rows w_j >= lower_j and -w_j >= -upper_j, unit norm
+    h_rules[domain.row_names == "kulfan_box"] -= (args.box - 1) * np.tile((domain.box_upper - domain.box_lower) / 2, 2)
+    A_u, b_u = domain.g @ W, h_rules - domain.g @ w0                      # rules: A_u u - b_u >= 0
     row_norm = np.linalg.norm(A_u, axis=1)
     s0 = stiffness(w0)[0]
     stiff = lambda u: stiffness(weights_of(u))[0] / s0
@@ -194,7 +202,8 @@ def main():
     fd = np.array([(stiffness(w0 + h * e)[0] - stiffness(w0 - h * e)[0]) / (2 * h) for e in np.eye(16)])
     log(f"start: {len(nodes)} single-equilibrium nodes (weights sum {weight.sum():.4f}); {len(b_u)} linear rules, MC2 margin "
         f"{(A_u @ np.zeros(16) - b_u).min():.3g}; Ixx/v exact = cosa's to {abs(s0 - st.stiffness(w0)[1][0]) / s0:.1e}, gradient vs "
-        f"finite differences {np.abs(fd - stiffness(w0)[1]).max() / np.abs(fd).max():.1e}")
+        f"finite differences {np.abs(fd - stiffness(w0)[1]).max() / np.abs(fd).max():.1e}; Kulfan box x {args.box:g}; "
+        f"NeuralFoil confidence guard {args.confidence:g}")
 
     def pressure(w):
         polar = st.xfoil_polar(w, alpha=(-8.0, 14.0, 0.5))
@@ -209,6 +218,10 @@ def main():
         nf = st.neuralfoil_polar(w, alphas=np.arange(-4.0, 3.01, 0.5))
         return float(np.min(nf["analysis_confidence"]))
 
+    def confidence_grad(u, h=1e-3):                                      # centred differences in u: 32 NeuralFoil calls, no chain call
+        return np.array([(confidence(weights_of(u + h * e)) - confidence(weights_of(u - h * e))) / (2 * h) for e in np.eye(16)])
+
+    CONF_TOL = 0.002                                                    # slack of the exact check on the candidate (the step sees a linear model)
     evaluate = Evaluator(nodes, grid)
     rows, node_rows = [], []
 
@@ -244,9 +257,11 @@ def main():
         f"slope {np.linalg.norm(g_k):.4f} kt per {unit} (metric {args.metric}), efforts rebuilt to {res['rebuild']:.1e}, KKT residual "
         f"{res['kkt']:.1e}, {res['out_of_box']} equilibria out of the surface box ({time.time() - t_start:.0f} s)")
     if args.start:                                                      # another start: MC2 stays the reference of the gain and of Ixx / v
-        w_start = np.load(st.EFFORTS / f"{args.start}.npz")["weights"]
+        w_start = (np.array(json.loads(Path(args.start).read_text())["weights"]) if args.start.endswith(".json")
+                   else np.load(st.EFFORTS / f"{args.start}.npz")["weights"])
         u_k = np.linalg.solve(W, w_start - w0)
-        assert (A_u @ u_k - b_u).min() >= -1e-9 and stiff(u_k) >= STIFFNESS_MIN, "the start section breaks the constraints"
+        assert (A_u @ u_k - b_u).min() >= -1e-9 and stiff(u_k) >= STIFFNESS_MIN - 1e-10, "the start section breaks the constraints"
+        assert confidence(w_start) >= args.confidence, "the start section is below the confidence guard"
         res = evaluate(w_start, current_X)
         assert res["ok"], "the start section does not converge at every node"
         G_k = record("start", 0, u_k, res, {"cav": cavitation(w_start), "conf": confidence(w_start), "accepted": True})
@@ -254,6 +269,8 @@ def main():
         log(f"start {args.start}: gain {G_k:+.5f} kt, alpha0 {rows[-1]['alpha0']:.3f} deg, Ixx/v {rows[-1]['ixxv_ratio']:.4f}, cavitation margin "
             f"{rows[-1]['cav_margin']:.3f}, {rms_mm(u_k):.2f} mm rms from MC2, slope {np.linalg.norm(g_k):.4f} kt per {unit}, heel jump "
             f"{rows[-1]['heel_jump_max']:.2f} deg, {res['out_of_box']} equilibria out of the surface box ({time.time() - t_start:.0f} s)")
+    c_k = confidence(weights_of(u_k))                                   # the guard at the current section: value and gradient
+    gc_k = confidence_grad(u_k) if args.confidence else np.zeros(16)
     B = np.eye(16) * np.linalg.norm(g_k) / (4 * T0)                    # model optimum 4 radii away: the radius rules the first steps
     t, best = T0, (G_k, u_k.copy(), 0)
 
@@ -267,10 +284,11 @@ def main():
                          options=dict(maxiter=500, ftol=1e-14),
                          constraints=[{"type": "ineq", "fun": lambda d: t ** 2 - d @ d, "jac": lambda d: -2 * d},
                                       {"type": "ineq", "fun": lambda d: A @ (u_k + d) - b, "jac": lambda d: A},
-                                      {"type": "ineq", "fun": lambda d: stiff(u_k + d) - STIFFNESS_MIN, "jac": lambda d: stiff_grad(u_k + d)}])
+                                      {"type": "ineq", "fun": lambda d: stiff(u_k + d) - STIFFNESS_MIN, "jac": lambda d: stiff_grad(u_k + d)}]
+                         + ([{"type": "ineq", "fun": lambda d: c_k + gc_k @ d - args.confidence, "jac": lambda d: gc_k}] if args.confidence else []))
         d = found.x * min(1.0, t / max(np.linalg.norm(found.x), 1e-15))
         for _ in range(40):                                              # pull back inside if the solver left a violation
-            if (A @ (u_k + d) - b).min() >= -1e-10 and stiff(u_k + d) >= STIFFNESS_MIN - 1e-10:
+            if np.all(A @ (u_k + d) - b >= -1e-10) and stiff(u_k + d) >= STIFFNESS_MIN - 1e-10:      # all: no rule may be near
                 break
             d *= 0.7
         predicted = float(g_k @ d - 0.5 * d @ B @ d)
@@ -278,6 +296,15 @@ def main():
             log(f"iteration {iteration}: the model predicts {predicted:+.1e} kt in the ball of {t:.3g} {unit} -> converged")
             break
         u = u_k + d
+        conf_new = confidence(weights_of(u))
+        if conf_new < args.confidence - CONF_TOL:                           # the linear model of the guard was too optimistic: shorter step
+                                                                            # (against the guard itself, not the last value: no drift)
+            rows.append({"id": len(rows), "kind": "refused: confidence", "iteration": iteration, "radius_mm": t, "nf_confidence_min": conf_new,
+                         "step_mm": float(np.linalg.norm(d)), **{f"u{j}": v for j, v in enumerate(u)}})
+            pd.DataFrame(rows).to_csv(run / "evaluations.csv", index=False)
+            log(f"iteration {iteration}: radius {t:.3g} {unit}, NeuralFoil confidence {conf_new:.3f} below the guard -> refused")
+            t /= 4
+            continue
         cav = cavitation(weights_of(u))
         if not np.isfinite(cav) or cav < -CAV_SLACK:
             rows.append({"id": len(rows), "kind": "refused: cavitation", "iteration": iteration, "radius_mm": t, "cav_margin": cav,
@@ -287,7 +314,7 @@ def main():
             t /= 4
             continue
         res = evaluate(weights_of(u), current_X)
-        extra = {"t": t, "predicted": predicted, "cav": cav, "conf": confidence(weights_of(u))}
+        extra = {"t": t, "predicted": predicted, "cav": cav, "conf": conf_new}
         gain = float(weight @ (res["V"] - V0)) if res["ok"] else np.nan
         rho = (gain - G_k) / predicted if predicted > 0 and np.isfinite(gain) else np.nan
         accepted = bool(np.isfinite(rho) and rho > ETA and gain > G_k and res["out_of_box"] == 0)
@@ -311,6 +338,7 @@ def main():
         if accepted:
             on_edge = np.linalg.norm(d) > 0.95 * t
             u_k, G_k, g_k, current_X = u, gain, g_new, res["X"]
+            c_k, gc_k = conf_new, (confidence_grad(u) if args.confidence else gc_k)
             if gain > best[0]:
                 best = (gain, u.copy(), iteration)
                 (run / "best.json").write_text(json.dumps({"gain": gain, "iteration": iteration, "weights": weights_of(u).tolist(),
