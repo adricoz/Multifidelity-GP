@@ -320,7 +320,8 @@ def imse_gains(model: CoKriging, z2: list, x0: np.ndarray, x_int: np.ndarray,
 
 
 def batched_imse_gains(model: CoKriging, x_cand: np.ndarray, x_int: np.ndarray,
-                       missing: np.ndarray, int_weights: np.ndarray = None) -> np.ndarray:
+                       missing: np.ndarray, int_weights: np.ndarray = None,
+                       functionals: np.ndarray = None) -> np.ndarray:
     """
     The gains G_l of imse_gains (without the adjustment) for MANY candidate points at once: the
     same formulas, written with arrays that carry one extra axis for the candidates (this is
@@ -333,6 +334,12 @@ def batched_imse_gains(model: CoKriging, x_cand: np.ndarray, x_int: np.ndarray,
     - int_weights: None (the plain mean over the integration points) or numpy array (N,), the
       weight of every integration point: the gain is then sum_i int_weights[i] x reduction_i
       (e.g. the probability of the condition of the point times (dV/dC)^2, vpp_optimize).
+    - functionals: None, or numpy array (F, N) of SIGNED weights phi_f (replaces int_weights): the
+      gain is the exact reduction of the variance of each linear functional phi_f^T Z_L(x_int),
+      summed over f,
+          G = sum_f v_f^T S^-1 v_f,   v_f = sum_i phi_f[i] c_i   (c_i, S as below):
+      the covariances between the integration points are kept (vpp_optimize.gain_functionals).
+      int_weights is its diagonal version: sum_i omega_i c_i^T S^-1 c_i, points independent.
     Returns:
     - numpy array (M, L), gains[m, l - 1] = G_l(x_m) (cumulative).
     """
@@ -368,6 +375,10 @@ def batched_imse_gains(model: CoKriging, x_cand: np.ndarray, x_int: np.ndarray,
             added = np.flatnonzero(pattern)                # indices of the new observations
             s_sub = s[np.ix_(rows, added, added)]          # (R, A, A)
             c_sub = c[rows][:, added, :]                   # (R, A, N)
+            if functionals is not None:
+                v = c_sub @ np.asarray(functionals, dtype=float).T                       # (R, A, F)
+                gains[rows, l - 1] = np.sum(v * np.linalg.solve(s_sub, v), axis=(1, 2))
+                continue
             solution = np.linalg.solve(s_sub, c_sub)       # S^-1 c, batched, (R, A, N)
             reduction = np.sum(c_sub * solution, axis=1)   # c^T S^-1 c at each x_int, (R, N)
             gains[rows, l - 1] = (np.mean(reduction, axis=1) if int_weights is None

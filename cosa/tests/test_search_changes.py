@@ -1,8 +1,8 @@
 """
 Tests of the changes of 2026-10-23 in the search: integration weighted per point
 (sequential_design.batched_imse_gains, vpp_targeted.choose), sections drawn in a trust region
-and clouds that also move the section (vpp_optimize.RealFoilProblem), weights of the integration
-points (VPPSectionOptimizer.point_weights). numpy / scipy / mfego only.
+and clouds that also move the section (vpp_optimize.RealFoilProblem), signed weights of the
+integration points (VPPSectionOptimizer.gain_functionals, 2026-12-11). numpy / scipy / mfego only.
 """
 from pathlib import Path
 from types import SimpleNamespace
@@ -106,15 +106,26 @@ def test_clouds_keep_or_move_the_section():
     assert still.sum() == 8 and (~still).sum() == len(moved) - 8
 
 
-def test_point_weights_give_each_state_its_probability():
-    """Summed over the points of a state, the weights are w_c (dV/dC_k)_c^2, whatever the
-    number of points the state kept."""
-    fake = SimpleNamespace(state_conditions=np.array([0, 1, 1]),
-                           int_owner=np.array([0, 0, 0, 1, 2, 2]),
-                           states=np.zeros((3, 7)), condition_weights=np.array([0.25, 0.75]),
+def test_gain_functionals_are_signed_per_state_probabilities():
+    """Row s = gain of section s over the incumbent: summed over the points of a state, the
+    weights are +w_c (dV/dC_k)_c for section s, -w_c (dV/dC_k)_c for the incumbent, whatever the
+    number of points the state kept; only on the conditions solved for both sections."""
+    # states: incumbent (section 1) at conditions 0 and 1, section 0 at 0 and 1, section 2 at 1
+    fake = SimpleNamespace(state_conditions=np.array([0, 1, 0, 1, 1]),
+                           state_sections=np.array([1, 1, 0, 0, 2]), incumbent_section=1,
+                           int_owner=np.array([0, 0, 0, 1, 2, 3, 3, 4]),
+                           states=np.zeros((5, 7)), condition_weights=np.array([0.25, 0.75]),
                            derivatives=np.array([[2.0, 0, 0, 0, 0, 0], [0, 1.0, 0, 0, 0, 0]]))
-    weights = VPPSectionOptimizer.point_weights(fake)
-    per_state = np.array([weights[fake.int_owner == i].sum(axis=0) for i in range(3)])
-    assert np.allclose(per_state[0], [0.25 * 4, 0, 0, 0, 0, 0])
-    assert np.allclose(per_state[1], [0, 0.75, 0, 0, 0, 0])
-    assert np.allclose(per_state[2], [0, 0.75, 0, 0, 0, 0])
+    a = fake.condition_weights[:, None] * fake.derivatives          # w_c d_ck per condition
+    functionals = VPPSectionOptimizer.gain_functionals(fake)
+    assert functionals.shape == (2, 8, 6)
+    per_state = np.array([[row[fake.int_owner == i].sum(axis=0) for i in range(5)]
+                          for row in functionals])
+    assert np.allclose(per_state[0], [-a[0], -a[1], a[0], a[1], 0 * a[0]])    # section 0
+    assert np.allclose(per_state[1], [0 * a[0], -a[1], 0 * a[0], 0 * a[0], a[1]])  # section 2
+    # no other solved section: the one functional is the incumbent's own speed
+    fake.state_sections = np.ones(5, dtype=int)
+    alone = VPPSectionOptimizer.gain_functionals(fake)
+    assert alone.shape == (1, 8, 6)
+    assert np.allclose([alone[0, fake.int_owner == i].sum(axis=0) for i in range(5)],
+                       a[fake.state_conditions])

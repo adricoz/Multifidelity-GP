@@ -19,8 +19,10 @@ The loop (VPPSectionOptimizer), every `update_every` batches:
      ORDER at the attitude of the incumbent's states, condition c:
          dV_c(z) = sum_k (dV/dC_k)_c [C_k(z, att_c) - C_k(z_inc, att_c)],
      C_k = mean of the co-kriging (+ FSI correction, which depends on the section through its
-     stiffness), its standard deviation sigma(z) from the variances of the co-krigings, and the
-     score mu + kappa sigma, mu = sum_c w_c dV_c (optimism under uncertainty: a section whose
+     stiffness), its standard deviation sigma(z) = the exact posterior standard deviation of
+     mu, covariances between the conditions and between z and the incumbent included
+     (gain_variance; before 2026-12-11 a sum of variances, conditions taken as independent:
+     git tag cosa-before-cond-covariance), and the score mu + kappa sigma, mu = sum_c w_c dV_c (optimism under uncertainty: a section whose
      speed is uncertain is worth a look). The screened sections: a share local_fraction drawn in
      a trust region around the incumbent (radius shrunk when the incumbent is kept, widened when
      it changes: Conn, Gould & Toint 2000; TuRBO, Eriksson et al. 2019), the others anywhere in
@@ -29,8 +31,11 @@ The loop (VPPSectionOptimizer), every `update_every` batches:
      the best weighted speed becomes the incumbent;
   3. the integration points of the criterion are Sobol clouds around the solved VPP states of
      these sections (with a local search, half of them also move the section by the trust-region
-     radius): the refinement goes where the decision "which section is best" is taken. Each point
-     weighs w_c (dV/dC_k)_c^2 for coefficient k, c the condition of its state;
+     radius): the refinement goes where the decision "which section is best" is taken. The next
+     code runs are those that most reduce sum_s Var[G_s], G_s the gain of solved section s over
+     the incumbent written as a signed sum over the points, w_c (dV/dC_k)_c per point
+     (gain_functionals; exact, covariances between points kept; before 2026-12-11 each point
+     weighed w_c (dV/dC_k)_c^2, points independent: git tag cosa-before-cond-covariance);
   4. every `sensitivities_every` updates, dV/dC_k at the incumbent by finite differences (with
      sensitivity_memory > 1, the median of the last evaluations: a path-dependent VPP solve
      doubled dV/dFx at one condition 3 times in the fourth run, 2026-10-27).
@@ -80,6 +85,7 @@ import numpy as np
 from scipy.stats import qmc
 
 from src.section_pca import section_ixx
+from src.sequential_design import to_unit, whitened_data_covariance
 from src.vpp_targeted import TorsorCoKriging, choose, levels_to_run, nested_subset
 
 ATTITUDE_BOUNDS = [(0.0, 8.0), (-1.5, 1.5), (-6.0, 6.0)]       # box of the C-foil RS
@@ -397,6 +403,46 @@ class VPPPool:
 # 4/5 ---------------------------------------------------------------------------------------------
 # The optimizer
 # -------------------------------------------------------------------------------------------------
+def gain_variance(models, sections: np.ndarray, attitudes: np.ndarray, b: np.ndarray,
+                  chunk: int = 32) -> np.ndarray:
+    """
+    Posterior variance (m,) of the predicted gain of sections (m, n_scores) over the first row
+    z_0 (the incumbent), summed over the independent co-krigings models[k]:
+        Var(z) = sum_k Var[S_k(z) - S_k(z_0)],   S_k(z) = sum_c b_ck f_k(z, a_c),
+    f_k the level_c level of models[k] given all its data, a_c (C, 3) the attitudes, b (C, n_models).
+    With X_z the C points (z, a_c), c(., .) the prior covariance of the model and
+    w(X) = L^-1 c(D, X) (sequential_design.whitened_data_covariance, L L^T = covariance of the data D):
+        Var[S(z) - S(z_0)] = b^T [c(X_z, X_z) + c(X_0, X_0) - 2 c(X_z, X_0)] b - |w(X_z) b - w(X_0) b|^2,
+    the prior variance of the difference minus the part the data explain. Every pair of conditions
+    (c, c') and the pair (candidate, incumbent) is kept: nothing is assumed independent. Var(z_0) = 0.
+    """
+    n_c = len(attitudes)
+
+    def points(z):
+        return np.column_stack([np.repeat(z[None], n_c, axis=0), attitudes])
+
+    x0 = points(sections[0])
+    variance = np.zeros(len(sections))
+    for model, bk in zip(models, b.T):
+        level_c = np.full(n_c, model.num_levels)        # the C points of one section, top level
+        u0 = to_unit(model, x0)
+        # pylint: disable=protected-access
+        prior_00 = bk @ model._covariance(u0, level_c, u0, level_c) @ bk
+        s0 = whitened_data_covariance(model, x0, level_c) @ bk                          # (n_data,)
+        for start in range(0, len(sections), chunk):     # chunks: w(X) is (n_data, chunk * C)
+            part = sections[start:start + chunk]
+            x = np.vstack([points(z) for z in part])
+            levels = np.full(len(x), model.num_levels)
+            u = to_unit(model, x)
+            s = whitened_data_covariance(model, x, levels).reshape(-1, len(part), n_c) @ bk
+            prior_zz = np.array([bk @ model._covariance(ui, level_c, ui, level_c) @ bk
+                                 for ui in u.reshape(len(part), n_c, -1)])
+            prior_z0 = (model._covariance(u, levels, u0, level_c) @ bk).reshape(len(part), n_c) @ bk
+            explained = np.sum((s - s0[:, None]) ** 2, axis=0)
+            variance[start:start + chunk] += prior_zz + prior_00 - 2.0 * prior_z0 - explained
+    return np.maximum(variance, 0.0)                     # round-off can give -1e-20
+
+
 class VPPSectionOptimizer:
     """The loop of the module docstring. vpp_pool: None (VPP solves in the main process, on
     `vpp`) or a VPPPool; `vpp` is used for its FSI correction in any case."""
@@ -463,9 +509,11 @@ class VPPSectionOptimizer:
             else np.asarray(start_scores, dtype=float)
         self.incumbent_states = None
         self.derivatives = None                            # (n_conditions, 6)
-        # the solved states of the last update (m, d), the condition of each (m,), the integration
-        # points and the state of each
+        # the solved states of the last update (m, d), the condition and the section (index in the
+        # update, incumbent_section for the incumbent) of each (m,), the integration points and
+        # the state of each
         self.states, self.state_conditions = None, None
+        self.state_sections, self.incumbent_section = None, None
         self.x_int, self.int_owner = None, None
         self.history, self.updates = [], []
         # points where a run failed: excluded from the candidates (the first real run chose the
@@ -616,7 +664,8 @@ class VPPSectionOptimizer:
         """
         Scores (n_top, k) of the best sections by mu + kappa sigma, over the solved states c of
         the incumbent, with the probabilities w_c of the conditions:
-            mu = sum_c w_c dV_c / sum_c w_c,   sigma^2 = sum_c w_c^2 Var V_c / (sum_c w_c)^2.
+            mu = sum_c w_c dV_c / sum_c w_c,   sigma^2 = Var[mu], exact (first_order_scores:
+        covariances between the conditions and between the section and the incumbent kept).
         The screened sections: local_fraction of them around the incumbent (trust region of
         radius self.radius), the others anywhere in the family.
         """
@@ -634,6 +683,7 @@ class VPPSectionOptimizer:
         gain, sigma = self.first_order_scores(candidates)
         score = gain + self.kappa * sigma
         order = np.argsort(-score[1:])[:self.n_top] + 1
+        # incumbent_sigma: 0 up to round-off since the exact variance (kept for older runs' format)
         self.last_screen = {"gain": gain[order].tolist(), "sigma": sigma[order].tolist(),
                             "incumbent_sigma": float(sigma[0]), "n_local": len(parts[1])
                             if n_local else 0, "local_in_top": int(np.sum(order <= len(parts[1])))
@@ -641,11 +691,20 @@ class VPPSectionOptimizer:
         return candidates[order]
 
     def first_order_scores(self, candidates: np.ndarray) -> tuple:
-        """mu and sigma of the screening (screen) for sections (m, k) whose first row is the
-        incumbent (its mu is 0)."""
+        """
+        mu and sigma of the screening (screen) for sections (m, k) whose first row is the
+        incumbent z_0 (its mu and sigma are 0). Over the solved states c of the incumbent, with
+        b_ck = w_c d_ck / sum_c w_c and m_k, f_k the mean and the GP of co-kriging k:
+            mu(z)      = sum_c sum_k b_ck [m_k(z, a_c) - m_k(z_0, a_c)]  (+ the FSI term),
+            sigma^2(z) = Var[mu(z)] = sum_k Var[sum_c b_ck (f_k(z, a_c) - f_k(z_0, a_c))]
+        (gain_variance). Two conditions whose equilibrium attitudes are close have correlated
+        model errors; the old sum of variances, sum_c b_ck^2 Var f_k(z, a_c), took them as
+        independent and gave the incumbent a sigma: about 3 times too small a sigma on the run of
+        2026-11-25 (cosa_study/01_ameliorations_cosa). The FSI term is taken as certain.
+        """
         ratios = self.problem.stiffness_ratios(candidates)
         gain = np.zeros(len(candidates))
-        variance = np.zeros(len(candidates))
+        attitudes, b = [], []
         total = 0.0
         for j, state in enumerate(self.incumbent_states):
             if not state["success"]:
@@ -660,8 +719,12 @@ class VPPSectionOptimizer:
                 # the FSI correction of a section = its stiffness ratio x the one of the RS
                 delta = self.vpp.fsi(attitude[None], state["speed"])[0, :6]
                 gain += w * (ratios - ratios[0]) * (delta @ self.derivatives[j])
-            variance += w ** 2 * self.surrogate.variances(x)[:, :6] @ self.derivatives[j] ** 2
-        total = total if total > 0.0 else 1.0           # no solved state: nothing to rank on
+            attitudes.append(attitude)
+            b.append(w * self.derivatives[j])
+        if total == 0.0:                                # no solved state: nothing to rank on
+            return gain, np.zeros(len(candidates))
+        variance = gain_variance(self.surrogate.models[:6], candidates, np.array(attitudes),
+                                 np.array(b))
         return gain / total, np.sqrt(variance) / total
 
     def update(self) -> None:
@@ -724,10 +787,12 @@ class VPPSectionOptimizer:
             self.radius = min(high, self.radius * grow) if changed and gain >= self.min_gain \
                 else max(low, self.radius * shrink)
         # the solved states of the 4 sections, the condition of each, the integration points
-        rows = [(self.state_points(r[1], [s])[0], j) for r in results
+        rows = [(self.state_points(r[1], [s])[0], j, i) for i, r in enumerate(results)
                 for j, s in enumerate(r[2]) if s["success"]]
-        self.states = np.array([row for row, _ in rows])
-        self.state_conditions = np.array([j for _, j in rows])
+        self.states = np.array([row[0] for row in rows])
+        self.state_conditions = np.array([row[1] for row in rows])
+        self.state_sections = np.array([row[2] for row in rows])
+        self.incumbent_section = next(i for i, r in enumerate(results) if r is best)
         self.x_int, self.int_owner = self.problem.cloud(
             self.states, self.n_per_state, self.seed + self.iteration, self.section_radius())
         record = {"update": self.n_updates, "iteration": self.iteration,
@@ -754,17 +819,35 @@ class VPPSectionOptimizer:
         a local search, 0 (section of the state only) without."""
         return self.radius if self.local_fraction > 0.0 else 0.0
 
-    def point_weights(self) -> np.ndarray:
+    def gain_functionals(self) -> np.ndarray:
         """
-        (N, 6) weight of every integration point for every coefficient:
-            w_c x (dV/dC_k)_c^2 / (number of points of its state),
-        c the condition of the state of the point: a state counts for the probability of its
-        condition, whatever the number of its points kept (vpp_targeted.choose).
+        (F, N, 6) signed weights A of the integration points: row s is the predicted gain of a
+        solved section s over the incumbent, as a linear functional of each co-kriging k,
+            G_s = sum_k sum_i A[s, i, k] f_k(x_i),
+            A[s, i, k] = +a_ik on the points of section s, -a_ik on those of the incumbent, 0 else,
+            a_ik = w_c (dV/dC_k)_c / (number of points of the state of i),
+        c the condition of the state of point i, on the conditions solved for both sections (a
+        state counts for the probability of its condition, whatever the number of its points
+        kept). The infill reduces sum_s Var[G_s] (vpp_targeted.choose): the decision of the next
+        update, "is s better than the incumbent". With no other solved section (n_top = 0, or
+        all their solves failed), the one functional is the incumbent's own speed, A = +a.
         """
         conditions = self.state_conditions[self.int_owner]
+        sections = self.state_sections[self.int_owner]
         counts = np.bincount(self.int_owner, minlength=len(self.states))[self.int_owner]
-        return (self.condition_weights[conditions] / counts)[:, None] \
-            * self.derivatives[conditions] ** 2
+        a = (self.condition_weights[conditions] / counts)[:, None] * self.derivatives[conditions]
+        incumbent = sections == self.incumbent_section
+        others = [s for s in np.unique(self.state_sections) if s != self.incumbent_section]
+        if not others:
+            return a[None]
+        rows = []
+        for s in others:
+            common = np.intersect1d(self.state_conditions[self.state_sections == s],
+                                    self.state_conditions[self.state_sections
+                                                          == self.incumbent_section])
+            sign = ((sections == s).astype(float) - incumbent) * np.isin(conditions, common)
+            rows.append(sign[:, None] * a)
+        return np.array(rows)
 
     # --- convergence and restarts (module docstring) ---
     def converged(self) -> bool:
@@ -897,7 +980,7 @@ class VPPSectionOptimizer:
                 or self.incumbent_states is None:
             self.update()
         update_s = time.perf_counter() - update_start
-        weights = self.point_weights()                     # (N, 6): Cpmin weight 0
+        weights = self.gain_functionals()                 # (F, N, 6): Cpmin weight 0
         x_cand, missing = self.candidates()
         if self.max_sync_level is not None:                # the asynchronous levels are not chosen here
             missing[:, self.max_sync_level:] = False

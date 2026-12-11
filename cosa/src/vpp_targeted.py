@@ -312,7 +312,9 @@ def choose(surrogate: TorsorCoKriging, weights: np.ndarray, x_cand: np.ndarray,
     weights: one weight per output (K,), the gain G_k being the plain mean over the integration
     points; or one weight per integration point and output (N, K), the gain being the weighted
     sum over the points (vpp_optimize: probability of the condition of the point x (dV/dC_k)^2).
-    The first form is the second with weights w_k / N.
+    The first form is the second with weights w_k / N. Or signed functionals (F, N, K): G_k is then
+    the exact variance reduction of the F linear functionals of output k, summed
+    (batched_imse_gains(functionals=...); vpp_optimize.gain_functionals).
 
     Returns:
     - dict: index, level (None if nothing fits), x, ratio, gains (M, L) of the weighted sum.
@@ -320,12 +322,22 @@ def choose(surrogate: TorsorCoKriging, weights: np.ndarray, x_cand: np.ndarray,
     weights = np.asarray(weights, dtype=float)
     if weights.ndim == 1:
         weights = np.tile(weights / len(x_int), (len(x_int), 1))           # (N, K)
-    used = [k for k in range(len(surrogate.models))
-            if k < weights.shape[1] and weights[:, k].sum() > 0.0]
+    if weights.ndim == 3:
+        used = [k for k in range(len(surrogate.models))
+                if k < weights.shape[2] and np.any(weights[:, :, k])]
+
+        def gain_of(k):
+            return batched_imse_gains(surrogate.models[k], x_cand, x_int, missing,
+                                      functionals=weights[:, :, k])
+    else:
+        used = [k for k in range(len(surrogate.models))
+                if k < weights.shape[1] and weights[:, k].sum() > 0.0]
+
+        def gain_of(k):
+            return batched_imse_gains(surrogate.models[k], x_cand, x_int, missing,
+                                      int_weights=weights[:, k])
     gains = np.zeros((len(x_cand), surrogate.n_levels))
-    for gain in surrogate.map_models(
-            lambda k: batched_imse_gains(surrogate.models[k], x_cand, x_int, missing,
-                                         int_weights=weights[:, k]), used):
+    for gain in surrogate.map_models(gain_of, used):
         gains += gain
     cumulative = np.cumsum(missing * surrogate.costs, axis=1)            # (M, L)
     ratios = np.where(missing & (cumulative <= remaining_budget + 1e-12),

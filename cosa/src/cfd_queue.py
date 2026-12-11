@@ -192,7 +192,7 @@ class CFDQueue:
         x_cand = x_cand.copy()
         x_cand[:, k:k + 2] = 0.0
         missing = np.ones((len(x_cand), opt.surrogate.n_levels), dtype=bool)
-        choice = choose(opt.surrogate, opt.point_weights(), x_cand, missing, opt.x_int, np.inf)
+        choice = choose(opt.surrogate, opt.gain_functionals(), x_cand, missing, opt.x_int, np.inf)
         gains = choice["gains"][:, -1].copy()
         rounded = x_cand.copy()
         rounded[:, k + 2] = np.round(rounded[:, k + 2] / self.yaw_step) * self.yaw_step
