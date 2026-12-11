@@ -1,0 +1,12 @@
+Sobol points in the Kulfan box from index 0; confidence guard 0.9; 8 starts wanted
+Sobol point 1: alpha0 -3.94 deg, Ixx/v 1.000, confidence 0.97: gain +0.0000 kt -> KEPT
+Sobol point 5: alpha0 -4.76 deg, Ixx/v 1.286, confidence 0.98: gain -0.2423 kt -> KEPT
+Sobol point 9: alpha0 -4.49 deg, Ixx/v 1.565, confidence 0.97: cavitation margin -0.368 -> refused
+Sobol point 21: alpha0 -4.11 deg, Ixx/v 1.882, confidence 0.93: gain -0.0186 kt -> KEPT
+Sobol point 22: alpha0 -4.57 deg, Ixx/v 1.028, confidence 0.91: gain -0.0496 kt -> KEPT
+Sobol point 26: alpha0 -4.19 deg, Ixx/v 1.630, confidence 0.92: gain -0.0207 kt -> KEPT
+Sobol point 34: alpha0 -3.94 deg, Ixx/v 1.625, confidence 0.98: gain -0.0655 kt -> KEPT
+Sobol point 43: alpha0 -3.84 deg, Ixx/v 1.601, confidence 0.98: gain -0.0691 kt -> KEPT
+Sobol point 45: alpha0 -3.16 deg, Ixx/v 1.793, confidence 0.90: gain +0.0486 kt -> KEPT
+last Sobol index tried: 45
+done

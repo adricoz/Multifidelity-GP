@@ -1,0 +1,129 @@
+{
+ "pca_run": "2026-11-26_1221_section_pca_free_ixxv095",
+ "compare": "2026-11-11_1054_section_pca_convex_ixxv095",
+ "k": 10,
+ "box_sections": {
+  "ixx_ratio_min": 0.6815979787520148,
+  "ixx_ratio_p5_p50_p95": [
+   0.9719789782325123,
+   1.7576357418141855,
+   3.682146463072839
+  ],
+  "ixx_v_ratio_min": 0.950329440613278,
+  "ixx_v_ratio_p5_p50_p95": [
+   1.0007997323486093,
+   1.4580727461234866,
+   2.3660014534954814
+  ],
+  "binding_ixx_pct": 0.0,
+  "binding_ixx_v_pct": 0.95
+ },
+ "vs_old": {
+  "principal_angles_deg": [
+   1.7039198563566347e-14,
+   3.22927874039611e-14,
+   3.7693328288985714e-14,
+   5.010424394404959e-14,
+   2.8510077270688923,
+   7.542311333293889,
+   19.102632228509822,
+   24.333861965505715,
+   37.966490961025904,
+   41.345438298989095
+  ],
+  "recon_error_new_basis_max": 1.3877787807814457e-16,
+  "recon_error_old_basis_p50_p95_max": [
+   0.0010659737536567945,
+   0.002499915313484722,
+   0.003641218969629264
+  ],
+  "old_box_admissible_pct": 1.67,
+  "old_sections_breaking_new_ixx_pct": 0.0
+ },
+ "earlier_bests": {
+  "convexe 05/11 (FSI)": {
+   "run": "2026-11-05_1259_convex_envelope_k10_long",
+   "ixx_ratio": 0.8330753135647081,
+   "ixx_v_ratio": 0.901071442059529,
+   "in_new_space": false,
+   "broken": [
+    "ixx_v"
+   ]
+  },
+  "xtr 5 %": {
+   "run": "2026-11-09_1057_xtr005_rigid_convex_k10",
+   "ixx_ratio": 0.8557434289395897,
+   "ixx_v_ratio": 0.9018111394201703,
+   "in_new_space": false,
+   "broken": [
+    "ixx_v"
+   ]
+  },
+  "xtr 3 %": {
+   "run": "2026-11-09_1411_xtr003_rigid_convex_k10",
+   "ixx_ratio": 0.8622309469664955,
+   "ixx_v_ratio": 0.9034894424328918,
+   "in_new_space": false,
+   "broken": [
+    "ixx_v"
+   ]
+  },
+  "xtr 10 % depuis 5 %": {
+   "run": "2026-11-09_1325_xtr010_from5_rigid_convex_k10",
+   "ixx_ratio": 0.8988839444473149,
+   "ixx_v_ratio": 0.9002549345993934,
+   "in_new_space": false,
+   "broken": [
+    "ixx_v"
+   ]
+  },
+  "run 8": {
+   "run": "2026-10-29_1002_profile_v2_box3_3h",
+   "ixx_ratio": 1.0039698820169516,
+   "ixx_v_ratio": 0.9821264210922975,
+   "in_new_space": false,
+   "broken": [
+    "leading_edge"
+   ]
+  }
+ },
+ "checks": [
+  {
+   "check": "section actuelle dans le domaine",
+   "value": true,
+   "threshold": "vrai",
+   "ok": true
+  },
+  {
+   "check": "decode(encode(actuelle)) exact (\u00e9cart max des poids)",
+   "value": 1.6653345369377348e-16,
+   "threshold": "< 1e-10",
+   "ok": true
+  },
+  {
+   "check": "4000 sections de la box : contraintes viol\u00e9es",
+   "value": {
+    "kulfan_box": 0,
+    "crossing": 0,
+    "leading_edge": 0,
+    "ixx_v": 0,
+    "ixx": 0
+   },
+   "threshold": "0 partout",
+   "ok": true
+  },
+  {
+   "check": "variance gard\u00e9e par k = 10",
+   "value": 99.85633515247703,
+   "threshold": ">= 99.8 %",
+   "ok": true
+  },
+  {
+   "check": "fraction admissible de la box (uniforme)",
+   "value": 2.511,
+   "threshold": ">= 0.3 % (ancienne : 1.67 %)",
+   "ok": true
+  }
+ ],
+ "all_ok": true
+}

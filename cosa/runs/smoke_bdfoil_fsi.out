@@ -1,0 +1,199 @@
+12:26:29 [  0.0 min] run folder C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi
+12:26:29 [  0.0 min] search space: runs/2026-11-11_1054_section_pca_convex_ixxv095, box C_envelope, k = 10 through the current section, Ixx/v >= 1.0419e-03, Ixx >= 0.0000e+00 (0 = no Ixx limit)
+12:26:29 [  0.0 min] PCA: rank 16, k = 10 modes carry 99.89 % of the geometric variance
+12:26:29 [  0.0 min] start of the search: current_section
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi\data\codes\polar_cache\_work\1655ebebea8b8497_eba6f9fd
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi\data\codes\polar_cache\_work\55d06363a439ca6e_8e016b24
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi\data\codes\polar_cache\_work\3ccf49598fda2f93_5b3d5b7b
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi\data\codes\polar_cache\_work\55a23df0a13d8c07_a63d9aec
+XFOIL timed out after 120 s on k325c05723764 (npane 250)
+XFOIL timed out after 120 s on k325c05723764 (npane 250)
+XFOIL timed out after 120 s on k184a269221cc (npane 250)
+XFOIL timed out after 120 s on k184a269221cc (npane 250)
+polar interior gap filled by interpolation at alpha = -11
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi\data\codes\polar_cache\_work\1655ebebea8b8497_eba6f9fd
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi\data\codes\polar_cache\_work\3ccf49598fda2f93_5b3d5b7b
+XFOIL timed out after 120 s on k325c05723764 (npane 260)
+XFOIL timed out after 120 s on k325c05723764 (npane 260)
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi\data\codes\polar_cache\_work\501e376d34040b7d_de0d7eab
+XFOIL timed out after 120 s on kc9081eabb906 (npane 250)
+polar end gap: 47/49 alphas converged, truncated to [-12, 11] (missing 11.5, 12)
+polar end gap: 47/49 alphas converged, truncated to [-12, 11] (missing 11.5, 12)
+2 polar(s) truncated to their converged alphas (XFOIL end gap): k1f4b0297a2cd@Re 4.217e+06 [-12, 11]; k1f4b0297a2cd@Re 5.623e+06 [-12, 11]
+case 0 (c+0.2135_r+0.0058_y-4.5460_s+0.0000): AVL near-field and Trefftz totals differ by 30.05 % (> 2.00 %)
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi\data\codes\polar_cache\_work\bac7a7e3e5ba8262_f28ed3ac
+XFOIL timed out after 120 s on k217937e5175a (npane 260)
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi\data\codes\polar_cache\_work\1655ebebea8b8497_eba6f9fd
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi\data\codes\polar_cache\_work\3ccf49598fda2f93_5b3d5b7b
+XFOIL timed out after 120 s on k325c05723764 (npane 265)
+XFOIL timed out after 120 s on k325c05723764 (npane 265)
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi\data\codes\polar_cache\_work\501e376d34040b7d_de0d7eab
+XFOIL timed out after 120 s on kc9081eabb906 (npane 260)
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi\data\codes\polar_cache\_work\bac7a7e3e5ba8262_f28ed3ac
+XFOIL timed out after 120 s on k217937e5175a (npane 265)
+polar end gap: 46/49 alphas converged, truncated to [-12, 11] (missing 11.5, 12)
+polar interior gap filled by interpolation at alpha = -11
+1 polar(s) truncated to their converged alphas (XFOIL end gap): k217937e5175a@Re 4.217e+06 [-12, 11]
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi\data\codes\polar_cache\_work\501e376d34040b7d_de0d7eab
+XFOIL timed out after 120 s on kc9081eabb906 (npane 265)
+12:35:17 [  8.8 min] start design: level 1 30 ok / 30, level 2 8 ok / 8
+C:\Users\SIM\Desktop\Code-Adri\MDS\src\mds\math\rotation.py:267: NumbaPerformanceWarning: [1m[1m[1mnp.dot() is faster on contiguous arrays, called on (array(float64, 1d, A), array(float64, 1d, A))[0m[0m[0m
+  np.around(np.array([np.cos(angle_A / 2) * np.cos(angle_B / 2) - np.sin(angle_A / 2) * np.sin(angle_B / 2) * np.dot(vector_A, vector_B)]), int(14), round_value)
+C:\Users\SIM\Desktop\Code-Adri\MDS\src\mds\math\rotation.py:267: NumbaPerformanceWarning: [1m[1mnp.dot() is faster on contiguous arrays, called on (array(float64, 1d, A), array(float64, 1d, A))[0m[0m
+  np.around(np.array([np.cos(angle_A / 2) * np.cos(angle_B / 2) - np.sin(angle_A / 2) * np.sin(angle_B / 2) * np.dot(vector_A, vector_B)]), int(14), round_value)
+C:\Users\SIM\Desktop\Code-Adri\MDS\src\mds\math\rotation.py:267: NumbaPerformanceWarning: [1m[1m[1mnp.dot() is faster on contiguous arrays, called on (array(float64, 1d, A), array(float64, 1d, A))[0m[0m[0m
+  np.around(np.array([np.cos(angle_A / 2) * np.cos(angle_B / 2) - np.sin(angle_A / 2) * np.sin(angle_B / 2) * np.dot(vector_A, vector_B)]), int(14), round_value)
+C:\Users\SIM\Desktop\Code-Adri\MDS\src\mds\math\rotation.py:267: NumbaPerformanceWarning: [1m[1mnp.dot() is faster on contiguous arrays, called on (array(float64, 1d, A), array(float64, 1d, A))[0m[0m
+  np.around(np.array([np.cos(angle_A / 2) * np.cos(angle_B / 2) - np.sin(angle_A / 2) * np.sin(angle_B / 2) * np.dot(vector_A, vector_B)]), int(14), round_value)
+C:\Users\SIM\Desktop\Code-Adri\MDS\src\mds\math\rotation.py:267: NumbaPerformanceWarning: [1m[1m[1mnp.dot() is faster on contiguous arrays, called on (array(float64, 1d, A), array(float64, 1d, A))[0m[0m[0m
+  np.around(np.array([np.cos(angle_A / 2) * np.cos(angle_B / 2) - np.sin(angle_A / 2) * np.sin(angle_B / 2) * np.dot(vector_A, vector_B)]), int(14), round_value)
+C:\Users\SIM\Desktop\Code-Adri\MDS\src\mds\math\rotation.py:267: NumbaPerformanceWarning: [1m[1mnp.dot() is faster on contiguous arrays, called on (array(float64, 1d, A), array(float64, 1d, A))[0m[0m
+  np.around(np.array([np.cos(angle_A / 2) * np.cos(angle_B / 2) - np.sin(angle_A / 2) * np.sin(angle_B / 2) * np.dot(vector_A, vector_B)]), int(14), round_value)
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi\data\bdfoil_fsi\polar_cache\_work\6c25df4842f24326_2f84e87e
+XFOIL timed out after 120 s on k8666af8b6890 (npane 260)
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi\data\bdfoil_fsi\polar_cache\_work\6c25df4842f24326_86b6e68f
+XFOIL timed out after 120 s on k8666af8b6890 (npane 260)
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi\data\bdfoil_fsi\polar_cache\_work\e2148055818745a1_84990f43
+XFOIL timed out after 120 s on k8666af8b6890 (npane 260)
+polar end gap: 46/49 alphas converged, truncated to [-12, 11] (missing 11.5, 12)
+polar interior gap filled by interpolation at alpha = -11
+polar end gap: 46/49 alphas converged, truncated to [-12, 11] (missing 11.5, 12)
+polar interior gap filled by interpolation at alpha = -11.5
+polar end gap: 46/49 alphas converged, truncated to [-12, 11] (missing 11.5, 12)
+polar interior gap filled by interpolation at alpha = 0.5
+2 polar(s) truncated to their converged alphas (XFOIL end gap): k8666af8b6890@Re 3.162e+06 [-12, 11]; k8666af8b6890@Re 4.217e+06 [-12, 11]
+polar end gap: 46/49 alphas converged, truncated to [-12, 11] (missing 11.5, 12)
+polar interior gap filled by interpolation at alpha = 0.5
+2 polar(s) truncated to their converged alphas (XFOIL end gap): k8666af8b6890@Re 4.217e+06 [-12, 11]; k8666af8b6890@Re 5.623e+06 [-12, 11]
+2 polar(s) truncated to their converged alphas (XFOIL end gap): k8666af8b6890@Re 3.162e+06 [-12, 11]; k8666af8b6890@Re 4.217e+06 [-12, 11]
+2 polar(s) truncated to their converged alphas (XFOIL end gap): k8666af8b6890@Re 4.217e+06 [-12, 11]; k8666af8b6890@Re 5.623e+06 [-12, 11]
+12:41:59 [ 15.5 min] bdfoil_v1 FSI + XFOIL at 2 states: sigma + Cpmin p20 >= +0.235 (min over the strips -2.771), feasible, 0 failed, 0 at xtr 5 %, 364 s
+12:41:59 [ 15.5 min] FSI model of the VPP: bdfoil_v1 at 2 states of the incumbent
+12:42:10 [ 15.7 min] speed sensitivities dV/dC (rows = conditions): [[ 64.69  -2.12   1.23  -0.06   0.15  -0.23]
+ [117.08  -3.37   1.74   1.95   0.31  -0.47]]
+polar interior gap filled by interpolation at alpha = 11
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi\data\bdfoil_fsi\polar_cache\_work\eb48e55904891fc2_09cbb290
+XFOIL timed out after 120 s on k63da485b16f9 (npane 250)
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi\data\bdfoil_fsi\polar_cache\_work\eb48e55904891fc2_09cbb290
+XFOIL timed out after 120 s on k63da485b16f9 (npane 260)
+12:46:49 [ 20.3 min] bdfoil_v1 FSI + XFOIL at 2 states: sigma + Cpmin p20 >= +1.485 (min over the strips +1.145), feasible, 0 failed, 0 at xtr 5 %, 268 s
+12:46:49 [ 20.3 min] FSI model of the VPP: bdfoil_v1 at 2 states of the incumbent
+12:46:49 [ 20.3 min] update 0: incumbent speed 14.4389 kt (new, gain 0.0262 kt), candidates [14.413 14.352 14.439 14.387], on 100 % of the probability, radius 1.50, region 0, 677 s
+12:46:49 [ 20.3 min] loop done: 0 choices in 0 batches, design per level (30, 8), runs {1: 30, 2: 8}, code time {1: 33.5976850001025, 2: 1907.5815093999845}
+polar interior gap filled by interpolation at alpha = 11
+polar interior gap filled by interpolation at alpha = 11
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi\data\codes\polar_cache\_work\6c25df4842f24326_124cba8b
+XFOIL timed out after 120 s on k8666af8b6890 (npane 260)
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi\data\codes\polar_cache\_work\6c25df4842f24326_1d576b9c
+XFOIL timed out after 120 s on k8666af8b6890 (npane 260)
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi\data\codes\polar_cache\_work\da867f8a7d6f5f8d_3e0790ed
+XFOIL timed out after 120 s on k8666af8b6890 (npane 265)
+polar end gap: 46/49 alphas converged, truncated to [-12, 11] (missing 11.5, 12)
+polar interior gap filled by interpolation at alpha = -11.5
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi\data\codes\polar_cache\_work\6c25df4842f24326_124cba8b
+XFOIL timed out after 120 s on k8666af8b6890 (npane 265)
+polar end gap: 46/49 alphas converged, truncated to [-12, 11] (missing 11.5, 12)
+polar interior gap filled by interpolation at alpha = 0.5
+2 polar(s) truncated to their converged alphas (XFOIL end gap): k8666af8b6890@Re 4.217e+06 [-12, 11]; k8666af8b6890@Re 5.623e+06 [-12, 11]
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi\data\codes\polar_cache\_work\da867f8a7d6f5f8d_dfbfe90e
+XFOIL timed out after 120 s on k8666af8b6890 (npane 265)
+polar end gap: 46/49 alphas converged, truncated to [-12, 11] (missing 11.5, 12)
+polar interior gap filled by interpolation at alpha = -11.5
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi\data\codes\polar_cache\_work\6c25df4842f24326_1d576b9c
+XFOIL timed out after 120 s on k8666af8b6890 (npane 265)
+polar end gap: 46/49 alphas converged, truncated to [-12, 11] (missing 11.5, 12)
+polar interior gap filled by interpolation at alpha = 0.5
+2 polar(s) truncated to their converged alphas (XFOIL end gap): k8666af8b6890@Re 4.217e+06 [-12, 11]; k8666af8b6890@Re 5.623e+06 [-12, 11]
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+12:53:09 [ 26.7 min] validation done
+run 2026-11-26_1226_smoke_bdfoil_fsi: 0 steps in 26.7 min
+code runs: level 1 34 (36 s), level 2 12 (2656 s); final design per level (30, 8)
+speed of the validated sections (final surrogate corrected against HF, weighted mean over the 2 conditions solved for all, 100 % of the probability): best 14.5594 kt, current_section 14.4683 kt
+speeds of the incumbent: 45/12: 11.465, 45/16: 17.413
+validation best: first-order speed error of the surrogate against AVL x XFOIL RMS 0.2108 kt, max 0.2935 kt; predicted sigma RMS 0.4369 kt; |z| <= 2 on 100 %
+   against the lf code: speed error mean -0.1289 kt, RMS 0.2112 kt
+   Fx     |surrogate - HF| / |HF| median 26.09 %
+   Fy     |surrogate - HF| / |HF| median 32.64 %
+   Fz     |surrogate - HF| / |HF| median 26.91 %
+   Mx     |surrogate - HF| / |HF| median 31.36 %
+   My     |surrogate - HF| / |HF| median 34.41 %
+   Mz     |surrogate - HF| / |HF| median 45.46 %
+   Cpmin  |surrogate - HF| / |HF| median 8.62 %
+validation current_section: first-order speed error of the surrogate against AVL x XFOIL RMS 0.0830 kt, max 0.1033 kt; predicted sigma RMS 0.4904 kt; |z| <= 2 on 100 %
+   against the lf code: speed error mean -0.0817 kt, RMS 0.0824 kt
+   Fx     |surrogate - HF| / |HF| median 2.41 %
+   Fy     |surrogate - HF| / |HF| median 3.50 %
+   Fz     |surrogate - HF| / |HF| median 6.41 %
+   Mx     |surrogate - HF| / |HF| median 4.24 %
+   My     |surrogate - HF| / |HF| median 2.69 %
+   Mz     |surrogate - HF| / |HF| median 8.81 %
+   Cpmin  |surrogate - HF| / |HF| median 23.64 %
+figures written to C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi\figures
+12:53:17 [ 26.8 min] done

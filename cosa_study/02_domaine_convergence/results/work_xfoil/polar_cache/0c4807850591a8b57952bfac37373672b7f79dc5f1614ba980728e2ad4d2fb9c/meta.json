@@ -1,0 +1,29 @@
+{
+  "key": "0c4807850591a8b57952bfac37373672b7f79dc5f1614ba980728e2ad4d2fb9c",
+  "n_filled": 0,
+  "npane_used": 250,
+  "section_name": "k5a4babee5d9b",
+  "section_path": "C:\\Users\\SIM\\AppData\\Local\\Temp\\vppc_vr20nuxo\\k5a4babee5d9b.xf",
+  "section_sha256": "babce35ee4c4a09e2d22b9ccf0f933a57199b190e05adb1c8fd53ab13f619e03",
+  "spec": {
+    "alpha": [
+      -12.0,
+      12.0,
+      0.5
+    ],
+    "mach": 0.0,
+    "ncrit": 1.0,
+    "niter": 100,
+    "npane": 250,
+    "ppar_r": 0.02,
+    "ppar_t": 0.5,
+    "re": 5623413.251903491,
+    "xtr": [
+      0.1,
+      0.1
+    ]
+  },
+  "spec_json": "{\"alpha\":[-12.0,12.0,0.5],\"mach\":0.0,\"ncrit\":1.0,\"niter\":100,\"npane\":250,\"ppar_r\":0.02,\"ppar_t\":0.5,\"re\":5623413.251903491,\"xtr\":[0.1,0.1]}",
+  "xfoil_exe_sha256": "c17342f84ae260c2b11a74cd0e2fb8189a5f8954c6bb7a8467a0f27055c7faea",
+  "xfoil_script_version": "2"
+}

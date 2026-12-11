@@ -1,0 +1,5 @@
+﻿2026-12-03 16:25:54 seed 1; band of alpha0: (-2.76, -1.18) deg (from the first 2 gradients of coupled_ascent_2026-12-03_1100 (45 sections): top of the gain along alpha0 at -1.97 deg, curvature -0.160 kt/deg^2, loss tolerated 0.05 kt); 10 characteristics ['K1', 'B1', 'K2', 'B2', 'K3', 'B3', 'K4', 'B4', 'K5', 'B5']; budget 14 sections; cavitation limits [-3.42 -4.14 -7.36]
+2026-12-03 16:27:46 initial design: 8 of 8 sections with a gain, best +0.2874 kt, median +0.2683 | 112 s
+2026-12-03 16:29:28    s0010: aero code failed at some attitudes
+2026-12-03 16:29:28 iteration 1: 6 sections (5 with a gain, 0 refused by cavitation), best of the batch +0.3035 | best so far +0.3035 kt (s0012, alpha0 -2.29 deg, thickness 11.4 %) | 14 sections computed | 102 s (model and choices: 0 s)
+2026-12-03 16:29:28 end: best gain +0.3035 kt after 14 sections computed

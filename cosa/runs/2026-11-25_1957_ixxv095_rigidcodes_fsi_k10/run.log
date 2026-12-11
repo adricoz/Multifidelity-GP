@@ -1,0 +1,1624 @@
+19:57:10 [  0.0 min] run folder C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-25_1957_ixxv095_rigidcodes_fsi_k10
+19:57:10 [  0.0 min] search space: runs/2026-11-11_1054_section_pca_convex_ixxv095, box C_envelope, k = 10 through the current section, Ixx/v >= 1.0419e-03, Ixx >= 0.0000e+00 (0 = no Ixx limit)
+19:57:10 [  0.0 min] PCA: rank 16, k = 10 modes carry 99.89 % of the geometric variance
+19:57:10 [  0.0 min] start of the search: current_section
+20:17:44 [ 20.6 min] start design: level 1 256 ok / 256, level 2 56 ok / 64
+20:17:57 [ 20.8 min] batch 0: hyperparameters refitted on 312 points
+20:19:21 [ 22.2 min] speed sensitivities: 6 failed solves, previous values kept
+20:19:21 [ 22.2 min] speed sensitivities dV/dC (rows = conditions): [[ 40.92  -1.39   0.09   0.02   0.05  -0.17]
+ [ 30.15  -1.49   0.14   0.     0.05  -0.15]
+ [ 39.75  -2.22   0.4   -0.02   0.08  -0.2 ]
+ [ 76.03  -3.98   1.71  -0.07   0.19  -0.37]
+ [ 31.34  -0.99   0.09   0.01   0.04  -0.13]
+ [ 32.73  -1.39   0.22  -0.01   0.05  -0.14]
+ [ 54.39  -2.33   0.88  -0.04   0.12  -0.24]
+ [159.43  -5.04   5.9   -0.2    0.26  -0.64]
+ [ 29.58  -0.8    0.1    0.01   0.04  -0.11]
+ [ 37.29  -1.25   0.34  -0.02   0.07  -0.14]
+ [ 81.47  -2.4    1.9   -0.07   0.17  -0.28]
+ [189.46   0.59   9.94   3.72   0.31  -0.37]
+ [ 29.88  -0.54   0.13   0.     0.04  -0.07]
+ [ 46.13  -0.89   0.58  -0.03   0.09  -0.1 ]
+ [144.93  -1.37   4.69  -0.15   0.22  -0.2 ]
+ [123.82  -0.5    7.61   2.78   0.31  -0.17]
+ [ 31.69   0.12   0.17  -0.     0.05   0.01]
+ [ 60.49   0.89   0.99  -0.05   0.13   0.16]
+ [235.27   6.52   9.31  -0.33   0.34   0.78]
+ [118.48   2.     7.33   3.66   0.45   0.27]
+ [ 31.6    0.45   0.16  -0.     0.05   0.06]
+ [ 59.05   2.16   0.95  -0.06   0.13   0.34]
+ [236.23   9.95   9.32  -0.32   0.37   1.26]
+ [146.92  -2.65   3.03   4.99   0.31   0.49]
+ [ 31.03   0.64   0.15  -0.     0.05   0.08]
+ [ 53.93   2.98   0.81  -0.05   0.13   0.45]
+ [219.26  11.85   8.32  -0.27   0.39   1.56]
+ [157.98   3.74  10.56   5.63   0.72   0.49]
+ [ 30.     0.8    0.12  -0.     0.05   0.1 ]
+ [ 44.9    3.63   0.57  -0.04   0.12   0.53]
+ [174.89  14.28   5.94  -0.2    0.4    1.96]
+ [384.06  26.26  23.52  -1.05   0.29   2.86]
+ [ 39.1    0.05   0.36  -0.02   0.07   0.03]
+ [116.85   1.04   6.54   2.85   0.37   0.14]
+ [ 32.17   1.79   0.2   -0.02   0.07   0.26]
+ [247.61  19.1   10.25  -0.34   0.46   2.54]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 31.    -0.28   0.09   0.01   0.04  -0.07]
+ [ 30.48   0.23   0.09   0.01   0.05  -0.01]
+ [ 31.82   0.49   0.07   0.01   0.05   0.  ]
+ [110.44  -5.79   3.53   1.68   0.29  -0.48]
+ [114.25   0.8    6.54   3.49   0.48   0.12]
+ [  0.    -0.    -0.     0.     0.     0.  ]
+ [396.14  30.6   25.6   -1.01   0.26   3.39]
+ [ 33.45  -1.43   0.08   0.02   0.05  -0.15]
+ [ 41.85  -2.67   0.43  -0.02   0.09  -0.22]
+ [ 28.21   1.54   0.1   -0.     0.06   0.21]
+ [ 57.03   9.88   1.48  -0.07   0.17   1.37]
+ [ 99.81  -0.02   2.48  -0.1    0.18   0.02]]
+20:20:01 [ 22.9 min] update 0: incumbent speed 13.2686 kt (new, gain 0.2300 kt), candidates [13.039 13.269 13.256 13.165], on 99 % of the probability, radius 1.50, region 0, 124 s
+20:26:24 [ 29.2 min] batch 0: 16 choices (levels 1/2: 12/4), design 268/60, selection 152.2 s (update 124 s), 515.7 s
+20:26:56 [ 29.8 min] update 1: incumbent speed 13.2608 kt (kept, gain 0.0000 kt), candidates [13.261 13.255 13.247 13.166], on 99 % of the probability, radius 1.05, region 0, 32 s
+20:33:17 [ 36.1 min] batch 1: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:33:17 [ 36.1 min] batch 1: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:33:17 [ 36.1 min] batch 1: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:33:17 [ 36.1 min] batch 1: 16 choices (levels 1/2: 12/4), design 280/61, selection 52.3 s (update 32 s), 413.4 s
+20:33:56 [ 36.8 min] update 2: incumbent speed 13.2607 kt (kept, gain 0.0000 kt), candidates [13.261 13.238 13.232 13.246], on 99 % of the probability, radius 0.73, region 0, 39 s
+20:40:18 [ 43.1 min] batch 2: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:40:18 [ 43.1 min] batch 2: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:40:18 [ 43.1 min] batch 2: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:40:18 [ 43.1 min] batch 2: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:40:18 [ 43.1 min] batch 2: 16 choices (levels 1/2: 8/8), design 294/65, selection 59.3 s (update 39 s), 420.9 s
+20:41:09 [ 44.0 min] speed sensitivities: 6 failed solves, previous values kept
+20:41:09 [ 44.0 min] speed sensitivities: 87 values more than 30 % from the median of the last 3 evaluations, median kept
+20:41:09 [ 44.0 min] speed sensitivities dV/dC (rows = conditions): [[ 43.55  -1.84   0.08   0.03   0.05  -0.18]
+ [ 30.16  -1.69   0.12   0.     0.04  -0.14]
+ [ 38.86  -2.46   0.37  -0.02   0.07  -0.18]
+ [ 71.04  -4.4    1.52  -0.06   0.17  -0.32]
+ [ 31.77  -1.28   0.08   0.01   0.04  -0.13]
+ [ 32.38  -1.62   0.2   -0.     0.05  -0.14]
+ [ 52.35  -2.65   0.82  -0.04   0.11  -0.21]
+ [143.16  -5.77   5.17  -0.16   0.22  -0.54]
+ [ 29.63  -1.07   0.09   0.01   0.04  -0.11]
+ [ 36.73  -1.51   0.33  -0.01   0.06  -0.13]
+ [ 77.47  -2.84   1.77  -0.06   0.15  -0.25]
+ [209.88  -3.42  10.53   1.59   0.21  -0.54]
+ [ 29.82  -0.83   0.13   0.     0.04  -0.08]
+ [ 45.57  -1.24   0.57  -0.03   0.08  -0.11]
+ [139.41  -2.49   4.56  -0.13   0.19  -0.25]
+ [132.2   -3.1    7.89   2.77   0.29  -0.4 ]
+ [ 32.19  -0.3    0.18  -0.     0.05  -0.02]
+ [ 62.92  -0.1    1.08  -0.05   0.12   0.04]
+ [243.8    2.5   10.06  -0.32   0.23   0.27]
+ [138.15  -1.68   9.1    3.96   0.26  -0.06]
+ [ 32.6   -0.04   0.19  -0.     0.05   0.01]
+ [ 64.17   0.68   1.12  -0.05   0.12   0.14]
+ [254.42   4.99  10.5   -0.33   0.24   0.58]
+ [154.39  -0.63   6.05   5.13   0.45   0.04]
+ [ 32.36   0.11   0.18  -0.     0.05   0.02]
+ [ 60.57   1.21   1.01  -0.05   0.12   0.2 ]
+ [243.37   6.33   9.69  -0.28   0.25   0.78]
+ [ 78.99   1.87   5.28   2.81   0.36   0.25]
+ [ 31.57   0.26   0.16  -0.     0.05   0.04]
+ [ 52.4    1.68   0.77  -0.04   0.11   0.26]
+ [205.88   7.79   7.44  -0.2    0.26   1.03]
+ [421.98  18.89  26.32  -1.4   -0.14   1.85]
+ [ 39.66  -0.45   0.38  -0.02   0.07  -0.03]
+ [130.95  -0.03   9.07   2.91   0.26  -0.14]
+ [ 35.68   0.8    0.28  -0.01   0.06   0.13]
+ [274.28  11.43  11.83  -0.39   0.26   1.43]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 30.91  -0.6    0.09   0.01   0.04  -0.08]
+ [ 30.74  -0.13   0.1    0.01   0.04  -0.03]
+ [ 32.05   0.13   0.08   0.01   0.04  -0.02]
+ [114.61  -5.99   3.42   1.6    0.22  -0.48]
+ [130.46  -1.29   8.01   3.72   0.33  -0.19]
+ [  0.    -0.    -0.     0.     0.     0.  ]
+ [198.07  15.3   12.8   -0.5    0.13   1.7 ]
+ [ 34.67  -1.69   0.07   0.02   0.04  -0.15]
+ [ 40.77  -2.89   0.4   -0.02   0.08  -0.19]
+ [ 31.07   0.83   0.15  -0.     0.05   0.12]
+ [120.86   7.14   3.6   -0.11   0.18   0.98]
+ [100.16  -1.06   2.55  -0.09   0.17  -0.08]]
+20:41:49 [ 44.6 min] update 3: incumbent speed 13.2655 kt (new, gain 0.0062 kt), candidates [13.259 13.266 13.243 13.259], on 99 % of the probability, radius 1.10, region 0, 91 s
+20:48:09 [ 51.0 min] batch 3: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:48:09 [ 51.0 min] batch 3: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:48:09 [ 51.0 min] batch 3: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:48:09 [ 51.0 min] batch 3: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:48:09 [ 51.0 min] batch 3: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:48:09 [ 51.0 min] batch 3: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:48:09 [ 51.0 min] batch 3: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:48:09 [ 51.0 min] batch 3: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:48:09 [ 51.0 min] batch 3: 16 choices (levels 1/2: 8/8), design 309/65, selection 109.7 s (update 91 s), 471.3 s
+20:48:51 [ 51.7 min] update 4: incumbent speed 13.2660 kt (kept, gain 0.0000 kt), candidates [13.266 13.249 13.248 13.254], on 99 % of the probability, radius 0.77, region 0, 42 s
+20:55:15 [ 58.1 min] batch 4: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:55:15 [ 58.1 min] batch 4: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:55:15 [ 58.1 min] batch 4: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:55:15 [ 58.1 min] batch 4: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:55:15 [ 58.1 min] batch 4: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:55:15 [ 58.1 min] batch 4: 16 choices (levels 1/2: 5/11), design 324/71, selection 63.6 s (update 42 s), 425.4 s
+20:55:28 [ 58.3 min] batch 5: hyperparameters refitted on 395 points
+20:56:20 [ 59.2 min] update 5: incumbent speed 13.2647 kt (kept, gain 0.0000 kt), candidates [13.265 13.255 13.26  13.244], on 99 % of the probability, radius 0.54, region 0, 52 s
+21:02:47 [ 65.6 min] batch 5: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:02:47 [ 65.6 min] batch 5: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:02:47 [ 65.6 min] batch 5: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:02:47 [ 65.6 min] batch 5: 16 choices (levels 1/2: 7/9), design 337/77, selection 91.6 s (update 52 s), 452.8 s
+21:03:36 [ 66.4 min] speed sensitivities: 6 failed solves, previous values kept
+21:03:36 [ 66.4 min] speed sensitivities: 3 values more than 30 % from the median of the last 3 evaluations, median kept
+21:03:36 [ 66.4 min] speed sensitivities dV/dC (rows = conditions): [[ 46.19  -2.29   0.07   0.03   0.05  -0.18]
+ [ 30.17  -1.9    0.11   0.     0.04  -0.13]
+ [ 38.05  -2.7    0.34  -0.01   0.06  -0.16]
+ [ 66.23  -4.81   1.34  -0.05   0.14  -0.27]
+ [ 32.2   -1.57   0.07   0.02   0.04  -0.13]
+ [ 32.06  -1.85   0.19  -0.     0.04  -0.13]
+ [ 50.39  -2.98   0.75  -0.03   0.09  -0.18]
+ [126.91  -6.5    4.45  -0.11   0.17  -0.44]
+ [ 29.68  -1.35   0.09   0.01   0.04  -0.11]
+ [ 36.18  -1.77   0.31  -0.01   0.06  -0.12]
+ [ 73.52  -3.27   1.65  -0.06   0.13  -0.22]
+ [229.88  -7.41  11.13  -0.53   0.11  -0.71]
+ [ 29.77  -1.12   0.12   0.     0.04  -0.09]
+ [ 45.02  -1.59   0.56  -0.03   0.08  -0.11]
+ [133.91  -3.59   4.44  -0.11   0.17  -0.3 ]
+ [140.58  -5.71   8.17   2.76   0.27  -0.63]
+ [ 32.69  -0.71   0.19  -0.     0.05  -0.06]
+ [ 65.34  -1.09   1.17  -0.05   0.11  -0.09]
+ [252.33  -1.52  10.8   -0.31   0.12  -0.24]
+ [157.81  -2.59   7.56   4.26   0.08  -0.38]
+ [ 33.6   -0.53   0.21  -0.     0.05  -0.05]
+ [ 69.28  -0.78   1.28  -0.05   0.12  -0.07]
+ [272.61   0.02  11.68  -0.34   0.11  -0.09]
+ [161.86  -2.65   8.87   4.99   0.58  -0.41]
+ [ 33.68  -0.42   0.21  -0.     0.05  -0.04]
+ [ 67.2   -0.56   1.2   -0.05   0.11  -0.05]
+ [267.49   0.8   11.05  -0.3    0.11   0.  ]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 33.14  -0.29   0.19  -0.     0.05  -0.03]
+ [ 59.9   -0.26   0.96  -0.04   0.1   -0.01]
+ [236.87   1.31   8.94  -0.2    0.13   0.09]
+ [459.9   11.51  29.11  -1.74  -0.56   0.85]
+ [ 40.22  -0.94   0.4   -0.02   0.07  -0.07]
+ [145.04  -1.03   9.37   2.97   0.14  -0.41]
+ [ 39.19  -0.18   0.35  -0.01   0.06  -0.01]
+ [300.94   3.75  13.4   -0.43   0.07   0.32]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 30.82  -0.93   0.09   0.01   0.04  -0.09]
+ [ 30.99  -0.49   0.11   0.01   0.04  -0.06]
+ [ 32.28  -0.24   0.1    0.01   0.04  -0.04]
+ [118.79  -6.18   3.31   1.52   0.16  -0.49]
+ [146.66  -3.39   9.49   3.96   0.19  -0.5 ]
+ [  0.     0.    -0.     0.     0.     0.  ]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 35.88  -1.94   0.06   0.02   0.04  -0.14]
+ [ 39.79  -3.11   0.37  -0.01   0.07  -0.17]
+ [ 33.93   0.12   0.21  -0.     0.05   0.02]
+ [184.69   4.4    5.71  -0.14   0.2    0.58]
+ [100.52  -2.08   2.62  -0.08   0.16  -0.18]]
+21:04:29 [ 67.3 min] update 6: incumbent speed 13.2652 kt (new, gain 0.0014 kt), candidates [13.264 13.234 13.265 13.265], on 99 % of the probability, radius 0.38, region 0, 101 s
+21:11:02 [ 73.9 min] batch 6: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:11:02 [ 73.9 min] batch 6: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:11:02 [ 73.9 min] batch 6: 16 choices (levels 1/2: 10/6), design 351/81, selection 133.4 s (update 101 s), 494.5 s
+21:11:58 [ 74.8 min] update 7: incumbent speed 13.2694 kt (kept, gain 0.0000 kt), candidates [13.269 13.22  13.26  13.267], on 99 % of the probability, radius 0.26, region 0, 56 s
+21:12:35 [ 75.4 min] batch 7: 16 choices (levels 1/2: 12/4), design 363/85, selection 86.5 s (update 56 s), 92.8 s
+21:13:32 [ 76.4 min] update 8: incumbent speed 13.2684 kt (kept, gain 0.0000 kt), candidates [13.268 13.251 13.24  13.106], on 99 % of the probability, radius 0.19, region 0, 57 s
+21:20:11 [ 83.0 min] batch 8: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:20:11 [ 83.0 min] batch 8: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:20:11 [ 83.0 min] batch 8: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:20:11 [ 83.0 min] batch 8: 16 choices (levels 1/2: 12/4), design 375/86, selection 94.7 s (update 57 s), 455.8 s
+21:20:54 [ 83.7 min] speed sensitivities: 6 failed solves, previous values kept
+21:20:54 [ 83.7 min] speed sensitivities: 73 values more than 30 % from the median of the last 3 evaluations, median kept
+21:20:54 [ 83.7 min] speed sensitivities dV/dC (rows = conditions): [[ 46.19  -2.29   0.07   0.03   0.05  -0.18]
+ [ 30.2   -1.9    0.11   0.     0.04  -0.13]
+ [ 38.05  -2.7    0.34  -0.01   0.06  -0.16]
+ [ 66.23  -4.81   1.34  -0.05   0.14  -0.27]
+ [ 32.2   -1.57   0.07   0.02   0.04  -0.13]
+ [ 32.06  -1.85   0.19  -0.     0.04  -0.13]
+ [ 50.39  -2.98   0.75  -0.03   0.09  -0.18]
+ [126.91  -6.5    4.45  -0.11   0.17  -0.44]
+ [ 29.68  -1.35   0.09   0.01   0.04  -0.11]
+ [ 36.18  -1.77   0.31  -0.01   0.06  -0.12]
+ [ 73.52  -3.27   1.65  -0.06   0.13  -0.22]
+ [229.88  -7.41  11.13  -0.53   0.11  -0.71]
+ [ 29.77  -1.12   0.12   0.     0.04  -0.09]
+ [ 45.02  -1.59   0.56  -0.03   0.08  -0.12]
+ [133.91  -3.59   4.44  -0.11   0.17  -0.3 ]
+ [140.58  -5.71   8.21   2.76   0.27  -0.63]
+ [ 32.7   -0.71   0.19  -0.     0.05  -0.06]
+ [ 65.4   -1.09   1.17  -0.05   0.11  -0.09]
+ [252.58  -1.52  10.8   -0.31   0.12  -0.24]
+ [157.81  -2.59   7.56   4.26   0.07  -0.38]
+ [ 33.6   -0.53   0.21  -0.     0.05  -0.05]
+ [ 69.28  -0.78   1.28  -0.05   0.12  -0.07]
+ [272.61   0.02  11.68  -0.34   0.11  -0.09]
+ [161.86   1.39   9.06   5.27   0.58  -0.41]
+ [ 33.68  -0.42   0.21  -0.     0.05  -0.04]
+ [ 67.2   -0.56   1.2   -0.05   0.11  -0.05]
+ [267.49   0.8   11.05  -0.3    0.11   0.  ]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 33.14  -0.29   0.19  -0.     0.05  -0.03]
+ [ 59.9   -0.26   0.96  -0.04   0.1   -0.01]
+ [236.87   1.31   8.94  -0.2    0.13   0.09]
+ [460.    11.51  29.12  -1.76  -0.56   0.85]
+ [ 40.24  -0.94   0.4   -0.02   0.07  -0.07]
+ [145.04  -1.03  11.6    2.97   0.14  -0.41]
+ [ 39.19  -0.18   0.35  -0.01   0.06  -0.01]
+ [300.94   3.75  13.4   -0.43   0.07   0.32]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 30.82  -0.93   0.09   0.01   0.04  -0.09]
+ [ 30.99  -0.49   0.11   0.01   0.04  -0.06]
+ [ 32.28  -0.24   0.1    0.01   0.04  -0.04]
+ [118.79  -6.2    3.3    1.52   0.16  -0.49]
+ [146.66  -3.39   9.54   3.97   0.19  -0.5 ]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 35.88  -1.94   0.06   0.02   0.04  -0.14]
+ [ 39.79  -3.11   0.37  -0.01   0.07  -0.17]
+ [ 33.93   0.12   0.21  -0.     0.05   0.02]
+ [184.69   4.4    5.71  -0.14   0.2    0.58]
+ [100.61  -2.08   2.63  -0.08   0.16  -0.18]]
+21:21:45 [ 84.6 min] update 9: incumbent speed 13.2857 kt (new, gain 0.0174 kt), candidates [13.268 13.063 13.181 13.286], on 99 % of the probability, radius 0.28, region 0, 94 s
+21:27:01 [ 89.8 min] batch 9: 16 choices (levels 1/2: 11/5), design 388/91, selection 128.1 s (update 94 s), 410.1 s
+21:27:46 [ 90.6 min] update 10: incumbent speed 13.2866 kt (kept, gain 0.0000 kt), candidates [13.287 13.282 13.279 13.282], on 99 % of the probability, radius 0.19, region 0, 45 s
+21:32:13 [ 95.0 min] batch 10: 16 choices (levels 1/2: 10/6), design 402/97, selection 79.9 s (update 45 s), 312.1 s
+21:32:45 [ 95.6 min] batch 11: hyperparameters refitted on 499 points
+21:33:44 [ 96.6 min] update 11: incumbent speed 13.2861 kt (new, gain 0.0001 kt), candidates [13.286 13.258 13.276 13.286], on 99 % of the probability, radius 0.14, region 0, 59 s
+21:40:22 [103.2 min] batch 11: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:40:22 [103.2 min] batch 11: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:40:22 [103.2 min] batch 11: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:40:22 [103.2 min] batch 11: 16 choices (levels 1/2: 12/4), design 414/98, selection 128.5 s (update 59 s), 489.3 s
+21:41:02 [103.9 min] speed sensitivities: 6 failed solves, previous values kept
+21:41:02 [103.9 min] speed sensitivities: 15 values more than 30 % from the median of the last 3 evaluations, median kept
+21:41:02 [103.9 min] speed sensitivities dV/dC (rows = conditions): [[ 42.27  -1.77   0.08   0.02   0.05  -0.18]
+ [ 30.21  -1.69   0.12   0.     0.04  -0.14]
+ [ 39.13  -2.46   0.37  -0.02   0.07  -0.18]
+ [ 72.12  -4.43   1.56  -0.06   0.17  -0.32]
+ [ 31.61  -1.27   0.08   0.01   0.04  -0.13]
+ [ 32.51  -1.62   0.21  -0.01   0.05  -0.14]
+ [ 52.89  -2.63   0.83  -0.04   0.11  -0.21]
+ [146.03  -5.74   5.33  -0.15   0.22  -0.56]
+ [ 29.65  -1.08   0.1    0.01   0.04  -0.11]
+ [ 36.95  -1.5    0.33  -0.01   0.06  -0.14]
+ [ 78.77  -2.79   1.82  -0.07   0.16  -0.27]
+ [124.84  -3.22   5.87   1.89   0.28  -0.53]
+ [ 29.97  -0.85   0.13   0.     0.04  -0.09]
+ [ 46.11  -1.27   0.59  -0.03   0.09  -0.13]
+ [145.19  -2.65   4.81  -0.13   0.2   -0.34]
+ [129.56  -1.06   9.9    5.08   0.36  -0.4 ]
+ [ 32.72  -0.39   0.19  -0.     0.05  -0.05]
+ [ 65.67  -0.53   1.17  -0.05   0.12  -0.05]
+ [260.09   1.61  10.84  -0.36   0.23   0.03]
+ [145.27  -1.66   6.74   4.24   0.07  -0.07]
+ [ 33.4   -0.16   0.2   -0.     0.05  -0.02]
+ [ 68.66   0.     1.24  -0.05   0.12   0.02]
+ [273.02   3.94  11.31  -0.37   0.24   0.33]
+ [160.15  -0.2    9.7    5.04   0.58  -0.02]
+ [ 33.26  -0.     0.2   -0.     0.05  -0.  ]
+ [ 65.55   0.42   1.13  -0.05   0.12   0.08]
+ [262.27   5.02  10.44  -0.32   0.23   0.51]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 32.48   0.16   0.17  -0.     0.05   0.02]
+ [ 57.23   0.98   0.86  -0.04   0.1    0.16]
+ [225.28   5.84   8.16  -0.21   0.24   0.7 ]
+ [497.55  22.33  31.84  -1.78  -0.24   2.  ]
+ [ 40.49  -0.6    0.4   -0.02   0.07  -0.06]
+ [133.97   2.27  14.93   6.06   0.27  -0.18]
+ [ 37.68   0.58   0.31  -0.02   0.06   0.09]
+ [288.39   9.66  12.37  -0.44   0.24   1.09]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 30.9   -0.62   0.09   0.01   0.04  -0.09]
+ [ 30.99  -0.16   0.1    0.01   0.04  -0.04]
+ [ 32.21   0.11   0.09   0.01   0.04  -0.03]
+ [116.65  -7.37   2.96   1.65   0.25  -0.54]
+ [132.17  -0.35   9.54   4.23   0.41  -0.19]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 34.34  -1.68   0.07   0.02   0.04  -0.15]
+ [ 41.11  -2.92   0.41  -0.02   0.08  -0.19]
+ [ 32.21   0.83   0.16  -0.     0.05   0.11]
+ [148.74  13.33   4.12  -0.15   0.35   1.84]
+ [104.57  -1.36   2.71  -0.09   0.17  -0.17]]
+21:41:57 [104.8 min] update 12: incumbent speed 13.2918 kt (new, gain 0.0057 kt), candidates [13.286 13.292 13.291 13.29 ], on 99 % of the probability, radius 0.20, region 0, 94 s
+21:47:10 [110.0 min] batch 12: 16 choices (levels 1/2: 11/5), design 426/103, selection 124.9 s (update 94 s), 407.9 s
+21:47:58 [110.8 min] update 13: incumbent speed 13.2969 kt (new, gain 0.0060 kt), candidates [13.291 13.297 13.296 13.295], on 99 % of the probability, radius 0.31, region 0, 48 s
+21:54:03 [116.9 min] batch 13: 16 choices (levels 1/2: 9/7), design 439/110, selection 78.0 s (update 48 s), 412.9 s
+21:54:50 [117.7 min] update 14: incumbent speed 13.3041 kt (new, gain 0.0076 kt), candidates [13.296 13.284 13.304 13.302], on 99 % of the probability, radius 0.46, region 0, 47 s
+21:59:48 [122.6 min] batch 14: 16 choices (levels 1/2: 12/4), design 451/114, selection 76.8 s (update 47 s), 345.3 s
+22:00:34 [123.4 min] speed sensitivities: 6 failed solves, previous values kept
+22:00:34 [123.4 min] speed sensitivities: 31 values more than 30 % from the median of the last 3 evaluations, median kept
+22:00:34 [123.4 min] speed sensitivities dV/dC (rows = conditions): [[ 42.27  -1.77   0.08   0.02   0.05  -0.17]
+ [ 30.23  -1.69   0.12   0.     0.04  -0.14]
+ [ 39.13  -2.46   0.37  -0.02   0.07  -0.18]
+ [ 72.12  -4.43   1.56  -0.06   0.17  -0.32]
+ [ 31.61  -1.27   0.08   0.01   0.04  -0.13]
+ [ 32.51  -1.62   0.21  -0.01   0.05  -0.14]
+ [ 52.89  -2.63   0.83  -0.04   0.11  -0.21]
+ [146.03  -5.74   5.33  -0.15   0.22  -0.56]
+ [ 29.65  -1.08   0.1    0.01   0.04  -0.11]
+ [ 36.95  -1.5    0.33  -0.01   0.06  -0.14]
+ [ 78.77  -2.79   1.82  -0.07   0.16  -0.27]
+ [124.84  -3.22   5.68   1.89   0.28  -0.53]
+ [ 29.97  -0.85   0.13   0.     0.04  -0.09]
+ [ 46.11  -1.27   0.59  -0.03   0.09  -0.13]
+ [145.19  -2.65   4.83  -0.13   0.2   -0.34]
+ [129.56  -0.69  11.82   5.08   0.36  -0.4 ]
+ [ 32.77  -0.39   0.19  -0.     0.05  -0.05]
+ [ 66.03  -0.53   1.17  -0.05   0.12  -0.05]
+ [261.83   1.61  10.85  -0.36   0.23   0.03]
+ [143.01  -1.66   6.74   4.24   0.19  -0.07]
+ [ 33.4   -0.16   0.2   -0.     0.05  -0.02]
+ [ 68.66   0.     1.24  -0.05   0.12   0.02]
+ [273.85   3.94  11.31  -0.38   0.24   0.33]
+ [160.15   1.43  22.04   9.9    0.59  -0.02]
+ [ 33.26  -0.     0.2   -0.     0.05  -0.  ]
+ [ 65.55   0.42   1.13  -0.05   0.12   0.08]
+ [262.27   5.02  10.44  -0.32   0.23   0.51]
+ [  0.    -0.     0.     0.     0.     0.  ]
+ [ 32.48   0.16   0.17  -0.     0.05   0.02]
+ [ 57.23   0.98   0.86  -0.04   0.1    0.16]
+ [225.28   5.84   8.16  -0.22   0.24   0.7 ]
+ [502.45  22.33  31.9   -1.84  -0.24   2.  ]
+ [ 40.61  -0.6    0.4   -0.02   0.07  -0.06]
+ [133.97   2.27  14.93   6.06   0.27  -0.18]
+ [ 37.68   0.58   0.31  -0.02   0.06   0.09]
+ [288.39   9.66  12.37  -0.44   0.24   1.09]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 30.9   -0.62   0.09   0.01   0.04  -0.09]
+ [ 30.99  -0.16   0.1    0.01   0.04  -0.04]
+ [ 32.21   0.11   0.09   0.01   0.04  -0.03]
+ [116.65  -7.5    2.5    1.65   0.25  -0.54]
+ [132.17  -0.35   4.88   4.23   0.41  -0.19]
+ [  0.    -0.     0.     0.     0.     0.  ]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 34.34  -1.68   0.07   0.02   0.04  -0.15]
+ [ 41.11  -2.92   0.41  -0.02   0.08  -0.19]
+ [ 32.21   0.83   0.16  -0.     0.05   0.11]
+ [148.74  13.33   4.12  -0.15   0.35   1.84]
+ [105.19  -1.36   2.75  -0.09   0.17  -0.17]]
+22:01:32 [124.4 min] update 15: incumbent speed 13.3082 kt (new, gain 0.0037 kt), candidates [13.304 13.308 13.307 13.308], on 99 % of the probability, radius 0.69, region 0, 104 s
+22:06:50 [129.7 min] batch 15: 16 choices (levels 1/2: 10/6), design 463/120, selection 129.1 s (update 104 s), 421.5 s
+22:07:55 [130.7 min] update 16: incumbent speed 13.3107 kt (new, gain 0.0046 kt), candidates [13.306 13.31  13.278 13.311], on 99 % of the probability, radius 1.03, region 0, 65 s
+22:12:09 [135.0 min] batch 16: 16 choices (levels 1/2: 11/5), design 475/125, selection 91.3 s (update 65 s), 318.6 s
+22:13:17 [136.1 min] update 17: incumbent speed 13.3111 kt (kept, gain 0.0000 kt), candidates [13.311 13.31  13.304 13.307], on 99 % of the probability, radius 0.72, region 0, 69 s
+22:18:45 [141.6 min] batch 17: 16 choices (levels 1/2: 10/6), design 489/131, selection 101.1 s (update 69 s), 396.3 s
+22:19:39 [142.5 min] speed sensitivities: 6 failed solves, previous values kept
+22:19:39 [142.5 min] speed sensitivities: 32 values more than 30 % from the median of the last 3 evaluations, median kept
+22:19:39 [142.5 min] speed sensitivities dV/dC (rows = conditions): [[ 42.62  -1.86   0.08   0.02   0.05  -0.17]
+ [ 30.24  -1.74   0.12   0.     0.04  -0.14]
+ [ 39.02  -2.51   0.36  -0.02   0.07  -0.17]
+ [ 71.31  -4.49   1.52  -0.06   0.16  -0.3 ]
+ [ 31.68  -1.34   0.08   0.01   0.04  -0.13]
+ [ 32.47  -1.66   0.2   -0.01   0.05  -0.14]
+ [ 52.62  -2.69   0.82  -0.04   0.11  -0.2 ]
+ [143.39  -5.9    5.22  -0.14   0.21  -0.53]
+ [ 29.65  -1.14   0.1    0.01   0.04  -0.11]
+ [ 36.9   -1.56   0.33  -0.01   0.06  -0.13]
+ [ 78.32  -2.89   1.81  -0.06   0.15  -0.26]
+ [126.08  -3.68   5.87   1.88   0.27  -0.53]
+ [ 29.97  -0.92   0.13   0.     0.04  -0.09]
+ [ 46.11  -1.35   0.59  -0.03   0.09  -0.13]
+ [144.92  -2.89   4.83  -0.13   0.19  -0.34]
+ [131.75  -0.69  11.03   2.65   0.36  -0.44]
+ [ 32.82  -0.47   0.2   -0.     0.05  -0.05]
+ [ 66.27  -0.68   1.18  -0.05   0.12  -0.07]
+ [261.83   0.89  10.98  -0.36   0.21  -0.04]
+ [143.01  -4.38   6.74   4.24   0.3   -0.11]
+ [ 33.55  -0.26   0.21  -0.     0.05  -0.03]
+ [ 69.38  -0.23   1.27  -0.05   0.12  -0.01]
+ [277.1    3.04  11.56  -0.38   0.21   0.23]
+ [162.74   1.64  16.58  10.45   0.61  -0.12]
+ [ 33.48  -0.12   0.2   -0.     0.05  -0.01]
+ [ 66.6    0.12   1.17  -0.05   0.12   0.04]
+ [266.99   4.03  10.74  -0.32   0.21   0.38]
+ [  0.    -0.     0.     0.     0.     0.  ]
+ [ 32.77   0.04   0.18  -0.     0.05   0.  ]
+ [ 58.53   0.58   0.9   -0.04   0.1    0.1 ]
+ [231.37   4.66   8.48  -0.22   0.21   0.53]
+ [502.45  20.13  31.9   -1.96  -0.25   1.77]
+ [ 40.61  -0.69   0.41  -0.02   0.07  -0.07]
+ [137.28   2.32  13.59   5.68   0.27  -0.22]
+ [ 38.33   0.36   0.32  -0.02   0.06   0.06]
+ [294.97   8.27  12.78  -0.45   0.21   0.91]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 30.88  -0.69   0.09   0.01   0.04  -0.09]
+ [ 31.02  -0.24   0.11   0.01   0.04  -0.04]
+ [ 32.22   0.03   0.09   0.01   0.04  -0.03]
+ [117.57  -7.37   2.58   1.64   0.25  -0.53]
+ [135.57  -2.07   4.72   3.81   0.4   -0.23]
+ [  0.    -0.     0.     0.     0.     0.  ]
+ [  0.     0.    -0.     0.     0.     0.  ]
+ [ 34.55  -1.73   0.07   0.02   0.04  -0.15]
+ [ 40.97  -2.95   0.4   -0.02   0.08  -0.18]
+ [ 32.83   0.66   0.18  -0.     0.05   0.09]
+ [163.24  10.84   4.66  -0.15   0.32   1.51]
+ [105.19  -1.54   2.75  -0.09   0.17  -0.18]]
+22:20:44 [143.5 min] update 18: incumbent speed 13.3115 kt (new, gain 0.0006 kt), candidates [13.311 13.311 13.274 13.307], on 99 % of the probability, radius 0.51, region 0, 118 s
+22:27:18 [150.1 min] batch 18: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:27:18 [150.1 min] batch 18: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:27:18 [150.1 min] batch 18: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:27:18 [150.1 min] batch 18: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:27:18 [150.1 min] batch 18: 16 choices (levels 1/2: 10/6), design 502/133, selection 151.8 s (update 118 s), 512.6 s
+22:28:13 [151.0 min] batch 19: hyperparameters refitted on 635 points
+22:29:05 [151.9 min] update 19: incumbent speed 13.3111 kt (kept, gain 0.0000 kt), candidates [13.311 13.305 13.297 13.308], on 99 % of the probability, radius 0.35, region 0, 52 s
+22:35:07 [157.9 min] batch 19: 16 choices (levels 1/2: 10/6), design 515/139, selection 138.6 s (update 52 s), 469.2 s
+22:36:32 [159.4 min] update 20: incumbent speed 13.3109 kt (kept, gain 0.0000 kt), candidates [13.311 13.307 13.309 13.307], on 99 % of the probability, radius 0.25, region 0, 85 s
+22:42:35 [165.4 min] batch 20: 16 choices (levels 1/2: 9/7), design 529/146, selection 119.1 s (update 85 s), 448.7 s
+22:43:26 [166.3 min] speed sensitivities: 6 failed solves, previous values kept
+22:43:26 [166.3 min] speed sensitivities: 26 values more than 30 % from the median of the last 3 evaluations, median kept
+22:43:26 [166.3 min] speed sensitivities dV/dC (rows = conditions): [[ 43.42  -1.98   0.08   0.03   0.05  -0.18]
+ [ 30.23  -1.79   0.12   0.     0.04  -0.13]
+ [ 38.78  -2.57   0.36  -0.02   0.07  -0.17]
+ [ 69.98  -4.6    1.48  -0.05   0.15  -0.29]
+ [ 31.82  -1.41   0.08   0.01   0.04  -0.13]
+ [ 32.38  -1.72   0.2   -0.     0.05  -0.13]
+ [ 52.06  -2.78   0.8   -0.04   0.1   -0.2 ]
+ [138.96  -6.07   5.02  -0.13   0.2   -0.5 ]
+ [ 29.67  -1.21   0.09   0.01   0.04  -0.11]
+ [ 36.73  -1.62   0.32  -0.01   0.06  -0.13]
+ [ 77.11  -3.     1.77  -0.06   0.15  -0.25]
+ [127.06  -4.17   7.17   1.85   0.24  -0.54]
+ [ 29.93  -0.98   0.13   0.     0.04  -0.1 ]
+ [ 45.87  -1.42   0.58  -0.03   0.08  -0.12]
+ [142.39  -3.11   4.75  -0.12   0.18  -0.34]
+ [133.64  -1.59  11.03   2.64   0.33  -0.48]
+ [ 32.83  -0.55   0.2   -0.     0.05  -0.06]
+ [ 66.27  -0.82   1.19  -0.05   0.12  -0.08]
+ [261.76   0.11  11.04  -0.34   0.18  -0.12]
+ [146.29  -4.38   6.65   4.02   0.3   -0.18]
+ [ 33.63  -0.35   0.21  -0.     0.05  -0.04]
+ [ 69.74  -0.43   1.28  -0.05   0.12  -0.04]
+ [278.36   2.07  11.72  -0.37   0.18   0.11]
+ [163.78   5.04  16.58  10.45   0.62  -0.23]
+ [ 33.62  -0.21   0.21  -0.     0.05  -0.02]
+ [ 67.2   -0.13   1.19  -0.05   0.11   0.  ]
+ [269.74   2.98  10.95  -0.32   0.18   0.24]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 32.97  -0.07   0.19  -0.     0.05  -0.01]
+ [ 59.38   0.26   0.93  -0.04   0.1    0.06]
+ [235.53   3.52   8.73  -0.22   0.18   0.37]
+ [496.28  17.36  31.12  -1.97  -0.32   1.45]
+ [ 40.6   -0.77   0.41  -0.02   0.07  -0.07]
+ [140.34   1.11  11.4    5.25   0.23  -0.29]
+ [ 38.78   0.17   0.34  -0.02   0.06   0.03]
+ [299.8    6.82  13.11  -0.45   0.16   0.7 ]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 30.86  -0.77   0.09   0.01   0.04  -0.09]
+ [ 31.03  -0.32   0.11   0.01   0.04  -0.05]
+ [ 32.26  -0.05   0.1    0.01   0.04  -0.03]
+ [118.28  -5.55   2.58   1.62   0.22  -0.53]
+ [138.76  -3.81   4.88   3.7    0.36  -0.3 ]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [  0.    -0.    -0.     0.     0.     0.  ]
+ [ 34.91  -1.8    0.07   0.02   0.04  -0.15]
+ [ 40.67  -3.01   0.39  -0.02   0.07  -0.18]
+ [ 33.33   0.47   0.19  -0.     0.05   0.06]
+ [173.6    8.37   5.11  -0.14   0.28   1.16]
+ [104.37  -1.72   2.73  -0.08   0.17  -0.19]]
+22:44:59 [167.8 min] update 21: incumbent speed 13.3111 kt (kept, gain 0.0000 kt), candidates [13.311 13.308 13.31  13.309], on 99 % of the probability, radius 0.17, region 0, 144 s
+22:51:04 [173.9 min] batch 21: 16 choices (levels 1/2: 11/5), design 545/151, selection 181.9 s (update 144 s), 508.2 s
+22:52:04 [174.9 min] update 22: incumbent speed 13.3110 kt (kept, gain 0.0000 kt), candidates [13.311 13.31  13.309 13.31 ], on 99 % of the probability, radius 0.12, region 0, 60 s
+22:57:44 [180.6 min] batch 22: 16 choices (levels 1/2: 9/7), design 557/158, selection 96.3 s (update 60 s), 400.5 s
+22:58:38 [181.5 min] update 23: incumbent speed 13.3112 kt (kept, gain 0.0000 kt), candidates [13.311 13.311 13.31  13.31 ], on 99 % of the probability, radius 0.10, region 0, 54 s
+23:04:34 [187.4 min] batch 23: 16 choices (levels 1/2: 10/6), design 571/164, selection 91.4 s (update 54 s), 410.2 s
+23:05:17 [188.1 min] speed sensitivities: 6 failed solves, previous values kept
+23:05:17 [188.1 min] speed sensitivities: 2 values more than 30 % from the median of the last 3 evaluations, median kept
+23:05:17 [188.1 min] speed sensitivities dV/dC (rows = conditions): [[ 44.1   -2.06   0.08   0.03   0.05  -0.18]
+ [ 30.23  -1.82   0.12   0.     0.04  -0.13]
+ [ 38.56  -2.6    0.35  -0.01   0.06  -0.17]
+ [ 68.95  -4.65   1.44  -0.05   0.15  -0.28]
+ [ 31.92  -1.46   0.07   0.01   0.04  -0.13]
+ [ 32.3   -1.76   0.2   -0.     0.05  -0.13]
+ [ 51.63  -2.83   0.79  -0.04   0.1   -0.19]
+ [135.87  -6.21   4.88  -0.13   0.19  -0.48]
+ [ 29.68  -1.25   0.09   0.01   0.04  -0.11]
+ [ 36.6   -1.66   0.32  -0.01   0.06  -0.13]
+ [ 76.24  -3.07   1.74  -0.06   0.14  -0.24]
+ [127.9   -4.63   7.17   1.74   0.23  -0.55]
+ [ 29.9   -1.02   0.13   0.     0.04  -0.1 ]
+ [ 45.68  -1.47   0.58  -0.03   0.08  -0.12]
+ [140.43  -3.25   4.68  -0.12   0.18  -0.33]
+ [134.77  -1.59  10.41   2.62   0.32  -0.51]
+ [ 32.83  -0.6    0.2   -0.     0.05  -0.06]
+ [ 66.18  -0.91   1.19  -0.05   0.12  -0.09]
+ [260.38  -0.41  11.04  -0.34   0.17  -0.17]
+ [148.27  -2.66   6.25   4.02   0.27  -0.24]
+ [ 33.67  -0.41   0.21  -0.     0.05  -0.04]
+ [ 69.85  -0.56   1.29  -0.05   0.12  -0.05]
+ [278.4    1.4   11.79  -0.37   0.17   0.03]
+ [163.78   5.05   9.34   7.87   0.63  -0.29]
+ [ 33.69  -0.29   0.21  -0.     0.05  -0.03]
+ [ 67.46  -0.29   1.2   -0.05   0.11  -0.02]
+ [270.89   2.26  11.06  -0.32   0.16   0.15]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 33.07  -0.14   0.19  -0.     0.05  -0.02]
+ [ 59.79   0.06   0.95  -0.04   0.1    0.03]
+ [237.72   2.75   8.87  -0.22   0.17   0.26]
+ [485.16  15.37  30.27  -1.97  -0.34   1.23]
+ [ 40.54  -0.83   0.4   -0.02   0.07  -0.08]
+ [142.27   1.22  10.23   3.02   0.21  -0.33]
+ [ 39.02   0.04   0.34  -0.01   0.06   0.02]
+ [302.48   5.82  13.31  -0.45   0.14   0.57]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 30.85  -0.82   0.09   0.01   0.04  -0.09]
+ [ 31.04  -0.38   0.11   0.01   0.04  -0.05]
+ [ 32.28  -0.11   0.1    0.01   0.04  -0.04]
+ [118.67  -5.55   2.58   1.6    0.2   -0.52]
+ [140.74  -5.12   6.77   3.81   0.33  -0.35]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [  0.     0.    -0.     0.     0.     0.  ]
+ [ 35.17  -1.84   0.06   0.02   0.04  -0.14]
+ [ 40.4   -3.02   0.39  -0.02   0.07  -0.18]
+ [ 33.61   0.35   0.2   -0.     0.05   0.05]
+ [179.33   6.87   5.38  -0.14   0.25   0.94]
+ [103.59  -1.83   2.71  -0.08   0.16  -0.19]]
+23:06:41 [189.5 min] update 24: incumbent speed 13.3114 kt (new, gain 0.0002 kt), candidates [13.311 13.31  13.31  13.311], on 99 % of the probability, radius 0.10, region 0, 127 s
+23:11:02 [193.9 min] batch 24: 16 choices (levels 1/2: 9/7), design 585/171, selection 161.6 s (update 127 s), 387.4 s
+23:12:44 [195.6 min] region 0 converged (update 24, incumbent speed 13.3114 kt): region 1 starts from a section at distance 2.48 of the optima, predicted gain -0.011 +- 0.001 kt
+23:14:13 [197.0 min] speed sensitivities: 6 failed solves, previous values kept
+23:14:13 [197.0 min] speed sensitivities dV/dC (rows = conditions): [[  44.92   -2.16    0.08    0.03    0.05   -0.18]
+ [  30.23   -1.86    0.11    0.      0.04   -0.13]
+ [  38.39   -2.67    0.35   -0.01    0.06   -0.17]
+ [  67.89   -4.76    1.4    -0.05    0.14   -0.28]
+ [  32.05   -1.51    0.07    0.01    0.04   -0.13]
+ [  32.22   -1.81    0.19   -0.      0.05   -0.13]
+ [  51.17   -2.91    0.78   -0.03    0.1    -0.19]
+ [ 132.36   -6.36    4.71   -0.12    0.18   -0.47]
+ [  29.69   -1.29    0.09    0.01    0.04   -0.11]
+ [  36.45   -1.71    0.32   -0.01    0.06   -0.13]
+ [  75.18   -3.16    1.71   -0.06    0.14   -0.23]
+ [ 254.15   -7.22   12.44   -0.74    0.14   -0.8 ]
+ [  29.86   -1.06    0.13    0.      0.04   -0.1 ]
+ [  45.43   -1.52    0.57   -0.03    0.08   -0.12]
+ [ 137.92   -3.4     4.59   -0.11    0.17   -0.32]
+ [ 135.32   -2.34    9.93    2.6     0.3    -0.53]
+ [  32.78   -0.65    0.2    -0.      0.05   -0.06]
+ [  65.87   -0.98    1.18   -0.05    0.12   -0.09]
+ [ 257.57   -0.86   10.97   -0.32    0.15   -0.21]
+ [ 149.17   -3.57    4.2     3.46    0.24   -0.28]
+ [  33.65   -0.46    0.21   -0.      0.05   -0.05]
+ [  69.66   -0.65    1.29   -0.05    0.12   -0.06]
+ [ 276.53    0.85   11.76   -0.36    0.14   -0.03]
+ [ 292.47    3.69    9.26    7.31    0.6    -0.34]
+ [  33.7    -0.34    0.21   -0.      0.05   -0.03]
+ [  67.4    -0.4     1.2    -0.05    0.11   -0.03]
+ [ 269.93    1.68   11.07   -0.31    0.14    0.09]
+ [   0.      0.     -0.      0.      0.      0.  ]
+ [  33.11   -0.2     0.19   -0.      0.05   -0.02]
+ [  59.87   -0.07    0.95   -0.04    0.1     0.01]
+ [ 237.67    2.19    8.91   -0.21    0.15    0.19]
+ [ 475.78   13.84   29.85   -1.89   -0.43    1.07]
+ [  40.43   -0.87    0.4    -0.02    0.07   -0.08]
+ [1061.63    5.43   54.02   -3.43   -0.46   -0.21]
+ [  39.1    -0.05    0.35   -0.01    0.06    0.01]
+ [ 302.32    5.02   13.36   -0.45    0.11    0.47]
+ [   0.      0.      0.      0.      0.      0.  ]
+ [  30.85   -0.86    0.09    0.01    0.04   -0.09]
+ [  31.03   -0.42    0.11    0.01    0.04   -0.05]
+ [  32.29   -0.16    0.1     0.01    0.04   -0.04]
+ [ 118.84   -5.83    2.88    1.57    0.18   -0.51]
+ [ 141.74   -6.03    4.18    2.4     0.3    -0.38]
+ [   0.      0.      0.      0.      0.      0.  ]
+ [   0.     -0.      0.      0.      0.      0.  ]
+ [  35.48   -1.89    0.06    0.02    0.04   -0.15]
+ [  40.18   -3.09    0.38   -0.01    0.07   -0.18]
+ [  33.75    0.26    0.2    -0.      0.05    0.04]
+ [ 181.56    5.93    5.5    -0.14    0.23    0.8 ]
+ [ 102.43   -1.93    2.68   -0.08    0.16   -0.19]]
+23:15:23 [198.2 min] update 25: incumbent speed 13.2943 kt (new, gain 0.0199 kt), candidates [13.274 13.294 13.288 13.291], on 99 % of the probability, radius 1.50, region 1, 159 s
+23:21:58 [204.8 min] batch 25: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:21:58 [204.8 min] batch 25: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:21:58 [204.8 min] batch 25: 16 choices (levels 1/2: 10/6), design 600/175, selection 295.3 s (update 159 s), 656.4 s
+23:23:26 [206.2 min] update 26: incumbent speed 13.3019 kt (new, gain 0.0102 kt), candidates [13.292 13.279 13.302 13.283], on 99 % of the probability, radius 2.25, region 1, 87 s
+23:29:57 [212.8 min] batch 26: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:29:57 [212.8 min] batch 26: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:29:57 [212.8 min] batch 26: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:29:57 [212.8 min] batch 26: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:29:57 [212.8 min] batch 26: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:29:57 [212.8 min] batch 26: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:29:57 [212.8 min] batch 26: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:29:57 [212.8 min] batch 26: 16 choices (levels 1/2: 9/7), design 612/175, selection 116.9 s (update 87 s), 478.4 s
+23:30:46 [213.6 min] speed sensitivities: 6 failed solves, previous values kept
+23:30:46 [213.6 min] speed sensitivities: 33 values more than 30 % from the median of the last 3 evaluations, median kept
+23:30:46 [213.6 min] speed sensitivities dV/dC (rows = conditions): [[ 44.14  -2.06   0.08   0.03   0.05  -0.18]
+ [ 30.24  -1.82   0.12   0.     0.04  -0.13]
+ [ 38.62  -2.62   0.35  -0.01   0.06  -0.17]
+ [ 69.07  -4.68   1.44  -0.05   0.15  -0.29]
+ [ 31.93  -1.45   0.08   0.01   0.04  -0.13]
+ [ 32.32  -1.76   0.2   -0.     0.05  -0.13]
+ [ 51.68  -2.84   0.79  -0.03   0.1   -0.2 ]
+ [136.13  -6.22   4.88  -0.13   0.19  -0.49]
+ [ 29.69  -1.24   0.09   0.01   0.04  -0.11]
+ [ 36.62  -1.66   0.32  -0.01   0.06  -0.13]
+ [ 76.28  -3.08   1.74  -0.06   0.14  -0.24]
+ [428.98  -7.39  21.14  -1.28   0.17  -0.96]
+ [ 29.91  -1.02   0.13   0.     0.04  -0.1 ]
+ [ 45.68  -1.46   0.58  -0.03   0.08  -0.12]
+ [140.43  -3.24   4.68  -0.12   0.18  -0.33]
+ [137.13  -2.89   8.08   2.72   0.31  -0.55]
+ [ 32.81  -0.59   0.2   -0.     0.05  -0.06]
+ [ 66.07  -0.88   1.19  -0.05   0.12  -0.09]
+ [259.66  -0.28  10.99  -0.33   0.17  -0.16]
+ [150.74  -2.18   5.65   3.37   0.19  -0.23]
+ [ 33.63  -0.39   0.21  -0.     0.05  -0.04]
+ [ 69.64  -0.51   1.29  -0.05   0.12  -0.05]
+ [277.11   1.59  11.71  -0.36   0.16   0.05]
+ [227.69   1.23  12.08   6.14   0.55  -0.32]
+ [ 33.64  -0.26   0.21  -0.     0.05  -0.03]
+ [ 67.21  -0.23   1.19  -0.05   0.11  -0.01]
+ [269.27   2.47  10.98  -0.32   0.16   0.18]
+ [  0.     0.    -0.     0.     0.     0.  ]
+ [ 33.02  -0.12   0.19  -0.     0.05  -0.01]
+ [ 59.51   0.14   0.94  -0.04   0.1    0.04]
+ [235.83   3.01   8.78  -0.21   0.17   0.3 ]
+ [487.4   16.05  30.68  -1.92  -0.39   1.31]
+ [ 40.52  -0.81   0.4   -0.02   0.07  -0.07]
+ [602.21   1.91  30.71  -0.12  -0.16  -0.26]
+ [ 38.88   0.09   0.34  -0.01   0.06   0.02]
+ [300.03   6.14  13.18  -0.45   0.14   0.62]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 30.87  -0.81   0.09   0.01   0.04  -0.09]
+ [ 31.04  -0.36   0.11   0.01   0.04  -0.05]
+ [ 32.28  -0.1    0.1    0.01   0.04  -0.04]
+ [119.91  -5.86   3.78   1.66   0.22  -0.55]
+ [141.62  -3.84   4.13   3.49   0.27  -0.37]
+ [  0.     0.    -0.     0.     0.     0.  ]
+ [  0.    -0.     0.     0.     0.     0.  ]
+ [ 35.18  -1.84   0.07   0.02   0.04  -0.15]
+ [ 40.46  -3.05   0.39  -0.02   0.07  -0.18]
+ [ 33.47   0.39   0.19  -0.     0.05   0.05]
+ [175.91   7.55   5.24  -0.14   0.26   1.03]
+ [103.47  -1.81   2.71  -0.08   0.16  -0.19]]
+23:32:22 [215.2 min] update 27: incumbent speed 13.3012 kt (kept, gain 0.0000 kt), candidates [13.301 13.299 13.283 13.295], on 99 % of the probability, radius 1.57, region 1, 145 s
+23:38:55 [221.7 min] batch 27: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:38:55 [221.7 min] batch 27: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:38:55 [221.7 min] batch 27: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:38:55 [221.7 min] batch 27: 16 choices (levels 1/2: 10/6), design 624/178, selection 176.6 s (update 145 s), 538.0 s
+23:40:25 [223.2 min] batch 28: hyperparameters refitted on 802 points
+23:41:47 [224.6 min] update 28: incumbent speed 13.3023 kt (new, gain 0.0015 kt), candidates [13.301 13.301 13.302 13.298], on 99 % of the probability, radius 1.10, region 1, 81 s
+23:48:22 [231.2 min] batch 28: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:48:22 [231.2 min] batch 28: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:48:22 [231.2 min] batch 28: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:48:22 [231.2 min] batch 28: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:48:22 [231.2 min] batch 28: 16 choices (levels 1/2: 9/7), design 637/181, selection 206.0 s (update 81 s), 567.3 s
+23:50:07 [232.9 min] update 29: incumbent speed 13.3014 kt (kept, gain 0.0000 kt), candidates [13.301 13.294 13.276 13.293], on 99 % of the probability, radius 0.77, region 1, 104 s
+23:55:57 [238.8 min] batch 29: 16 choices (levels 1/2: 10/6), design 651/187, selection 142.5 s (update 104 s), 454.7 s
+23:56:55 [239.7 min] speed sensitivities: 6 failed solves, previous values kept
+23:56:55 [239.7 min] speed sensitivities: 22 values more than 30 % from the median of the last 3 evaluations, median kept
+23:56:55 [239.7 min] speed sensitivities dV/dC (rows = conditions): [[ 43.35  -1.96   0.08   0.03   0.05  -0.18]
+ [ 30.24  -1.78   0.12   0.     0.04  -0.14]
+ [ 38.85  -2.57   0.36  -0.02   0.07  -0.17]
+ [ 70.25  -4.6    1.49  -0.05   0.15  -0.3 ]
+ [ 31.81  -1.4    0.08   0.01   0.04  -0.13]
+ [ 32.42  -1.72   0.2   -0.     0.05  -0.14]
+ [ 52.2   -2.77   0.81  -0.04   0.1   -0.2 ]
+ [139.9   -6.08   5.06  -0.13   0.2   -0.52]
+ [ 29.68  -1.2    0.1    0.01   0.04  -0.11]
+ [ 36.79  -1.61   0.33  -0.01   0.06  -0.13]
+ [ 77.38  -2.99   1.78  -0.06   0.15  -0.25]
+ [254.15  -7.22  12.44  -0.74   0.21  -0.8 ]
+ [ 29.95  -0.97   0.13   0.     0.04  -0.1 ]
+ [ 45.94  -1.41   0.58  -0.03   0.08  -0.13]
+ [142.95  -3.08   4.77  -0.12   0.18  -0.34]
+ [138.33  -3.28   6.23   2.85   0.31  -0.56]
+ [ 32.81  -0.53   0.2   -0.     0.05  -0.06]
+ [ 66.13  -0.79   1.18  -0.05   0.12  -0.08]
+ [261.73   0.29  10.97  -0.35   0.18  -0.11]
+ [152.32  -0.79   7.1    3.46   0.24  -0.19]
+ [ 33.62  -0.32   0.21  -0.     0.05  -0.04]
+ [ 69.63  -0.38   1.28  -0.05   0.12  -0.03]
+ [276.76   2.32  11.67  -0.37   0.19   0.13]
+ [205.59  -1.23  10.44   6.42   0.52  -0.29]
+ [ 33.59  -0.19   0.21  -0.     0.05  -0.02]
+ [ 67.03  -0.07   1.19  -0.05   0.11   0.01]
+ [268.62   3.26  10.88  -0.32   0.18   0.28]
+ [  0.     0.    -0.     0.     0.     0.  ]
+ [ 32.92  -0.04   0.18  -0.     0.05  -0.01]
+ [ 59.15   0.35   0.92  -0.04   0.1    0.07]
+ [233.99   3.84   8.65  -0.22   0.19   0.41]
+ [499.01  18.25  31.51  -1.95  -0.35   1.54]
+ [ 40.58  -0.75   0.4   -0.02   0.07  -0.07]
+ [142.78  -1.61   7.4    2.45   0.14  -0.29]
+ [ 38.66   0.22   0.33  -0.02   0.06   0.04]
+ [297.73   7.26  12.99  -0.45   0.17   0.76]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 30.88  -0.75   0.09   0.01   0.04  -0.09]
+ [ 31.03  -0.3    0.11   0.01   0.04  -0.05]
+ [ 32.26  -0.03   0.1    0.01   0.04  -0.03]
+ [120.65  -5.83   4.46   1.76   0.26  -0.59]
+ [141.5   -1.73   4.18   3.96   0.23  -0.36]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [  0.    -0.     0.     0.     0.     0.  ]
+ [ 34.88  -1.79   0.07   0.02   0.04  -0.15]
+ [ 40.74  -3.01   0.4   -0.02   0.07  -0.18]
+ [ 33.19   0.53   0.19  -0.     0.05   0.07]
+ [170.25   9.16   4.97  -0.15   0.29   1.26]
+ [104.52  -1.69   2.73  -0.09   0.17  -0.19]]
+23:58:29 [241.3 min] update 30: incumbent speed 13.3045 kt (new, gain 0.0028 kt), candidates [13.302 13.304 13.304 13.3  ], on 99 % of the probability, radius 1.16, region 1, 152 s
+00:04:34 [247.4 min] batch 30: 16 choices (levels 1/2: 11/5), design 664/192, selection 189.9 s (update 152 s), 517.3 s
+00:06:17 [249.1 min] update 31: incumbent speed 13.3109 kt (new, gain 0.0059 kt), candidates [13.305 13.311 13.308 13.306], on 99 % of the probability, radius 1.74, region 1, 102 s
+00:12:51 [255.7 min] batch 31: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:12:51 [255.7 min] batch 31: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:12:51 [255.7 min] batch 31: 16 choices (levels 1/2: 9/7), design 676/197, selection 136.3 s (update 102 s), 497.0 s
+00:14:32 [257.3 min] update 32: incumbent speed 13.3097 kt (kept, gain 0.0000 kt), candidates [13.31  13.303 13.302 13.302], on 99 % of the probability, radius 1.22, region 1, 100 s
+00:20:06 [262.9 min] batch 32: 16 choices (levels 1/2: 11/5), design 688/202, selection 136.1 s (update 100 s), 435.5 s
+00:21:10 [264.0 min] speed sensitivities: 6 failed solves, previous values kept
+00:21:10 [264.0 min] speed sensitivities: 18 values more than 30 % from the median of the last 3 evaluations, median kept
+00:21:10 [264.0 min] speed sensitivities dV/dC (rows = conditions): [[ 43.35  -1.96   0.08   0.03   0.05  -0.18]
+ [ 30.24  -1.78   0.12   0.     0.04  -0.14]
+ [ 38.85  -2.57   0.36  -0.02   0.07  -0.17]
+ [ 70.25  -4.6    1.49  -0.05   0.15  -0.3 ]
+ [ 31.81  -1.4    0.08   0.01   0.04  -0.13]
+ [ 32.42  -1.72   0.2   -0.     0.05  -0.14]
+ [ 52.2   -2.77   0.81  -0.04   0.1   -0.2 ]
+ [139.9   -6.08   5.06  -0.13   0.2   -0.52]
+ [ 29.67  -1.2    0.1    0.01   0.04  -0.11]
+ [ 36.79  -1.61   0.33  -0.01   0.06  -0.13]
+ [ 77.38  -2.99   1.78  -0.06   0.15  -0.25]
+ [127.05  -4.46   7.11   1.85   0.26  -0.54]
+ [ 29.95  -0.97   0.13   0.     0.04  -0.1 ]
+ [ 45.94  -1.41   0.58  -0.03   0.08  -0.13]
+ [142.95  -3.08   4.77  -0.12   0.18  -0.34]
+ [138.33  -3.28   6.23   2.85   0.33  -0.56]
+ [ 32.83  -0.53   0.2   -0.     0.05  -0.06]
+ [ 66.23  -0.79   1.19  -0.05   0.12  -0.08]
+ [261.73   0.29  11.02  -0.35   0.18  -0.11]
+ [152.32  -0.79   7.78   4.02   0.3   -0.18]
+ [ 33.62  -0.32   0.21  -0.     0.05  -0.04]
+ [ 69.63  -0.38   1.28  -0.05   0.12  -0.03]
+ [277.69   2.32  11.67  -0.37   0.19   0.13]
+ [167.    -4.92  10.44   6.42   0.52  -0.29]
+ [ 33.59  -0.19   0.21  -0.     0.05  -0.02]
+ [ 67.03  -0.07   1.19  -0.05   0.11   0.01]
+ [268.62   3.26  10.88  -0.32   0.18   0.28]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 32.92  -0.04   0.18  -0.     0.05  -0.01]
+ [ 59.15   0.35   0.92  -0.04   0.1    0.07]
+ [233.99   3.84   8.65  -0.22   0.19   0.41]
+ [499.01  18.25  31.51  -1.96  -0.31   1.54]
+ [ 40.58  -0.75   0.41  -0.02   0.07  -0.07]
+ [141.65  -1.61   7.4    3.02   0.16  -0.29]
+ [ 38.66   0.22   0.33  -0.02   0.06   0.04]
+ [297.73   7.26  12.99  -0.45   0.17   0.76]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 30.88  -0.75   0.09   0.01   0.04  -0.09]
+ [ 31.04  -0.3    0.11   0.01   0.04  -0.05]
+ [ 32.26  -0.03   0.1    0.01   0.04  -0.03]
+ [120.65  -5.32   4.46   1.76   0.26  -0.59]
+ [140.39  -1.73   5.63   3.96   0.23  -0.31]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [  0.    -0.     0.     0.     0.     0.  ]
+ [ 34.88  -1.79   0.07   0.02   0.04  -0.15]
+ [ 40.74  -3.01   0.4   -0.02   0.07  -0.18]
+ [ 33.19   0.53   0.19  -0.     0.05   0.07]
+ [170.25   9.16   4.97  -0.15   0.29   1.26]
+ [104.52  -1.69   2.73  -0.09   0.17  -0.19]]
+00:23:15 [266.1 min] update 33: incumbent speed 13.3097 kt (kept, gain 0.0000 kt), candidates [13.31  13.309 13.308 13.309], on 99 % of the probability, radius 0.85, region 1, 187 s
+00:29:56 [272.8 min] batch 33: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:29:56 [272.8 min] batch 33: 16 choices (levels 1/2: 9/7), design 698/208, selection 228.5 s (update 187 s), 589.5 s
+00:31:21 [274.2 min] update 34: incumbent speed 13.3096 kt (kept, gain 0.0000 kt), candidates [13.31  13.309 13.303 13.307], on 99 % of the probability, radius 0.60, region 1, 84 s
+00:38:07 [280.9 min] batch 34: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:38:07 [280.9 min] batch 34: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:38:07 [280.9 min] batch 34: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:38:07 [280.9 min] batch 34: 16 choices (levels 1/2: 10/6), design 711/211, selection 127.3 s (update 84 s), 491.4 s
+00:39:31 [282.3 min] update 35: incumbent speed 13.3096 kt (kept, gain 0.0000 kt), candidates [13.31  13.309 13.307 13.309], on 99 % of the probability, radius 0.42, region 1, 83 s
+00:45:47 [288.6 min] batch 35: 16 choices (levels 1/2: 9/7), design 725/218, selection 130.4 s (update 83 s), 459.4 s
+00:46:41 [289.5 min] speed sensitivities: 6 failed solves, previous values kept
+00:46:41 [289.5 min] speed sensitivities: 7 values more than 30 % from the median of the last 3 evaluations, median kept
+00:46:41 [289.5 min] speed sensitivities dV/dC (rows = conditions): [[ 43.49  -1.98   0.08   0.03   0.05  -0.18]
+ [ 30.24  -1.79   0.12   0.     0.04  -0.13]
+ [ 38.77  -2.57   0.36  -0.02   0.07  -0.17]
+ [ 69.94  -4.61   1.48  -0.05   0.15  -0.29]
+ [ 31.82  -1.41   0.08   0.01   0.04  -0.13]
+ [ 32.39  -1.72   0.2   -0.     0.05  -0.13]
+ [ 52.06  -2.78   0.8   -0.04   0.1   -0.2 ]
+ [138.9   -6.09   5.01  -0.13   0.2   -0.51]
+ [ 29.67  -1.21   0.09   0.01   0.04  -0.11]
+ [ 36.73  -1.62   0.32  -0.01   0.06  -0.13]
+ [ 77.09  -3.     1.77  -0.06   0.15  -0.25]
+ [127.01  -4.46   7.11   1.85   0.26  -0.53]
+ [ 29.93  -0.98   0.13   0.     0.04  -0.1 ]
+ [ 45.84  -1.42   0.58  -0.03   0.08  -0.12]
+ [142.13  -3.09   4.74  -0.12   0.18  -0.33]
+ [133.54  -3.25   8.35   2.63   0.34  -0.48]
+ [ 32.82  -0.55   0.2   -0.     0.05  -0.06]
+ [ 66.19  -0.82   1.19  -0.05   0.12  -0.08]
+ [261.54   0.07  11.    -0.34   0.19  -0.13]
+ [145.97  -1.48   9.12   4.02   0.3   -0.18]
+ [ 33.62  -0.35   0.21  -0.     0.05  -0.04]
+ [ 69.66  -0.43   1.28  -0.05   0.12  -0.04]
+ [277.95   2.02  11.68  -0.37   0.19   0.1 ]
+ [205.59  -5.48  10.44   6.42   0.54  -0.34]
+ [ 33.61  -0.22   0.2   -0.     0.05  -0.02]
+ [ 67.14  -0.14   1.19  -0.05   0.11   0.  ]
+ [269.38   2.94  10.92  -0.32   0.18   0.24]
+ [  0.     0.    -0.     0.     0.     0.  ]
+ [ 32.96  -0.07   0.18  -0.     0.05  -0.01]
+ [ 59.33   0.25   0.93  -0.04   0.1    0.06]
+ [235.18   3.5    8.7   -0.22   0.19   0.37]
+ [495.19  17.31  31.05  -1.98  -0.3    1.45]
+ [ 40.58  -0.77   0.4   -0.02   0.07  -0.07]
+ [140.2   -0.33  10.67   3.02   0.23  -0.29]
+ [ 38.77   0.16   0.34  -0.02   0.06   0.03]
+ [299.34   6.82  13.07  -0.45   0.17   0.7 ]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 30.87  -0.77   0.09   0.01   0.04  -0.09]
+ [ 31.04  -0.32   0.11   0.01   0.04  -0.05]
+ [ 32.26  -0.06   0.1    0.01   0.04  -0.03]
+ [118.2   -5.32   2.9    1.61   0.23  -0.53]
+ [138.55  -3.84   7.68   3.8    0.23  -0.3 ]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [  0.    -0.     0.     0.     0.     0.  ]
+ [ 34.92  -1.8    0.07   0.02   0.04  -0.15]
+ [ 40.65  -3.01   0.39  -0.02   0.07  -0.18]
+ [ 33.32   0.47   0.19  -0.     0.05   0.06]
+ [173.15   8.41   5.09  -0.14   0.28   1.16]
+ [104.21  -1.7    2.73  -0.08   0.17  -0.18]]
+00:47:48 [290.6 min] update 36: incumbent speed 13.3113 kt (new, gain 0.0019 kt), candidates [13.309 13.311 13.31  13.31 ], on 99 % of the probability, radius 0.29, region 1, 120 s
+00:53:40 [296.5 min] batch 36: 16 choices (levels 1/2: 9/7), design 739/225, selection 164.4 s (update 120 s), 473.2 s
+00:55:37 [298.4 min] update 37: incumbent speed 13.3130 kt (new, gain 0.0015 kt), candidates [13.312 13.313 13.312 13.312], on 99 % of the probability, radius 0.20, region 1, 116 s
+01:01:37 [304.4 min] batch 37: 16 choices (levels 1/2: 10/6), design 753/231, selection 163.0 s (update 116 s), 477.2 s
+01:03:10 [306.0 min] update 38: incumbent speed 13.3135 kt (new, gain 0.0006 kt), candidates [13.313 13.314 13.313 13.313], on 99 % of the probability, radius 0.14, region 1, 92 s
+01:09:14 [312.0 min] batch 38: 16 choices (levels 1/2: 10/6), design 765/237, selection 142.3 s (update 92 s), 456.3 s
+01:10:17 [313.1 min] speed sensitivities: 6 failed solves, previous values kept
+01:10:17 [313.1 min] speed sensitivities: 10 values more than 30 % from the median of the last 3 evaluations, median kept
+01:10:17 [313.1 min] speed sensitivities dV/dC (rows = conditions): [[ 43.5   -1.98   0.08   0.03   0.05  -0.18]
+ [ 30.23  -1.79   0.12   0.     0.04  -0.13]
+ [ 38.77  -2.58   0.36  -0.02   0.07  -0.17]
+ [ 69.91  -4.61   1.48  -0.05   0.15  -0.29]
+ [ 31.83  -1.41   0.08   0.01   0.04  -0.13]
+ [ 32.38  -1.73   0.2   -0.     0.05  -0.13]
+ [ 52.04  -2.79   0.8   -0.04   0.1   -0.2 ]
+ [138.78  -6.12   5.01  -0.13   0.2   -0.5 ]
+ [ 29.67  -1.21   0.09   0.01   0.04  -0.11]
+ [ 36.72  -1.63   0.32  -0.01   0.06  -0.13]
+ [ 77.05  -3.01   1.77  -0.06   0.15  -0.25]
+ [127.05  -4.46   7.11   1.85   0.26  -0.53]
+ [ 29.92  -0.98   0.13   0.     0.04  -0.1 ]
+ [ 45.84  -1.42   0.58  -0.03   0.08  -0.12]
+ [142.12  -3.1    4.73  -0.12   0.18  -0.33]
+ [133.54  -3.25   8.35   2.63   0.34  -0.48]
+ [ 32.83  -0.55   0.2   -0.     0.05  -0.06]
+ [ 66.23  -0.83   1.19  -0.05   0.12  -0.08]
+ [261.54   0.05  11.03  -0.34   0.18  -0.13]
+ [145.97  -1.72  10.29   1.89   0.3   -0.19]
+ [ 33.63  -0.35   0.21  -0.     0.05  -0.04]
+ [ 69.7   -0.44   1.28  -0.05   0.12  -0.04]
+ [278.15   2.02  11.71  -0.37   0.18   0.1 ]
+ [207.44  -5.48   1.53   6.42   0.55  -0.34]
+ [ 33.62  -0.22   0.21  -0.     0.05  -0.02]
+ [ 67.17  -0.14   1.19  -0.05   0.11   0.  ]
+ [269.54   2.93  10.94  -0.32   0.18   0.24]
+ [  0.    -0.     0.     0.     0.     0.  ]
+ [ 32.97  -0.07   0.19  -0.     0.05  -0.01]
+ [ 59.35   0.25   0.93  -0.04   0.1    0.06]
+ [235.29   3.48   8.72  -0.22   0.18   0.36]
+ [494.79  17.25  31.    -1.98  -0.31   1.44]
+ [ 40.58  -0.77   0.4   -0.02   0.07  -0.07]
+ [140.2   -0.33  10.67   3.02   0.23  -0.29]
+ [ 38.77   0.16   0.34  -0.02   0.06   0.03]
+ [299.44   6.78  13.08  -0.45   0.16   0.7 ]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 30.86  -0.77   0.09   0.01   0.04  -0.09]
+ [ 31.04  -0.33   0.11   0.01   0.04  -0.05]
+ [ 32.26  -0.06   0.1    0.01   0.04  -0.03]
+ [118.2   -5.33   2.84   1.61   0.21  -0.53]
+ [138.55  -4.14   7.68   3.8    0.25  -0.3 ]
+ [  0.    -0.     0.     0.     0.     0.  ]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 34.93  -1.8    0.07   0.02   0.04  -0.15]
+ [ 40.63  -3.01   0.39  -0.02   0.07  -0.18]
+ [ 33.32   0.47   0.19  -0.     0.05   0.06]
+ [173.19   8.38   5.1   -0.14   0.28   1.16]
+ [104.16  -1.72   2.73  -0.08   0.17  -0.19]]
+01:11:37 [314.4 min] update 39: incumbent speed 13.3141 kt (new, gain 0.0010 kt), candidates [13.313 13.314 13.313 13.313], on 99 % of the probability, radius 0.10, region 1, 142 s
+01:18:22 [321.2 min] batch 39: 16 choices (levels 1/2: 11/5), design 778/242, selection 190.0 s (update 142 s), 548.9 s
+01:20:44 [323.6 min] batch 40: hyperparameters refitted on 1020 points
+01:22:27 [325.3 min] update 40: incumbent speed 13.3143 kt (new, gain 0.0001 kt), candidates [13.314 13.314 13.314 13.314], on 99 % of the probability, radius 0.10, region 1, 103 s
+01:29:15 [332.1 min] batch 40: 16 choices (levels 1/2: 8/8), design 793/250, selection 290.0 s (update 103 s), 653.0 s
+01:30:41 [333.5 min] update 41: incumbent speed 13.3149 kt (new, gain 0.0004 kt), candidates [13.314 13.315 13.315 13.314], on 99 % of the probability, radius 0.10, region 1, 85 s
+01:35:32 [338.3 min] batch 41: 16 choices (levels 1/2: 9/7), design 807/257, selection 130.0 s (update 85 s), 376.3 s
+01:37:55 [340.7 min] region 1 converged (update 41, incumbent speed 13.3149 kt): region 2 starts from a section at distance 3.71 of the optima, predicted gain +0.004 +- 0.003 kt
+01:39:47 [342.6 min] speed sensitivities: 6 failed solves, previous values kept
+01:39:47 [342.6 min] speed sensitivities dV/dC (rows = conditions): [[ 42.53  -1.85   0.08   0.02   0.05  -0.18]
+ [ 30.26  -1.74   0.12   0.     0.04  -0.14]
+ [ 39.11  -2.51   0.37  -0.02   0.07  -0.18]
+ [ 71.69  -4.52   1.54  -0.06   0.16  -0.31]
+ [ 31.69  -1.33   0.08   0.01   0.04  -0.13]
+ [ 32.52  -1.66   0.2   -0.01   0.05  -0.14]
+ [ 52.79  -2.7    0.82  -0.04   0.11  -0.21]
+ [144.7   -5.93   5.27  -0.15   0.21  -0.56]
+ [ 29.68  -1.13   0.1    0.01   0.04  -0.12]
+ [ 36.96  -1.55   0.33  -0.01   0.06  -0.14]
+ [ 78.66  -2.89   1.82  -0.06   0.15  -0.27]
+ [126.32  -4.15   5.48   1.89   0.26  -0.55]
+ [ 30.    -0.91   0.13   0.     0.04  -0.1 ]
+ [ 46.19  -1.34   0.59  -0.03   0.09  -0.13]
+ [145.84  -2.87   4.86  -0.13   0.19  -0.36]
+ [132.15   0.73   8.98   2.66   0.35  -0.46]
+ [ 32.85  -0.46   0.2   -0.     0.05  -0.05]
+ [ 66.41  -0.67   1.19  -0.05   0.12  -0.07]
+ [265.55   0.96  11.11  -0.36   0.21  -0.06]
+ [144.14  -5.17  11.52   4.66   0.33  -0.13]
+ [ 33.57  -0.24   0.21  -0.     0.05  -0.03]
+ [ 69.5   -0.21   1.27  -0.05   0.12  -0.01]
+ [280.25   3.16  11.7   -0.39   0.22   0.21]
+ [391.39   1.53  24.53  11.13   0.62  -0.15]
+ [ 33.49  -0.1    0.2   -0.     0.05  -0.01]
+ [ 66.66   0.16   1.17  -0.05   0.12   0.04]
+ [269.7    4.15  10.86  -0.33   0.21   0.37]
+ [  0.     0.    -0.     0.     0.     0.  ]
+ [ 32.77   0.06   0.18  -0.     0.05   0.  ]
+ [ 58.53   0.64   0.9   -0.04   0.1    0.11]
+ [233.14   4.8    8.55  -0.22   0.21   0.53]
+ [531.92  21.3   33.48  -2.19  -0.27   1.78]
+ [ 40.69  -0.68   0.41  -0.02   0.07  -0.07]
+ [137.88   0.98  11.35   5.79   0.26  -0.24]
+ [ 38.31   0.39   0.32  -0.02   0.06   0.06]
+ [298.95   8.47  12.98  -0.46   0.2    0.9 ]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 30.91  -0.68   0.09   0.01   0.04  -0.09]
+ [ 31.05  -0.23   0.11   0.01   0.04  -0.05]
+ [ 32.26   0.05   0.09   0.01   0.04  -0.03]
+ [117.75  -4.98   2.94   1.65   0.23  -0.55]
+ [136.39  -1.89   7.76   1.7    0.39  -1.67]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [  0.     0.    -0.     0.     0.     0.  ]
+ [ 34.54  -1.73   0.07   0.02   0.04  -0.15]
+ [ 41.07  -2.96   0.4   -0.02   0.08  -0.19]
+ [ 32.8    0.68   0.18  -0.     0.05   0.09]
+ [163.58  11.21   4.67  -0.15   0.32   1.55]
+ [105.62  -1.53   2.76  -0.09   0.17  -0.19]]
+01:41:23 [344.2 min] update 42: incumbent speed 13.3134 kt (new, gain 0.0008 kt), candidates [13.313 13.313 13.312 13.313], on 99 % of the probability, radius 0.70, region 2, 207 s
+01:47:11 [350.0 min] batch 42: 16 choices (levels 1/2: 11/5), design 819/262, selection 391.7 s (update 207 s), 699.2 s
+01:48:48 [351.6 min] update 43: incumbent speed 13.3128 kt (new, gain 0.0046 kt), candidates [13.308 13.313 13.313 13.304], on 99 % of the probability, radius 1.05, region 2, 96 s
+01:54:48 [357.6 min] batch 43: 16 choices (levels 1/2: 11/5), design 831/267, selection 137.3 s (update 96 s), 457.2 s
+01:56:24 [359.2 min] update 44: incumbent speed 13.3146 kt (kept, gain 0.0000 kt), candidates [13.315 13.303 13.308 13.307], on 99 % of the probability, radius 0.73, region 2, 95 s
+02:02:31 [365.3 min] batch 44: 16 choices (levels 1/2: 11/5), design 844/272, selection 140.8 s (update 95 s), 462.6 s
+02:03:37 [366.4 min] speed sensitivities: 6 failed solves, previous values kept
+02:03:37 [366.4 min] speed sensitivities: 26 values more than 30 % from the median of the last 3 evaluations, median kept
+02:03:37 [366.4 min] speed sensitivities dV/dC (rows = conditions): [[ 43.01  -1.91   0.08   0.02   0.05  -0.18]
+ [ 30.26  -1.77   0.12   0.     0.04  -0.14]
+ [ 38.97  -2.56   0.36  -0.02   0.07  -0.18]
+ [ 70.9   -4.59   1.51  -0.05   0.16  -0.31]
+ [ 31.76  -1.37   0.08   0.01   0.04  -0.13]
+ [ 32.46  -1.7    0.2   -0.     0.05  -0.14]
+ [ 52.45  -2.75   0.81  -0.04   0.1   -0.21]
+ [142.15  -6.04   5.15  -0.14   0.21  -0.54]
+ [ 29.68  -1.17   0.1    0.01   0.04  -0.12]
+ [ 36.85  -1.59   0.33  -0.01   0.06  -0.14]
+ [ 77.93  -2.95   1.79  -0.06   0.15  -0.26]
+ [126.79  -4.27   5.53   1.87   0.25  -0.55]
+ [ 29.96  -0.94   0.13   0.     0.04  -0.1 ]
+ [ 46.03  -1.38   0.58  -0.03   0.09  -0.13]
+ [144.27  -2.99   4.8   -0.13   0.19  -0.35]
+ [136.09  -1.41   7.6    2.76   0.33  -0.53]
+ [ 32.84  -0.5    0.2   -0.     0.05  -0.06]
+ [ 66.32  -0.74   1.19  -0.05   0.12  -0.08]
+ [264.59   0.54  11.11  -0.36   0.2   -0.1 ]
+ [146.06  -4.62   9.84   4.36   0.37  -0.11]
+ [ 33.59  -0.29   0.21  -0.     0.05  -0.03]
+ [ 69.59  -0.31   1.27  -0.05   0.12  -0.03]
+ [280.39   2.63  11.75  -0.38   0.2    0.15]
+ [278.18   1.02  22.49  10.68   0.63  -0.2 ]
+ [ 33.55  -0.15   0.2   -0.     0.05  -0.02]
+ [ 66.9    0.02   1.18  -0.05   0.11   0.02]
+ [270.62   3.59  10.94  -0.33   0.19   0.3 ]
+ [  0.     0.    -0.     0.     0.     0.  ]
+ [ 32.86   0.01   0.18  -0.     0.05  -0.  ]
+ [ 58.91   0.46   0.91  -0.04   0.1    0.08]
+ [234.78   4.2    8.65  -0.22   0.2    0.44]
+ [522.24  19.64  31.89  -2.18  -0.29   1.61]
+ [ 40.63  -0.72   0.4   -0.02   0.07  -0.07]
+ [129.98  -0.4   10.47   4.51   0.19  -0.3 ]
+ [ 38.52   0.29   0.33  -0.02   0.06   0.05]
+ [300.78   7.72  13.11  -0.46   0.18   0.79]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 30.9   -0.72   0.09   0.01   0.04  -0.09]
+ [ 31.05  -0.27   0.11   0.01   0.04  -0.05]
+ [ 32.27   0.01   0.1    0.01   0.04  -0.03]
+ [118.11  -5.17   2.77   1.64   0.22  -0.55]
+ [138.34  -4.19   7.96   2.77   0.43  -0.92]
+ [  0.     0.    -0.     0.     0.     0.  ]
+ [  0.    -0.    -0.     0.     0.     0.  ]
+ [ 34.74  -1.77   0.07   0.02   0.04  -0.15]
+ [ 40.9   -3.     0.4   -0.02   0.07  -0.19]
+ [ 33.04   0.59   0.18  -0.     0.05   0.08]
+ [168.42   9.92   4.88  -0.15   0.3    1.36]
+ [105.    -1.62   2.74  -0.09   0.17  -0.19]]
+02:04:52 [367.7 min] update 45: incumbent speed 13.3139 kt (kept, gain 0.0000 kt), candidates [13.314 13.314 13.305 13.31 ], on 99 % of the probability, radius 0.51, region 2, 140 s
+02:10:55 [373.7 min] batch 45: 16 choices (levels 1/2: 11/5), design 856/277, selection 189.3 s (update 140 s), 504.6 s
+02:12:17 [375.1 min] update 46: incumbent speed 13.3154 kt (new, gain 0.0025 kt), candidates [13.313 13.315 13.312 13.313], on 99 % of the probability, radius 0.77, region 2, 80 s
+02:18:22 [381.2 min] batch 46: 16 choices (levels 1/2: 11/5), design 868/282, selection 124.3 s (update 80 s), 446.3 s
+02:20:16 [383.1 min] update 47: incumbent speed 13.3202 kt (new, gain 0.0041 kt), candidates [13.316 13.32  13.313 13.313], on 99 % of the probability, radius 1.16, region 2, 113 s
+02:25:35 [388.4 min] batch 47: 16 choices (levels 1/2: 11/5), design 882/287, selection 154.4 s (update 113 s), 433.8 s
+02:26:34 [389.4 min] speed sensitivities: 6 failed solves, previous values kept
+02:26:34 [389.4 min] speed sensitivities: 22 values more than 30 % from the median of the last 3 evaluations, median kept
+02:26:34 [389.4 min] speed sensitivities dV/dC (rows = conditions): [[ 43.49  -1.98   0.08   0.03   0.05  -0.18]
+ [ 30.26  -1.8    0.12   0.     0.04  -0.14]
+ [ 38.83  -2.6    0.36  -0.02   0.07  -0.18]
+ [ 70.12  -4.66   1.48  -0.05   0.15  -0.3 ]
+ [ 31.83  -1.41   0.08   0.01   0.04  -0.13]
+ [ 32.4   -1.73   0.2   -0.     0.05  -0.14]
+ [ 52.11  -2.8    0.8   -0.04   0.1   -0.21]
+ [139.59  -6.16   5.03  -0.13   0.2   -0.53]
+ [ 29.68  -1.2    0.09   0.01   0.04  -0.12]
+ [ 36.74  -1.62   0.32  -0.01   0.06  -0.14]
+ [ 77.2   -3.01   1.77  -0.06   0.15  -0.26]
+ [127.26  -4.39   5.57   1.86   0.24  -0.56]
+ [ 29.93  -0.97   0.13   0.     0.04  -0.1 ]
+ [ 45.86  -1.42   0.58  -0.03   0.08  -0.13]
+ [142.69  -3.1    4.75  -0.12   0.18  -0.35]
+ [135.02  -3.55   8.1    2.66   0.34  -0.51]
+ [ 32.84  -0.54   0.2   -0.     0.05  -0.06]
+ [ 66.26  -0.81   1.19  -0.05   0.12  -0.09]
+ [263.63   0.12  11.11  -0.35   0.18  -0.15]
+ [147.98  -4.06   8.16   4.07   0.33  -0.13]
+ [ 33.62  -0.34   0.21  -0.     0.05  -0.04]
+ [ 69.68  -0.42   1.28  -0.05   0.12  -0.04]
+ [280.53   2.1   11.8   -0.38   0.18   0.08]
+ [164.97   0.51  20.46  10.23   0.62  -0.21]
+ [ 33.6   -0.2    0.2   -0.     0.05  -0.03]
+ [ 67.13  -0.12   1.19  -0.05   0.11  -0.  ]
+ [271.55   3.02  11.02  -0.33   0.18   0.22]
+ [  0.     0.    -0.     0.     0.     0.  ]
+ [ 32.95  -0.05   0.18  -0.     0.05  -0.01]
+ [ 59.29   0.29   0.93  -0.04   0.1    0.06]
+ [236.43   3.59   8.75  -0.22   0.18   0.36]
+ [512.56  17.97  30.3   -2.19  -0.28   1.43]
+ [ 40.58  -0.76   0.4   -0.02   0.07  -0.08]
+ [137.88  -1.79   9.58   3.23   0.13  -0.36]
+ [ 38.73   0.19   0.34  -0.02   0.06   0.03]
+ [302.6    6.96  13.23  -0.46   0.16   0.69]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 30.88  -0.76   0.09   0.01   0.04  -0.09]
+ [ 31.05  -0.31   0.11   0.01   0.04  -0.05]
+ [ 32.29  -0.04   0.1    0.01   0.04  -0.04]
+ [118.47  -5.36   2.94   1.62   0.22  -0.54]
+ [140.29  -4.55   7.76   2.99   0.39  -0.36]
+ [  0.     0.    -0.     0.     0.     0.  ]
+ [  0.    -0.    -0.     0.     0.     0.  ]
+ [ 34.94  -1.81   0.07   0.02   0.04  -0.15]
+ [ 40.73  -3.04   0.39  -0.02   0.07  -0.19]
+ [ 33.28   0.5    0.19  -0.     0.05   0.07]
+ [173.25   8.64   5.09  -0.15   0.28   1.18]
+ [104.38  -1.71   2.73  -0.09   0.17  -0.2 ]]
+02:28:10 [391.0 min] update 48: incumbent speed 13.3195 kt (kept, gain 0.0000 kt), candidates [13.319 13.312 13.313 13.313], on 99 % of the probability, radius 0.81, region 2, 153 s
+02:29:31 [392.3 min] batch 48: 16 choices (levels 1/2: 10/6), design 894/293, selection 198.9 s (update 153 s), 236.0 s
+02:31:13 [394.0 min] update 49: incumbent speed 13.3200 kt (new, gain 0.0004 kt), candidates [13.32  13.32  13.318 13.319], on 99 % of the probability, radius 0.57, region 2, 100 s
+02:37:16 [400.1 min] batch 49: 16 choices (levels 1/2: 11/5), design 905/298, selection 143.9 s (update 100 s), 464.6 s
+02:38:59 [401.8 min] update 50: incumbent speed 13.3201 kt (kept, gain 0.0000 kt), candidates [13.32  13.319 13.32  13.317], on 99 % of the probability, radius 0.40, region 2, 102 s
+02:44:47 [407.6 min] batch 50: 16 choices (levels 1/2: 10/6), design 918/304, selection 148.6 s (update 102 s), 451.4 s
+02:45:44 [408.5 min] speed sensitivities: 6 failed solves, previous values kept
+02:45:44 [408.5 min] speed sensitivities: 9 values more than 30 % from the median of the last 3 evaluations, median kept
+02:45:44 [408.5 min] speed sensitivities dV/dC (rows = conditions): [[ 43.82  -2.03   0.08   0.03   0.05  -0.18]
+ [ 30.26  -1.81   0.12   0.     0.04  -0.14]
+ [ 38.73  -2.62   0.36  -0.02   0.07  -0.17]
+ [ 69.61  -4.71   1.46  -0.05   0.15  -0.3 ]
+ [ 31.89  -1.44   0.08   0.01   0.04  -0.13]
+ [ 32.36  -1.75   0.2   -0.     0.05  -0.14]
+ [ 51.91  -2.83   0.8   -0.04   0.1   -0.2 ]
+ [137.97  -6.25   4.97  -0.13   0.19  -0.51]
+ [ 29.69  -1.23   0.09   0.01   0.04  -0.12]
+ [ 36.68  -1.65   0.32  -0.01   0.06  -0.13]
+ [ 76.79  -3.06   1.76  -0.06   0.15  -0.25]
+ [127.68  -4.42   5.62   1.85   0.24  -0.56]
+ [ 29.92  -1.     0.13   0.     0.04  -0.1 ]
+ [ 45.8   -1.45   0.58  -0.03   0.08  -0.13]
+ [141.88  -3.2    4.73  -0.12   0.18  -0.35]
+ [135.02  -3.55   8.1    2.64   0.33  -0.52]
+ [ 32.84  -0.57   0.2   -0.     0.05  -0.06]
+ [ 66.26  -0.86   1.19  -0.05   0.12  -0.09]
+ [263.29  -0.15  11.13  -0.35   0.18  -0.17]
+ [148.39  -2.05   8.16   4.06   0.3   -0.24]
+ [ 33.65  -0.37   0.21  -0.     0.05  -0.04]
+ [ 69.85  -0.49   1.29  -0.05   0.12  -0.05]
+ [280.99   1.75  11.87  -0.38   0.18   0.04]
+ [139.81  -6.14   0.45   0.05   0.62  -0.25]
+ [ 33.66  -0.24   0.21  -0.     0.05  -0.03]
+ [ 67.38  -0.21   1.2   -0.05   0.11  -0.01]
+ [272.71   2.63  11.1   -0.33   0.17   0.17]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 33.02  -0.09   0.19  -0.     0.05  -0.01]
+ [ 59.61   0.17   0.94  -0.04   0.1    0.04]
+ [238.25   3.16   8.86  -0.22   0.17   0.3 ]
+ [503.23  16.63  25.84  -2.17  -0.28   1.3 ]
+ [ 40.58  -0.8    0.4   -0.02   0.07  -0.08]
+ [133.09  -3.75   7.51   3.23   0.13  -0.38]
+ [ 38.9    0.12   0.34  -0.02   0.06   0.02]
+ [304.79   6.39  13.38  -0.47   0.15   0.62]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 30.88  -0.79   0.09   0.01   0.04  -0.09]
+ [ 31.05  -0.34   0.11   0.01   0.04  -0.05]
+ [ 32.29  -0.07   0.1    0.01   0.04  -0.04]
+ [118.82  -5.51   3.25   1.61   0.21  -0.54]
+ [140.66  -4.55   4.96   3.06   0.36  -0.35]
+ [  0.     0.    -0.     0.     0.     0.  ]
+ [  0.    -0.    -0.     0.     0.     0.  ]
+ [ 35.07  -1.82   0.06   0.02   0.04  -0.15]
+ [ 40.62  -3.06   0.39  -0.02   0.07  -0.19]
+ [ 33.46   0.43   0.19  -0.     0.05   0.06]
+ [177.25   7.74   5.27  -0.14   0.26   1.05]
+ [104.18  -1.78   2.73  -0.08   0.17  -0.2 ]]
+02:47:57 [410.8 min] update 51: incumbent speed 13.3199 kt (kept, gain 0.0000 kt), candidates [13.32  13.319 13.319 13.319], on 99 % of the probability, radius 0.28, region 2, 188 s
+02:50:21 [413.2 min] batch 51: 16 choices (levels 1/2: 9/7), design 931/311, selection 236.4 s (update 188 s), 333.9 s
+02:52:17 [415.1 min] update 52: incumbent speed 13.3205 kt (new, gain 0.0007 kt), candidates [13.32  13.319 13.32  13.321], on 99 % of the probability, radius 0.19, region 2, 114 s
+02:58:31 [421.3 min] batch 52: 16 choices (levels 1/2: 10/6), design 943/317, selection 166.1 s (update 114 s), 489.7 s
+02:59:52 [422.7 min] update 53: incumbent speed 13.3204 kt (new, gain 0.0000 kt), candidates [13.32  13.32  13.32  13.319], on 99 % of the probability, radius 0.14, region 2, 80 s
+03:05:27 [428.3 min] batch 53: 16 choices (levels 1/2: 10/6), design 956/323, selection 133.9 s (update 80 s), 415.7 s
+03:09:29 [432.3 min] batch 54: hyperparameters refitted on 1279 points
+03:12:20 [435.1 min] region 2 converged (update 53, incumbent speed 13.3204 kt): region 3 starts from a section at distance 2.23 of the optima, predicted gain -0.017 +- 0.001 kt
+03:14:11 [437.0 min] speed sensitivities: 6 failed solves, previous values kept
+03:14:11 [437.0 min] speed sensitivities dV/dC (rows = conditions): [[ 43.29  -1.94   0.08   0.02   0.05  -0.18]
+ [ 30.21  -1.76   0.12   0.     0.04  -0.14]
+ [ 38.83  -2.53   0.36  -0.02   0.07  -0.17]
+ [ 70.41  -4.52   1.5   -0.05   0.15  -0.3 ]
+ [ 31.79  -1.38   0.08   0.01   0.04  -0.13]
+ [ 32.39  -1.69   0.2   -0.     0.05  -0.14]
+ [ 52.21  -2.72   0.81  -0.04   0.1   -0.2 ]
+ [140.34  -5.95   5.08  -0.14   0.2   -0.52]
+ [ 29.66  -1.18   0.09   0.01   0.04  -0.12]
+ [ 36.76  -1.58   0.32  -0.01   0.06  -0.13]
+ [ 77.38  -2.92   1.78  -0.06   0.15  -0.25]
+ [515.16  -7.7   25.39  -2.33   0.21  -1.27]
+ [ 29.93  -0.95   0.13   0.     0.04  -0.1 ]
+ [ 45.88  -1.38   0.58  -0.03   0.08  -0.13]
+ [142.66  -2.98   4.74  -0.12   0.19  -0.34]
+ [132.21  -2.86   8.41   2.63   0.33  -0.47]
+ [ 32.81  -0.52   0.2   -0.     0.05  -0.06]
+ [ 66.05  -0.77   1.18  -0.05   0.12  -0.08]
+ [260.95   0.4   10.93  -0.35   0.2   -0.11]
+ [143.95  -1.32   8.63   4.     0.31  -0.16]
+ [ 33.57  -0.31   0.21  -0.     0.05  -0.04]
+ [ 69.35  -0.36   1.27  -0.05   0.12  -0.03]
+ [276.47   2.42  11.56  -0.37   0.2    0.14]
+ [162.45  -1.51   9.57   4.98   0.6   -0.18]
+ [ 33.54  -0.18   0.2   -0.     0.05  -0.02]
+ [ 66.74  -0.04   1.17  -0.05   0.11   0.01]
+ [267.18   3.35  10.78  -0.32   0.19   0.28]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 32.87  -0.03   0.18  -0.     0.05  -0.01]
+ [ 58.89   0.37   0.92  -0.04   0.1    0.07]
+ [232.36   3.92   8.55  -0.22   0.2    0.41]
+ [498.27  18.52  31.5   -1.93  -0.32   1.55]
+ [ 40.55  -0.74   0.4   -0.02   0.07  -0.07]
+ [138.23   2.79  10.8    2.12   0.24  -0.27]
+ [ 38.56   0.24   0.33  -0.02   0.06   0.04]
+ [296.     7.35  12.86  -0.45   0.18   0.76]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 30.89  -0.74   0.09   0.01   0.04  -0.09]
+ [ 31.04  -0.29   0.11   0.01   0.04  -0.05]
+ [ 32.27  -0.02   0.1    0.01   0.04  -0.03]
+ [117.43  -5.13   1.56   1.62   0.22  -0.54]
+ [136.47  -5.31   5.95   3.78   0.37  -0.28]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [  0.    -0.     0.     0.     0.     0.  ]
+ [ 34.8   -1.77   0.07   0.02   0.04  -0.15]
+ [ 40.74  -2.96   0.4   -0.02   0.07  -0.18]
+ [ 33.12   0.54   0.18  -0.     0.05   0.07]
+ [168.15   9.21   4.88  -0.14   0.29   1.27]
+ [104.15  -1.63   2.72  -0.09   0.17  -0.19]]
+03:16:09 [439.0 min] update 54: incumbent speed 13.2995 kt (new, gain 0.0081 kt), candidates [13.291 13.3   13.294 13.299], on 99 % of the probability, radius 1.50, region 3, 229 s
+03:23:02 [445.8 min] batch 54: 16 choices (levels 1/2: 10/6), design 967/329, selection 690.8 s (update 229 s), 1055.0 s
+03:25:12 [448.0 min] update 55: incumbent speed 13.3017 kt (kept, gain 0.0000 kt), candidates [13.302 13.301 13.297 13.296], on 99 % of the probability, radius 1.05, region 3, 129 s
+03:32:08 [454.9 min] batch 55: 16 choices (levels 1/2: 9/7), design 978/336, selection 181.9 s (update 129 s), 546.3 s
+03:33:54 [456.7 min] update 56: incumbent speed 13.3055 kt (new, gain 0.0032 kt), candidates [13.302 13.304 13.305 13.301], on 99 % of the probability, radius 1.57, region 3, 104 s
+03:40:42 [463.5 min] batch 56: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:40:42 [463.5 min] batch 56: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:40:42 [463.5 min] batch 56: 16 choices (levels 1/2: 11/5), design 990/339, selection 153.3 s (update 104 s), 514.1 s
+03:41:50 [464.6 min] speed sensitivities: 6 failed solves, previous values kept
+03:41:50 [464.6 min] speed sensitivities: 12 values more than 30 % from the median of the last 3 evaluations, median kept
+03:41:50 [464.6 min] speed sensitivities dV/dC (rows = conditions): [[ 43.37  -1.95   0.08   0.03   0.05  -0.18]
+ [ 30.22  -1.77   0.12   0.     0.04  -0.14]
+ [ 38.82  -2.54   0.36  -0.02   0.07  -0.17]
+ [ 70.3   -4.56   1.49  -0.05   0.15  -0.3 ]
+ [ 31.81  -1.39   0.08   0.01   0.04  -0.13]
+ [ 32.39  -1.7    0.2   -0.     0.05  -0.14]
+ [ 52.17  -2.74   0.81  -0.04   0.1   -0.2 ]
+ [140.    -6.     5.07  -0.14   0.2   -0.52]
+ [ 29.67  -1.19   0.09   0.01   0.04  -0.12]
+ [ 36.75  -1.6    0.32  -0.01   0.06  -0.13]
+ [ 77.33  -2.95   1.77  -0.06   0.15  -0.25]
+ [566.97  -7.53  27.99  -2.04   0.21  -1.18]
+ [ 29.94  -0.96   0.13   0.     0.04  -0.1 ]
+ [ 45.89  -1.39   0.58  -0.03   0.08  -0.13]
+ [142.7   -3.03   4.75  -0.12   0.19  -0.34]
+ [135.7   -3.97   8.28   2.74   0.32  -0.53]
+ [ 32.82  -0.53   0.2   -0.     0.05  -0.06]
+ [ 66.15  -0.78   1.18  -0.05   0.12  -0.08]
+ [261.56   0.31  10.98  -0.35   0.19  -0.12]
+ [148.72  -1.15   7.92   3.7    0.2   -0.19]
+ [ 33.6   -0.32   0.21  -0.     0.05  -0.04]
+ [ 69.5   -0.38   1.27  -0.05   0.12  -0.04]
+ [277.52   2.32  11.63  -0.37   0.19   0.12]
+ [166.51  -1.55  12.23   5.71   0.56  -0.27]
+ [ 33.57  -0.19   0.2   -0.     0.05  -0.02]
+ [ 66.91  -0.07   1.18  -0.05   0.11   0.01]
+ [268.43   3.24  10.85  -0.32   0.19   0.26]
+ [  0.     0.     0.    -0.     0.     0.  ]
+ [ 32.91  -0.04   0.18  -0.     0.05  -0.01]
+ [ 59.07   0.34   0.92  -0.04   0.1    0.06]
+ [233.71   3.78   8.62  -0.22   0.19   0.39]
+ [500.51  18.22  31.52  -1.98  -0.32   1.5 ]
+ [ 40.58  -0.75   0.4   -0.02   0.07  -0.07]
+ [140.91  -0.7    8.86   2.15   0.19  -0.31]
+ [ 38.64   0.21   0.33  -0.02   0.06   0.04]
+ [297.9    7.17  12.98  -0.45   0.17   0.73]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 30.88  -0.75   0.09   0.01   0.04  -0.09]
+ [ 31.04  -0.3    0.11   0.01   0.04  -0.05]
+ [ 32.27  -0.03   0.1    0.01   0.04  -0.03]
+ [117.76  -5.2    1.44   1.62   0.22  -0.54]
+ [137.74  -7.13   4.09   3.8    0.44  -0.23]
+ [  0.     0.    -0.     0.     0.     0.  ]
+ [  0.    -0.    -0.     0.     0.     0.  ]
+ [ 34.85  -1.78   0.07   0.02   0.04  -0.15]
+ [ 40.72  -2.98   0.4   -0.02   0.07  -0.18]
+ [ 33.21   0.51   0.19  -0.     0.05   0.07]
+ [170.31   8.87   4.97  -0.14   0.28   1.22]
+ [104.29  -1.66   2.72  -0.09   0.17  -0.19]]
+03:43:56 [466.7 min] update 57: incumbent speed 13.3058 kt (kept, gain 0.0000 kt), candidates [13.306 13.297 13.299 13.299], on 99 % of the probability, radius 1.10, region 3, 192 s
+03:50:46 [473.6 min] batch 57: 16 choices (levels 1/2: 10/6), design 1002/345, selection 241.0 s (update 192 s), 604.0 s
+03:52:36 [475.4 min] update 58: incumbent speed 13.3089 kt (new, gain 0.0034 kt), candidates [13.306 13.309 13.301 13.305], on 99 % of the probability, radius 1.65, region 3, 108 s
+03:59:24 [482.2 min] batch 58: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:59:24 [482.2 min] batch 58: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:59:24 [482.2 min] batch 58: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:59:24 [482.2 min] batch 58: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:59:24 [482.2 min] batch 58: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:59:24 [482.2 min] batch 58: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:59:24 [482.2 min] batch 58: 16 choices (levels 1/2: 9/7), design 1014/346, selection 155.9 s (update 108 s), 517.3 s
+04:00:53 [483.7 min] update 59: incumbent speed 13.3090 kt (kept, gain 0.0000 kt), candidates [13.309 13.299 13.301 13.301], on 99 % of the probability, radius 1.16, region 3, 88 s
+04:07:45 [490.6 min] batch 59: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+04:07:45 [490.6 min] batch 59: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+04:07:45 [490.6 min] batch 59: 16 choices (levels 1/2: 10/6), design 1024/350, selection 140.6 s (update 88 s), 501.7 s
+04:08:50 [491.6 min] speed sensitivities: 6 failed solves, previous values kept
+04:08:50 [491.6 min] speed sensitivities: 17 values more than 30 % from the median of the last 3 evaluations, median kept
+04:08:50 [491.6 min] speed sensitivities dV/dC (rows = conditions): [[ 43.29  -1.94   0.08   0.02   0.05  -0.18]
+ [ 30.24  -1.76   0.12   0.     0.04  -0.14]
+ [ 38.83  -2.53   0.36  -0.02   0.07  -0.17]
+ [ 70.41  -4.53   1.5   -0.05   0.15  -0.3 ]
+ [ 31.79  -1.38   0.08   0.01   0.04  -0.13]
+ [ 32.39  -1.69   0.2   -0.     0.05  -0.14]
+ [ 52.21  -2.72   0.81  -0.04   0.1   -0.2 ]
+ [140.34  -5.95   5.08  -0.14   0.2   -0.52]
+ [ 29.67  -1.18   0.09   0.01   0.04  -0.12]
+ [ 36.76  -1.58   0.32  -0.01   0.06  -0.13]
+ [ 77.38  -2.92   1.78  -0.06   0.15  -0.25]
+ [515.16  -7.37  25.39  -1.76   0.21  -1.09]
+ [ 29.94  -0.95   0.13   0.     0.04  -0.1 ]
+ [ 45.9   -1.38   0.58  -0.03   0.08  -0.13]
+ [142.74  -2.98   4.76  -0.12   0.19  -0.35]
+ [138.54  -5.08   8.16   2.85   0.33  -0.56]
+ [ 32.83  -0.52   0.2   -0.     0.05  -0.06]
+ [ 66.23  -0.77   1.18  -0.05   0.12  -0.08]
+ [262.18   0.4   11.01  -0.35   0.2   -0.11]
+ [151.69  -0.98   8.63   4.     0.15  -0.18]
+ [ 33.57  -0.31   0.21  -0.     0.05  -0.04]
+ [ 69.44  -0.36   1.27  -0.05   0.12  -0.03]
+ [278.05   2.42  11.62  -0.38   0.2    0.14]
+ [170.58  -1.59  10.33   6.45   0.52  -0.25]
+ [ 33.54  -0.18   0.2   -0.     0.05  -0.02]
+ [ 66.74  -0.04   1.17  -0.05   0.11   0.01]
+ [268.23   3.35  10.81  -0.32   0.19   0.28]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 32.87  -0.03   0.18  -0.     0.05  -0.01]
+ [ 58.89   0.37   0.92  -0.04   0.1    0.07]
+ [232.7    3.92   8.55  -0.22   0.2    0.41]
+ [502.74  18.52  31.53  -2.03  -0.31   1.55]
+ [ 40.6   -0.74   0.41  -0.02   0.07  -0.07]
+ [142.05  -3.31   7.25   2.18   0.15  -0.31]
+ [ 38.56   0.24   0.33  -0.02   0.06   0.04]
+ [297.1    7.35  12.91  -0.45   0.18   0.76]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 30.89  -0.74   0.09   0.01   0.04  -0.09]
+ [ 31.04  -0.29   0.11   0.01   0.04  -0.05]
+ [ 32.27  -0.02   0.1    0.01   0.04  -0.03]
+ [117.7   -5.13   1.56   1.62   0.22  -0.54]
+ [136.47  -5.31   5.95   3.79   0.38  -0.28]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [  0.    -0.     0.     0.     0.     0.  ]
+ [ 34.8   -1.77   0.07   0.02   0.04  -0.15]
+ [ 40.74  -2.97   0.4   -0.02   0.07  -0.18]
+ [ 33.12   0.54   0.18  -0.     0.05   0.07]
+ [168.15   9.21   4.88  -0.14   0.29   1.27]
+ [104.44  -1.63   2.73  -0.09   0.17  -0.19]]
+04:10:54 [493.7 min] update 60: incumbent speed 13.3087 kt (kept, gain 0.0000 kt), candidates [13.309 13.302 13.305 13.308], on 99 % of the probability, radius 0.81, region 3, 187 s
+04:17:49 [500.6 min] batch 60: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+04:17:49 [500.6 min] batch 60: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+04:17:49 [500.6 min] batch 60: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+04:17:49 [500.6 min] batch 60: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+04:17:49 [500.6 min] batch 60: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+04:17:49 [500.6 min] batch 60: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+04:17:49 [500.6 min] batch 60: 16 choices (levels 1/2: 10/6), design 1035/350, selection 243.0 s (update 187 s), 604.2 s
+04:19:33 [502.4 min] update 61: incumbent speed 13.3089 kt (kept, gain 0.0000 kt), candidates [13.309 13.308 13.298 13.303], on 99 % of the probability, radius 0.57, region 3, 102 s
+04:26:33 [509.4 min] batch 61: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+04:26:33 [509.4 min] batch 61: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+04:26:33 [509.4 min] batch 61: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+04:26:33 [509.4 min] batch 61: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+04:26:33 [509.4 min] batch 61: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+04:26:33 [509.4 min] batch 61: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+04:26:33 [509.4 min] batch 61: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+04:26:33 [509.4 min] batch 61: 16 choices (levels 1/2: 8/8), design 1049/351, selection 162.0 s (update 102 s), 523.6 s
+04:28:12 [511.0 min] update 62: incumbent speed 13.3115 kt (new, gain 0.0027 kt), candidates [13.309 13.311 13.307 13.311], on 99 % of the probability, radius 0.85, region 3, 97 s
+04:35:10 [518.0 min] batch 62: 16 choices (levels 1/2: 5/11), design 1064/362, selection 151.8 s (update 97 s), 517.0 s
+04:36:28 [519.3 min] speed sensitivities: 6 failed solves, previous values kept
+04:36:28 [519.3 min] speed sensitivities: 7 values more than 30 % from the median of the last 3 evaluations, median kept
+04:36:28 [519.3 min] speed sensitivities dV/dC (rows = conditions): [[ 42.96  -1.9    0.08   0.02   0.05  -0.18]
+ [ 30.24  -1.75   0.12   0.     0.04  -0.14]
+ [ 38.97  -2.53   0.36  -0.02   0.07  -0.17]
+ [ 71.    -4.54   1.52  -0.05   0.16  -0.3 ]
+ [ 31.74  -1.36   0.08   0.01   0.04  -0.13]
+ [ 32.45  -1.68   0.2   -0.     0.05  -0.14]
+ [ 52.48  -2.72   0.82  -0.04   0.1   -0.21]
+ [142.28  -5.96   5.17  -0.14   0.21  -0.53]
+ [ 29.67  -1.16   0.1    0.01   0.04  -0.12]
+ [ 36.85  -1.57   0.33  -0.01   0.06  -0.14]
+ [ 77.99  -2.91   1.8   -0.06   0.15  -0.26]
+ [126.33  -4.67   7.27   1.87   0.23  -0.55]
+ [ 29.96  -0.93   0.13   0.     0.04  -0.1 ]
+ [ 46.03  -1.36   0.58  -0.03   0.08  -0.13]
+ [144.19  -2.93   4.8   -0.13   0.19  -0.35]
+ [138.62  -5.08   6.04   2.85   0.32  -0.56]
+ [ 32.83  -0.49   0.2   -0.     0.05  -0.06]
+ [ 66.25  -0.72   1.18  -0.05   0.12  -0.08]
+ [262.9    0.68  11.03  -0.36   0.2   -0.08]
+ [151.69  -0.98  10.78   4.3    0.13  -0.18]
+ [ 33.58  -0.28   0.21  -0.     0.05  -0.03]
+ [ 69.51  -0.29   1.27  -0.05   0.12  -0.02]
+ [278.58   2.77  11.65  -0.38   0.2    0.17]
+ [207.78  -5.24  14.9    6.49   0.5   -0.27]
+ [ 33.53  -0.14   0.2   -0.     0.05  -0.02]
+ [ 66.79   0.04   1.17  -0.05   0.11   0.02]
+ [268.71   3.72  10.83  -0.32   0.2    0.32]
+ [  0.     0.     0.    -0.     0.     0.  ]
+ [ 32.83   0.01   0.18  -0.     0.05  -0.  ]
+ [ 58.78   0.48   0.91  -0.04   0.1    0.09]
+ [233.05   4.31   8.56  -0.22   0.2    0.46]
+ [510.58  19.67  32.2   -2.04  -0.3    1.65]
+ [ 40.62  -0.71   0.41  -0.02   0.07  -0.07]
+ [142.05  -3.31   7.25   2.59   0.15  -0.31]
+ [ 38.46   0.3    0.33  -0.02   0.06   0.05]
+ [297.61   7.85  12.93  -0.45   0.19   0.82]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 30.89  -0.71   0.09   0.01   0.04  -0.09]
+ [ 31.04  -0.26   0.11   0.01   0.04  -0.05]
+ [ 32.26   0.01   0.1    0.01   0.04  -0.03]
+ [117.76  -5.09   1.32   1.64   0.21  -0.54]
+ [136.55  -4.69   2.86   3.8    0.38  -0.27]
+ [  0.    -0.     0.     0.     0.     0.  ]
+ [  0.    -0.     0.     0.     0.     0.  ]
+ [ 34.68  -1.75   0.07   0.02   0.04  -0.15]
+ [ 40.9   -2.97   0.4   -0.02   0.07  -0.19]
+ [ 32.99   0.6    0.18  -0.     0.05   0.08]
+ [166.41  10.02   4.8   -0.15   0.3    1.38]
+ [104.88  -1.58   2.74  -0.09   0.17  -0.19]]
+04:38:08 [520.9 min] update 63: incumbent speed 13.3124 kt (new, gain 0.0010 kt), candidates [13.311 13.312 13.307 13.309], on 99 % of the probability, radius 0.60, region 3, 176 s
+04:45:02 [527.8 min] batch 63: 16 choices (levels 1/2: 10/6), design 1074/368, selection 235.4 s (update 176 s), 591.4 s
+04:47:23 [530.2 min] update 64: incumbent speed 13.3157 kt (new, gain 0.0033 kt), candidates [13.312 13.316 13.315 13.314], on 99 % of the probability, radius 0.89, region 3, 139 s
+04:54:13 [537.0 min] batch 64: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+04:54:13 [537.0 min] batch 64: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+04:54:13 [537.0 min] batch 64: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+04:54:13 [537.0 min] batch 64: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+04:54:13 [537.0 min] batch 64: 16 choices (levels 1/2: 9/7), design 1087/371, selection 190.4 s (update 139 s), 551.6 s
+04:56:28 [539.3 min] update 65: incumbent speed 13.3166 kt (kept, gain 0.0000 kt), candidates [13.317 13.316 13.315 13.315], on 99 % of the probability, radius 0.63, region 3, 133 s
+05:03:25 [546.2 min] batch 65: 16 choices (levels 1/2: 9/7), design 1099/378, selection 193.5 s (update 133 s), 551.9 s
+05:04:40 [547.5 min] speed sensitivities: 6 failed solves, previous values kept
+05:04:40 [547.5 min] speed sensitivities: 35 values more than 30 % from the median of the last 3 evaluations, median kept
+05:04:40 [547.5 min] speed sensitivities dV/dC (rows = conditions): [[ 42.96  -1.9    0.08   0.02   0.05  -0.18]
+ [ 30.25  -1.75   0.12   0.     0.04  -0.14]
+ [ 38.97  -2.53   0.36  -0.02   0.07  -0.17]
+ [ 71.    -4.54   1.52  -0.05   0.16  -0.3 ]
+ [ 31.74  -1.36   0.08   0.01   0.04  -0.13]
+ [ 32.45  -1.68   0.2   -0.     0.05  -0.14]
+ [ 52.48  -2.72   0.82  -0.04   0.1   -0.21]
+ [142.28  -5.96   5.17  -0.14   0.21  -0.53]
+ [ 29.67  -1.16   0.1    0.01   0.04  -0.12]
+ [ 36.85  -1.57   0.33  -0.01   0.06  -0.14]
+ [ 77.99  -2.91   1.8   -0.06   0.15  -0.26]
+ [126.33  -4.67   7.25   1.87   0.23  -0.55]
+ [ 29.96  -0.93   0.13   0.     0.04  -0.1 ]
+ [ 46.03  -1.36   0.58  -0.03   0.08  -0.13]
+ [144.19  -2.93   4.8   -0.13   0.19  -0.35]
+ [138.54  -3.24   6.04   2.64   0.33  -0.56]
+ [ 32.84  -0.49   0.2   -0.     0.05  -0.06]
+ [ 66.29  -0.72   1.18  -0.05   0.12  -0.08]
+ [262.9    0.68  11.04  -0.36   0.2   -0.08]
+ [151.66  -4.23  10.78   4.3    0.15  -0.18]
+ [ 33.58  -0.28   0.21  -0.     0.05  -0.03]
+ [ 69.51  -0.29   1.27  -0.05   0.12  -0.02]
+ [278.62   2.77  11.65  -0.38   0.2    0.17]
+ [208.15  -5.24  10.81   6.49   0.5   -0.27]
+ [ 33.53  -0.14   0.2   -0.     0.05  -0.02]
+ [ 66.79   0.04   1.17  -0.05   0.11   0.02]
+ [268.71   3.72  10.83  -0.32   0.2    0.32]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 32.83   0.01   0.18  -0.     0.05  -0.  ]
+ [ 58.78   0.48   0.91  -0.04   0.1    0.09]
+ [233.05   4.31   8.56  -0.22   0.2    0.46]
+ [510.58  19.67  32.2   -2.06  -0.3    1.65]
+ [ 40.62  -0.71   0.41  -0.02   0.07  -0.07]
+ [141.14  -3.31   9.41   3.03   0.15  -0.3 ]
+ [ 38.46   0.3    0.33  -0.02   0.06   0.05]
+ [297.61   7.85  12.93  -0.45   0.19   0.82]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 30.89  -0.71   0.09   0.01   0.04  -0.09]
+ [ 31.04  -0.26   0.11   0.01   0.04  -0.05]
+ [ 32.26   0.01   0.1    0.01   0.04  -0.03]
+ [117.76  -5.09   1.65   1.64   0.21  -0.54]
+ [136.55  -4.69   7.57   3.8    0.38  -0.29]
+ [  0.    -0.     0.     0.     0.     0.  ]
+ [  0.    -0.     0.     0.     0.     0.  ]
+ [ 34.68  -1.75   0.07   0.02   0.04  -0.15]
+ [ 40.9   -2.97   0.4   -0.02   0.07  -0.19]
+ [ 32.99   0.6    0.18  -0.     0.05   0.08]
+ [166.41  10.02   4.8   -0.15   0.3    1.38]
+ [104.88  -1.58   2.74  -0.09   0.17  -0.19]]
+05:06:46 [549.6 min] update 66: incumbent speed 13.3196 kt (new, gain 0.0027 kt), candidates [13.317 13.32  13.317 13.313], on 99 % of the probability, radius 0.94, region 3, 199 s
+05:13:37 [556.4 min] batch 66: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+05:13:37 [556.4 min] batch 66: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+05:13:37 [556.4 min] batch 66: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+05:13:37 [556.4 min] batch 66: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+05:13:37 [556.4 min] batch 66: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+05:13:37 [556.4 min] batch 66: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+05:13:37 [556.4 min] batch 66: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+05:13:37 [556.4 min] batch 66: 16 choices (levels 1/2: 9/7), design 1109/378, selection 250.4 s (update 199 s), 611.5 s
+05:15:57 [558.8 min] update 67: incumbent speed 13.3194 kt (kept, gain 0.0000 kt), candidates [13.319 13.316 13.317 13.318], on 99 % of the probability, radius 0.66, region 3, 138 s
+05:22:52 [565.7 min] batch 67: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+05:22:52 [565.7 min] batch 67: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+05:22:52 [565.7 min] batch 67: 16 choices (levels 1/2: 10/6), design 1121/382, selection 194.2 s (update 138 s), 555.3 s
+05:24:51 [567.7 min] update 68: incumbent speed 13.3194 kt (kept, gain 0.0000 kt), candidates [13.319 13.316 13.315 13.316], on 99 % of the probability, radius 0.46, region 3, 117 s
+05:31:46 [574.6 min] batch 68: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+05:31:46 [574.6 min] batch 68: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+05:31:46 [574.6 min] batch 68: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+05:31:46 [574.6 min] batch 68: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+05:31:46 [574.6 min] batch 68: 16 choices (levels 1/2: 7/9), design 1135/387, selection 172.9 s (update 117 s), 534.4 s
+05:31:48 [574.6 min] region 3 converged, no restart left: end of the loop
+05:42:59 [585.8 min] local optima with the final surrogate, on 99 % of the probability: region 0 13.3138 kt, region 1 13.3159 kt, region 2 13.3224 kt, region 3 13.3211 kt -> region 2
+05:44:23 [587.2 min] speed sensitivities: 6 failed solves, previous values kept
+05:44:23 [587.2 min] speed sensitivities dV/dC (rows = conditions): [[ 43.68  -2.     0.08   0.03   0.05  -0.18]
+ [ 30.26  -1.81   0.12   0.     0.04  -0.14]
+ [ 38.77  -2.61   0.36  -0.02   0.07  -0.17]
+ [ 69.8   -4.7    1.47  -0.05   0.15  -0.3 ]
+ [ 31.86  -1.42   0.08   0.01   0.04  -0.13]
+ [ 32.38  -1.74   0.2   -0.     0.05  -0.14]
+ [ 52.    -2.83   0.8   -0.04   0.1   -0.2 ]
+ [138.67  -6.24   5.    -0.13   0.19  -0.52]
+ [ 29.68  -1.22   0.09   0.01   0.04  -0.12]
+ [ 36.71  -1.64   0.32  -0.01   0.06  -0.13]
+ [ 77.    -3.06   1.76  -0.06   0.15  -0.25]
+ [133.19  -6.17   5.57   2.04   0.27  -0.65]
+ [ 29.93  -0.99   0.13   0.     0.04  -0.1 ]
+ [ 45.84  -1.44   0.58  -0.03   0.08  -0.13]
+ [142.37  -3.18   4.75  -0.12   0.18  -0.35]
+ [140.5   -6.27   5.88   2.86   0.32  -0.61]
+ [ 32.85  -0.57   0.2   -0.     0.05  -0.06]
+ [ 66.34  -0.85   1.19  -0.05   0.12  -0.09]
+ [263.7   -0.06  11.14  -0.35   0.18  -0.16]
+ [148.05  -1.57   5.25   4.22   0.31  -0.23]
+ [ 33.66  -0.37   0.21  -0.     0.05  -0.04]
+ [ 69.88  -0.47   1.29  -0.05   0.12  -0.05]
+ [281.23   1.88  11.87  -0.38   0.18   0.06]
+ [156.74  -2.21   0.41   3.73   0.63  -0.44]
+ [ 33.66  -0.24   0.21  -0.     0.05  -0.03]
+ [ 67.38  -0.18   1.2   -0.05   0.11  -0.01]
+ [272.72   2.77  11.09  -0.33   0.17   0.19]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 33.02  -0.09   0.19  -0.     0.05  -0.01]
+ [ 59.57   0.2    0.94  -0.04   0.1    0.04]
+ [238.06   3.3    8.84  -0.22   0.18   0.31]
+ [506.96  17.04  25.58  -2.2   -0.26   1.34]
+ [ 40.61  -0.79   0.4   -0.02   0.07  -0.08]
+ [145.65  -3.9    7.34   3.23   0.14  -0.38]
+ [ 38.87   0.13   0.34  -0.02   0.06   0.03]
+ [304.58   6.57  13.36  -0.47   0.16   0.64]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 30.88  -0.78   0.09   0.01   0.04  -0.09]
+ [ 31.06  -0.34   0.11   0.01   0.04  -0.05]
+ [ 32.29  -0.07   0.1    0.01   0.04  -0.04]
+ [118.88  -5.5    3.16   1.61   0.2   -0.56]
+ [140.31  -4.06   5.31   3.83   0.3   -0.35]
+ [  0.     0.     0.     0.     0.    -0.  ]
+ [  0.     0.    -0.     0.     0.     0.  ]
+ [ 35.01  -1.81   0.06   0.02   0.04  -0.15]
+ [ 40.66  -3.06   0.39  -0.02   0.07  -0.19]
+ [ 33.42   0.44   0.19  -0.     0.05   0.06]
+ [176.48   7.98   5.23  -0.15   0.27   1.09]
+ [104.41  -1.76   2.73  -0.09   0.17  -0.2 ]]
+05:46:57 [589.8 min] update 69: incumbent speed 13.3224 kt (kept, gain 0.0000 kt), candidates [13.322 13.321 13.319 13.316], on 99 % of the probability, radius 0.32, region 2, 238 s
+05:46:57 [589.8 min] loop done: 1104 choices in 69 batches, design per level (1135, 387), runs {1: 1135, 2: 492}, code time {1: 435.3745869999111, 2: 107822.55301080039}
+06:23:54 [626.7 min] validation done
+06:36:55 [639.7 min] operating profile profile_v2: results/profile_profile_v2.json
+06:36:56 [639.7 min] done

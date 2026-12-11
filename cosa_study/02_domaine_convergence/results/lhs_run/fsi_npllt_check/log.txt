@@ -1,0 +1,299 @@
+Mon Dec  7 16:50:40 2026: 1 states x 3 legs, workers 3
+[   0.0 min] 1/3 npllt_xfoil  32.0/14.0 FAILED    it - twist +nan     0 s StudyError: structure : la FSI n'est branchée que sur le solveur 'avl'
+[   0.0 min] 2/3 npllt_nf     32.0/14.0 FAILED    it - twist +nan     0 s StudyError: structure : la FSI n'est branchée que sur le solveur 'avl'
+[   0.2 min] 3/3 avl_xfoil    32.0/14.0 converged it 5 twist -0.140    11 s 
+Mon Dec  7 16:50:52 2026: done in 0.2 min
+Mon Dec  7 16:51:30 2026: 1 states x 3 legs, workers 3
+[   0.1 min] 1/3 npllt_xfoil  32.0/14.0 converged it 4 twist -0.146     4 s 
+[   0.1 min] 2/3 npllt_nf     32.0/14.0 converged it 4 twist -0.118     4 s 
+[   0.2 min] 3/3 avl_xfoil    32.0/14.0 converged it 5 twist -0.140    11 s 
+Mon Dec  7 16:51:43 2026: done in 0.2 min
+Mon Dec  7 16:52:49 2026: 1 states x 3 legs, workers 3
+[   0.1 min] 1/3 npllt_xfoil  32.0/14.0 converged it 4 twist -0.146     4 s 
+[   0.1 min] 2/3 npllt_nf     32.0/14.0 converged it 4 twist -0.118     4 s 
+[   0.2 min] 3/3 avl_xfoil    32.0/14.0 converged it 5 twist -0.140    11 s 
+Mon Dec  7 16:53:01 2026: done in 0.2 min
+Mon Dec  7 16:53:13 2026: 36 states x 3 legs, workers 4
+[   0.1 min] 1/108 npllt_xfoil  32.0/14.0 converged it 4 twist -0.146     3 s 
+[   0.1 min] 2/108 npllt_nf     32.0/14.0 converged it 4 twist -0.118     4 s 
+[   0.1 min] 3/108 npllt_nf     35.1/ 6.6 converged it 4 twist -0.073     4 s 
+[   0.1 min] 4/108 npllt_xfoil  35.1/ 6.6 converged it 4 twist -0.106     1 s 
+[   0.1 min] 5/108 npllt_nf     35.1/ 9.5 converged it 4 twist -0.100     1 s 
+[   0.1 min] 6/108 npllt_xfoil  35.1/ 9.5 converged it 4 twist -0.129     1 s 
+[   0.1 min] 7/108 npllt_nf     35.1/12.5 converged it 4 twist -0.124     1 s 
+[   0.2 min] 8/108 npllt_xfoil  35.1/12.5 converged it 4 twist -0.155     1 s 
+[   0.2 min] 9/108 avl_xfoil    32.0/14.0 converged it 5 twist -0.140    11 s 
+[   0.2 min] 10/108 avl_xfoil    35.1/ 6.6 converged it 5 twist -0.107     9 s 
+[   0.2 min] 11/108 npllt_nf     35.1/15.4 converged it 4 twist -0.166     2 s 
+[   0.2 min] 12/108 npllt_xfoil  35.1/15.4 converged it 4 twist -0.216     1 s 
+[   0.2 min] 13/108 avl_xfoil    35.1/ 9.5 converged it 5 twist -0.128     8 s 
+[   0.3 min] 14/108 npllt_xfoil  40.2/ 6.6 converged it 4 twist -0.123     1 s 
+[   0.3 min] 15/108 npllt_nf     40.2/ 6.6 converged it 4 twist -0.082     1 s 
+[   0.3 min] 16/108 npllt_nf     40.2/ 9.5 converged it 4 twist -0.116     1 s 
+[   0.3 min] 17/108 avl_xfoil    35.1/12.5 converged it 4 twist -0.151     8 s 
+[   0.3 min] 18/108 npllt_xfoil  40.2/ 9.5 converged it 4 twist -0.153     1 s 
+[   0.3 min] 19/108 npllt_nf     40.2/12.5 converged it 4 twist -0.156     1 s 
+[   0.3 min] 20/108 npllt_xfoil  40.2/12.5 converged it 4 twist -0.203     1 s 
+[   0.4 min] 21/108 avl_xfoil    35.1/15.4 converged it 5 twist -0.208     9 s 
+[   0.4 min] 22/108 avl_xfoil    40.2/ 6.6 converged it 5 twist -0.123     8 s 
+[   0.4 min] 23/108 npllt_nf     40.2/15.4 converged it 4 twist -0.235     1 s 
+[   0.4 min] 24/108 npllt_xfoil  40.2/15.4 converged it 5 twist -0.363     1 s 
+[   0.4 min] 25/108 npllt_nf     45.4/ 6.6 converged it 4 twist -0.090     1 s 
+[   0.5 min] 26/108 avl_xfoil    40.2/ 9.5 converged it 5 twist -0.151     9 s 
+[   0.5 min] 27/108 npllt_xfoil  45.4/ 6.6 converged it 4 twist -0.137     1 s 
+[   0.5 min] 28/108 npllt_nf     45.4/ 9.5 converged it 4 twist -0.130     1 s 
+[   0.5 min] 29/108 avl_xfoil    40.2/12.5 converged it 5 twist -0.198     9 s 
+[   0.5 min] 30/108 npllt_xfoil  45.4/ 9.5 converged it 4 twist -0.179     1 s 
+[   0.5 min] 31/108 npllt_nf     45.4/12.5 converged it 4 twist -0.184     1 s 
+[   0.5 min] 32/108 npllt_xfoil  45.4/12.5 converged it 5 twist -0.268     1 s 
+[   0.6 min] 33/108 avl_xfoil    40.2/15.4 converged it 5 twist -0.352     9 s 
+[   0.6 min] 34/108 npllt_nf     52.9/ 6.6 converged it 4 twist -0.098     1 s 
+[   0.6 min] 35/108 avl_xfoil    45.4/ 6.6 converged it 5 twist -0.137     9 s 
+[   0.6 min] 36/108 npllt_xfoil  52.9/ 6.6 converged it 4 twist -0.156     1 s 
+[   0.6 min] 37/108 npllt_nf     52.9/ 9.5 converged it 4 twist -0.147     1 s 
+[   0.6 min] 38/108 avl_xfoil    45.4/ 9.5 converged it 5 twist -0.177     9 s 
+[   0.6 min] 39/108 npllt_xfoil  52.9/ 9.5 converged it 5 twist -0.219     1 s 
+[   0.7 min] 40/108 npllt_nf     52.9/12.5 converged it 4 twist -0.217     1 s 
+[   0.7 min] 41/108 npllt_xfoil  52.9/12.5 converged it 5 twist -0.393     1 s 
+[   0.7 min] 42/108 avl_xfoil    45.4/12.5 converged it 6 twist -0.262    10 s 
+[   0.7 min] 43/108 npllt_nf     60.0/ 5.0 failed    it 1 twist -0.083     0 s 
+[   0.7 min] 44/108 npllt_xfoil  60.0/ 5.0 failed    it 1 twist -0.140     0 s 
+[   0.7 min] 45/108 avl_xfoil    52.9/ 6.6 converged it 5 twist -0.157     9 s 
+[   0.8 min] 46/108 npllt_nf     60.0/11.0 converged it 4 twist -0.188     1 s 
+[   0.8 min] 47/108 npllt_xfoil  60.0/11.0 converged it 5 twist -0.339     1 s 
+[   0.8 min] 48/108 avl_xfoil    52.9/ 9.5 converged it 5 twist -0.217     9 s 
+[   0.8 min] 49/108 npllt_nf     64.3/ 8.1 failed    it 1 twist -0.130     1 s 
+[   0.8 min] 50/108 npllt_xfoil  64.3/ 8.1 failed    it 1 twist -0.213     1 s 
+[   0.8 min] 51/108 avl_xfoil    52.9/12.5 converged it 5 twist -0.389    10 s 
+[   0.9 min] 52/108 npllt_nf     68.5/ 6.6 failed    it 1 twist -0.107     0 s 
+[   0.9 min] 53/108 npllt_xfoil  68.5/ 6.6 failed    it 1 twist -0.184     1 s 
+[   0.9 min] 54/108 avl_xfoil    60.0/ 5.0 converged it 5 twist -0.144     9 s 
+[   0.9 min] 55/108 npllt_nf     68.5/ 9.5 failed    it 1 twist -0.159     1 s 
+[   0.9 min] 56/108 npllt_xfoil  68.5/ 9.5 failed    it 1 twist -0.278     1 s 
+[   0.9 min] 57/108 avl_xfoil    60.0/11.0 converged it 6 twist -0.338    10 s 
+Mon Dec  7 16:54:43 2026: 1 states x 3 legs, workers 3
+[   0.1 min] 1/3 npllt_xfoil  32.0/14.0 converged it 4 twist -0.146     4 s 
+[   0.1 min] 2/3 npllt_nf     32.0/14.0 converged it 4 twist -0.145     4 s 
+[   0.2 min] 3/3 avl_xfoil    32.0/14.0 converged it 5 twist -0.140    11 s 
+Mon Dec  7 16:54:55 2026: done in 0.2 min
+Mon Dec  7 16:55:02 2026: 36 states x 3 legs, workers 4
+[   0.1 min] 1/108 npllt_xfoil  32.0/14.0 converged it 4 twist -0.146     4 s 
+[   0.1 min] 2/108 npllt_nf     32.0/14.0 converged it 4 twist -0.145     4 s 
+[   0.1 min] 3/108 npllt_nf     35.1/ 6.6 converged it 4 twist -0.107     4 s 
+[   0.1 min] 4/108 npllt_xfoil  35.1/ 6.6 converged it 4 twist -0.106     1 s 
+[   0.1 min] 5/108 npllt_nf     35.1/ 9.5 converged it 4 twist -0.130     1 s 
+[   0.1 min] 6/108 npllt_xfoil  35.1/ 9.5 converged it 4 twist -0.129     1 s 
+[   0.1 min] 7/108 npllt_nf     35.1/12.5 converged it 4 twist -0.155     2 s 
+[   0.2 min] 8/108 npllt_xfoil  35.1/12.5 converged it 4 twist -0.155     1 s 
+[   0.2 min] 9/108 avl_xfoil    32.0/14.0 converged it 5 twist -0.140    11 s 
+[   0.2 min] 10/108 avl_xfoil    35.1/ 6.6 converged it 5 twist -0.107     9 s 
+[   0.2 min] 11/108 npllt_nf     35.1/15.4 converged it 4 twist -0.216     2 s 
+[   0.2 min] 12/108 avl_xfoil    35.1/ 9.5 converged it 5 twist -0.128     8 s 
+[   0.2 min] 13/108 npllt_xfoil  35.1/15.4 converged it 4 twist -0.216     1 s 
+[   0.3 min] 14/108 npllt_nf     40.2/ 6.6 converged it 4 twist -0.123     1 s 
+[   0.3 min] 15/108 npllt_xfoil  40.2/ 6.6 converged it 4 twist -0.123     1 s 
+[   0.3 min] 16/108 npllt_nf     40.2/ 9.5 converged it 4 twist -0.153     1 s 
+[   0.3 min] 17/108 avl_xfoil    35.1/12.5 converged it 4 twist -0.151     8 s 
+[   0.3 min] 18/108 npllt_xfoil  40.2/ 9.5 converged it 4 twist -0.153     1 s 
+[   0.3 min] 19/108 npllt_nf     40.2/12.5 converged it 4 twist -0.203     1 s 
+[   0.3 min] 20/108 npllt_xfoil  40.2/12.5 converged it 4 twist -0.203     1 s 
+[   0.4 min] 21/108 avl_xfoil    35.1/15.4 converged it 5 twist -0.208     9 s 
+[   0.4 min] 22/108 avl_xfoil    40.2/ 6.6 converged it 5 twist -0.123     9 s 
+[   0.4 min] 23/108 npllt_nf     40.2/15.4 converged it 5 twist -0.363     1 s 
+[   0.4 min] 24/108 npllt_xfoil  40.2/15.4 converged it 5 twist -0.363     1 s 
+[   0.4 min] 25/108 npllt_nf     45.4/ 6.6 converged it 4 twist -0.137     1 s 
+[   0.5 min] 26/108 avl_xfoil    40.2/ 9.5 converged it 5 twist -0.151     9 s 
+[   0.5 min] 27/108 npllt_xfoil  45.4/ 6.6 converged it 4 twist -0.137     1 s 
+[   0.5 min] 28/108 npllt_nf     45.4/ 9.5 converged it 4 twist -0.179     1 s 
+[   0.5 min] 29/108 avl_xfoil    40.2/12.5 converged it 5 twist -0.198     9 s 
+[   0.5 min] 30/108 npllt_xfoil  45.4/ 9.5 converged it 4 twist -0.179     1 s 
+[   0.5 min] 31/108 npllt_nf     45.4/12.5 converged it 5 twist -0.268     1 s 
+[   0.5 min] 32/108 npllt_xfoil  45.4/12.5 converged it 5 twist -0.268     1 s 
+[   0.6 min] 33/108 avl_xfoil    40.2/15.4 converged it 5 twist -0.352     9 s 
+[   0.6 min] 34/108 avl_xfoil    45.4/ 6.6 converged it 5 twist -0.137     8 s 
+[   0.6 min] 35/108 npllt_nf     52.9/ 6.6 converged it 4 twist -0.156     1 s 
+[   0.6 min] 36/108 npllt_xfoil  52.9/ 6.6 converged it 4 twist -0.156     1 s 
+[   0.6 min] 37/108 avl_xfoil    45.4/ 9.5 converged it 5 twist -0.177     8 s 
+[   0.6 min] 38/108 npllt_nf     52.9/ 9.5 converged it 5 twist -0.219     1 s 
+[   0.7 min] 39/108 npllt_xfoil  52.9/ 9.5 converged it 5 twist -0.219     1 s 
+[   0.7 min] 40/108 npllt_nf     52.9/12.5 converged it 5 twist -0.393     1 s 
+[   0.7 min] 41/108 npllt_xfoil  52.9/12.5 converged it 5 twist -0.393     1 s 
+[   0.7 min] 42/108 avl_xfoil    45.4/12.5 converged it 6 twist -0.262    10 s 
+[   0.7 min] 43/108 npllt_nf     60.0/ 5.0 failed    it 1 twist -0.140     0 s 
+[   0.7 min] 44/108 npllt_xfoil  60.0/ 5.0 failed    it 1 twist -0.140     0 s 
+[   0.7 min] 45/108 avl_xfoil    52.9/ 6.6 converged it 5 twist -0.157     8 s 
+[   0.8 min] 46/108 npllt_nf     60.0/11.0 converged it 5 twist -0.339     1 s 
+[   0.8 min] 47/108 avl_xfoil    52.9/ 9.5 converged it 5 twist -0.217     8 s 
+[   0.8 min] 48/108 npllt_xfoil  60.0/11.0 converged it 5 twist -0.339     1 s 
+[   0.8 min] 49/108 npllt_nf     64.3/ 8.1 failed    it 1 twist -0.213     1 s 
+[   0.8 min] 50/108 npllt_xfoil  64.3/ 8.1 failed    it 1 twist -0.213     0 s 
+[   0.9 min] 51/108 avl_xfoil    52.9/12.5 converged it 5 twist -0.389     9 s 
+[   0.9 min] 52/108 npllt_nf     68.5/ 6.6 failed    it 1 twist -0.184     0 s 
+[   0.9 min] 53/108 npllt_xfoil  68.5/ 6.6 failed    it 1 twist -0.184     1 s 
+[   0.9 min] 54/108 avl_xfoil    60.0/ 5.0 converged it 5 twist -0.144     9 s 
+[   0.9 min] 55/108 npllt_nf     68.5/ 9.5 failed    it 1 twist -0.278     1 s 
+[   0.9 min] 56/108 npllt_xfoil  68.5/ 9.5 failed    it 1 twist -0.278     0 s 
+[   0.9 min] 57/108 avl_xfoil    60.0/11.0 converged it 6 twist -0.338    10 s 
+[   0.9 min] 58/108 npllt_nf     68.5/12.5 failed    it 1 twist -0.593     1 s 
+[   0.9 min] 59/108 npllt_xfoil  68.5/12.5 failed    it 1 twist -0.595     1 s 
+[   1.0 min] 60/108 avl_xfoil    64.3/ 8.1 converged it 6 twist -0.219    10 s 
+[   1.0 min] 61/108 npllt_nf     76.8/ 6.6 failed    it 1 twist -0.193     1 s 
+[   1.0 min] 62/108 npllt_xfoil  76.8/ 6.6 failed    it 1 twist -0.193     0 s 
+[   1.0 min] 63/108 avl_xfoil    68.5/ 6.6 converged it 6 twist -0.189    10 s 
+[   1.0 min] 64/108 npllt_nf     76.8/12.5 failed    it 1 twist -0.622     1 s 
+[   1.0 min] 65/108 npllt_xfoil  76.8/12.5 failed    it 1 twist -0.624     0 s 
+[   1.0 min] 66/108 avl_xfoil    68.5/ 9.5 converged it 6 twist -0.288    10 s 
+[   1.1 min] 67/108 npllt_nf     80.0/ 5.0 failed    it 1 twist -0.160     0 s 
+[   1.1 min] 68/108 npllt_xfoil  80.0/ 5.0 failed    it 1 twist -0.160     0 s 
+[   1.1 min] 69/108 avl_xfoil    68.5/12.5 converged it 7 twist -0.634    11 s 
+[   1.1 min] 70/108 avl_xfoil    76.8/ 6.6 converged it 6 twist -0.199    10 s 
+[   1.1 min] 71/108 npllt_nf     83.2/ 6.6 failed    it 1 twist -0.197     0 s 
+[   1.1 min] 72/108 npllt_xfoil  83.2/ 6.6 failed    it 1 twist -0.197     0 s 
+[   1.1 min] 73/108 npllt_nf     83.2/ 9.5 failed    it 1 twist -0.298     0 s 
+[   1.2 min] 74/108 npllt_xfoil  83.2/ 9.5 failed    it 1 twist -0.299     0 s 
+[   1.2 min] 75/108 avl_xfoil    76.8/12.5 converged it 7 twist -0.668    11 s 
+[   1.2 min] 76/108 avl_xfoil    80.0/ 5.0 converged it 6 twist -0.165    10 s 
+[   1.2 min] 77/108 npllt_nf     83.2/12.5 failed    it 1 twist -0.600     0 s 
+[   1.2 min] 78/108 npllt_xfoil  83.2/12.5 failed    it 1 twist -0.601     1 s 
+[   1.2 min] 79/108 npllt_nf     91.5/ 6.6 failed    it 1 twist -0.197     0 s 
+[   1.3 min] 80/108 npllt_xfoil  91.5/ 6.6 failed    it 1 twist -0.197     0 s 
+[   1.3 min] 81/108 avl_xfoil    83.2/ 6.6 converged it 6 twist -0.203    10 s 
+[   1.3 min] 82/108 npllt_nf     91.5/ 9.5 failed    it 1 twist -0.292     0 s 
+[   1.3 min] 83/108 npllt_xfoil  91.5/ 9.5 failed    it 1 twist -0.293     0 s 
+[   1.3 min] 84/108 avl_xfoil    83.2/ 9.5 converged it 6 twist -0.311    10 s 
+[   1.3 min] 85/108 npllt_nf     91.5/12.5 failed    it 1 twist -0.526     0 s 
+[   1.3 min] 86/108 npllt_xfoil  91.5/12.5 failed    it 1 twist -0.527     0 s 
+[   1.4 min] 87/108 avl_xfoil    83.2/12.5 converged it 7 twist -0.642    11 s 
+[   1.4 min] 88/108 npllt_nf     91.5/15.4 failed    it 1 twist -1.172     1 s 
+[   1.4 min] 89/108 npllt_xfoil  91.5/15.4 failed    it 1 twist -1.176     0 s 
+[   1.4 min] 90/108 avl_xfoil    91.5/ 6.6 converged it 7 twist -0.204    11 s 
+[   1.4 min] 91/108 npllt_nf     96.1/ 8.1 failed    it 1 twist -0.235     0 s 
+[   1.4 min] 92/108 npllt_xfoil  96.1/ 8.1 failed    it 1 twist -0.236     0 s 
+[   1.5 min] 93/108 avl_xfoil    91.5/ 9.5 converged it 7 twist -0.305    11 s 
+[   1.5 min] 94/108 npllt_nf     96.1/13.9 failed    it 1 twist -0.711     0 s 
+[   1.5 min] 95/108 npllt_xfoil  96.1/13.9 failed    it 1 twist -0.712     0 s 
+[   1.5 min] 96/108 avl_xfoil    91.5/12.5 converged it 7 twist -0.560    11 s 
+[   1.5 min] 97/108 npllt_nf    100.0/ 5.0 failed    it 1 twist -0.159     0 s 
+[   1.5 min] 98/108 npllt_xfoil 100.0/ 5.0 failed    it 1 twist -0.159     0 s 
+[   1.6 min] 99/108 avl_xfoil    96.1/ 8.1 converged it 6 twist -0.245     9 s 
+[   1.6 min] 100/108 npllt_nf    110.0/ 8.0 failed    it 1 twist -0.214     1 s 
+[   1.6 min] 101/108 npllt_xfoil 110.0/ 8.0 failed    it 1 twist -0.215     0 s 
+[   1.7 min] 102/108 avl_xfoil   100.0/ 5.0 converged it 5 twist -0.164     8 s 
+[   1.7 min] 103/108 npllt_nf    110.0/14.0 failed    it 1 twist -0.413     0 s 
+[   1.7 min] 104/108 npllt_xfoil 110.0/14.0 failed    it 1 twist -0.414     0 s 
+[   1.7 min] 105/108 avl_xfoil    91.5/15.4 converged it 12 twist -1.338    16 s 
+[   1.7 min] 106/108 avl_xfoil    96.1/13.9 converged it 10 twist -0.770    14 s 
+[   1.8 min] 107/108 avl_xfoil   110.0/ 8.0 converged it 6 twist -0.223     9 s 
+[   1.9 min] 108/108 avl_xfoil   110.0/14.0 converged it 8 twist -0.435    11 s 
+Mon Dec  7 16:56:54 2026: done in 1.9 min
+--- try 3 (through_wall, option A)
+Mon Dec  7 17:02:14 2026: 36 states x 3 legs, workers 4
+[   0.1 min] 1/108 npllt_xfoil  32.0/14.0 converged it 4 twist -0.142     3 s 
+[   0.1 min] 2/108 npllt_nf     32.0/14.0 converged it 4 twist -0.142     4 s 
+[   0.1 min] 3/108 npllt_nf     35.1/ 6.6 converged it 4 twist -0.106     4 s 
+[   0.1 min] 4/108 npllt_xfoil  35.1/ 6.6 converged it 4 twist -0.105     1 s 
+[   0.1 min] 5/108 npllt_nf     35.1/ 9.5 converged it 4 twist -0.128     1 s 
+[   0.1 min] 6/108 npllt_xfoil  35.1/ 9.5 converged it 4 twist -0.128     1 s 
+[   0.1 min] 7/108 npllt_nf     35.1/12.5 converged it 4 twist -0.152     1 s 
+[   0.2 min] 8/108 npllt_xfoil  35.1/12.5 converged it 4 twist -0.152     1 s 
+[   0.2 min] 9/108 avl_xfoil    32.0/14.0 converged it 5 twist -0.140    11 s 
+[   0.2 min] 10/108 avl_xfoil    35.1/ 6.6 converged it 5 twist -0.107     9 s 
+[   0.2 min] 11/108 npllt_nf     35.1/15.4 converged it 4 twist -0.211     2 s 
+[   0.2 min] 12/108 npllt_xfoil  35.1/15.4 converged it 4 twist -0.212     1 s 
+[   0.2 min] 13/108 avl_xfoil    35.1/ 9.5 converged it 5 twist -0.128     9 s 
+[   0.3 min] 14/108 npllt_xfoil  40.2/ 6.6 converged it 4 twist -0.122     1 s 
+[   0.3 min] 15/108 npllt_nf     40.2/ 6.6 converged it 4 twist -0.122     1 s 
+[   0.3 min] 16/108 npllt_nf     40.2/ 9.5 converged it 4 twist -0.151     1 s 
+[   0.3 min] 17/108 avl_xfoil    35.1/12.5 converged it 4 twist -0.151     9 s 
+[   0.3 min] 18/108 npllt_xfoil  40.2/ 9.5 converged it 4 twist -0.151     1 s 
+[   0.3 min] 19/108 npllt_nf     40.2/12.5 converged it 4 twist -0.200     1 s 
+[   0.3 min] 20/108 npllt_xfoil  40.2/12.5 converged it 4 twist -0.200     1 s 
+[   0.4 min] 21/108 avl_xfoil    35.1/15.4 converged it 5 twist -0.208     9 s 
+[   0.4 min] 22/108 avl_xfoil    40.2/ 6.6 converged it 5 twist -0.123     9 s 
+[   0.4 min] 23/108 npllt_nf     40.2/15.4 converged it 5 twist -0.358     1 s 
+[   0.4 min] 24/108 npllt_xfoil  40.2/15.4 converged it 5 twist -0.358     1 s 
+[   0.4 min] 25/108 npllt_nf     45.4/ 6.6 converged it 4 twist -0.136     1 s 
+[   0.5 min] 26/108 avl_xfoil    40.2/ 9.5 converged it 5 twist -0.151     9 s 
+[   0.5 min] 27/108 npllt_xfoil  45.4/ 6.6 converged it 4 twist -0.136     1 s 
+[   0.5 min] 28/108 npllt_nf     45.4/ 9.5 converged it 4 twist -0.177     1 s 
+[   0.5 min] 29/108 avl_xfoil    40.2/12.5 converged it 5 twist -0.198     9 s 
+[   0.5 min] 30/108 npllt_xfoil  45.4/ 9.5 converged it 4 twist -0.177     1 s 
+[   0.5 min] 31/108 npllt_nf     45.4/12.5 converged it 5 twist -0.265     1 s 
+[   0.6 min] 32/108 npllt_xfoil  45.4/12.5 converged it 5 twist -0.265     1 s 
+[   0.6 min] 33/108 avl_xfoil    40.2/15.4 converged it 5 twist -0.352    10 s 
+[   0.6 min] 34/108 avl_xfoil    45.4/ 6.6 converged it 5 twist -0.137     9 s 
+[   0.6 min] 35/108 npllt_nf     52.9/ 6.6 converged it 4 twist -0.155     1 s 
+[   0.6 min] 36/108 npllt_xfoil  52.9/ 6.6 converged it 4 twist -0.155     1 s 
+[   0.6 min] 37/108 npllt_nf     52.9/ 9.5 converged it 4 twist -0.217     1 s 
+[   0.6 min] 38/108 avl_xfoil    45.4/ 9.5 converged it 5 twist -0.177     9 s 
+[   0.7 min] 39/108 npllt_xfoil  52.9/ 9.5 converged it 4 twist -0.217     1 s 
+[   0.7 min] 40/108 npllt_nf     52.9/12.5 converged it 5 twist -0.390     1 s 
+[   0.7 min] 41/108 npllt_xfoil  52.9/12.5 converged it 5 twist -0.390     1 s 
+[   0.7 min] 42/108 avl_xfoil    45.4/12.5 converged it 6 twist -0.262    11 s 
+[   0.7 min] 43/108 avl_xfoil    52.9/ 6.6 converged it 5 twist -0.157     9 s 
+[   0.7 min] 44/108 npllt_nf     60.0/ 5.0 converged it 4 twist -0.142     1 s 
+[   0.8 min] 45/108 npllt_xfoil  60.0/ 5.0 converged it 4 twist -0.142     1 s 
+[   0.8 min] 46/108 avl_xfoil    52.9/ 9.5 converged it 5 twist -0.217     9 s 
+[   0.8 min] 47/108 npllt_nf     60.0/11.0 converged it 5 twist -0.337     1 s 
+[   0.8 min] 48/108 npllt_xfoil  60.0/11.0 converged it 5 twist -0.337     1 s 
+[   0.8 min] 49/108 npllt_nf     64.3/ 8.1 converged it 5 twist -0.217     2 s 
+[   0.9 min] 50/108 avl_xfoil    52.9/12.5 converged it 5 twist -0.389     9 s 
+[   0.9 min] 51/108 npllt_xfoil  64.3/ 8.1 converged it 5 twist -0.217     2 s 
+[   0.9 min] 52/108 avl_xfoil    60.0/ 5.0 converged it 5 twist -0.144     9 s 
+[   0.9 min] 53/108 npllt_nf     68.5/ 6.6 converged it 5 twist -0.187     2 s 
+[   0.9 min] 54/108 npllt_xfoil  68.5/ 6.6 converged it 5 twist -0.187     2 s 
+[   1.0 min] 55/108 npllt_nf     68.5/ 9.5 converged it 5 twist -0.286     2 s 
+[   1.0 min] 56/108 avl_xfoil    60.0/11.0 converged it 6 twist -0.338    10 s 
+[   1.0 min] 57/108 npllt_xfoil  68.5/ 9.5 converged it 5 twist -0.286     2 s 
+[   1.0 min] 58/108 npllt_nf     68.5/12.5 converged it 6 twist -0.629     2 s 
+[   1.0 min] 59/108 avl_xfoil    64.3/ 8.1 converged it 6 twist -0.219    10 s 
+[   1.0 min] 60/108 npllt_xfoil  68.5/12.5 converged it 6 twist -0.631     2 s 
+[   1.1 min] 61/108 avl_xfoil    68.5/ 6.6 converged it 6 twist -0.189     9 s 
+[   1.1 min] 62/108 npllt_nf     76.8/ 6.6 converged it 5 twist -0.196     2 s 
+[   1.1 min] 63/108 npllt_xfoil  76.8/ 6.6 converged it 5 twist -0.197     2 s 
+[   1.1 min] 64/108 avl_xfoil    68.5/ 9.5 converged it 6 twist -0.288     9 s 
+[   1.1 min] 65/108 npllt_nf     76.8/12.5 converged it 6 twist -0.661     2 s 
+[   1.1 min] 66/108 npllt_xfoil  76.8/12.5 converged it 6 twist -0.662     2 s 
+[   1.2 min] 67/108 npllt_nf     80.0/ 5.0 converged it 4 twist -0.162     1 s 
+[   1.2 min] 68/108 avl_xfoil    68.5/12.5 converged it 7 twist -0.634    10 s 
+[   1.2 min] 69/108 npllt_xfoil  80.0/ 5.0 converged it 4 twist -0.162     1 s 
+[   1.2 min] 70/108 npllt_nf     83.2/ 6.6 converged it 5 twist -0.200     2 s 
+[   1.2 min] 71/108 avl_xfoil    76.8/ 6.6 converged it 6 twist -0.199     9 s 
+[   1.2 min] 72/108 npllt_xfoil  83.2/ 6.6 converged it 5 twist -0.200     2 s 
+[   1.3 min] 73/108 npllt_nf     83.2/ 9.5 converged it 5 twist -0.307     2 s 
+[   1.3 min] 74/108 avl_xfoil    76.8/12.5 converged it 7 twist -0.668    10 s 
+[   1.3 min] 75/108 npllt_xfoil  83.2/ 9.5 converged it 5 twist -0.307     2 s 
+[   1.3 min] 76/108 npllt_nf     83.2/12.5 converged it 6 twist -0.635     2 s 
+[   1.3 min] 77/108 avl_xfoil    80.0/ 5.0 converged it 6 twist -0.165     9 s 
+[   1.4 min] 78/108 npllt_xfoil  83.2/12.5 converged it 6 twist -0.636     2 s 
+[   1.4 min] 79/108 avl_xfoil    83.2/ 6.6 converged it 6 twist -0.203     9 s 
+[   1.4 min] 80/108 npllt_nf     91.5/ 6.6 converged it 5 twist -0.201     2 s 
+[   1.4 min] 81/108 npllt_xfoil  91.5/ 6.6 converged it 5 twist -0.201     2 s 
+[   1.4 min] 82/108 npllt_nf     91.5/ 9.5 converged it 5 twist -0.300     2 s 
+[   1.5 min] 83/108 avl_xfoil    83.2/ 9.5 converged it 6 twist -0.311     9 s 
+[   1.5 min] 84/108 npllt_xfoil  91.5/ 9.5 converged it 5 twist -0.300     2 s 
+[   1.5 min] 85/108 npllt_nf     91.5/12.5 converged it 6 twist -0.552     2 s 
+[   1.5 min] 86/108 avl_xfoil    83.2/12.5 converged it 7 twist -0.642    10 s 
+[   1.5 min] 87/108 npllt_xfoil  91.5/12.5 converged it 6 twist -0.553     2 s 
+[   1.6 min] 88/108 avl_xfoil    91.5/ 6.6 converged it 7 twist -0.204    10 s 
+[   1.6 min] 89/108 npllt_nf     91.5/15.4 converged it 7 twist -1.315     2 s 
+[   1.6 min] 90/108 npllt_xfoil  91.5/15.4 converged it 7 twist -1.317     2 s 
+[   1.6 min] 91/108 avl_xfoil    91.5/ 9.5 converged it 7 twist -0.305    10 s 
+[   1.6 min] 92/108 npllt_nf     96.1/ 8.1 converged it 5 twist -0.240     2 s 
+[   1.7 min] 93/108 npllt_xfoil  96.1/ 8.1 converged it 5 twist -0.241     2 s 
+[   1.7 min] 94/108 avl_xfoil    91.5/12.5 converged it 7 twist -0.560    10 s 
+[   1.7 min] 95/108 npllt_nf     96.1/13.9 converged it 7 twist -0.759     2 s 
+[   1.7 min] 96/108 npllt_xfoil  96.1/13.9 converged it 7 twist -0.760     2 s 
+[   1.8 min] 97/108 npllt_nf    100.0/ 5.0 converged it 5 twist -0.161     2 s 
+[   1.8 min] 98/108 npllt_xfoil 100.0/ 5.0 converged it 5 twist -0.162     2 s 
+[   1.8 min] 99/108 avl_xfoil    96.1/ 8.1 converged it 6 twist -0.245     9 s 
+[   1.8 min] 100/108 npllt_nf    110.0/ 8.0 converged it 5 twist -0.218     2 s 
+[   1.8 min] 101/108 avl_xfoil    91.5/15.4 converged it 12 twist -1.338    15 s 
+[   1.9 min] 102/108 npllt_xfoil 110.0/ 8.0 converged it 5 twist -0.219     2 s 
+[   1.9 min] 103/108 npllt_nf    110.0/14.0 converged it 6 twist -0.427     2 s 
+[   1.9 min] 104/108 avl_xfoil    96.1/13.9 converged it 10 twist -0.770    13 s 
+[   1.9 min] 105/108 npllt_xfoil 110.0/14.0 converged it 6 twist -0.428     2 s 
+[   1.9 min] 106/108 avl_xfoil   100.0/ 5.0 converged it 5 twist -0.164     8 s 
+[   2.0 min] 107/108 avl_xfoil   110.0/ 8.0 converged it 6 twist -0.223     9 s 
+[   2.1 min] 108/108 avl_xfoil   110.0/14.0 converged it 8 twist -0.435    10 s 
+Mon Dec  7 17:04:20 2026: done in 2.1 min

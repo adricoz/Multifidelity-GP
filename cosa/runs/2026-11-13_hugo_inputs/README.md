@@ -42,7 +42,7 @@ Le dossier `codes/` est un cache de polaires XFOIL interne, à ne pas transmettr
 
 Sur 500 tirages :
 - 490 trouvent un équilibre ;
-- 10 n'en ont pas : tous au près par vent très faible (TWS < 6 kt, TWA < 41°), où le bateau ne vole pas dans notre VPP. Ils sont gardés dans le fichier avec `vpp_success = False` ;
+- 10 n'en ont pas : tous au près par vent très faible (TWS < 6 kt, TWA < 41°), où notre VPP ne converge pas. Ils sont gardés dans le fichier avec `vpp_success = False` ;
 - 5 sont au plafond de vitesse de 24 kt du modèle de coque (`at_speed_cap = True`), au largue par vent fort.
 
 | grandeur | moyenne | p5 | p25 | médiane | p75 | p95 |
@@ -67,7 +67,7 @@ Le cl moyen du foil vaut 0,34 (p5–p95 : 0,19–0,56).
   - Le pied voit en moyenne +0,36° de plus que alpha_eq (de 0 à +0,8°). Le bout voit −0,93° de moins (de −0,1 à −1,8°), et l'écart grandit avec alpha (figure « écart pied / bout »).
   - Les 10 % d'envergure côté bout chutent fortement (perte de bout, jusqu'à −4° à l'extrémité).
 
-**Limite importante.** Ces angles sont ceux de la section MC2. À l'équilibre, le VPP impose la **portance**, pas l'angle. Une section plus ou moins cambrée a un autre angle de portance nulle : notre meilleure section optimisée, à dérive égale, ne porte que 55 % de la portance de MC2. Elle volerait donc à un autre alpha. Si ton optimisation change beaucoup la cambrure, la portance requise (colonne `cl`) est une condition plus robuste que l'angle.
+**Limite importante.** Ces angles sont ceux de la section MC2. À l'équilibre, le VPP impose la **portance**, pas l'angle. Une section plus ou moins cambrée a un autre angle de portance nulle : notre meilleure section optimisée, à dérive égale, ne porte que 55 % de la portance de MC2. Elle travaillerait donc à un autre alpha. Si ton optimisation change beaucoup la cambrure, la portance requise (colonne `cl`) est une condition plus robuste que l'angle.
 
 ---
 

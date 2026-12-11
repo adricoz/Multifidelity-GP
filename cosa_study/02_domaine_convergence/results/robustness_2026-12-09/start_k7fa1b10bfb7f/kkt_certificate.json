@@ -1,0 +1,74 @@
+{
+ "section": "C:\\Users\\SIM\\Desktop\\Code-Adri\\Multifidelity-GP-Clean\\cosa_study\\02_domaine_convergence\\results\\robustness_2026-12-09\\start_k7fa1b10bfb7f\\best.json",
+ "gain_kt": 0.23066652266608406,
+ "gain_run_kt": 0.2306665226828391,
+ "speed_gap_vs_run_kt": 2.149391775674303e-13,
+ "vpp_kkt_residual": 8.43769498715119e-15,
+ "grad_norm_kt_per_mm": 0.023930239526463983,
+ "grad_norm_at_mc2_kt_per_mm": 0.239,
+ "stiffness_ratio_minus_1": 1.687538997430238e-14,
+ "cavitation_margin": 1.2368129844290658,
+ "rules_within_0.1_mm": {
+  "kulfan_box": 9
+ },
+ "certificate": [
+  {
+   "tol_mm": 1e-08,
+   "n_linear_active": 5,
+   "stiffness_active": true,
+   "rank": 6,
+   "smallest_singular_value": 0.05296618996357258,
+   "residual_kt_per_mm": 0.007417654507993476,
+   "residual_over_gradient": 0.30996992319238753,
+   "r_dot_g_over_r2": 1.000000000000017,
+   "min_grad_c_dot_r": -2.1415645882025344e-17
+  },
+  {
+   "tol_mm": 1e-06,
+   "n_linear_active": 5,
+   "stiffness_active": true,
+   "rank": 6,
+   "smallest_singular_value": 0.05296618996357258,
+   "residual_kt_per_mm": 0.007417654507993476,
+   "residual_over_gradient": 0.30996992319238753,
+   "r_dot_g_over_r2": 1.000000000000017,
+   "min_grad_c_dot_r": -2.1415645882025344e-17
+  },
+  {
+   "tol_mm": 0.0001,
+   "n_linear_active": 5,
+   "stiffness_active": true,
+   "rank": 6,
+   "smallest_singular_value": 0.05296618996357258,
+   "residual_kt_per_mm": 0.007417654507993476,
+   "residual_over_gradient": 0.30996992319238753,
+   "r_dot_g_over_r2": 1.000000000000017,
+   "min_grad_c_dot_r": -2.1415645882025344e-17
+  },
+  {
+   "tol_mm": 0.01,
+   "n_linear_active": 5,
+   "stiffness_active": true,
+   "rank": 6,
+   "smallest_singular_value": 0.05296618996357258,
+   "residual_kt_per_mm": 0.007417654507993476,
+   "residual_over_gradient": 0.30996992319238753,
+   "r_dot_g_over_r2": 1.000000000000017,
+   "min_grad_c_dot_r": -2.1415645882025344e-17
+  }
+ ],
+ "kept_tolerance_mm": 1e-06,
+ "lambda": {
+  "kulfan_box #2": 0.033098135058406385,
+  "kulfan_box #3": 0.020668225892751795,
+  "kulfan_box #5": 0.034603927735981234,
+  "kulfan_box #6": 0.04831448982231846,
+  "kulfan_box #7": 0.017110902749410198,
+  "Ixx/v >= MC2 #-1": 0.03236406587174294
+ },
+ "fd_slope_along_r_kt_per_mm": {
+  "0.2": 0.002955458369163801,
+  "0.05": 0.007142174334771867,
+  "0.0125": 0.007399306791916306
+ }
+}

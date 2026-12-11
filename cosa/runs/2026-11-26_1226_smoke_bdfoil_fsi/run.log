@@ -1,0 +1,15 @@
+12:26:29 [  0.0 min] run folder C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1226_smoke_bdfoil_fsi
+12:26:29 [  0.0 min] search space: runs/2026-11-11_1054_section_pca_convex_ixxv095, box C_envelope, k = 10 through the current section, Ixx/v >= 1.0419e-03, Ixx >= 0.0000e+00 (0 = no Ixx limit)
+12:26:29 [  0.0 min] PCA: rank 16, k = 10 modes carry 99.89 % of the geometric variance
+12:26:29 [  0.0 min] start of the search: current_section
+12:35:17 [  8.8 min] start design: level 1 30 ok / 30, level 2 8 ok / 8
+12:41:59 [ 15.5 min] bdfoil_v1 FSI + XFOIL at 2 states: sigma + Cpmin p20 >= +0.235 (min over the strips -2.771), feasible, 0 failed, 0 at xtr 5 %, 364 s
+12:41:59 [ 15.5 min] FSI model of the VPP: bdfoil_v1 at 2 states of the incumbent
+12:42:10 [ 15.7 min] speed sensitivities dV/dC (rows = conditions): [[ 64.69  -2.12   1.23  -0.06   0.15  -0.23]
+ [117.08  -3.37   1.74   1.95   0.31  -0.47]]
+12:46:49 [ 20.3 min] bdfoil_v1 FSI + XFOIL at 2 states: sigma + Cpmin p20 >= +1.485 (min over the strips +1.145), feasible, 0 failed, 0 at xtr 5 %, 268 s
+12:46:49 [ 20.3 min] FSI model of the VPP: bdfoil_v1 at 2 states of the incumbent
+12:46:49 [ 20.3 min] update 0: incumbent speed 14.4389 kt (new, gain 0.0262 kt), candidates [14.413 14.352 14.439 14.387], on 100 % of the probability, radius 1.50, region 0, 677 s
+12:46:49 [ 20.3 min] loop done: 0 choices in 0 batches, design per level (30, 8), runs {1: 30, 2: 8}, code time {1: 33.5976850001025, 2: 1907.5815093999845}
+12:53:09 [ 26.7 min] validation done
+12:53:17 [ 26.8 min] done

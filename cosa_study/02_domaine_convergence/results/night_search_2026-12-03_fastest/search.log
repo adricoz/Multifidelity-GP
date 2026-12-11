@@ -1,0 +1,26 @@
+2026-12-03 17:47:55 profile profile_v2: 48 nodes with MC2 converged of 48, weight kept 0.990; two-number models: median R2 0.959, worst 0.151
+2026-12-03 17:47:58 MC2: Cpmin at CL [0.2, 0.45, 0.8] = [-3.42  -0.914 -1.35 ]; Ixx/v = 1.097e-03
+2026-12-03 17:47:58 cavitation rule: Cpmin at CL [0.2, 0.45, 0.8] >= [-3.42 -4.14 -7.36] (- 0.02)
+2026-12-03 17:49:10 101 sections of the profile file read (level 2)
+2026-12-03 17:52:36 306 admissible sections of the initial design evaluated at level 1 (6 from the paths at kept stiffness)
+2026-12-03 17:55:53 iteration 1: 12 VPP (12 ok), 4 law only, 0 refused by cavitation, 0 XFOIL failures | best admissible gain +0.3137 kt (100 admissible VPP) | 400 / 101 points at levels 1 / 2 in the model | 197 s (model and choices: 14 s)
+2026-12-03 17:59:21 iteration 2: 12 VPP (12 ok), 4 law only, 0 refused by cavitation, 0 XFOIL failures | best admissible gain +0.3281 kt (112 admissible VPP) | 400 / 113 points at levels 1 / 2 in the model | 208 s (model and choices: 12 s)
+2026-12-03 18:02:23 iteration 3: 12 VPP (12 ok), 4 law only, 0 refused by cavitation, 0 XFOIL failures | best admissible gain +0.3404 kt (124 admissible VPP) | 400 / 125 points at levels 1 / 2 in the model | 183 s (model and choices: 11 s)
+2026-12-03 18:05:38 iteration 4: 12 VPP (12 ok), 4 law only, 0 refused by cavitation, 0 XFOIL failures | best admissible gain +0.3427 kt (136 admissible VPP) | 400 / 137 points at levels 1 / 2 in the model | 195 s (model and choices: 10 s)
+2026-12-03 18:09:07 iteration 5: 12 VPP (12 ok), 4 law only, 0 refused by cavitation, 0 XFOIL failures | best admissible gain +0.3471 kt (148 admissible VPP) | 400 / 149 points at levels 1 / 2 in the model | 210 s (model and choices: 13 s)
+2026-12-03 18:12:21 iteration 6: 12 VPP (12 ok), 4 law only, 0 refused by cavitation, 0 XFOIL failures | best admissible gain +0.3471 kt (160 admissible VPP) | 400 / 161 points at levels 1 / 2 in the model | 194 s (model and choices: 13 s)
+2026-12-03 18:15:25 iteration 7: 12 VPP (12 ok), 4 law only, 0 refused by cavitation, 0 XFOIL failures | best admissible gain +0.3481 kt (172 admissible VPP) | 400 / 173 points at levels 1 / 2 in the model | 184 s (model and choices: 13 s)
+2026-12-03 18:18:45 iteration 8: 12 VPP (12 ok), 4 law only, 0 refused by cavitation, 0 XFOIL failures | best admissible gain +0.3492 kt (184 admissible VPP) | 400 / 185 points at levels 1 / 2 in the model | 200 s (model and choices: 13 s)
+2026-12-03 18:22:09 iteration 9: 12 VPP (12 ok), 4 law only, 0 refused by cavitation, 0 XFOIL failures | best admissible gain +0.3504 kt (196 admissible VPP) | 400 / 197 points at levels 1 / 2 in the model | 204 s (model and choices: 14 s)
+2026-12-03 18:25:28 iteration 10: 12 VPP (12 ok), 4 law only, 0 refused by cavitation, 0 XFOIL failures | best admissible gain +0.3512 kt (208 admissible VPP) | 409 / 209 points at levels 1 / 2 in the model | 198 s (model and choices: 14 s)
+2026-12-03 18:28:40 iteration 11: 12 VPP (12 ok), 4 law only, 0 refused by cavitation, 0 XFOIL failures | best admissible gain +0.3512 kt (220 admissible VPP) | 421 / 221 points at levels 1 / 2 in the model | 193 s (model and choices: 15 s)
+2026-12-03 18:31:56 iteration 12: 12 VPP (12 ok), 4 law only, 0 refused by cavitation, 0 XFOIL failures | best admissible gain +0.3513 kt (232 admissible VPP) | 433 / 233 points at levels 1 / 2 in the model | 195 s (model and choices: 15 s)
+2026-12-03 18:35:21 iteration 13: 12 VPP (12 ok), 4 law only, 0 refused by cavitation, 0 XFOIL failures | best admissible gain +0.3513 kt (244 admissible VPP) | 445 / 245 points at levels 1 / 2 in the model | 206 s (model and choices: 17 s)
+2026-12-03 18:38:37 iteration 14: 12 VPP (12 ok), 4 law only, 0 refused by cavitation, 0 XFOIL failures | best admissible gain +0.3517 kt (256 admissible VPP) | 457 / 257 points at levels 1 / 2 in the model | 196 s (model and choices: 18 s)
+2026-12-03 18:42:04 iteration 15: 12 VPP (12 ok), 4 law only, 0 refused by cavitation, 0 XFOIL failures | best admissible gain +0.3518 kt (268 admissible VPP) | 469 / 269 points at levels 1 / 2 in the model | 207 s (model and choices: 18 s)
+2026-12-03 18:45:18 iteration 16: 12 VPP (12 ok), 4 law only, 0 refused by cavitation, 0 XFOIL failures | best admissible gain +0.3518 kt (280 admissible VPP) | 481 / 281 points at levels 1 / 2 in the model | 194 s (model and choices: 22 s)
+2026-12-03 18:48:43 iteration 17: 12 VPP (12 ok), 4 law only, 0 refused by cavitation, 0 XFOIL failures | best admissible gain +0.3518 kt (292 admissible VPP) | 493 / 293 points at levels 1 / 2 in the model | 205 s (model and choices: 21 s)
+2026-12-03 18:52:15 iteration 18: 12 VPP (12 ok), 4 law only, 0 refused by cavitation, 0 XFOIL failures | best admissible gain +0.3518 kt (304 admissible VPP) | 505 / 305 points at levels 1 / 2 in the model | 212 s (model and choices: 24 s)
+2026-12-03 18:56:03 iteration 19: 12 VPP (12 ok), 4 law only, 0 refused by cavitation, 0 XFOIL failures | best admissible gain +0.3518 kt (316 admissible VPP) | 517 / 317 points at levels 1 / 2 in the model | 228 s (model and choices: 28 s)
+2026-12-03 18:56:03 deadline or budget reached: workers told to stop
+2026-12-03 18:56:05 end: best admissible gain +0.3518 kt after 228 sections computed with the VPP by the search

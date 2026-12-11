@@ -1,0 +1,374 @@
+20:36:15 [  0.0 min] run folder C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_2036_free_downwind_bdfoilfsi
+20:36:15 [  0.0 min] search space: runs/2026-11-26_1221_section_pca_free_ixxv095, box C_envelope, k = 10 through the current section, Ixx/v >= 1.0419e-03, Ixx >= 0.0000e+00 (0 = no Ixx limit)
+20:36:15 [  0.0 min] PCA: rank 16, k = 10 modes carry 99.86 % of the geometric variance
+20:36:15 [  0.0 min] start of the search: current_section
+20:51:13 [ 15.0 min] start design: level 1 256 ok / 256, level 2 64 ok / 64
+20:51:36 [ 15.4 min] batch 0: hyperparameters refitted on 320 points
+21:01:49 [ 25.6 min] bdfoil_v1 FSI + XFOIL at 20 states: sigma + Cpmin p20 >= -2.992 (min over the strips -4.388), NOT feasible, 0 failed, 0 at xtr 5 %, 586 s
+21:01:49 [ 25.6 min] FSI model of the VPP: bdfoil_v1 at 20 states of the incumbent
+21:02:18 [ 26.0 min] speed sensitivities dV/dC (rows = conditions): [[ 31.93   0.07   0.17  -0.     0.05   0.01]
+ [ 61.85   0.71   1.03  -0.05   0.12   0.14]
+ [247.1    5.65   9.87  -0.35   0.34   0.63]
+ [134.75  -4.37   2.33   4.06   0.27   0.17]
+ [ 31.88   0.4    0.17  -0.01   0.05   0.05]
+ [ 60.95   1.9    1.    -0.06   0.13   0.31]
+ [251.58   8.96  10.09  -0.35   0.32   1.09]
+ [149.21  12.39  23.17   4.9    0.56   0.26]
+ [ 31.32   0.6    0.15  -0.     0.05   0.08]
+ [ 55.84   2.77   0.86  -0.05   0.13   0.42]
+ [235.43  10.73   9.06  -0.29   0.35   1.38]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 30.28   0.76   0.13  -0.     0.05   0.1 ]
+ [ 46.57   3.47   0.6   -0.05   0.12   0.51]
+ [191.11  13.2    6.56  -0.21   0.38   1.8 ]
+ [438.39  26.92  28.03  -1.2   -0.09   2.74]
+ [ 39.56  -0.06   0.37  -0.02   0.07   0.01]
+ [123.83  10.55  18.26   2.94   0.37  -0.01]
+ [ 32.75   1.73   0.21  -0.02   0.07   0.25]
+ [266.01  17.23  11.1   -0.38   0.39   2.23]]
+21:04:42 [ 28.5 min] bdfoil_v1 FSI + XFOIL at 20 states: sigma + Cpmin p20 >= +0.006 (min over the strips -0.219), feasible, 0 failed, 0 at xtr 5 %, 129 s
+21:04:42 [ 28.5 min] FSI model of the VPP: bdfoil_v1 at 20 states of the incumbent
+21:04:43 [ 28.5 min] update 0: incumbent speed 15.0027 kt (new, gain 0.3642 kt), candidates [14.638 15.003 14.944 14.925], on 100 % of the probability, radius 1.50, region 0, 786 s
+21:11:19 [ 35.1 min] batch 0: 16 choices (levels 1/2: 12/4), design 268/68, selection 831.4 s (update 786 s), 1201.1 s
+21:14:53 [ 38.6 min] bdfoil_v1 FSI + XFOIL at 20 states: sigma + Cpmin p20 >= +0.425 (min over the strips +0.296), feasible, 0 failed, 0 at xtr 5 %, 196 s
+21:14:53 [ 38.6 min] FSI model of the VPP: bdfoil_v1 at 20 states of the incumbent
+21:14:53 [ 38.6 min] update 1: incumbent speed 14.9743 kt (new, gain 0.0536 kt), candidates [14.921 14.974 14.966 14.921], on 100 % of the probability, radius 2.25, region 0, 214 s
+21:16:18 [ 40.0 min] batch 1: 16 choices (levels 1/2: 10/6), design 279/74, selection 233.5 s (update 214 s), 298.6 s
+21:16:36 [ 40.3 min] update 2: incumbent speed 14.9480 kt (kept, gain 0.0000 kt), candidates [14.948 14.909 14.907 14.919], on 100 % of the probability, radius 1.57, region 0, 18 s
+21:19:32 [ 43.3 min] batch 2: 16 choices (levels 1/2: 11/5), design 290/79, selection 40.7 s (update 18 s), 194.2 s
+21:19:58 [ 43.7 min] speed sensitivities: 47 values more than 30 % from the median of the last 3 evaluations, median kept
+21:19:58 [ 43.7 min] speed sensitivities dV/dC (rows = conditions): [[ 32.29  -0.29   0.18  -0.     0.05  -0.02]
+ [ 63.53  -0.13   1.1   -0.05   0.12   0.03]
+ [248.86   2.61  10.24  -0.33   0.24   0.24]
+ [137.85  -3.96   5.09   3.95   0.26  -0.01]
+ [ 32.71  -0.04   0.19  -0.     0.05   0.01]
+ [ 64.91   0.63   1.14  -0.05   0.12   0.13]
+ [259.13   5.1   10.68  -0.34   0.23   0.57]
+ [166.38   3.19  15.58   5.27   0.47   0.  ]
+ [ 32.45   0.12   0.18  -0.     0.05   0.02]
+ [ 61.25   1.18   1.02  -0.05   0.12   0.2 ]
+ [247.54   6.34   9.82  -0.29   0.24   0.76]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 31.65   0.27   0.16  -0.     0.05   0.04]
+ [ 52.94   1.68   0.77  -0.04   0.11   0.26]
+ [209.98   7.72   7.54  -0.21   0.26   1.01]
+ [443.7   20.56  28.47  -1.36  -0.35   1.99]
+ [ 39.88  -0.47   0.38  -0.02   0.07  -0.03]
+ [132.05   4.3   12.88   3.02   0.25  -0.17]
+ [ 35.85   0.82   0.28  -0.02   0.06   0.13]
+ [276.53  11.11  11.83  -0.4    0.24   1.37]]
+21:30:03 [ 53.8 min] bdfoil_v1 FSI + XFOIL at 20 states: sigma + Cpmin p20 >= +0.604 (min over the strips +0.480), feasible, 0 failed, 0 at xtr 5 %, 585 s
+21:30:03 [ 53.8 min] FSI model of the VPP: bdfoil_v1 at 20 states of the incumbent
+21:30:03 [ 53.8 min] update 3: incumbent speed 14.9465 kt (new, gain 0.0000 kt), candidates [14.947 14.947 14.913 14.941], on 100 % of the probability, radius 1.10, region 0, 630 s
+21:34:54 [ 58.6 min] batch 3: 16 choices (levels 1/2: 12/4), design 303/83, selection 657.6 s (update 630 s), 921.6 s
+21:35:12 [ 58.9 min] update 4: incumbent speed 14.9461 kt (kept, gain 0.0000 kt), candidates [14.946 14.932 14.904 14.941], on 100 % of the probability, radius 0.77, region 0, 18 s
+21:39:55 [ 63.7 min] batch 4: 16 choices (levels 1/2: 10/6), design 318/89, selection 44.1 s (update 18 s), 301.5 s
+21:40:28 [ 64.2 min] batch 5: hyperparameters refitted on 407 points
+21:40:45 [ 64.5 min] update 5: incumbent speed 14.9467 kt (kept, gain 0.0000 kt), candidates [14.947 14.921 14.933 14.927], on 100 % of the probability, radius 0.54, region 0, 17 s
+21:45:39 [ 69.4 min] batch 5: 16 choices (levels 1/2: 11/5), design 330/94, selection 78.5 s (update 17 s), 343.2 s
+21:46:04 [ 69.8 min] speed sensitivities: 24 values more than 30 % from the median of the last 3 evaluations, median kept
+21:46:04 [ 69.8 min] speed sensitivities dV/dC (rows = conditions): [[ 32.62  -0.66   0.19  -0.     0.05  -0.06]
+ [ 64.81  -0.97   1.16  -0.05   0.12  -0.08]
+ [247.1   -0.43  10.57  -0.31   0.14  -0.14]
+ [140.94  -4.37   6.04   3.85   0.25  -0.18]
+ [ 33.53  -0.48   0.21  -0.     0.05  -0.04]
+ [ 68.77  -0.65   1.27  -0.05   0.12  -0.05]
+ [264.12   1.24  11.27  -0.34   0.14   0.05]
+ [155.95  -1.92  12.38   4.9    0.42  -0.25]
+ [ 33.58  -0.36   0.21  -0.     0.05  -0.03]
+ [ 66.65  -0.41   1.19  -0.05   0.11  -0.03]
+ [258.66   1.95  10.58  -0.29   0.14   0.14]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 33.02  -0.23   0.19  -0.     0.05  -0.02]
+ [ 59.32  -0.1    0.94  -0.04   0.1    0.01]
+ [228.84   2.23   8.52  -0.2    0.15   0.22]
+ [440.79  14.19  28.56  -1.45  -0.62   1.23]
+ [ 40.05  -0.87   0.4   -0.02   0.07  -0.07]
+ [139.77  -1.87   9.94   2.94   0.13  -0.33]
+ [ 38.95  -0.09   0.35  -0.01   0.06   0.  ]
+ [287.04   4.98  12.57  -0.4    0.1    0.5 ]]
+21:48:34 [ 72.3 min] bdfoil_v1 FSI + XFOIL at 20 states: sigma + Cpmin p20 >= +0.669 (min over the strips +0.542), feasible, 0 failed, 0 at xtr 5 %, 126 s
+21:48:34 [ 72.3 min] FSI model of the VPP: bdfoil_v1 at 20 states of the incumbent
+21:48:34 [ 72.3 min] update 6: incumbent speed 14.9640 kt (new, gain 0.0175 kt), candidates [14.946 14.964 14.964 14.963], on 100 % of the probability, radius 0.81, region 0, 175 s
+21:52:11 [ 75.9 min] batch 6: 16 choices (levels 1/2: 11/5), design 343/99, selection 203.6 s (update 175 s), 392.0 s
+21:55:26 [ 79.2 min] bdfoil_v1 FSI + XFOIL at 20 states: sigma + Cpmin p20 >= +0.649 (min over the strips +0.522), feasible, 0 failed, 0 at xtr 5 %, 173 s
+21:55:26 [ 79.2 min] FSI model of the VPP: bdfoil_v1 at 20 states of the incumbent
+21:55:26 [ 79.2 min] update 7: incumbent speed 14.9670 kt (new, gain 0.0024 kt), candidates [14.965 14.967 14.965 14.965], on 100 % of the probability, radius 1.22, region 0, 195 s
+21:58:04 [ 81.8 min] batch 7: 16 choices (levels 1/2: 12/4), design 357/103, selection 220.3 s (update 195 s), 353.6 s
+22:03:18 [ 87.1 min] bdfoil_v1 FSI + XFOIL at 20 states: sigma + Cpmin p20 >= +0.637 (min over the strips +0.530), feasible, 0 failed, 0 at xtr 5 %, 291 s
+22:03:18 [ 87.1 min] FSI model of the VPP: bdfoil_v1 at 20 states of the incumbent
+22:03:19 [ 87.1 min] update 8: incumbent speed 14.9772 kt (new, gain 0.0054 kt), candidates [14.972 14.977 14.965 14.966], on 100 % of the probability, radius 1.82, region 0, 314 s
+22:06:37 [ 90.4 min] batch 8: 16 choices (levels 1/2: 11/5), design 368/108, selection 338.0 s (update 314 s), 513.0 s
+22:07:11 [ 90.9 min] speed sensitivities: 4 values more than 30 % from the median of the last 3 evaluations, median kept
+22:07:11 [ 90.9 min] speed sensitivities dV/dC (rows = conditions): [[ 32.66  -0.71   0.19  -0.     0.05  -0.06]
+ [ 65.21  -1.04   1.16  -0.05   0.11  -0.08]
+ [250.63  -0.59  10.61  -0.31   0.13  -0.15]
+ [140.94  -4.16   6.16   3.85   0.25  -0.18]
+ [ 33.56  -0.54   0.21  -0.     0.05  -0.05]
+ [ 68.87  -0.73   1.28  -0.05   0.12  -0.06]
+ [266.68   0.99  11.32  -0.34   0.13   0.02]
+ [183.55  -1.92   9.61   5.65   0.42  -0.27]
+ [ 33.66  -0.43   0.21  -0.     0.05  -0.04]
+ [ 66.77  -0.51   1.2   -0.05   0.11  -0.04]
+ [259.64   1.58  10.68  -0.29   0.13   0.09]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 33.15  -0.3    0.19  -0.     0.05  -0.03]
+ [ 59.64  -0.23   0.96  -0.04   0.1   -0.  ]
+ [229.59   1.83   8.66  -0.2    0.14   0.17]
+ [449.01  14.04  28.92  -1.51  -0.63   1.19]
+ [ 40.21  -0.92   0.4   -0.02   0.07  -0.07]
+ [140.27  -1.95   7.7    3.09   0.12  -0.33]
+ [ 39.18  -0.18   0.35  -0.01   0.06  -0.01]
+ [287.27   4.63  12.73  -0.41   0.1    0.44]]
+22:07:35 [ 91.3 min] update 9: incumbent speed 14.9741 kt (kept, gain 0.0000 kt), candidates [14.974 14.961 14.956 14.957], on 100 % of the probability, radius 1.28, region 0, 57 s
+22:11:53 [ 95.6 min] batch 9: 16 choices (levels 1/2: 12/4), design 380/112, selection 84.8 s (update 57 s), 315.9 s
+22:20:51 [104.6 min] bdfoil_v1 FSI + XFOIL at 20 states: sigma + Cpmin p20 >= +0.743 (min over the strips +0.619), feasible, 0 failed, 0 at xtr 5 %, 513 s
+22:20:51 [104.6 min] FSI model of the VPP: bdfoil_v1 at 20 states of the incumbent
+22:20:52 [104.6 min] update 10: incumbent speed 14.9756 kt (new, gain 0.0014 kt), candidates [14.974 14.976 14.967 14.969], on 100 % of the probability, radius 0.89, region 0, 538 s
+22:25:10 [108.9 min] batch 10: 16 choices (levels 1/2: 11/5), design 392/117, selection 569.4 s (update 538 s), 796.7 s
+22:26:13 [110.0 min] batch 11: hyperparameters refitted on 509 points
+22:26:37 [110.4 min] update 11: incumbent speed 14.9762 kt (kept, gain 0.0000 kt), candidates [14.976 14.974 14.975 14.972], on 100 % of the probability, radius 0.63, region 0, 24 s
+22:31:37 [115.4 min] batch 11: 16 choices (levels 1/2: 9/7), design 403/124, selection 124.4 s (update 24 s), 386.7 s
+22:32:06 [115.9 min] speed sensitivities: 9 values more than 30 % from the median of the last 3 evaluations, median kept
+22:32:06 [115.9 min] speed sensitivities dV/dC (rows = conditions): [[ 32.73  -0.71   0.2   -0.     0.05  -0.06]
+ [ 65.55  -1.04   1.18  -0.05   0.11  -0.08]
+ [252.27  -0.59  10.77  -0.31   0.13  -0.15]
+ [143.22  -4.16   6.04   3.87   0.21  -0.2 ]
+ [ 33.64  -0.54   0.21  -0.     0.05  -0.05]
+ [ 69.38  -0.73   1.29  -0.05   0.12  -0.06]
+ [268.89   0.99  11.45  -0.34   0.13   0.02]
+ [157.88  -1.59  11.03   5.68   0.43  -0.27]
+ [ 33.71  -0.43   0.21  -0.     0.05  -0.04]
+ [ 67.21  -0.51   1.21  -0.05   0.11  -0.04]
+ [262.46   1.58  10.78  -0.29   0.13   0.09]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 33.15  -0.3    0.19  -0.     0.05  -0.03]
+ [ 59.86  -0.23   0.96  -0.04   0.1   -0.  ]
+ [232.01   1.83   8.71  -0.2    0.14   0.17]
+ [442.69  14.04  28.56  -1.48  -0.63   1.19]
+ [ 40.32  -0.92   0.4   -0.02   0.07  -0.07]
+ [139.77  -1.87   9.94   2.94   0.12  -0.33]
+ [ 39.18  -0.18   0.35  -0.01   0.06  -0.01]
+ [290.04   4.63  12.8   -0.41   0.1    0.44]]
+22:38:36 [122.3 min] bdfoil_v1 FSI + XFOIL at 20 states: sigma + Cpmin p20 >= +0.706 (min over the strips +0.588), feasible, 0 failed, 0 at xtr 5 %, 363 s
+22:38:36 [122.3 min] FSI model of the VPP: bdfoil_v1 at 20 states of the incumbent
+22:38:36 [122.3 min] update 12: incumbent speed 14.9767 kt (new, gain 0.0004 kt), candidates [14.976 14.973 14.975 14.977], on 100 % of the probability, radius 0.44, region 0, 419 s
+22:44:49 [128.6 min] batch 12: 16 choices (levels 1/2: 9/7), design 417/131, selection 458.5 s (update 419 s), 792.2 s
+22:55:20 [139.1 min] bdfoil_v1 FSI + XFOIL at 20 states: sigma + Cpmin p20 >= +0.604 (min over the strips +0.480), feasible, 0 failed, 0 at xtr 5 %, 604 s
+22:55:20 [139.1 min] FSI model of the VPP: bdfoil_v1 at 20 states of the incumbent
+22:55:21 [139.1 min] update 13: incumbent speed 14.9785 kt (new, gain 0.0051 kt), candidates [14.973 14.978 14.977 14.976], on 100 % of the probability, radius 0.66, region 0, 631 s
+23:01:02 [144.8 min] batch 13: 16 choices (levels 1/2: 9/7), design 433/138, selection 667.3 s (update 631 s), 972.6 s
+23:12:14 [156.0 min] bdfoil_v1 FSI + XFOIL at 20 states: sigma + Cpmin p20 >= +0.667 (min over the strips +0.551), feasible, 0 failed, 0 at xtr 5 %, 642 s
+23:12:14 [156.0 min] FSI model of the VPP: bdfoil_v1 at 20 states of the incumbent
+23:12:14 [156.0 min] update 14: incumbent speed 14.9765 kt (new, gain 0.0019 kt), candidates [14.975 14.977 14.975 14.975], on 100 % of the probability, radius 0.46, region 0, 672 s
+23:18:16 [162.0 min] batch 14: 16 choices (levels 1/2: 7/9), design 449/147, selection 709.1 s (update 672 s), 1034.2 s
+23:18:50 [162.6 min] speed sensitivities: 4 values more than 30 % from the median of the last 3 evaluations, median kept
+23:18:50 [162.6 min] speed sensitivities dV/dC (rows = conditions): [[ 32.74  -0.71   0.2   -0.     0.05  -0.06]
+ [ 65.62  -1.03   1.18  -0.05   0.11  -0.08]
+ [252.44  -0.59  10.78  -0.31   0.13  -0.15]
+ [143.22  -4.16   6.16   4.25   1.09   0.75]
+ [ 33.64  -0.53   0.21  -0.     0.05  -0.04]
+ [ 69.46  -0.73   1.29  -0.05   0.12  -0.06]
+ [269.07   0.99  11.46  -0.34   0.13   0.02]
+ [184.07   0.68  10.73   6.84   0.47  -0.23]
+ [ 33.71  -0.42   0.21  -0.     0.05  -0.03]
+ [ 67.3   -0.51   1.21  -0.05   0.11  -0.04]
+ [262.61   1.62  10.79  -0.29   0.13   0.1 ]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 33.16  -0.29   0.19  -0.     0.05  -0.02]
+ [ 59.87  -0.22   0.96  -0.04   0.1   -0.  ]
+ [232.18   1.85   8.72  -0.2    0.14   0.17]
+ [453.4   14.4   29.19  -1.59  -0.63   1.19]
+ [ 40.33  -0.92   0.4   -0.02   0.07  -0.07]
+ [138.54  -0.02  10.69   2.94   0.17  -0.29]
+ [ 39.2   -0.17   0.35  -0.01   0.06  -0.  ]
+ [290.25   4.78  12.81  -0.42   0.1    0.46]]
+23:29:33 [173.3 min] bdfoil_v1 FSI + XFOIL at 20 states: sigma + Cpmin p20 >= +0.638 (min over the strips +0.515), feasible, 0 failed, 0 at xtr 5 %, 615 s
+23:29:33 [173.3 min] FSI model of the VPP: bdfoil_v1 at 20 states of the incumbent
+23:29:34 [173.3 min] update 15: incumbent speed 14.9788 kt (new, gain 0.0033 kt), candidates [14.976 14.979 14.979 14.976], on 100 % of the probability, radius 0.69, region 0, 677 s
+23:35:33 [179.3 min] batch 15: 16 choices (levels 1/2: 8/8), design 465/155, selection 707.5 s (update 677 s), 1037.3 s
+23:36:07 [179.9 min] update 16: incumbent speed 14.9811 kt (kept, gain 0.0000 kt), candidates [14.981 14.979 14.977 14.978], on 100 % of the probability, radius 0.48, region 0, 33 s
+23:41:43 [185.5 min] batch 16: 16 choices (levels 1/2: 10/6), design 481/161, selection 65.6 s (update 33 s), 370.3 s
+23:43:21 [187.1 min] batch 17: hyperparameters refitted on 642 points
+23:53:59 [197.7 min] bdfoil_v1 FSI + XFOIL at 20 states: sigma + Cpmin p20 >= +0.612 (min over the strips +0.491), feasible, 0 failed, 0 at xtr 5 %, 610 s
+23:53:59 [197.7 min] FSI model of the VPP: bdfoil_v1 at 20 states of the incumbent
+23:53:59 [197.7 min] update 17: incumbent speed 14.9817 kt (new, gain 0.0008 kt), candidates [14.981 14.981 14.982 14.981], on 100 % of the probability, radius 0.34, region 0, 638 s
+23:59:03 [202.8 min] batch 17: 16 choices (levels 1/2: 12/4), design 494/165, selection 772.3 s (update 638 s), 1039.5 s
+23:59:36 [203.3 min] speed sensitivities: 7 values more than 30 % from the median of the last 3 evaluations, median kept
+23:59:36 [203.3 min] speed sensitivities dV/dC (rows = conditions): [[ 32.74  -0.71   0.2   -0.     0.05  -0.06]
+ [ 65.62  -1.03   1.18  -0.05   0.11  -0.08]
+ [252.67  -0.59  10.8   -0.31   0.13  -0.15]
+ [143.22  -4.23   4.27   3.87   0.24  -0.2 ]
+ [ 33.64  -0.53   0.21  -0.     0.05  -0.04]
+ [ 69.46  -0.73   1.29  -0.05   0.12  -0.06]
+ [269.36   0.97  11.48  -0.34   0.13   0.02]
+ [208.22   0.68  11.03   6.84   4.16   3.48]
+ [ 33.72  -0.42   0.21  -0.     0.05  -0.03]
+ [ 67.3   -0.51   1.21  -0.05   0.11  -0.04]
+ [262.94   1.62  10.81  -0.29   0.13   0.1 ]
+ [  0.     0.    -0.     0.     0.     0.  ]
+ [ 33.16  -0.29   0.19  -0.     0.05  -0.02]
+ [ 59.93  -0.22   0.96  -0.04   0.1   -0.  ]
+ [232.4    1.85   8.73  -0.2    0.14   0.17]
+ [453.4   14.63  29.19  -1.59  -0.63   1.2 ]
+ [ 40.33  -0.92   0.4   -0.02   0.07  -0.07]
+ [138.54  -0.02  10.69   2.94   0.17  -0.29]
+ [ 39.21  -0.17   0.35  -0.01   0.06  -0.  ]
+ [290.25   4.78  12.81  -0.42   0.1    0.46]]
+00:07:28 [211.2 min] bdfoil_v1 FSI + XFOIL at 20 states: sigma + Cpmin p20 >= +0.544 (min over the strips +0.346), feasible, 0 failed, 0 at xtr 5 %, 442 s
+00:07:28 [211.2 min] FSI model of the VPP: bdfoil_v1 at 20 states of the incumbent
+00:07:29 [211.2 min] update 18: incumbent speed 14.9803 kt (new, gain 0.0000 kt), candidates [14.98 14.98 14.98 14.98], on 100 % of the probability, radius 0.24, region 0, 505 s
+00:12:14 [216.0 min] batch 18: 16 choices (levels 1/2: 9/7), design 508/172, selection 543.3 s (update 505 s), 791.4 s
+00:21:26 [225.2 min] bdfoil_v1 FSI + XFOIL at 20 states: sigma + Cpmin p20 >= +0.561 (min over the strips +0.385), feasible, 0 failed, 0 at xtr 5 %, 531 s
+00:21:26 [225.2 min] FSI model of the VPP: bdfoil_v1 at 20 states of the incumbent
+00:21:26 [225.2 min] update 19: incumbent speed 14.9805 kt (new, gain 0.0026 kt), candidates [14.978 14.979 14.981 14.978], on 100 % of the probability, radius 0.35, region 0, 552 s
+00:26:09 [229.9 min] batch 19: 16 choices (levels 1/2: 8/8), design 522/180, selection 570.1 s (update 552 s), 834.4 s
+00:33:56 [237.7 min] bdfoil_v1 FSI + XFOIL at 20 states: sigma + Cpmin p20 >= +0.590 (min over the strips +0.476), feasible, 0 failed, 0 at xtr 5 %, 451 s
+00:33:56 [237.7 min] FSI model of the VPP: bdfoil_v1 at 20 states of the incumbent
+00:33:56 [237.7 min] update 20: incumbent speed 14.9804 kt (new, gain 0.0019 kt), candidates [14.978 14.979 14.98  14.978], on 100 % of the probability, radius 0.25, region 0, 467 s
+00:41:22 [245.1 min] batch 20: 16 choices (levels 1/2: 7/9), design 537/189, selection 488.5 s (update 467 s), 913.4 s
+00:41:43 [245.5 min] speed sensitivities: 5 values more than 30 % from the median of the last 3 evaluations, median kept
+00:41:43 [245.5 min] speed sensitivities dV/dC (rows = conditions): [[ 32.74  -0.71   0.2   -0.     0.05  -0.06]
+ [ 65.62  -1.04   1.18  -0.05   0.11  -0.08]
+ [252.78  -0.59  10.8   -0.31   0.13  -0.15]
+ [141.99  -4.23   8.19   3.86   0.25  -0.18]
+ [ 33.64  -0.53   0.21  -0.     0.05  -0.04]
+ [ 69.46  -0.73   1.29  -0.05   0.12  -0.06]
+ [269.55   0.97  11.5   -0.34   0.13   0.02]
+ [208.22   0.68  11.16   4.45   4.16   3.48]
+ [ 33.72  -0.42   0.21  -0.     0.05  -0.03]
+ [ 67.3   -0.51   1.21  -0.05   0.11  -0.04]
+ [263.15   1.62  10.82  -0.29   0.13   0.1 ]
+ [  0.     0.    -0.     0.     0.     0.  ]
+ [ 33.16  -0.29   0.19  -0.     0.05  -0.02]
+ [ 59.93  -0.22   0.96  -0.04   0.1   -0.  ]
+ [232.58   1.85   8.74  -0.2    0.14   0.17]
+ [453.4   14.63  29.19  -1.61  -0.63   1.2 ]
+ [ 40.33  -0.92   0.4   -0.02   0.07  -0.07]
+ [141.35  -3.08   7.78   2.94   0.11  -0.32]
+ [ 39.21  -0.17   0.35  -0.01   0.06  -0.  ]
+ [290.63   4.75  12.82  -0.42   0.1    0.46]]
+00:49:09 [252.9 min] bdfoil_v1 FSI + XFOIL at 20 states: sigma + Cpmin p20 >= +0.594 (min over the strips +0.488), feasible, 0 failed, 0 at xtr 5 %, 425 s
+00:49:09 [252.9 min] FSI model of the VPP: bdfoil_v1 at 20 states of the incumbent
+00:49:09 [252.9 min] update 21: incumbent speed 14.9798 kt (new, gain 0.0013 kt), candidates [14.978 14.978 14.978 14.98 ], on 100 % of the probability, radius 0.17, region 0, 466 s
+00:53:33 [257.3 min] batch 21: 16 choices (levels 1/2: 7/9), design 551/198, selection 490.4 s (update 466 s), 731.1 s
+00:53:55 [257.7 min] update 22: incumbent speed 14.9820 kt (kept, gain 0.0000 kt), candidates [14.982 14.98  14.979 14.979], on 100 % of the probability, radius 0.12, region 0, 21 s
+01:00:51 [264.6 min] batch 22: 16 choices (levels 1/2: 7/9), design 564/207, selection 45.4 s (update 21 s), 437.4 s
+01:10:05 [273.8 min] bdfoil_v1 FSI + XFOIL at 20 states: sigma + Cpmin p20 >= +0.594 (min over the strips +0.427), feasible, 0 failed, 0 at xtr 5 %, 534 s
+01:10:05 [273.8 min] FSI model of the VPP: bdfoil_v1 at 20 states of the incumbent
+01:10:05 [273.8 min] update 23: incumbent speed 14.9824 kt (new, gain 0.0005 kt), candidates [14.982 14.982 14.982 14.982], on 100 % of the probability, radius 0.10, region 0, 554 s
+01:14:53 [278.6 min] batch 23: 16 choices (levels 1/2: 8/8), design 578/215, selection 578.8 s (update 554 s), 841.8 s
+01:15:16 [279.0 min] speed sensitivities: 8 values more than 30 % from the median of the last 3 evaluations, median kept
+01:15:16 [279.0 min] speed sensitivities dV/dC (rows = conditions): [[ 32.74  -0.71   0.2   -0.     0.05  -0.06]
+ [ 65.63  -1.04   1.18  -0.05   0.11  -0.08]
+ [253.26  -0.51  10.82  -0.31   0.13  -0.14]
+ [141.49  -3.31   4.27   3.86   0.25  -0.2 ]
+ [ 33.64  -0.53   0.21  -0.     0.05  -0.04]
+ [ 69.46  -0.73   1.29  -0.05   0.12  -0.06]
+ [270.08   1.02  11.51  -0.34   0.13   0.02]
+ [163.55  -0.51  13.19   4.45   0.35  -0.2 ]
+ [ 33.71  -0.42   0.21  -0.     0.05  -0.03]
+ [ 67.3   -0.5    1.21  -0.05   0.11  -0.03]
+ [263.17   1.7   10.82  -0.3    0.13   0.11]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 33.16  -0.29   0.19  -0.     0.05  -0.02]
+ [ 59.92  -0.22   0.96  -0.04   0.1   -0.  ]
+ [232.61   1.9    8.74  -0.2    0.14   0.17]
+ [455.12  15.38  29.28  -1.61  -0.51   1.31]
+ [ 40.33  -0.92   0.4   -0.02   0.07  -0.07]
+ [141.35  -3.08   7.69   3.11   0.11  -0.32]
+ [ 39.21  -0.17   0.35  -0.01   0.06  -0.  ]
+ [290.78   4.75  12.82  -0.42   0.1    0.47]]
+01:21:32 [285.3 min] bdfoil_v1 FSI + XFOIL at 20 states: sigma + Cpmin p20 >= +0.601 (min over the strips +0.421), feasible, 0 failed, 0 at xtr 5 %, 356 s
+01:21:32 [285.3 min] FSI model of the VPP: bdfoil_v1 at 20 states of the incumbent
+01:21:32 [285.3 min] update 24: incumbent speed 14.9824 kt (new, gain 0.0008 kt), candidates [14.982 14.982 14.98  14.982], on 100 % of the probability, radius 0.10, region 0, 399 s
+01:28:17 [292.0 min] batch 24: 16 choices (levels 1/2: 6/10), design 592/225, selection 422.1 s (update 399 s), 803.9 s
+01:29:34 [293.3 min] batch 25: hyperparameters refitted on 817 points
+01:29:55 [293.7 min] update 25: incumbent speed 14.9825 kt (kept, gain 0.0000 kt), candidates [14.982 14.982 14.982 14.982], on 100 % of the probability, radius 0.10, region 0, 22 s
+01:34:50 [298.6 min] batch 25: 16 choices (levels 1/2: 8/8), design 606/233, selection 120.8 s (update 22 s), 393.4 s
+01:35:39 [299.4 min] region 0 converged (update 25, incumbent speed 14.9825 kt): region 1 starts from a section at distance 2.29 of the optima, predicted gain -0.024 +- 0.004 kt
+01:40:31 [304.3 min] bdfoil_v1 FSI + XFOIL at 20 states: sigma + Cpmin p20 >= +0.692 (min over the strips +0.515), feasible, 0 failed, 0 at xtr 5 %, 278 s
+01:40:31 [304.3 min] FSI model of the VPP: bdfoil_v1 at 20 states of the incumbent
+01:41:01 [304.8 min] speed sensitivities dV/dC (rows = conditions): [[ 32.72  -0.64   0.2   -0.     0.05  -0.06]
+ [ 65.54  -0.92   1.18  -0.05   0.12  -0.08]
+ [251.37  -0.21  10.69  -0.31   0.14  -0.13]
+ [143.31  -3.82   3.61   3.88   0.21  -0.2 ]
+ [ 33.59  -0.46   0.21  -0.     0.05  -0.04]
+ [ 69.22  -0.61   1.28  -0.05   0.12  -0.05]
+ [267.88   1.32  11.37  -0.33   0.14   0.04]
+ [158.35   1.06  11.43   7.13   0.47  -0.23]
+ [ 33.64  -0.34   0.21  -0.     0.05  -0.03]
+ [ 66.96  -0.37   1.2   -0.05   0.11  -0.02]
+ [261.12   2.    10.68  -0.29   0.13   0.14]
+ [  0.     0.     0.     0.     0.     0.  ]
+ [ 33.06  -0.21   0.19  -0.     0.05  -0.02]
+ [ 59.55  -0.07   0.95  -0.04   0.1    0.01]
+ [230.5    2.33   8.61  -0.2    0.15   0.22]
+ [440.56  14.63  28.46  -1.44  -0.57   1.22]
+ [ 40.33  -0.85   0.4   -0.02   0.07  -0.07]
+ [138.25  -1.59   9.28   2.94   0.19  -0.29]
+ [ 39.02  -0.06   0.35  -0.01   0.06   0.01]
+ [288.43   5.13  12.68  -0.41   0.1    0.5 ]]
+01:46:16 [310.0 min] bdfoil_v1 FSI + XFOIL at 20 states: sigma + Cpmin p20 >= +0.774 (min over the strips +0.663), feasible, 0 failed, 0 at xtr 5 %, 296 s
+01:46:16 [310.0 min] FSI model of the VPP: bdfoil_v1 at 20 states of the incumbent
+01:46:16 [310.0 min] update 26: incumbent speed 14.9671 kt (new, gain 0.0049 kt), candidates [14.962 14.967 14.966 14.962], on 100 % of the probability, radius 1.50, region 1, 637 s
+01:50:39 [314.4 min] batch 26: 16 choices (levels 1/2: 11/5), design 618/238, selection 705.0 s (update 637 s), 948.6 s
+01:51:07 [314.9 min] speed sensitivities: 12 values more than 30 % from the median of the last 3 evaluations, median kept
+01:51:07 [314.9 min] speed sensitivities dV/dC (rows = conditions): [[ 32.7   -0.69   0.19  -0.     0.05  -0.06]
+ [ 65.38  -1.     1.18  -0.05   0.11  -0.08]
+ [250.28  -0.68  10.69  -0.3    0.12  -0.16]
+ [143.68  -3.07   6.17   3.87   0.19  -0.23]
+ [ 33.59  -0.51   0.21  -0.     0.05  -0.04]
+ [ 69.17  -0.7    1.28  -0.05   0.12  -0.06]
+ [267.23   0.88  11.39  -0.33   0.12   0.  ]
+ [157.77  -2.02  12.75   5.89   0.46  -0.25]
+ [ 33.66  -0.4    0.21  -0.     0.05  -0.03]
+ [ 67.01  -0.47   1.2   -0.05   0.11  -0.03]
+ [260.98   1.58  10.73  -0.29   0.12   0.09]
+ [  0.     0.    -0.     0.     0.     0.  ]
+ [ 33.11  -0.27   0.19  -0.     0.05  -0.02]
+ [ 59.68  -0.19   0.95  -0.04   0.1    0.  ]
+ [230.96   1.88   8.67  -0.2    0.13   0.17]
+ [443.21  13.27  28.7   -1.47  -0.66   1.09]
+ [ 40.27  -0.9    0.4   -0.02   0.07  -0.07]
+ [139.11  -1.47   9.67   2.93   0.16  -0.31]
+ [ 39.11  -0.14   0.35  -0.01   0.06  -0.  ]
+ [289.3    4.44  12.78  -0.41   0.08   0.42]]
+01:56:45 [320.5 min] bdfoil_v1 FSI + XFOIL at 20 states: sigma + Cpmin p20 >= +0.659 (min over the strips +0.553), feasible, 0 failed, 0 at xtr 5 %, 306 s
+01:56:45 [320.5 min] FSI model of the VPP: bdfoil_v1 at 20 states of the incumbent
+01:56:45 [320.5 min] update 27: incumbent speed 14.9720 kt (new, gain 0.0065 kt), candidates [14.965 14.972 14.967 14.965], on 100 % of the probability, radius 2.25, region 1, 366 s
+01:59:19 [323.1 min] batch 27: 16 choices (levels 1/2: 12/4), design 631/242, selection 385.2 s (update 366 s), 520.7 s
+02:04:31 [328.2 min] bdfoil_v1 FSI + XFOIL at 20 states: sigma + Cpmin p20 >= +0.766 (min over the strips +0.561), feasible, 0 failed, 0 at xtr 5 %, 287 s
+02:04:31 [328.2 min] FSI model of the VPP: bdfoil_v1 at 20 states of the incumbent
+02:04:31 [328.3 min] update 28: incumbent speed 14.9741 kt (new, gain 0.0028 kt), candidates [14.971 14.974 14.97  14.961], on 100 % of the probability, radius 3.00, region 1, 311 s
+02:07:01 [330.7 min] batch 28: 16 choices (levels 1/2: 12/4), design 643/246, selection 329.0 s (update 311 s), 461.1 s
+02:09:08 [332.9 min] local optima with the final surrogate, on 100 % of the probability: region 0 14.9827 kt, region 1 14.9712 kt -> region 0
+02:10:05 [333.8 min] bdfoil_v1 FSI + XFOIL at 20 states: sigma + Cpmin p20 >= +0.585 (min over the strips +0.422), feasible, 0 failed, 0 at xtr 5 %, 57 s
+02:10:05 [333.8 min] FSI model of the VPP: bdfoil_v1 at 20 states of the incumbent
+02:10:36 [334.3 min] speed sensitivities dV/dC (rows = conditions): [[ 32.75  -0.71   0.2   -0.     0.05  -0.06]
+ [ 65.7   -1.02   1.18  -0.05   0.11  -0.08]
+ [254.26  -0.44  10.84  -0.32   0.14  -0.14]
+ [140.71  -3.05   7.12   3.86   0.26  -0.17]
+ [ 33.65  -0.53   0.21  -0.     0.05  -0.04]
+ [ 69.52  -0.71   1.29  -0.05   0.12  -0.06]
+ [270.78   1.15  11.52  -0.35   0.14   0.04]
+ [180.37   3.19  17.23   7.84  14.86  14.17]
+ [ 33.72  -0.41   0.21  -0.     0.05  -0.03]
+ [ 67.34  -0.49   1.21  -0.05   0.11  -0.03]
+ [263.66   1.81  10.82  -0.3    0.13   0.13]
+ [  0.    -0.     0.     0.     0.     0.  ]
+ [ 33.16  -0.28   0.19  -0.     0.05  -0.02]
+ [ 59.94  -0.21   0.96  -0.04   0.1   -0.  ]
+ [232.84   2.     8.74  -0.2    0.14   0.19]
+ [461.7   15.51  29.48  -1.68  -0.52   1.34]
+ [ 40.37  -0.91   0.4   -0.02   0.07  -0.07]
+ [141.36  -1.81   9.25   3.13   0.23  -0.21]
+ [ 39.21  -0.16   0.35  -0.01   0.06  -0.  ]
+ [291.     4.96  12.81  -0.42   0.11   0.5 ]]
+02:11:00 [334.7 min] update 29: incumbent speed 14.9817 kt (kept, gain 0.0000 kt), candidates [14.982 14.934 14.939 14.938], on 100 % of the probability, radius 2.10, region 0, 56 s
+02:11:00 [334.7 min] loop done: 464 choices in 29 batches, design per level (643, 246), runs {1: 643, 2: 246}, code time {1: 358.10718320013257, 2: 39319.29251979984}
+02:37:13 [360.9 min] validation done
+02:40:34 [364.3 min] operating profile profile_v2_upwind: results/profile_profile_v2_upwind.json
+02:45:23 [369.1 min] operating profile profile_v2_downwind: results/profile_profile_v2_downwind.json
+02:53:14 [377.0 min] operating profile profile_v2_nomanual: results/profile_profile_v2_nomanual.json
+02:53:14 [377.0 min] done

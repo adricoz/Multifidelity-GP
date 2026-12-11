@@ -1,0 +1,59 @@
+run 2026-11-25_1957_ixxv095_rigidcodes_fsi_k10: 1104 steps in 626.7 min
+code runs: level 1 1429 (498 s), level 2 786 (127987 s); final design per level (1135, 387)
+speed of the validated sections (final surrogate corrected against HF, weighted mean over the 48 conditions solved for all, 99 % of the probability): best 13.3222 kt, best_2026-11-12_1118_ixxv095_rigid_xtr003_k10_nocfd 13.3191 kt, current_section 13.0366 kt, region_0 13.3131 kt, region_1 13.3154 kt, region_3 0.0000 kt
+speeds of the incumbent: 35/7: 7.293, 35/10: 8.524, 35/12: 9.786, 35/15: 11.632, 40/7: 7.773, 40/10: 9.128, 40/12: 10.839, 40/15: 13.967, 45/7: 8.141, 45/10: 9.694, 45/12: 11.991, 45/15: 17.343, 53/7: 8.558, 53/10: 10.407, 53/12: 13.823, 53/15: 19.498, 68/7: 9.043, 68/10: 11.318, 68/12: 16.791, 68/15: 22.558, 77/7: 9.114, 77/10: 11.421, 77/12: 17.116, 77/15: 23.922, 83/7: 9.094, 83/10: 11.325, 83/12: 16.755, 83/15: 24.000, 92/7: 8.986, 92/10: 11.012, 92/12: 15.628, 92/15: 23.744, 64/8: 9.926, 64/14: 20.995, 96/8: 9.734, 96/14: 18.249, 40/5: nan, 60/5: 7.965, 80/5: 8.243, 100/5: 8.053, 40/17: 16.298, 60/17: 21.752, 80/17: 24.000, 100/17: 24.000, 32/8: 7.596, 32/14: 9.844, 110/8: 9.107, 110/14: 13.740, 60/11: 12.632
+local optima of the regions, final surrogate (results/optima.json): region 0 13.3138 kt, region 1 13.3159 kt, region 2 13.3224 kt (best), region 3 13.3211 kt
+validation best: first-order speed error of the surrogate against AVL x XFOIL RMS 0.0005 kt, max 0.0013 kt; predicted sigma RMS 0.0006 kt; |z| <= 2 on 100 %
+   against the lf code: speed error mean -0.0050 kt, RMS 0.0101 kt
+   Fx     |surrogate - HF| / |HF| median 0.03 %
+   Fy     |surrogate - HF| / |HF| median 0.02 %
+   Fz     |surrogate - HF| / |HF| median 0.02 %
+   Mx     |surrogate - HF| / |HF| median 0.02 %
+   My     |surrogate - HF| / |HF| median 0.01 %
+   Mz     |surrogate - HF| / |HF| median 0.03 %
+   Cpmin  |surrogate - HF| / |HF| median 0.66 %
+validation best_2026-11-12_1118_ixxv095_rigid_xtr003_k10_nocfd: first-order speed error of the surrogate against AVL x XFOIL RMS 0.0007 kt, max 0.0029 kt; predicted sigma RMS 0.0026 kt; |z| <= 2 on 100 %
+   against the lf code: speed error mean -0.0017 kt, RMS 0.0147 kt
+   Fx     |surrogate - HF| / |HF| median 0.03 %
+   Fy     |surrogate - HF| / |HF| median 0.04 %
+   Fz     |surrogate - HF| / |HF| median 0.04 %
+   Mx     |surrogate - HF| / |HF| median 0.04 %
+   My     |surrogate - HF| / |HF| median 0.02 %
+   Mz     |surrogate - HF| / |HF| median 0.04 %
+   Cpmin  |surrogate - HF| / |HF| median 2.16 %
+validation current_section: first-order speed error of the surrogate against AVL x XFOIL RMS 0.0023 kt, max 0.0051 kt; predicted sigma RMS 0.0052 kt; |z| <= 2 on 100 %
+   against the lf code: speed error mean -0.0133 kt, RMS 0.0207 kt
+   Fx     |surrogate - HF| / |HF| median 0.10 %
+   Fy     |surrogate - HF| / |HF| median 0.11 %
+   Fz     |surrogate - HF| / |HF| median 0.07 %
+   Mx     |surrogate - HF| / |HF| median 0.08 %
+   My     |surrogate - HF| / |HF| median 0.04 %
+   Mz     |surrogate - HF| / |HF| median 0.16 %
+   Cpmin  |surrogate - HF| / |HF| median 22.66 %
+validation region_0: first-order speed error of the surrogate against AVL x XFOIL RMS 0.0004 kt, max 0.0015 kt; predicted sigma RMS 0.0003 kt; |z| <= 2 on 100 %
+   against the lf code: speed error mean +0.0039 kt, RMS 0.0170 kt
+   Fx     |surrogate - HF| / |HF| median 0.01 %
+   Fy     |surrogate - HF| / |HF| median 0.01 %
+   Fz     |surrogate - HF| / |HF| median 0.01 %
+   Mx     |surrogate - HF| / |HF| median 0.01 %
+   My     |surrogate - HF| / |HF| median 0.01 %
+   Mz     |surrogate - HF| / |HF| median 0.02 %
+   Cpmin  |surrogate - HF| / |HF| median 0.43 %
+validation region_1: first-order speed error of the surrogate against AVL x XFOIL RMS 0.0002 kt, max 0.0010 kt; predicted sigma RMS 0.0003 kt; |z| <= 2 on 98 %
+   against the lf code: speed error mean -0.0063 kt, RMS 0.0157 kt
+   Fx     |surrogate - HF| / |HF| median 0.01 %
+   Fy     |surrogate - HF| / |HF| median 0.01 %
+   Fz     |surrogate - HF| / |HF| median 0.01 %
+   Mx     |surrogate - HF| / |HF| median 0.01 %
+   My     |surrogate - HF| / |HF| median 0.01 %
+   Mz     |surrogate - HF| / |HF| median 0.02 %
+   Cpmin  |surrogate - HF| / |HF| median 0.20 %
+validation region_3: first-order speed error of the surrogate against AVL x XFOIL RMS nan kt, max nan kt; predicted sigma RMS 0.0009 kt; |z| <= 2 on 0 %
+   against the lf code: speed error mean -0.0075 kt, RMS 0.0137 kt
+   Fx     |surrogate - HF| / |HF| median nan %
+   Fy     |surrogate - HF| / |HF| median nan %
+   Fz     |surrogate - HF| / |HF| median nan %
+   Mx     |surrogate - HF| / |HF| median nan %
+   My     |surrogate - HF| / |HF| median nan %
+   Mz     |surrogate - HF| / |HF| median nan %
+   Cpmin  |surrogate - HF| / |HF| median nan %

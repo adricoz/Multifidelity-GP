@@ -1,0 +1,124 @@
+{
+ "profile": "profile_v2_upwind",
+ "start_section": "current_section",
+ "probability_common": 0.9999999999999997,
+ "sections": {
+  "best": {
+   "probability_solved": 0.9999999999999997,
+   "common": {
+    "probability": 0.9999999999999997,
+    "expected_speed_kt": 11.102783214111389,
+    "time_equivalent_speed_kt": 10.292978776106382,
+    "speed_sigma_kt": 0.0024708896236744025
+   },
+   "modes": {
+    "upwind": {
+     "probability": 0.9999999999999997,
+     "expected_speed_kt": 11.102783214111389,
+     "time_equivalent_speed_kt": 10.292978776106382,
+     "speed_sigma_kt": 0.0024708896236744025
+    }
+   },
+   "gain_vs_start_kt": -0.10660783285577047,
+   "gain_by_mode_kt": {
+    "upwind": -0.10660783285577047
+   },
+   "gain_vs_start_pct": -1.0322743301060688,
+   "gain_by_mode_pct": {
+    "upwind": -1.0322743301060688
+   }
+  },
+  "current_section": {
+   "probability_solved": 0.9999999999999997,
+   "common": {
+    "probability": 0.9999999999999997,
+    "expected_speed_kt": 11.20939104696716,
+    "time_equivalent_speed_kt": 10.403133449417734,
+    "speed_sigma_kt": 0.008934995899904296
+   },
+   "modes": {
+    "upwind": {
+     "probability": 0.9999999999999997,
+     "expected_speed_kt": 11.20939104696716,
+     "time_equivalent_speed_kt": 10.403133449417734,
+     "speed_sigma_kt": 0.008934995899904296
+    }
+   }
+  },
+  "best_2026-11-25_1957_ixxv095_rigidcodes_fsi_k10": {
+   "probability_solved": 0.9999999999999997,
+   "common": {
+    "probability": 0.9999999999999997,
+    "expected_speed_kt": 11.16079684884356,
+    "time_equivalent_speed_kt": 10.345558209417675,
+    "speed_sigma_kt": 0.017078585242334653
+   },
+   "modes": {
+    "upwind": {
+     "probability": 0.9999999999999997,
+     "expected_speed_kt": 11.16079684884356,
+     "time_equivalent_speed_kt": 10.345558209417675,
+     "speed_sigma_kt": 0.017078585242334653
+    }
+   },
+   "gain_vs_start_kt": -0.04859419812359916,
+   "gain_by_mode_kt": {
+    "upwind": -0.04859419812359916
+   },
+   "gain_vs_start_pct": -0.5166845303144312,
+   "gain_by_mode_pct": {
+    "upwind": -0.5166845303144312
+   }
+  },
+  "best_2026-11-12_1118_ixxv095_rigid_xtr003_k10_nocfd": {
+   "probability_solved": 0.9999999999999997,
+   "common": {
+    "probability": 0.9999999999999997,
+    "expected_speed_kt": 11.155784727397341,
+    "time_equivalent_speed_kt": 10.342272355824276,
+    "speed_sigma_kt": 0.012700371168628872
+   },
+   "modes": {
+    "upwind": {
+     "probability": 0.9999999999999997,
+     "expected_speed_kt": 11.155784727397341,
+     "time_equivalent_speed_kt": 10.342272355824276,
+     "speed_sigma_kt": 0.012700371168628872
+    }
+   },
+   "gain_vs_start_kt": -0.053606319569816374,
+   "gain_by_mode_kt": {
+    "upwind": -0.053606319569816374
+   },
+   "gain_vs_start_pct": -0.5551156685663502,
+   "gain_by_mode_pct": {
+    "upwind": -0.5551156685663502
+   }
+  },
+  "best_2026-11-26_1349_free_upwind_bdfoilfsi": {
+   "probability_solved": 0.9999999999999997,
+   "common": {
+    "probability": 0.9999999999999997,
+    "expected_speed_kt": 11.218030099208164,
+    "time_equivalent_speed_kt": 10.410591339405542,
+    "speed_sigma_kt": 0.026196732086500273
+   },
+   "modes": {
+    "upwind": {
+     "probability": 0.9999999999999997,
+     "expected_speed_kt": 11.218030099208164,
+     "time_equivalent_speed_kt": 10.410591339405542,
+     "speed_sigma_kt": 0.026196732086500273
+    }
+   },
+   "gain_vs_start_kt": 0.00863905224100664,
+   "gain_by_mode_kt": {
+    "upwind": 0.00863905224100664
+   },
+   "gain_vs_start_pct": 0.07604332831334322,
+   "gain_by_mode_pct": {
+    "upwind": 0.07604332831334322
+   }
+  }
+ }
+}

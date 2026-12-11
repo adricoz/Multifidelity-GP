@@ -64,7 +64,8 @@ class SectionDomain:
 
     def __init__(self, reference: np.ndarray, te_thickness: float, box_scale: float = 3.0,
                  band: float = 0.05, le_factor: float = 0.5, stations=THICKNESS_STATIONS,
-                 inflections=None, ixx_v_factor: float = 1.0, ixx_factor: float = 0.0):
+                 inflections=None, ixx_v_factor: float = 1.0, ixx_factor: float = 0.0,
+                 curvature: bool = True):
         """
         Args:
         - reference: Kulfan weights (2n,) of the reference (current) section: centre of the Kulfan
@@ -79,6 +80,9 @@ class SectionDomain:
           zones whatever the stations of the constraints).
         - ixx_v_factor: Ixx / v >= ixx_v_factor x (Ixx / v of the reference).
         - ixx_factor: Ixx >= ixx_factor x (Ixx of the reference); 0 = no Ixx constraint.
+        - curvature: the curvature rules (upper surface convex, lower surface sign zones); False =
+          the free domain of 2026-11-26 (Adrian: "on libère tout, les zones de signe aussi"): Kulfan
+          box, no crossing, leading edge, Ixx / v only. Still a polytope (convex).
         """
         self.reference = np.asarray(reference, dtype=float)
         self.te_thickness, self.box_scale = float(te_thickness), float(box_scale)
@@ -108,23 +112,25 @@ class SectionDomain:
         add(-np.eye(2 * n_w), -self.box_upper, "kulfan_box")
         # no crossing surfaces (x > 0: at the leading edge both surfaces are at 0)
         add(a_t[1:], -b_t[1:], "crossing")
-        # upper surface convex: -(D2 y_up) >= 0
-        zone = (inner >= X_LO) & (inner <= X_HI)
-        add(-(second @ a_up)[zone], (second @ b_up)[zone], "upper_curvature")
-        # lower surface: fixed sign zones around the inflections of the reference
+        self.curvature = bool(curvature)
         found = list(inflections) if inflections is not None \
             else lower_inflections(self.reference, te_thickness)
-        if len(found) != 2:
-            raise ValueError(f"the reference lower surface has {len(found)} inflections, 2 expected")
         self.inflections = tuple(float(f) for f in found)
-        x_1, x_2, g = self.inflections[0], self.inflections[1], self.band
-        sign = np.zeros(len(inner))
-        sign[(inner >= X_LO) & (inner <= x_1 - g)] = 1.0
-        sign[(inner >= x_1 + g) & (inner <= x_2 - g)] = -1.0
-        sign[(inner >= x_2 + g) & (inner <= X_HI)] = 1.0
-        ruled = sign != 0
-        add((sign[:, None] * (second @ a_lo))[ruled], -(sign * (second @ b_lo))[ruled],
-            "lower_curvature")
+        if self.curvature:
+            # upper surface convex: -(D2 y_up) >= 0
+            zone = (inner >= X_LO) & (inner <= X_HI)
+            add(-(second @ a_up)[zone], (second @ b_up)[zone], "upper_curvature")
+            # lower surface: fixed sign zones around the inflections of the reference
+            if len(found) != 2:
+                raise ValueError(f"the reference lower surface has {len(found)} inflections, 2 expected")
+            x_1, x_2, g = self.inflections[0], self.inflections[1], self.band
+            sign = np.zeros(len(inner))
+            sign[(inner >= X_LO) & (inner <= x_1 - g)] = 1.0
+            sign[(inner >= x_1 + g) & (inner <= x_2 - g)] = -1.0
+            sign[(inner >= x_2 + g) & (inner <= X_HI)] = 1.0
+            ruled = sign != 0
+            add((sign[:, None] * (second @ a_lo))[ruled], -(sign * (second @ b_lo))[ruled],
+                "lower_curvature")
         # round leading edge: w_0,up >= c_up t(x), -w_0,lo >= c_lo t(x), at every station
         a_fine, b_fine = surface_matrix(THICKNESS_STATIONS, n_w, te_thickness)
         n_fine = len(THICKNESS_STATIONS)
@@ -259,7 +265,8 @@ class SectionDomain:
                 "ixx_v_factor": self.ixx_v_factor, "ixx_v_reference": self.ixx_v_reference,
                 "ixx_v_min": self.ixx_v_min, "ixx_factor": self.ixx_factor,
                 "ixx_reference": self.ixx_reference, "ixx_min": self.ixx_min, "box_lower": self.box_lower.tolist(),
-                "box_upper": self.box_upper.tolist(), "x_lo": X_LO, "x_hi": X_HI}
+                "box_upper": self.box_upper.tolist(), "x_lo": X_LO, "x_hi": X_HI,
+                "curvature": self.curvature}
 
 
 def load_search_space(pca_run, k: int, box_name: str = "C_envelope"):
@@ -276,7 +283,7 @@ def load_search_space(pca_run, k: int, box_name: str = "C_envelope"):
     domain = SectionDomain(np.array(d["reference"]), d["te_thickness"], d["box_scale"], d["band"],
                            d["le_factor"], inflections=d["inflections"],
                            ixx_v_factor=d.get("ixx_v_factor", 1.0),
-                           ixx_factor=d.get("ixx_factor", 0.0))
+                           ixx_factor=d.get("ixx_factor", 0.0), curvature=d.get("curvature", True))
     pca = SectionPCA.load(pca_run / "data" / "pca.json").anchor(domain.reference, k)
     box = json.loads((pca_run / "data" / f"search_box_k{k}.json").read_text(encoding="utf-8"))
     box = box["boxes"][box_name]

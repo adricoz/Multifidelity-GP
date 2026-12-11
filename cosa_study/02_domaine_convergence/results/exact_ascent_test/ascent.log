@@ -1,0 +1,6 @@
+2026-12-04 16:06:26 start: 36 single-equilibrium nodes (weights sum 0.7734); 6033 linear rules, MC2 margin 0.0172; Ixx/v exact = cosa's to 2.0e-16, gradient vs finite differences 1.3e-10
+2026-12-04 16:07:16 MC2: gain 0, speeds against the profile file 2.1e-10 kt, slope 0.2390 kt per mm, efforts rebuilt to 2.2e-16, KKT residual 1.4e-14, 0 equilibria out of the surface box (46 s)
+2026-12-04 16:07:59 iteration 1: radius 0.5 mm, step 0.326 mm, predicted +0.04485, gain +0.06215 kt (rho 1.39) -> ACCEPTED; alpha0 -3.322 deg, Ixx/v 1.0004, cavitation margin 0.100, NeuralFoil confidence 0.966, heel jump 0.08 deg (89 s)
+2026-12-04 16:08:40 iteration 2: radius 0.5 mm, step 0.239 mm, predicted +0.00938, gain +0.07932 kt (rho 1.83) -> ACCEPTED; alpha0 -3.206 deg, Ixx/v 1.0007, cavitation margin 0.152, NeuralFoil confidence 0.963, heel jump 0.02 deg (130 s)
+2026-12-04 16:08:40 end: gain +0.07932 kt at iteration 2, 0.513 mm rms from MC2, radius 0.5 mm
+2026-12-04 16:08:54 best section of the ascents of 03/12 (its own gain +0.3450 kt, rule 'fastest' on every node): +0.22013 kt on this objective, 13.189 mm rms from MC2, Ixx/v 1.0000

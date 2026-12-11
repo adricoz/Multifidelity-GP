@@ -1,0 +1,99 @@
+{
+ "profile": "profile_v2_upwind",
+ "start_section": "current_section",
+ "probability_common": 0.9999999999999997,
+ "sections": {
+  "best": {
+   "probability_solved": 0.9999999999999997,
+   "common": {
+    "probability": 0.9999999999999997,
+    "expected_speed_kt": 11.249862666027564,
+    "time_equivalent_speed_kt": 10.421798931116266,
+    "speed_sigma_kt": 0.0003017575506389962
+   },
+   "modes": {
+    "upwind": {
+     "probability": 0.9999999999999997,
+     "expected_speed_kt": 11.249862666027564,
+     "time_equivalent_speed_kt": 10.421798931116266,
+     "speed_sigma_kt": 0.0003017575506389962
+    }
+   },
+   "gain_vs_start_kt": 0.028272199243014884,
+   "gain_by_mode_kt": {
+    "upwind": 0.028272199243014884
+   },
+   "gain_vs_start_pct": 0.20390966906572164,
+   "gain_by_mode_pct": {
+    "upwind": 0.20390966906572164
+   }
+  },
+  "current_section": {
+   "probability_solved": 0.9999999999999997,
+   "common": {
+    "probability": 0.9999999999999997,
+    "expected_speed_kt": 11.221590466784548,
+    "time_equivalent_speed_kt": 10.404164243468891,
+    "speed_sigma_kt": 0.0019727382621289925
+   },
+   "modes": {
+    "upwind": {
+     "probability": 0.9999999999999997,
+     "expected_speed_kt": 11.221590466784548,
+     "time_equivalent_speed_kt": 10.404164243468891,
+     "speed_sigma_kt": 0.0019727382621289925
+    }
+   }
+  },
+  "best_2026-11-25_1957_ixxv095_rigidcodes_fsi_k10": {
+   "probability_solved": 0.9999999999999997,
+   "common": {
+    "probability": 0.9999999999999997,
+    "expected_speed_kt": 11.122370075220468,
+    "time_equivalent_speed_kt": 10.310797097510529,
+    "speed_sigma_kt": 0.020909334107170136
+   },
+   "modes": {
+    "upwind": {
+     "probability": 0.9999999999999997,
+     "expected_speed_kt": 11.122370075220468,
+     "time_equivalent_speed_kt": 10.310797097510529,
+     "speed_sigma_kt": 0.020909334107170136
+    }
+   },
+   "gain_vs_start_kt": -0.09922039156407947,
+   "gain_by_mode_kt": {
+    "upwind": -0.09922039156407947
+   },
+   "gain_vs_start_pct": -0.9093733177968455,
+   "gain_by_mode_pct": {
+    "upwind": -0.9093733177968455
+   }
+  },
+  "best_2026-11-12_1118_ixxv095_rigid_xtr003_k10_nocfd": {
+   "probability_solved": 0.9999999999999997,
+   "common": {
+    "probability": 0.9999999999999997,
+    "expected_speed_kt": 11.131036444187876,
+    "time_equivalent_speed_kt": 10.318045423194391,
+    "speed_sigma_kt": 0.01646428902718274
+   },
+   "modes": {
+    "upwind": {
+     "probability": 0.9999999999999997,
+     "expected_speed_kt": 11.131036444187876,
+     "time_equivalent_speed_kt": 10.318045423194391,
+     "speed_sigma_kt": 0.01646428902718274
+    }
+   },
+   "gain_vs_start_kt": -0.09055402259667433,
+   "gain_by_mode_kt": {
+    "upwind": -0.09055402259667433
+   },
+   "gain_vs_start_pct": -0.8364433529381032,
+   "gain_by_mode_pct": {
+    "upwind": -0.8364433529381032
+   }
+  }
+ }
+}

@@ -1,0 +1,34 @@
+Sobol 1: alpha0 -3.94 deg, t max 86 mm, gain +0.0000 kt (ok), 1/34 kept
+Sobol 4: alpha0 -4.67 deg, t max 88 mm, gain -0.6224 kt (ok), 2/34 kept
+Sobol 7: alpha0 -2.83 deg, t max 83 mm, gain +0.0894 kt (ok), 3/34 kept
+Sobol 11: alpha0 -3.50 deg, t max 79 mm, gain -0.0816 kt (ok), 4/34 kept
+Sobol 14: alpha0 -3.87 deg, t max 84 mm, gain -0.1804 kt (ok), 5/34 kept
+Sobol 17: alpha0 -4.29 deg, t max 64 mm, gain +nan kt (VPP failed), 5/34 kept
+Sobol 20: alpha0 -3.72 deg, t max 75 mm, gain +0.0237 kt (ok), 6/34 kept
+Sobol 23: alpha0 -3.27 deg, t max 85 mm, gain -0.4538 kt (ok), 7/34 kept
+Sobol 26: alpha0 -4.19 deg, t max 73 mm, gain +0.0089 kt (ok), 8/34 kept
+Sobol 29: alpha0 -3.78 deg, t max 90 mm, gain -0.4490 kt (ok), 9/34 kept
+Sobol 33: alpha0 -3.66 deg, t max 108 mm, gain +0.0252 kt (ok), 10/34 kept
+Sobol 39: alpha0 -4.22 deg, t max 83 mm, gain -0.1870 kt (ok), 11/34 kept
+Sobol 47: alpha0 -4.35 deg, t max 81 mm, gain -0.4205 kt (ok), 12/34 kept
+Sobol 60: alpha0 -2.50 deg, t max 81 mm, gain +0.1120 kt (ok), 13/34 kept
+Sobol 72: alpha0 -2.74 deg, t max 89 mm, gain +0.1857 kt (ok), 14/34 kept
+Sobol 83: alpha0 -5.08 deg, t max 86 mm, gain -0.6373 kt (ok), 15/34 kept
+Sobol 89: alpha0 -6.54 deg, t max 58 mm, gain +nan kt (VPP failed), 15/34 kept
+Sobol 99: alpha0 -5.55 deg, t max 68 mm, gain +nan kt (VPP failed), 15/34 kept
+Sobol 127: alpha0 -2.97 deg, t max 86 mm, gain +0.0930 kt (ok), 16/34 kept
+Sobol 148: alpha0 -2.72 deg, t max 87 mm, gain +0.1399 kt (ok), 17/34 kept
+Sobol 154: alpha0 -5.38 deg, t max 73 mm, gain +nan kt (VPP failed), 17/34 kept
+Sobol 165: alpha0 -6.07 deg, t max 35 mm, gain +nan kt (VPP failed), 17/34 kept
+Sobol 205: alpha0 -5.25 deg, t max 91 mm, gain -0.2875 kt (ok), 18/34 kept
+Sobol 226: alpha0 -5.07 deg, t max 93 mm, gain -0.2975 kt (ok), 19/34 kept
+Sobol 249: alpha0 -1.47 deg, t max 97 mm, gain +0.1859 kt (ok), 20/34 kept
+Sobol 370: alpha0 -6.67 deg, t max 82 mm, gain +nan kt (VPP failed), 20/34 kept
+Sobol 566: alpha0 -6.04 deg, t max 78 mm, gain +nan kt (VPP failed), 20/34 kept
+Sobol 605: alpha0 -6.07 deg, t max 83 mm, gain +nan kt (VPP failed), 20/34 kept
+Sobol 851: alpha0 -1.98 deg, t max 85 mm, gain -0.1250 kt (ok), 21/34 kept
+Sobol 949: alpha0 -6.10 deg, t max 87 mm, gain +nan kt (VPP failed), 21/34 kept
+Sobol 1071: alpha0 -1.45 deg, t max 97 mm, gain +0.1503 kt (ok), 22/34 kept
+Sobol 1182: alpha0 -1.63 deg, t max 100 mm, gain +0.1265 kt (ok), 23/34 kept
+Sobol 1440: alpha0 -1.52 deg, t max 76 mm, gain +nan kt (VPP failed), 23/34 kept
+Sobol 1944: alpha0 -1.99 deg, t max 98 mm, gain +0.1656 kt (ok), 24/34 kept

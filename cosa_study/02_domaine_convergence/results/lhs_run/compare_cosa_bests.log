@@ -1,0 +1,1919 @@
+﻿python.exe : polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de 
+cavitation (sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+Au caractère Ligne:1 : 406
++ ... nvergence'; & '..\..\.venv-mds\Scripts\python.exe' 'results\lhs_run\c ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (polars.provider...r la cavitation:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+outputs of the aero code: ['Fx', 'Fy', 'Fz', 'Mx', 'My', 'Mz', 'Cpmin']
+(100, 10) (100, 16)
+current section: thickness 12.25 % of chord
+sections that the extreme-fibre definition would refuse: 7 of 100
+nodes of one axis: [ 0.951  0.588  0.    -0.588 -0.951]
+number of attitudes: 125
+shape: (125, 7) | failed runs: 0
+at the nodes, surface - code = 3.9968028886505635e-15
+yaw* = a + b . z at TWA 45 / TWS 10: R2 = 0.9947, rms error 0.060 deg on a line 3.87 deg long
+2026-11-26_1349_free_upwind_bdfoilfsi done
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+2026-11-26_2036_free_downwind_bdfoilfsi done
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+polars.provider : NeuralFoil ne donne pas de Cpmin : les colonnes Cpmin seront vides et le critère de cavitation 
+(sigma contre -Cpmin) ne pourra pas être lu ; XFOIL pour la cavitation
+boundary.zsym : racine inclinée sur la paroi (coin de 41° avec son image, attitude 
+c+0.0000_r+0.0000_y+0.0000_s+0.0000) : la charge de la bande contre la paroi croît avec le maillage et les efforts 
+intégrés dérivent (C-foil : 0,1 à 0,5 % par doublement des panneaux)
+2026-11-25_1957_ixxv095_rigidcodes_fsi_k10 done
+run   2026-11-25_1957_ixxv095_rigidcodes_fsi_k10  2026-11-26_1349_free_upwind_bdfoilfsi  2026-11-26_2036_free_downwind_bdfoilfsi
+tws                                                                                                                             
+6.0                                       -0.006                                  0.004                                   -0.020
+6.5                                       -0.012                                  0.004                                   -0.027
+7.0                                       -0.018                                  0.004                                   -0.033
+7.5                                       -0.023                                  0.004                                   -0.038
+8.0                                       -0.027                                  0.004                                   -0.044
+8.5                                       -0.032                                  0.004                                   -0.050
+9.0                                       -0.038                                  0.004                                   -0.057
+9.5                                       -0.044                                  0.004                                   -0.064
+10.0                                      -0.051                                  0.005                                   -0.074
+10.5                                      -0.059                                  0.005                                   -0.085
+11.0                                      -0.070                                  0.006                                   -0.099
+11.5                                      -0.084                                  0.006                                   -0.118
+12.0                                      -0.102                                  0.008                                   -0.144
+12.5                                      -0.128                                  0.009                                   -0.179
+13.0                                      -0.163                                  0.011                                   -0.228
+13.5                                      -0.211                                  0.014                                   -0.295
+14.0                                      -0.273                                  0.018                                   -0.384
+14.5                                      -0.353                                  0.022                                   -0.498
+15.0                                      -0.494                                  0.028                                   -0.683
+TWS 14: MC2 14.248 kt | hypercube best 14.289 (median 14.131, 996 sections) | path best 14.289
+  2026-11-25_1957_ixxv095_rigidcodes_fsi_k10: 13.975 kt (-0.273 vs MC2), better than 8.0 % of the hypercube, in domain True, t/c 10.33 %, Ixx/v fibre 0.897 x MC2, z = [-2.29, -1.73, 1.05, -0.15, -0.97, -0.75, -0.71, 0.28, -0.65, -1.15]
+  2026-11-26_1349_free_upwind_bdfoilfsi: 14.265 kt (+0.018 vs MC2), better than 99.7 % of the hypercube, in domain True, t/c 8.12 %, Ixx/v fibre 0.714 x MC2, z = [0.8, -2.44, 0.37, 1.16, -1.2, -0.09, -0.81, 0.63, -1.31, -0.11]
+  2026-11-26_2036_free_downwind_bdfoilfsi: 13.864 kt (-0.384 vs MC2), better than 2.5 % of the hypercube, in domain True, t/c 10.47 %, Ixx/v fibre 0.866 x MC2, z = [-1.8, -1.34, -0.52, 2.23, -1.82, -0.05, 0.09, 0.71, -2.22, 0.53]
+done

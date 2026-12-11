@@ -53,7 +53,7 @@ def load(pca_run: Path, k: int):
     domain = SectionDomain(np.array(d["reference"]), d["te_thickness"], d["box_scale"], d["band"],
                            d["le_factor"], inflections=d["inflections"],
                            ixx_v_factor=d.get("ixx_v_factor", 1.0),
-                           ixx_factor=d.get("ixx_factor", 0.0))
+                           ixx_factor=d.get("ixx_factor", 0.0), curvature=d.get("curvature", True))
     pca = SectionPCA.load(pca_run / "data" / "pca.json").anchor(domain.reference, k)
     z0 = pca.encode(domain.reference[None])[0]
     return domain, pca, z0

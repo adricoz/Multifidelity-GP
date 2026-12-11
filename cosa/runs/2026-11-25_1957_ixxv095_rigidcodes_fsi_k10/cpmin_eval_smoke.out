@@ -1,0 +1,27 @@
+polar end gap: 45/49 alphas converged, truncated to [-10.5, 11.5] (missing -12, -11.5, -11, 12)
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-25_1957_ixxv095_rigidcodes_fsi_k10\data\codes\polar_cache\_work\fd76506c07fcbf75_ca8821cc
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-25_1957_ixxv095_rigidcodes_fsi_k10\data\codes\polar_cache\_work\43049d44ebef0591_9d015982
+XFOIL timed out after 120 s on k03e068298aa8 (npane 250)
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-25_1957_ixxv095_rigidcodes_fsi_k10\data\codes\polar_cache\_work\b2eafee2a115f253_b107d07e
+XFOIL timed out after 120 s on kfa8fa9e26645 (npane 250)
+XFOIL timed out after 120 s on kfa8fa9e26645 (npane 250)
+polar end gap: 41/49 alphas converged, truncated to [-8.5, 11.5] (missing -12, -11.5, -11, -10.5, -10, -9.5, -9, 12)
+2 polar(s) truncated to their converged alphas (XFOIL end gap): k8666af8b6890@Re 1.778e+06 [-8.5, 11.5]; k8666af8b6890@Re 2.371e+06 [-10.5, 11.5]
+2 polar(s) truncated to their converged alphas (XFOIL end gap): k8666af8b6890@Re 1.778e+06 [-8.5, 11.5]; k8666af8b6890@Re 2.371e+06 [-10.5, 11.5]
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-25_1957_ixxv095_rigidcodes_fsi_k10\data\codes\polar_cache\_work\b2eafee2a115f253_b107d07e
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-25_1957_ixxv095_rigidcodes_fsi_k10\data\codes\polar_cache\_work\43049d44ebef0591_9d015982
+XFOIL timed out after 120 s on kfa8fa9e26645 (npane 260)
+XFOIL timed out after 120 s on kfa8fa9e26645 (npane 260)
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-25_1957_ixxv095_rigidcodes_fsi_k10\data\codes\polar_cache\_work\fd76506c07fcbf75_ca8821cc
+XFOIL timed out after 120 s on k03e068298aa8 (npane 265)
+polar end gap: 46/49 alphas converged, truncated to [-12, 10.5] (missing 11, 11.5, 12)
+1 polar(s) truncated to their converged alphas (XFOIL end gap): k03e068298aa8@Re 1.778e+06 [-12, 10.5]
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-25_1957_ixxv095_rigidcodes_fsi_k10\data\codes\polar_cache\_work\b2eafee2a115f253_b107d07e
+xfoil.exe timed out after 120.0 s in C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-25_1957_ixxv095_rigidcodes_fsi_k10\data\codes\polar_cache\_work\43049d44ebef0591_9d015982
+XFOIL timed out after 120 s on kfa8fa9e26645 (npane 265)
+XFOIL timed out after 120 s on kfa8fa9e26645 (npane 265)
+polar end gap: 45/49 alphas converged, truncated to [-11.5, 10.5] (missing -12, 11, 11.5, 12)
+polar end gap: 45/49 alphas converged, truncated to [-11.5, 10.5] (missing -12, 11, 11.5, 12)
+2 polar(s) truncated to their converged alphas (XFOIL end gap): kfa8fa9e26645@Re 1.778e+06 [-11.5, 10.5]; kfa8fa9e26645@Re 2.371e+06 [-11.5, 10.5]
+1 polar(s) truncated to their converged alphas (XFOIL end gap): k03e068298aa8@Re 1.778e+06 [-12, 10.5]
+2 polar(s) truncated to their converged alphas (XFOIL end gap): kfa8fa9e26645@Re 1.778e+06 [-11.5, 10.5]; kfa8fa9e26645@Re 2.371e+06 [-11.5, 10.5]

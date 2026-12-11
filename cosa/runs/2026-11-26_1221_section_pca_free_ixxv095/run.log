@@ -1,0 +1,12 @@
+12:21:02 [  0.0 min] run folder C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\vpp_acceleration\runs\2026-11-26_1221_section_pca_free_ixxv095
+12:21:02 [  0.0 min] domain: 6033 linear constraints, lower inflections 0.467 / 0.938 +- 0.05, kappa 1.253 / 0.0560, Ixx/v >= 1.0419e-03, Ixx >= 0.0000e+00
+12:22:42 [  1.7 min] hit-and-run: step 500 / 2000, Ixx/v + Ixx rejections 4.9% of the draws
+12:24:23 [  3.4 min] hit-and-run: step 1000 / 2000, Ixx/v + Ixx rejections 4.3% of the draws
+12:26:57 [  5.9 min] hit-and-run: step 1500 / 2000, Ixx/v + Ixx rejections 4.1% of the draws
+12:30:42 [  9.7 min] hit-and-run: step 2000 / 2000, Ixx/v + Ixx rejections 4.0% of the draws
+12:31:28 [ 10.4 min] hit-and-run: 100000 sections in 627 s, 0 dropped on the fine stations {}
+12:31:50 [ 10.8 min] PCA: rank 16, variance per mode [39.6, 23.0, 15.84, 11.32, 4.42, 2.96, 1.34, 0.78, 0.37, 0.21, 0.08, 0.04, 0.01, 0.01, 0.0, 0.0] %; stability [{'n': 4000, 'sigma_rel_change_max': 0.018157495540271462, 'angle_k6_deg': 0.9209253584615549, 'angle_k10_deg': 0.971323546098405, 'angle_k12_deg': 0.29893502131308036}, {'n': 20000, 'sigma_rel_change_max': 0.009096161659454038, 'angle_k6_deg': 0.36247758613182335, 'angle_k10_deg': 0.7535994617048893, 'angle_k12_deg': 0.3446325671850127}]
+12:31:53 [ 10.9 min] score box: 56.6% of the domain sample inside
+12:32:11 [ 11.2 min] uniform in the score box: 0.05% admissible
+12:32:37 [ 11.6 min] convexity: {'segments': 2000, 'leaving_pct': 0.3, 'by_constraint_pct': {'kulfan_box': 0.0, 'crossing': 0.0, 'leading_edge': 0.0, 'ixx_v': 0.3, 'ixx': 0.0}}
+12:32:37 [ 11.6 min] done
