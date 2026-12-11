@@ -136,3 +136,60 @@ Total estimé : 4 à 5 h.
 | 4 | Montée exacte de la section avec FSI | Montée du type `exact_ascent` avec ce gradient, sous les contraintes (Ixx/v, épaisseur...) ; comparaison avec l'optimum rigide | Contrôle final de l'optimum par la chaîne AVL × XFOIL FSI | Une nuit de calcul |
 
 Ces étapes ne commencent qu'après la validation de l'étape 2 (P5).
+
+## 5. Révision du 08/12 : la suite du plan
+
+Le plan a été repris et approuvé le 08/12. Sa version complète, avec la dérivation de la formule, les figures et le
+journal, est dans le dépôt bdfoil_v1 : `doc/PLAN_derivees_fsi.md`. Ce qui change pour ce dossier :
+
+| Décision | Tranché le 08/12 |
+|---|---|
+| D1, section non lisse | Le mailleur de bdStructure change : la diagonale d'une maille suit la parité de ses indices (i + j), plus sa longueur. `fsiad/section.py` suit la même règle. Mesuré : seul le centre de cisaillement sautait, de 2 à 6e-8 en relatif ; il ne saute plus |
+| D5, où vit le code | Outil durable : `fsiad` est reversé dans bdfoil_v1 après la validation de l'étape 2 |
+| Règle de racine du NP-LLT en FSI (`through_wall`) | Adoptée comme règle de bdfoil_v1 |
+| Confiance de NeuralFoil | Champ de cas `polars.min_confidence`, défaut 0,90 ; la dérivée exige 0 |
+| Environnement | Tout tourne dans le venv de bdToolbox (Python 3.14, CasADi 3.8.2, NeuralFoil 0.3.3) ; les états de référence et les différences finies sont refaits dans cet environnement, ceux du 07/12 restent en archive |
+| Contrôle avant la montée | Pas finis de 0,5 et 1 mm comparés entre polaires NeuralFoil et XFOIL, avant de lancer l'étape 4 |
+
+Travail restant, dans l'ordre : états de référence et différences finies refaits ; `aero.py` (dérivées à deux
+états) ; `beam.py` ; `coupled.py`, part polaires puis part structure ; validation contre les différences finies ;
+puis le reversement dans bdfoil_v1. Critères : valeurs à 1e-12 ; dérivées d'un module jugées par leur convergence en
+h² ; dérivée de la chaîne à 1e-5.
+
+Journal :
+- 08/12 : `fsiad/section.py` suit la nouvelle règle de diagonale de bdStructure ; il redonne bdStructure à 3,0e-12
+  près sur la section de l'étude (au-dessus du critère de 1e-12, à regarder).
+
+## 6. Reversement dans bdfoil_v1 (09 et 10/12)
+
+La dérivée vit désormais dans bdfoil_v1 (commits `742993c` à `de91f54` de sa branche `master`) : paquet
+`bdfoil_v1.sensitivity` (le code de `fsiad`, imports refaits), point d'entrée `Session.fsi_sensitivity(attitude)`,
+théorie au chapitre 9 de `doc/THEORY.md`, journal complet dans `doc/PLAN_derivees_fsi.md`.
+
+| Point | Ce qui est fait |
+|---|---|
+| Appel | `Session.from_json(cas).fsi_sensitivity(attitude)` rend dY/dw (6 × 16) en part polaires et part structure, les résidus de l'état et la signature des décisions gelées |
+| Cas accepté | NP-LLT, bloc `structure` à section composite, polaires NeuralFoil avec `polars.min_confidence` = 0, une section le long de l'envergure, sans volet ; sinon refus avec le champ du cas |
+| Section | Elle doit être écrite depuis ses 16 poids de Kulfan (points à moins de 1e-6 corde de leur courbe) ; la section de série du C-foil est refusée. Cas d'exemple : `cases/cfoil_r9800_npllt_fsi.json`, section « MC2 » de cette étude |
+| Confiance de NeuralFoil | Champ de cas `polars.min_confidence` ; vide, il lit encore `neuralfoil_polars.MIN_CONFIDENCE` au moment de l'appel, ce que les scripts de cette étude modifient |
+| Incidence des polaires NeuralFoil | Comptée depuis l'axe x du fichier de section (`a34d86a`) ; inchangée pour une section écrite depuis ses poids, +3,4 % sur Cy pour la section de série |
+| Coût | 22 à 35 s et 0,8 Go par état, sur tout poste : la jacobienne est évaluée une direction adjointe à la fois, sur 4 fils (construite d'un bloc : 79 Go et 10 à 16 min) |
+| Contrôle | Les 4 états de l'étape 2 retrouvés à 9e-10 près (part polaires) et 7e-9 près (part structure) : `checks/check_bdfoil_entry.py` ; tests du paquet dans bdfoil_v1 (`tests/sensitivity/`, dont une différence finie de la FSI entière, 2e-6) |
+
+Mesures du 10/12 (journal de bdfoil_v1) :
+- Passage à l'échelle (`checks/c1_probe.py`) : 40 états de la boîte (cant, rake, yaw, vitesse) × 3 sections (MC2,
+  arrivée mince de `coupled_ascent_2026-12-03_1100`, arrivée épaisse de `night_search_2026-12-03_fastest`) : 120 traités
+  sur 120 ; 22 à 35 s par état ; les décisions gelées changent à chaque état et dès 1 % de pas de la section, donc la
+  fonction construite ne se réutilise pas d'un pas de montée au suivant. Étape 3b estimée à 70 min par section sur
+  4 processus.
+- NeuralFoil contre XFOIL avant la montée (pas de 0,5 et 1 mm le long de la plus grande pente, de la même à angle de
+  portance nulle fixé, et vers l'arrivée épaisse) : même signe partout sur les coefficients du foil (FSI comprise) ; sur
+  le gain de vitesse (chaîne rigide, règle « le plus rapide », objectif de la montée à 36 nœuds), rapport XFOIL /
+  NeuralFoil de 1,005 et 0,93 le long de la pente, 0,66 à 0,79 à angle de portance nulle fixé, 0,96 vers l'épaisse.
+  Pente initiale à MC2 : 0,2399 nœud/mm avec NeuralFoil, 0,2313 avec XFOIL. Décision : la montée peut partir telle
+  quelle, avec le contrôle XFOIL à l'arrivée.
+- À savoir : le gain des tableaux du README (49 nœuds renormalisés) et l'objectif de la montée (36 nœuds à équilibre
+  unique) ne se valent pas : 0,40 contre 0,24 nœud/mm à MC2.
+
+Reste pour ce dossier, à décider par l'équipe : faire passer les scripts de l'étude par bdfoil_v1 et le champ
+`polars.min_confidence` au lieu de `fsiad` et de la variable de module ; garder ou retirer `fsiad`, devenu une copie.

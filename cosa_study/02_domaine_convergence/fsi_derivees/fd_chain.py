@@ -115,7 +115,10 @@ def main():
     OUT.mkdir(exist_ok=True)
     np.save(OUT / "directions.npy", directions(n_dir))
     tasks = [(k, s, v, h) for k in range(n_dir) for v in variants for s in (1, -1)]
-    with ProcessPoolExecutor(workers) as pool, (OUT / "results.jsonl").open("a", encoding="utf-8") as f:
+    import os  # noqa: PLC0415
+    # FSIAD_FD_FILE: another output file in fd/ (results of another Python environment kept apart), default unchanged
+    out_file = OUT / os.environ.get("FSIAD_FD_FILE", "results.jsonl")
+    with ProcessPoolExecutor(workers) as pool, out_file.open("a", encoding="utf-8") as f:
         for fut in as_completed([pool.submit(task, t) for t in tasks]):
             for row in fut.result():
                 f.write(json.dumps(row) + "\n")
