@@ -63,7 +63,7 @@ def _session(leg: str, speed: float):
         backend._set_neuralfoil_confidence()
         from bdfoil_v1 import neuralfoil_polars  # noqa: PLC0415
         from src.foil_codes import NEURALFOIL_MIN_CONFIDENCE  # noqa: PLC0415
-        assert neuralfoil_polars.MIN_CONFIDENCE == NEURALFOIL_MIN_CONFIDENCE, "the chain's NeuralFoil polars (no cut)"
+        assert backend.case["polars"].get("min_confidence", neuralfoil_polars.MIN_CONFIDENCE) == NEURALFOIL_MIN_CONFIDENCE, "the chain's NeuralFoil polars (no cut)"
     case = copy.deepcopy(backend.case)
     if leg == "avl_xfoil":
         case["structure"] = copy.deepcopy(_W["structure"])

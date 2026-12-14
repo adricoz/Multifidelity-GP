@@ -1,5 +1,5 @@
 """Central finite differences of the REFERENCE full NP-LLT x NeuralFoil FSI chain (bdfoil_v1 + bdStructure, unchanged) with
-respect to the 16 Kulfan weights w of the section, at the reference states: the independent check of fsiad's exact dY/dw.
+respect to the 16 Kulfan weights w of the section, at the reference states: the independent check of the exact dY/dw of bdfoil_v1.sensitivity (ex fsiad).
 
 For a direction d and a step h, the section w0 +- h d is written as a .xf at full precision (17 digits, same file name as
 the reference section, in its own folder) and the chain is re-run with tight tolerances (reference.FSI_TOL, NPLLT_TOL):

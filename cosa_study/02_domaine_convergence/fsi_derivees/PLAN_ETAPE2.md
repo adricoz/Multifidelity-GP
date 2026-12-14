@@ -191,5 +191,9 @@ Mesures du 10/12 (journal de bdfoil_v1) :
 - À savoir : le gain des tableaux du README (49 nœuds renormalisés) et l'objectif de la montée (36 nœuds à équilibre
   unique) ne se valent pas : 0,40 contre 0,24 nœud/mm à MC2.
 
-Reste pour ce dossier, à décider par l'équipe : faire passer les scripts de l'étude par bdfoil_v1 et le champ
-`polars.min_confidence` au lieu de `fsiad` et de la variable de module ; garder ou retirer `fsiad`, devenu une copie.
+14/12 : `fsiad/` et ses contrôles (`checks/check_*.py` sauf `check_bdfoil_entry.py`) sont retirés de ce dossier,
+l'historique git les garde ; leurs équivalents sont les tests de bdfoil_v1 (`tests/sensitivity/`). Le seuil de
+confiance de NeuralFoil passe désormais par le cas : `pipelines/bdtoolbox_foil/solvers.py` écrit
+`polars.min_confidence` quand bdfoil_v1 a ce champ (depuis le 08/12), et garde l'ancienne méthode (variable du
+module) pour un bdfoil_v1 plus ancien. `fsi_npllt_check.py` et `chain_structure.py` lisent le seuil du cas.
+`qwen_beam/` importe encore `fsiad` et ne tourne plus.

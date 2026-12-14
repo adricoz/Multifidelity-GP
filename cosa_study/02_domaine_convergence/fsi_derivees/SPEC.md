@@ -1,5 +1,9 @@
 # fsiad: exact derivatives of the NP-LLT FSI of bdfoil_v1 (specification for the modules)
 
+> Historical (2026-12-14): these modules now live in bdfoil_v1 as `bdfoil_v1.sensitivity`, entry point
+> `Session.fsi_sensitivity`, tests in `bdfoil_v1/tests/sensitivity/`; `fsiad/` and its checks were removed from
+> this folder (git history keeps them). `qwen_beam/` still imports `fsiad` and no longer runs.
+
 Goal: d(6 foil coefficients)/d(16 Kulfan weights w) at a converged FSI state (attitude, speed fixed), EXACT:
 CasADi re-implementation ("port") of the numpy code of bdfoil_v1 and bdStructure with every discrete decision
 FROZEN at the reference state (segment/interval indices, branch of a limiter, clip side, nearest element, crossing
