@@ -159,7 +159,7 @@ if __name__ == "__main__":
             "branch": [[float(p.alpha[_branch(p)][0]), float(p.alpha[_branch(p)][-1])] for p in polars],
             "n_alpha": [int(len(p.alpha)) for p in polars], "n_panels": int(len(out["strips"]["alpha_deg"])),
             "panel_re": [float(np.min(out["strips"]["Re"])), float(np.max(out["strips"]["Re"]))],
-            "min_confidence_of_the_chain": float(chain.nfp.MIN_CONFIDENCE),
+            "min_confidence_of_the_chain": float(chain.backend.case["polars"].get("min_confidence", chain.nfp.MIN_CONFIDENCE)),
             "refit": {label: {"gap_to_our_weights": float(np.abs(f[0] - w).max()), "leading_edge_weight": f[1],
                               "te_thickness": f[2], "shape_gap_chords": f[3]}
                       for (label, f), w in zip(fits.items(), (w1, w2, (w1 + w2) / 2))},

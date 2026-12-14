@@ -158,20 +158,36 @@ def test_failures_become_solver_failures(monkeypatch):
         evaluate_with(monkeypatch, avl, unconverged)
 
 
-def test_neuralfoil_confidence_threshold_of_the_process(monkeypatch):
-    """neuralfoil_min_confidence sets bdfoil_v1's NeuralFoil threshold for this process and drops
-    its in-memory NeuralFoil polars when it changes; it needs NeuralFoil polars."""
+def test_neuralfoil_confidence_threshold_goes_into_the_case(monkeypatch):
+    """neuralfoil_min_confidence is written into the case (polars.min_confidence) when bdfoil_v1
+    has that field, and bdfoil_v1's module threshold and in-memory polars are left alone; it needs
+    NeuralFoil polars."""
     from bdfoil_v1 import neuralfoil_polars  # pylint: disable=import-outside-toplevel
     monkeypatch.setattr(neuralfoil_polars, "MIN_CONFIDENCE", 0.90)
     monkeypatch.setattr(neuralfoil_polars, "_MEMO", {"old": "polar"})
     backend = BdfoilV1Backend("npllt", FLOW, reference_chord=0.7, polars="neuralfoil",
                               neuralfoil_min_confidence=0.0)
+    assert backend.case["polars"]["min_confidence"] == 0.0
     evaluate_with(monkeypatch, backend, fake_result("npllt"))
-    assert neuralfoil_polars.MIN_CONFIDENCE == 0.0 and neuralfoil_polars._MEMO == {}  # pylint: disable=protected-access
+    assert neuralfoil_polars.MIN_CONFIDENCE == 0.90 and neuralfoil_polars._MEMO == {"old": "polar"}  # pylint: disable=protected-access
     default = BdfoilV1Backend("npllt", FLOW, reference_chord=0.7, polars="neuralfoil")
-    assert default.neuralfoil_min_confidence is None
+    assert default.neuralfoil_min_confidence is None and "min_confidence" not in default.case["polars"]
     with pytest.raises(ValueError, match="neuralfoil"):
         BdfoilV1Backend("avl", FLOW, reference_chord=0.7, neuralfoil_min_confidence=0.5)
+
+
+def test_neuralfoil_confidence_threshold_of_the_process_with_an_older_bdfoil_v1(monkeypatch):
+    """A bdfoil_v1 without the field polars.min_confidence: the threshold of this process is set
+    and bdfoil_v1's in-memory NeuralFoil polars are dropped when it changes (the 2026-10-27 way)."""
+    from bdfoil_v1 import neuralfoil_polars  # pylint: disable=import-outside-toplevel
+    monkeypatch.setattr(neuralfoil_polars, "MIN_CONFIDENCE", 0.90)
+    monkeypatch.setattr(neuralfoil_polars, "_MEMO", {"old": "polar"})
+    monkeypatch.setattr(BdfoilV1Backend, "_confidence_field", lambda self: False)
+    backend = BdfoilV1Backend("npllt", FLOW, reference_chord=0.7, polars="neuralfoil",
+                              neuralfoil_min_confidence=0.0)
+    assert "min_confidence" not in backend.case["polars"]
+    evaluate_with(monkeypatch, backend, fake_result("npllt"))
+    assert neuralfoil_polars.MIN_CONFIDENCE == 0.0 and neuralfoil_polars._MEMO == {}  # pylint: disable=protected-access
 
 
 @pytest.mark.slow

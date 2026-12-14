@@ -1,4 +1,5 @@
-"""Reference FSI states for the checks of the fsiad port (step 2 of option A).
+"""Reference FSI states of step 2 (option A): the finite differences of fd_chain.py and the check of bdfoil_v1's
+Session.fsi_sensitivity (checks/check_bdfoil_entry.py); the fsiad port they first served now lives in bdfoil_v1.sensitivity.
 
 One state = bdfoil_v1's FSI loop (bdfoil_v1 fsi.coupling.evaluate, unchanged) with the NP-LLT x NeuralFoil aero of step 1
 (results/lhs_run/fsi_npllt_check.py: foil through the hull wall, fixed resample count), converged with TIGHT tolerances

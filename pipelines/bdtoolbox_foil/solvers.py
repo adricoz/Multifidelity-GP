@@ -162,7 +162,7 @@ class BdfoilV1Backend:
     bdfoil_v1, <= 182 characters), fail_on_clamp, root_zone (fraction of the span excluded from
     the stall check, default ROOT_ZONE_FRACTION with a wall), neuralfoil_min_confidence (polars
     "neuralfoil": the confidence threshold of the NeuralFoil polars, default None = bdfoil_v1's
-    0.90; see _set_neuralfoil_confidence), avl_coupling ("induced_angle", default since
+    0.90; written into the case as polars.min_confidence, see _set_neuralfoil_confidence), avl_coupling ("induced_angle", default since
     bdfoil_v1 J8 of 2026-10-27, "AVL_itération_angle_induit": a fictitious twist per AVL section
     iterated until the cl of every strip is the one of its polar at AVL's effective angle; "cl" =
     AVL's lift as it is, the chain before), coupling_max_iter, fail_on_unconverged (a coupling
@@ -236,7 +236,15 @@ class BdfoilV1Backend:
             raise ValueError("BdfoilV1Backend: neuralfoil_min_confidence needs polars 'neuralfoil'")
         self.neuralfoil_min_confidence = None if neuralfoil_min_confidence is None \
             else float(neuralfoil_min_confidence)
+        if self.neuralfoil_min_confidence is not None and self._confidence_field():
+            self.case["polars"]["min_confidence"] = self.neuralfoil_min_confidence
         self.fail_on_unconverged = bool(fail_on_unconverged)
+
+    def _confidence_field(self) -> bool:
+        """bdfoil_v1 reads the NeuralFoil confidence threshold from the case (field
+        polars.min_confidence, bdfoil_v1 commit dd5a37f of 2026-12-08): True when this bdfoil_v1
+        has the field."""
+        return any(field.path == "polars.min_confidence" for field in self.package.study.FIELDS)
 
     def _set_neuralfoil_confidence(self) -> None:
         """
@@ -244,14 +252,15 @@ class BdfoilV1Backend:
         neuralfoil_polars.MIN_CONFIDENCE (0.90, Antoine's decision J7-2 of 2026-10-21): on the
         C-foil sections at Re 5e6 the confidence falls to 0.4-0.5 at -4 deg, the polar starts at
         -1.5 or -0.5 deg, and the strips at a slightly negative incidence (yaw ~ 0, downwind) are
-        clamped: 24 % of the NP-LLT x NeuralFoil runs of the smoke of 2026-10-27 failed. With
-        neuralfoil_min_confidence the threshold of this PROCESS is set to that value (0 = no cut,
-        the NeuralFoil level of the old bdFoil pipeline), and bdfoil_v1's in-memory NeuralFoil
-        polars are dropped when it changes (their cache key does not hold the threshold).
-        bdfoil_v1 itself is not modified (decision of the user, 2026-10-27; its effect on the
-        results: pipelines/CHANGEMENTS_2026-10-27_bdfoil_v1.md).
+        clamped: 24 % of the NP-LLT x NeuralFoil runs of the smoke of 2026-10-27 failed.
+        neuralfoil_min_confidence (0 = no cut, the NeuralFoil level of the old bdFoil pipeline) goes
+        into the case as polars.min_confidence when bdfoil_v1 has that field (since 2026-12-08;
+        its in-memory polars are then keyed by the threshold): nothing to do here. With an older
+        bdfoil_v1 the threshold of this PROCESS is set to that value and bdfoil_v1's in-memory
+        NeuralFoil polars are dropped when it changes (the 2026-10-27 way: their cache key did
+        not hold the threshold; pipelines/CHANGEMENTS_2026-10-27_bdfoil_v1.md).
         """
-        if self.neuralfoil_min_confidence is None:
+        if self.neuralfoil_min_confidence is None or "min_confidence" in self.case["polars"]:
             return
         from bdfoil_v1 import neuralfoil_polars  # noqa: PLC0415  pylint: disable=import-outside-toplevel
         # pylint: disable=protected-access
