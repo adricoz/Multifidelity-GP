@@ -800,8 +800,9 @@ class VPPSectionOptimizer:
                   **self.size_columns(),
                   "incumbent_speed": float(best[0]), "incumbent_speeds": best[3],
                   "probability_compared": float(weights.sum()), "radius": self.radius,
-                  "changed": bool(changed), "gain": gain, "region": self.region,
+                  "changed": bool(changed), "update_gain": gain, "region": self.region,
                   "candidate_speeds": [float(r[0]) for r in results],
+                  # "gain" = the screened predicted gains (list), as in the updates.json of older runs
                   "incumbent": self.incumbent.tolist(), **self.last_screen,
                   "incumbent_feasible": self.incumbent_feasible,
                   "checks": [{k: v for k, v in c.items() if k != "scores"} for c in self.checks[n_checks:]],
@@ -857,7 +858,9 @@ class VPPSectionOptimizer:
         if self.convergence is None:
             return False
         window, tolerance = self.convergence
-        if len(self.region_gains) >= window and sum(self.region_gains[-window:]) < tolerance:
+        # positive parts: a loss must not hide a gain (gains < 0 only via select, cavitating incumbent)
+        if len(self.region_gains) >= window \
+                and sum(max(g, 0.0) for g in self.region_gains[-window:]) < tolerance:
             return True
         return any(np.linalg.norm(self.incumbent - optimum["scores"]) < self.merge_distance
                    for optimum in self.optima)

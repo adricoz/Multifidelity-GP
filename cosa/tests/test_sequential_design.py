@@ -251,7 +251,8 @@ def test_batched_gains_equal_the_gains_of_each_point(fitted):
     batched = batched_imse_gains(model, x_cand, X_GRID, missing)
     for m in range(len(x_cand)):
         single = imse_gains(model, zeros_z2(model), x_cand[m], X_GRID, missing[m])
-        np.testing.assert_allclose(batched[m], single, rtol=1e-10, atol=1e-15)
+        # round-off: measured up to 9.94e-10 relative (4e-14 absolute) with 2-6 BLAS threads, 6e-12 with 16
+        np.testing.assert_allclose(batched[m], single, rtol=1e-8, atol=1e-15)
 
 
 def test_alc_chooses_the_best_yield(fitted):

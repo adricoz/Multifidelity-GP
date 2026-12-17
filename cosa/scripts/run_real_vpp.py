@@ -424,6 +424,15 @@ def main():
     run.log("done")
 
 
+def weighted_speed(v, w) -> tuple:
+    """(mean, covered_share): the w-weighted mean of the speeds v over the conditions where v is finite
+    (NaN where the HF code failed; NaN mean if none) and the share of sum(w) those conditions carry."""
+    v, w = np.asarray(v, dtype=float), np.asarray(w, dtype=float)
+    ok = np.isfinite(v)
+    covered = w[ok].sum()
+    return (float(np.sum(v[ok] * w[ok]) / covered) if covered > 0 else np.nan), float(covered / w.sum())
+
+
 def summarize(run, optimizer, runner, validation, conditions, code_labels) -> str:
     """The summary of a run; code_labels: the label of every code of the runner, level 1 first."""
     last = optimizer.updates[-1]
@@ -435,7 +444,7 @@ def summarize(run, optimizer, runner, validation, conditions, code_labels) -> st
     common = [c for c in solved.index if solved[c]]
     corrected = validation[validation.condition.isin(common)].assign(
         v=lambda t: t.speed_kt - t.speed_error_kt, w=lambda t: t.condition.map(weights))
-    speeds = {name: float(np.sum(g.v * g.w) / g.w.sum()) for name, g in corrected.groupby("section")}
+    speeds = {name: weighted_speed(g.v, g.w) for name, g in corrected.groupby("section")}
     lines = [f"run {run.root.name}: {optimizer.iteration} steps in {run.elapsed() / 60:.1f} min",
              "code runs: " + ", ".join(f"level {l} {runner.n_runs[l]} ({runner.time[l]:.0f} s)"
                                        for l in sorted(runner.n_runs))
@@ -443,7 +452,9 @@ def summarize(run, optimizer, runner, validation, conditions, code_labels) -> st
              f"speed of the validated sections (final surrogate corrected against HF, weighted mean "
              f"over the {len(common)} conditions solved for all, "
              f"{100 * sum(weights[c] for c in common):.0f} % of the probability): "
-             + ", ".join(f"{name} {v:.4f} kt" for name, v in speeds.items()),
+             + ", ".join(f"{name} no HF value" if share == 0 else f"{name} {v:.4f} kt"
+                         + (f" (HF on {100 * share:.1f} % of that probability)" if share < 1 else "")
+                         for name, (v, share) in speeds.items()),
              "speeds of the incumbent: " + ", ".join(
                  f"{a:.0f}/{s:.0f}: {v:.3f}" for (a, s), v in zip(conditions,
                                                                    last["incumbent_speeds"]))]
