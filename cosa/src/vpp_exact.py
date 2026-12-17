@@ -9,6 +9,8 @@ the three angles, degree m in speed; m = 2 is exact for the FSI term, quadratic 
 file, and solved by cosa_study/02_domaine_convergence/results/lhs_run/vpp_v3.SectionVPP. Procedure
 and measurements: cosa_study/01_ameliorations_cosa/surface_par_section.ipynb (degree 10 x 2: about
 4 s per section for 49 conditions). The interpolation is a known bias (small, measured there).
+Without FSI (fsi=None, decision of 2026-12-17 until a CasADi FSI model replaces it) the surface is
+the rigid foil: predict only, degree 0 in speed (vpp_v3.section_rs_file's "order 0 in speed").
 
 The solver bounds equal the box of the surface (checked at each build): an equilibrium cannot
 leave it. dV/dC is exact (envelope theorem, vpp_v3.SectionVPP.gradient), in kt per unit of each
@@ -79,16 +81,16 @@ class ExactVPP:
     """
     The section-level backend: solve_section(predict, scores, ratio, conditions) -> the state dicts
     of IntensSYVPP.solve (plus speed_on_bound), sensitivities(...) -> exact dV/dC (n, 6).
-    fsi: FSICorrection or BdfoilFSI (required: FSI is a primary effect, no rigid-only path).
+    fsi: FSICorrection or BdfoilFSI, or None: RIGID foil (speed_degree forced to 0, the efforts do
+    not depend on the speed; callers must flag such results as rigid).
     work_dir: where the surface files go, one per process, overwritten at each section.
     """
     exact = True
 
     def __init__(self, fsi, work_dir, degree=10, speed_degree=2, template=None):
-        if fsi is None:
-            raise ValueError("ExactVPP needs the FSI correction (the surface always includes it)")
         from src.vpp_coupling import fsi_rs_file  # noqa: PLC0415  (MDS only in .venv-mds)
-        self.fsi, self.degree, self.speed_degree = fsi, int(degree), int(speed_degree)
+        self.fsi, self.degree = fsi, int(degree)
+        self.speed_degree = 0 if fsi is None else int(speed_degree)
         self.template = Path(template) if template is not None else fsi_rs_file()
         header = json.loads(self.template.read_text(encoding="utf-8"))
         if not header["InputNames"][3].endswith("Speed_kts"):
@@ -99,14 +101,15 @@ class ExactVPP:
         self.work_dir.mkdir(parents=True, exist_ok=True)
 
     def surface(self, predict, scores, ratio):
-        """Coefficients (n+1, n+1, n+1, m+1, 6) of the interpolant of predict + FSI at the nodes."""
+        """Coefficients (n+1, n+1, n+1, m+1, 6) of the interpolant of predict (+ FSI) at the nodes."""
         n, m = self.degree, self.speed_degree
         points = grid_points(self.box, n, m)
         attitudes = points[:: m + 1, :3]                 # the co-kriging does not read the speed
         x = np.column_stack([np.repeat(np.atleast_2d(scores), len(attitudes), axis=0), attitudes])
-        rigid = np.repeat(np.asarray(predict(x))[:, :N_EFFORTS], m + 1, axis=0)
-        flex = self.fsi(points[:, :3], points[:, 3], float(ratio))[:, :N_EFFORTS]
-        return fit((rigid + flex).reshape(n + 1, n + 1, n + 1, m + 1, N_EFFORTS))
+        values = np.repeat(np.asarray(predict(x))[:, :N_EFFORTS], m + 1, axis=0)
+        if self.fsi is not None:
+            values = values + self.fsi(points[:, :3], points[:, 3], float(ratio))[:, :N_EFFORTS]
+        return fit(values.reshape(n + 1, n + 1, n + 1, m + 1, N_EFFORTS))
 
     def build(self, coefficients):
         """vpp_v3.SectionVPP of a coefficient tensor, its bounds checked against the box."""

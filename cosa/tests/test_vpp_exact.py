@@ -1,7 +1,8 @@
 """
 The opt-in backend of the new VPP (src/vpp_exact.py). Fast tests: the section surface on an analytic
 model, the state dicts and the routing, with a stand-in for the VPP. Slow tests (marked): the real
-VPP of MDS on the final model of the run of 2026-11-25 (skipped when the run folder is absent).
+VPP of MDS on the final model of the run of 2026-11-25 (skipped when the run folder is absent), with
+the FSI correction and rigid (fsi=None).
 """
 import sys
 from pathlib import Path
@@ -63,9 +64,16 @@ def test_surface_interpolates_the_model_and_is_exact_in_speed(tmp_path):
                            rtol=0, atol=1e-12)
 
 
-def test_no_rigid_only_backend(tmp_path):
-    with pytest.raises(ValueError):
-        ExactVPP(None, tmp_path)
+def test_rigid_surface_has_no_speed_and_interpolates_the_model(tmp_path):
+    backend = ExactVPP(None, tmp_path, degree=6, speed_degree=2)    # rigid: speed degree forced to 0
+    z = np.array([0.2, -0.1])
+    c = backend.surface(predict, z, 1.3)
+    assert backend.speed_degree == 0 and c.shape == (7, 7, 7, 1, 6)
+    attitudes = grid_points(backend.box, 6, 0)[:, :3]
+    x = np.column_stack([np.repeat(z[None], len(attitudes), axis=0), attitudes])
+    for speed in (6.0, 13.7, 24.0):
+        points = np.column_stack([attitudes, np.full(len(attitudes), speed)])
+        assert np.abs(chebyshev_value(c, backend.box, points) - predict(x)[:, :6]).max() < 1e-12
 
 
 class FakeSectionVPP:
@@ -132,8 +140,8 @@ def test_routing_and_defaults(tmp_path, monkeypatch):
 
 
 # --- the real VPP of MDS ------------------------------------------------------------------------
-@pytest.fixture(scope="module")
-def real(tmp_path_factory):
+@pytest.fixture(scope="module", params=["fsi", "rigid"])
+def real(request, tmp_path_factory):
     if not RUN.exists():
         pytest.skip(f"run folder {RUN.name} absent")
     for path in (COSA / "validation_experiments", COSA / "scripts"):
@@ -144,7 +152,8 @@ def real(tmp_path_factory):
     from src.vpp_coupling import FSICorrection  # noqa: PLC0415
     run = FinishedRun(RUN)
     ratio = float(stiffness_ratios(run.config, run.pca, run.best[None])[0])
-    backend = ExactVPP(FSICorrection(), tmp_path_factory.mktemp("vpp_exact"))
+    fsi_model = FSICorrection() if request.param == "fsi" else None
+    backend = ExactVPP(fsi_model, tmp_path_factory.mktemp("vpp_exact"))
     conditions = [tuple(c) for c in run.config["conditions"]]
     return SimpleNamespace(run=run, ratio=ratio, backend=backend, conditions=conditions,
                            predict=run.surrogate.predict, z=run.best)
@@ -157,9 +166,13 @@ def test_mds_reads_the_surface_through_the_model_at_the_nodes(real):
     c = b.surface(real.predict, real.z, real.ratio)
     loaded = b.build(c).sv.by[vpp_exact.vpp_v3.FOIL].surrogate_model
     nodes = grid_points(b.box, b.degree, b.speed_degree)
-    some = nodes[np.random.default_rng(0).choice(len(nodes), 60, replace=False)]
+    some = nodes[np.random.default_rng(0).choice(len(nodes), 30, replace=False)]
+    # at attitude nodes and two speeds: the surface is exact in speed (FSI quadratic, rigid constant)
+    some = np.vstack([np.column_stack([some[:, :3], np.full(len(some), v)]) for v in (7.0, 20.0)])
     x = np.column_stack([np.repeat(real.z[None], len(some), axis=0), some[:, :3]])
-    truth = real.predict(x)[:, :6] + b.fsi(some[:, :3], some[:, 3], real.ratio)[:, :6]
+    truth = real.predict(x)[:, :6]
+    if b.fsi is not None:
+        truth = truth + b.fsi(some[:, :3], some[:, 3], real.ratio)[:, :6]
     by_mds = np.array([cheby_eval(loaded, list(p))[:6] for p in some])
     assert not loaded.clamp
     assert (np.abs(by_mds - truth).max(axis=0) / np.ptp(truth, axis=0)).max() < 1e-9
@@ -208,7 +221,8 @@ def test_pool_gives_the_in_process_states(real, tmp_path):
     ratios = [real.ratio, real.ratio]
     folder = SimpleNamespace(path=lambda *parts: tmp_path.joinpath(*parts))
     (tmp_path / "data").mkdir()
-    pool = VPPPool(folder, 2, {"vpp": "exact", "fsi": True, "work_dir": str(tmp_path / "work"),
+    pool = VPPPool(folder, 2, {"vpp": "exact", "fsi": real.backend.fsi is not None,
+                               "work_dir": str(tmp_path / "work"),
                                "degree": (real.backend.degree, real.backend.speed_degree)})
     try:
         pool.publish(real.run.surrogate)

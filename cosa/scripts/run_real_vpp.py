@@ -117,8 +117,9 @@ def main():
     # 2026-12-17: the new VPP of MDS (SymSolver, exact sensitivities) on a surface per section
     parser.add_argument("--vpp", choices=("old", "exact"), default="old",
                         help="old: IntensSYVPP (SLSQP, finite-difference sensitivities); exact: MDS "
-                             "SymSolver on a Chebyshev surface of the model per section (src/vpp_exact.py, "
-                             "needs --fsi; --vpp-solver and the guesses are then unused)")
+                             "SymSolver on a Chebyshev surface of the model per section (src/vpp_exact.py; "
+                             "without --fsi: RIGID foil, speed degree 0; --vpp-solver and the guesses "
+                             "are then unused)")
     parser.add_argument("--vpp-degree", type=int, nargs=2, default=[10, 2], metavar=("ANGLES", "SPEED"),
                         help="with --vpp exact: degree of the section surface on cant, rake, yaw and in speed")
     parser.add_argument("--vpp-workers", type=int, default=0,
@@ -211,8 +212,6 @@ def main():
         parser.error("--fsi-model bdfoil needs --fsi")
     if args.cavitation_margin is not None and args.fsi_model != "bdfoil":
         parser.error("--cavitation-margin needs --fsi-model bdfoil")
-    if args.vpp == "exact" and not args.fsi:
-        parser.error("--vpp exact needs --fsi (the section surface always includes the FSI correction)")
     if args.levels is None:
         args.levels = ["nf_llt", "xfoil_llt" if args.hf == "npllt_xfoil" else "avl"]
     n_levels = len(args.levels)
@@ -279,7 +278,10 @@ def main():
               "foil_variant_mds": "CFoilFSI (R 9.8 m), dyn RS replaced by the rigid surrogate"
               + ((" + the FSI correction (Speed_kts input)" if args.fsi_model == "rs" else
                   " + the FSI of bdfoil_v1 at the incumbent's states x Ixx ratio (src/bdfoil_fsi.py)")
-                 if args.fsi else "")}
+                 if args.fsi else ""),
+              # FSI is a primary effect: a rigid-foil result is always flagged (2026-12-17)
+              "vpp_foil": "flexible (FSI correction)" if args.fsi else "RIGID (no FSI correction; "
+              "--vpp exact: speed degree 0, whatever --vpp-degree says)"}
     run = RunDir.create(args.name, config)
 
     # 1. family and PCA
@@ -340,10 +342,12 @@ def main():
     if args.vpp == "exact":
         from src.vpp_exact import ExactVPP  # noqa: PLC0415
         vpp_options.update(vpp="exact", work_dir=str(run.path("data", "vpp_exact")), degree=args.vpp_degree)
-        vpp = ExactVPP(FSICorrection(), vpp_options["work_dir"], *args.vpp_degree)
+        vpp = ExactVPP(FSICorrection() if args.fsi else None, vpp_options["work_dir"], *args.vpp_degree)
     else:
         vpp = IntensSYVPP(foil="CFoilFSI", with_hvol=False,
                           fsi=FSICorrection() if args.fsi else None, solver=args.vpp_solver)
+    if not args.fsi:
+        run.log(f"VPP of this run ({args.vpp}): RIGID foil, no FSI correction (rigid-foil speeds)")
     vpp_pool = VPPPool(run, args.vpp_workers, vpp_options) if args.vpp_workers > 1 else None
     fsi_runner = None
     if args.fsi_model == "bdfoil":
@@ -459,7 +463,8 @@ def summarize(run, optimizer, runner, validation, conditions, code_labels) -> st
     corrected = validation[validation.condition.isin(common)].assign(
         v=lambda t: t.speed_kt - t.speed_error_kt, w=lambda t: t.condition.map(weights))
     speeds = {name: weighted_speed(g.v, g.w) for name, g in corrected.groupby("section")}
-    lines = [f"run {run.root.name}: {optimizer.iteration} steps in {run.elapsed() / 60:.1f} min",
+    lines = [f"run {run.root.name}: {optimizer.iteration} steps in {run.elapsed() / 60:.1f} min"
+             + (" -- VPP: RIGID foil (no FSI correction)" if optimizer.vpp.fsi is None else ""),
              "code runs: " + ", ".join(f"level {l} {runner.n_runs[l]} ({runner.time[l]:.0f} s)"
                                        for l in sorted(runner.n_runs))
              + f"; final design per level {optimizer.surrogate.sizes}",
