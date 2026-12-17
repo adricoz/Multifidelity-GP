@@ -38,7 +38,8 @@ The loop (VPPSectionOptimizer), every `update_every` batches:
      weighed w_c (dV/dC_k)_c^2, points independent: git tag cosa-before-cond-covariance);
   4. every `sensitivities_every` updates, dV/dC_k at the incumbent by finite differences (with
      sensitivity_memory > 1, the median of the last evaluations: a path-dependent VPP solve
-     doubled dV/dFx at one condition 3 times in the fourth run, 2026-10-27).
+     doubled dV/dFx at one condition 3 times in the fourth run, 2026-10-27). With the new VPP
+     (src/vpp_exact.py, opt-in since 2026-12-17) they are exact and the last value is used.
 The first solve of a section that becomes the incumbent without a solved state (start of the
 search, restart) also starts from GENERIC_GUESSES: from the fixed guess alone, the solve can stop
 on a slow "successful" equilibrium (scripts/profile_analysis.robust_solve, 2026-10-26).
@@ -317,15 +318,17 @@ _VPP_WORKER = {}
 def _init_vpp_worker(options):
     from src.vpp_coupling import FSICorrection, IntensSYVPP  # noqa: PLC0415
     fsi = FSICorrection() if options["fsi"] else None
-    _VPP_WORKER["vpp"] = IntensSYVPP(foil=options["foil"], with_hvol=options["with_hvol"], fsi=fsi,
-                                     solver=options.get("solver", "engine"))
+    if options.get("vpp") == "exact":            # src/vpp_exact.py, 2026-12-17
+        from src.vpp_exact import ExactVPP  # noqa: PLC0415
+        _VPP_WORKER["vpp"] = ExactVPP(fsi, options["work_dir"], *options.get("degree", (10, 2)))
+    else:
+        _VPP_WORKER["vpp"] = IntensSYVPP(foil=options["foil"], with_hvol=options["with_hvol"], fsi=fsi,
+                                         solver=options.get("solver", "engine"))
     _VPP_WORKER["version"] = None
 
 
-def _vpp_task(task):
-    """("solve", ...) -> state dict; ("sensitivity", ...) -> dV/dC_k. For a solve, base_state
-    carries the extra starting points (IntensSYVPP.solve keeps the fastest converged state)."""
-    kind, path, version, scores, ratio, twa, tws, guess, base_state, k = task
+def _worker_model(path, version):
+    """The VPP of this worker and the predict of the published surrogate (read once per version)."""
     if _VPP_WORKER["version"] != version:
         with open(path, "rb") as file:
             loaded = pickle.load(file)
@@ -333,7 +336,22 @@ def _vpp_task(task):
             loaded, _VPP_WORKER["vpp"].fsi = loaded
         _VPP_WORKER["surrogate"] = loaded
         _VPP_WORKER["version"] = version
-    vpp, predict = _VPP_WORKER["vpp"], _VPP_WORKER["surrogate"].predict
+    return _VPP_WORKER["vpp"], _VPP_WORKER["surrogate"].predict
+
+
+def _exact_task(task):
+    """vpp_exact.ExactVPP: the states of a whole section (one surface, one build), with the exact
+    dV/dC in each state when with_gradient."""
+    path, version, scores, ratio, conditions, with_gradient = task
+    vpp, predict = _worker_model(path, version)
+    return vpp.solve_section(predict, scores, ratio, conditions, with_gradient=with_gradient)
+
+
+def _vpp_task(task):
+    """("solve", ...) -> state dict; ("sensitivity", ...) -> dV/dC_k. For a solve, base_state
+    carries the extra starting points (IntensSYVPP.solve keeps the fastest converged state)."""
+    kind, path, version, scores, ratio, twa, tws, guess, base_state, k = task
+    vpp, predict = _worker_model(path, version)
     vpp.set_foil(predict, scores, ratio)
     if kind == "solve":
         return vpp.solve(twa, tws, guess=guess, extra_guesses=base_state or ())
@@ -357,10 +375,13 @@ class VPPPool:
     Each worker has its own MDS state: the path dependence of the solve (vpp_coupling, SLSQP)
     differs from one worker to another, as it differed from one call to the next in the
     sequential loop.
+    options["vpp"] == "exact" (src/vpp_exact.py): one ExactVPP per worker, one task per section
+    (its surface is built once), the guesses ignored (cold start, one equilibrium per wind).
     """
 
     def __init__(self, run, n_workers: int, options: dict):
         self.run, self.path, self.version = run, None, 0
+        self.exact = options.get("vpp") == "exact"
         self.pool = _process_pool(n_workers, _init_vpp_worker, (options,))
 
     def publish(self, surrogate, fsi=None) -> None:
@@ -380,6 +401,10 @@ class VPPPool:
         point per condition (None = the fixed initial guess of the VPP); extra_guesses: None or
         [section][condition] lists of other starting points, the fastest converged state is kept
         (the solve is path dependent: profile_analysis, 2026-10-26)."""
+        if self.exact:
+            return list(self.pool.map(_exact_task, [(self.path, self.version, scores, float(ratio),
+                                                     list(conditions), False)
+                                                    for scores, ratio in zip(sections, ratios)]))
         tasks = [("solve", self.path, self.version, scores, float(ratio), twa, tws,
                   None if guesses is None else guesses[j],
                   None if extra_guesses is None else list(extra_guesses[i][j]), None)
@@ -390,7 +415,12 @@ class VPPPool:
         return [states[i * n:(i + 1) * n] for i in range(len(sections))]
 
     def sensitivities(self, scores, ratio, conditions, base_states, n_outputs=6) -> np.ndarray:
-        """dV/dC_k (n_conditions, n_outputs) at the section, from its base states."""
+        """dV/dC_k (n_conditions, n_outputs) at the section, from its base states (exact: at the
+        states solved again with the published model, base_states unused)."""
+        if self.exact:
+            states = self.pool.submit(_exact_task, (self.path, self.version, scores, float(ratio),
+                                                    list(conditions), True)).result()
+            return np.array([s["gradient"] for s in states])[:, :n_outputs]
         tasks = [("sensitivity", self.path, self.version, scores, float(ratio), twa, tws, None,
                   state, k)
                  for (twa, tws), state in zip(conditions, base_states) for k in range(n_outputs)]
@@ -487,6 +517,7 @@ class VPPSectionOptimizer:
           slower; if none is feasible the fastest is kept, as without the check. None = no check.
         """
         self.problem, self.surrogate, self.runner, self.vpp = problem, surrogate, runner, vpp
+        self.exact = getattr(vpp, "exact", False)          # src/vpp_exact.ExactVPP (--vpp exact)
         self.conditions, self.run = list(conditions), run
         weights = np.ones(len(self.conditions)) if condition_weights is None \
             else np.asarray(condition_weights, dtype=float)
@@ -526,7 +557,9 @@ class VPPSectionOptimizer:
         self.merge_distance, self.initial_radius = float(merge_distance), float(radius)
         self.region, self.region_gains, self.optima, self.compared = 0, [], [], []
         self.new_region = True                             # sensitivities due at the next update
-        self.sensitivity_memory, self.sensitivity_history = int(sensitivity_memory), []
+        # exact sensitivities have no finite-difference noise for a median to filter: the last one
+        self.sensitivity_memory = 1 if self.exact else int(sensitivity_memory)
+        self.sensitivity_history = []
         # asynchronous levels (2026-11-11, src/cfd_queue.py): callables hook(optimizer) run before
         # every batch, and the highest level a batch may choose (None = every level); the levels
         # above it are filled by the hooks only
@@ -610,6 +643,9 @@ class VPPSectionOptimizer:
         ratios = self.problem.stiffness_ratios(np.array(sections))
         if self.vpp_pool is not None:                # the surrogate published by update()
             return self.vpp_pool.solve(sections, ratios, self.conditions, guesses, extra_guesses)
+        if self.exact:                               # one surface per section, guesses ignored
+            return [self.vpp.solve_section(self.surrogate.predict, scores, ratio, self.conditions)
+                    for scores, ratio in zip(sections, ratios)]
         out = []
         for i, (scores, ratio) in enumerate(zip(sections, ratios)):
             self.vpp.set_foil(self.surrogate.predict, scores, ratio)
@@ -638,6 +674,9 @@ class VPPSectionOptimizer:
         if solved and self.vpp_pool is not None:
             derivatives[solved] = self.vpp_pool.sensitivities(self.incumbent, ratio, conditions,
                                                               states)
+        elif solved and self.exact:
+            derivatives[solved] = self.vpp.sensitivities(self.surrogate.predict, self.incumbent,
+                                                         ratio, conditions)
         elif solved:
             derivatives[solved] = np.array([
                 self.vpp.speed_sensitivities(self.surrogate.predict, self.incumbent, twa, tws,

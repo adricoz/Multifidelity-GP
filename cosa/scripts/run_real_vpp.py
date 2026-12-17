@@ -114,6 +114,13 @@ def main():
     parser.add_argument("--vpp-solver", choices=("engine", "casadi"), default="engine",
                         help="who evaluates the boat in a VPP solve: the MDS engine, or the CasADi "
                              "function of mds.sym (same equilibria, faster; MDS with coef_offset)")
+    # 2026-12-17: the new VPP of MDS (SymSolver, exact sensitivities) on a surface per section
+    parser.add_argument("--vpp", choices=("old", "exact"), default="old",
+                        help="old: IntensSYVPP (SLSQP, finite-difference sensitivities); exact: MDS "
+                             "SymSolver on a Chebyshev surface of the model per section (src/vpp_exact.py, "
+                             "needs --fsi; --vpp-solver and the guesses are then unused)")
+    parser.add_argument("--vpp-degree", type=int, nargs=2, default=[10, 2], metavar=("ANGLES", "SPEED"),
+                        help="with --vpp exact: degree of the section surface on cant, rake, yaw and in speed")
     parser.add_argument("--vpp-workers", type=int, default=0,
                         help="processes for the VPP solves (0 = in the main process)")
     parser.add_argument("--compare", nargs="*", default=[],
@@ -204,6 +211,8 @@ def main():
         parser.error("--fsi-model bdfoil needs --fsi")
     if args.cavitation_margin is not None and args.fsi_model != "bdfoil":
         parser.error("--cavitation-margin needs --fsi-model bdfoil")
+    if args.vpp == "exact" and not args.fsi:
+        parser.error("--vpp exact needs --fsi (the section surface always includes the FSI correction)")
     if args.levels is None:
         args.levels = ["nf_llt", "xfoil_llt" if args.hf == "npllt_xfoil" else "avl"]
     n_levels = len(args.levels)
@@ -327,10 +336,15 @@ def main():
                              n_threads=7)
 
     # 3. the loop
-    vpp = IntensSYVPP(foil="CFoilFSI", with_hvol=False,
-                      fsi=FSICorrection() if args.fsi else None, solver=args.vpp_solver)
-    vpp_pool = VPPPool(run, args.vpp_workers, {"foil": "CFoilFSI", "with_hvol": False, "fsi": args.fsi,
-                                               "solver": args.vpp_solver}) if args.vpp_workers > 1 else None
+    vpp_options = {"foil": "CFoilFSI", "with_hvol": False, "fsi": args.fsi, "solver": args.vpp_solver}
+    if args.vpp == "exact":
+        from src.vpp_exact import ExactVPP  # noqa: PLC0415
+        vpp_options.update(vpp="exact", work_dir=str(run.path("data", "vpp_exact")), degree=args.vpp_degree)
+        vpp = ExactVPP(FSICorrection(), vpp_options["work_dir"], *args.vpp_degree)
+    else:
+        vpp = IntensSYVPP(foil="CFoilFSI", with_hvol=False,
+                          fsi=FSICorrection() if args.fsi else None, solver=args.vpp_solver)
+    vpp_pool = VPPPool(run, args.vpp_workers, vpp_options) if args.vpp_workers > 1 else None
     fsi_runner = None
     if args.fsi_model == "bdfoil":
         from src.bdfoil_fsi import BdfoilRunner  # noqa: PLC0415
