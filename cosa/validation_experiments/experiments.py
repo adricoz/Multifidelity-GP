@@ -81,7 +81,8 @@ class FinishedRun:
         self.config = config
         self.k = int(config["k"])
         self.family, self.pca, start_scores = load_search_space(
-            VPP_DIR / config["search_box"], self.k, config["search_box_name"])
+            VPP_DIR / config["search_box"], self.k, config["search_box_name"],
+            config.get("ixx_v_rule"), config.get("ixx_v_factor"))
         self.domain = self.family.domain
         with open(root / "results" / "surrogate.pkl", "rb") as file:
             self.surrogate = pickle.load(file)
@@ -191,7 +192,7 @@ class FinishedRun:
         decoded weights (Kulfan-weight units, rows of unit norm), Ixx / v relative to its limit
         (ixx_v / ixx_v_min - 1), the box of the scores."""
         weights = self.pca.decode(np.atleast_2d(scores))
-        ixx_v = section_stiffness(weights, self.domain.te_thickness)[1][0]
+        ixx_v = section_stiffness(weights, self.domain.te_thickness, self.domain.ixx_v_rule)[1][0]
         return np.concatenate([self.domain.margins(weights)[0],
                                [ixx_v / self.domain.ixx_v_min - 1.0],
                                scores - self.family.lower, self.family.upper - scores])

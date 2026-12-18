@@ -101,7 +101,8 @@ class SearchDomain:
         self.config = json.loads((Path(run) / "config.json").read_text(encoding="utf-8"))
         self.k = int(self.config["k"])
         self.family, self.pca, self.current = load_search_space(
-            VPP_DIR / self.config["search_box"], self.k, self.config["search_box_name"])
+            VPP_DIR / self.config["search_box"], self.k, self.config["search_box_name"],
+            self.config.get("ixx_v_rule"), self.config.get("ixx_v_factor"))
         self.domain = self.family.domain
         self.conditions = [tuple(c) for c in self.config["conditions"]]
         self.weights = np.array(self.config["condition_weights"], dtype=float)
@@ -109,7 +110,7 @@ class SearchDomain:
     def constraints(self, scores: np.ndarray) -> np.ndarray:
         from src.section_pca import section_stiffness  # noqa: PLC0415
         weights = self.pca.decode(np.atleast_2d(scores))
-        ixx_v = section_stiffness(weights, self.domain.te_thickness)[1][0]
+        ixx_v = section_stiffness(weights, self.domain.te_thickness, self.domain.ixx_v_rule)[1][0]
         return np.concatenate([self.domain.margins(weights)[0],
                                [ixx_v / self.domain.ixx_v_min - 1.0],
                                scores - self.family.lower, self.family.upper - scores])

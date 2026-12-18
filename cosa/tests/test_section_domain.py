@@ -6,8 +6,9 @@ import numpy as np
 import pytest
 
 from conftest import REPO_DIR
-from src.section_domain import SectionDomain
-from src.section_pca import CFoilFamily, section_ixx, section_modulus
+from src.section_domain import SectionDomain, load_search_space
+from src.section_pca import (THICKNESS_STATIONS, CFoilFamily, section_ixx, section_modulus,
+                             section_stiffness, surface_matrix)
 
 STUDY_CONFIG = REPO_DIR / "studies" / "cfoil_intens_kulfan_trim_2" / "config_cfoil_trim.json"
 TE = 0.00197
@@ -91,3 +92,98 @@ def test_to_dict_round_trip(stiff_domain):
                           ixx_v_factor=d["ixx_v_factor"], ixx_factor=d["ixx_factor"])
     assert again.ixx_min == pytest.approx(stiff_domain.ixx_min)
     assert again.ixx_v_min == pytest.approx(stiff_domain.ixx_v_min)
+    assert d["ixx_v_rule"] == "half_thickness"
+
+
+# --- v of Ixx / v: "half_thickness" (default) or "neutral_fibre" (2026-12-18) ---
+FREE = REPO_DIR / "cosa" / "runs" / "2026-11-26_1221_section_pca_free_ixxv095"
+
+
+@pytest.fixture(scope="module")
+def free_sections():
+    """Reference of the free domain of 26/11, 4 perturbations of it, 3 sections decoded in its box."""
+    family, pca, _ = load_search_space(FREE, 10)
+    ref = family.domain.reference
+    rng = np.random.default_rng(0)
+    z = family.lower + (family.upper - family.lower) * rng.random((3, len(family.lower)))
+    perturbed = ref + 0.01 * np.random.default_rng(0).standard_normal((4, 16))
+    return family.domain, np.vstack([ref, perturbed, pca.decode(z)])
+
+
+def neutral_fibre_like_exact_ascent(w, te):
+    """Ixx / v, neutral fibre, as exact_ascent.stiffness (cosa_study, lines 97-120), written again here:
+    that module imports the VPP chain (mds, CasADi), too heavy for a unit test."""
+    x = THICKNESS_STATIONS
+    a_s, b_s = surface_matrix(x, 8, te)
+    ns = len(x)
+    q = np.zeros(ns)
+    q[:-1] += np.diff(x) / 2
+    q[1:] += np.diff(x) / 2
+    y = a_s @ w + b_s
+    tau, cam = y[:ns] - y[ns:], (y[:ns] + y[ns:]) / 2
+    yg = (q @ (tau * cam)) / (q @ tau)
+    ixx = q @ (tau ** 3 / 12 + tau * (cam - yg) ** 2)
+    return ixx / np.max(np.r_[y[:ns] - yg, yg - y[ns:]])
+
+
+def test_neutral_fibre_matches_exact_ascent(free_sections):
+    domain, sections = free_sections
+    got = section_stiffness(sections, domain.te_thickness, "neutral_fibre")[1]
+    want = [neutral_fibre_like_exact_ascent(w, domain.te_thickness) for w in sections]
+    np.testing.assert_allclose(got, want, rtol=1e-10, atol=0)
+    assert np.all(got <= section_stiffness(sections, domain.te_thickness)[1])   # v_nf >= t_max / 2
+
+
+def test_half_thickness_bit_identical_to_head(free_sections):
+    """Values of git HEAD (7f3e407) section_pca.section_stiffness on the reference + 4 perturbations."""
+    domain, sections = free_sections
+    head_ixx = ['0x1.19bff8c413d06p-14', '0x1.344fbdf7555d9p-14', '0x1.2781905774516p-14',
+                '0x1.0e7fc9671f01cp-14', '0x1.29ad15f9e8ce0p-14']
+    head_ixx_v = ['0x1.1f7ef6b3c8988p-10', '0x1.3165d777b84f8p-10', '0x1.289ffa065a8abp-10',
+                  '0x1.19b872853c68bp-10', '0x1.28a313467c984p-10']
+    for args in ((), ("half_thickness",)):
+        ixx, ixx_v = section_stiffness(sections[:5], domain.te_thickness, *args)
+        assert [float.hex(float(v)) for v in ixx] == head_ixx
+        assert [float.hex(float(v)) for v in ixx_v] == head_ixx_v
+        assert [float.hex(float(v)) for v in section_modulus(sections[:5], domain.te_thickness,
+                                                             *args)] == head_ixx_v
+    assert domain.ixx_v_rule == "half_thickness" and domain.ixx_v_factor == 0.95
+    assert domain.ixx_v_reference == float.fromhex(head_ixx_v[0])
+
+
+@pytest.mark.parametrize("factor", [1.0, 0.95])
+def test_load_with_neutral_fibre_recomputes_the_limit(free_sections, factor):
+    old_domain, sections = free_sections
+    family, _, _ = load_search_space(FREE, 10, ixx_v_rule="neutral_fibre", ixx_v_factor=factor)
+    d = family.domain
+    reference_nf = section_stiffness(d.reference[None], d.te_thickness, "neutral_fibre")[1][0]
+    assert (d.ixx_v_rule, d.ixx_v_factor) == ("neutral_fibre", factor)
+    assert d.ixx_v_reference == reference_nf != old_domain.ixx_v_reference
+    assert d.ixx_v_min == pytest.approx(factor * reference_nf, rel=1e-15)
+    assert d.to_dict()["ixx_v_rule"] == "neutral_fibre"
+    old_family, _, _ = load_search_space(FREE, 10)
+    np.testing.assert_array_equal(family.lower, old_family.lower)                # same score box
+    np.testing.assert_array_equal(family.upper, old_family.upper)
+
+
+def test_a_section_passing_one_rule_only(free_sections):
+    """Ixx / v at factor 0.95 with each rule: a symmetric section (camber removed) has v_nf = t_max / 2,
+    so it gains with the neutral fibre (the reference is cambered); a section with 1.5 x the camber, a bit
+    thinner, loses."""
+    old_domain, _ = free_sections
+    new_domain = load_search_space(FREE, 10, ixx_v_rule="neutral_fibre", ixx_v_factor=0.95)[0].domain
+    u, l = old_domain.reference[:8], old_domain.reference[8:]
+    camber, thickness = (u + l) / 2, u - l
+    symmetric = np.r_[thickness / 2, -thickness / 2]
+    cambered = np.r_[1.5 * camber + 0.94 * thickness / 2, 1.5 * camber - 0.94 * thickness / 2]
+    sections = np.vstack([symmetric, cambered])
+    assert list(old_domain.nonlinear_ok(sections)) == [False, True]
+    assert list(new_domain.nonlinear_ok(sections)) == [True, False]
+    assert list(old_domain.violations(sections)["ixx_v"]) == [True, False]
+    assert list(new_domain.violations(sections)["ixx_v"]) == [False, True]
+    assert list(new_domain.ixx_v_ok(sections)) == [True, False]
+
+
+def test_unknown_rule_is_refused(current):
+    with pytest.raises(ValueError):
+        SectionDomain(current, TE, inflections=(0.467, 0.938), ixx_v_rule="neutral_axis")

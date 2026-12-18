@@ -53,7 +53,8 @@ def load(pca_run: Path, k: int):
     domain = SectionDomain(np.array(d["reference"]), d["te_thickness"], d["box_scale"], d["band"],
                            d["le_factor"], inflections=d["inflections"],
                            ixx_v_factor=d.get("ixx_v_factor", 1.0),
-                           ixx_factor=d.get("ixx_factor", 0.0), curvature=d.get("curvature", True))
+                           ixx_factor=d.get("ixx_factor", 0.0), curvature=d.get("curvature", True),
+                           ixx_v_rule=d.get("ixx_v_rule", "half_thickness"))
     pca = SectionPCA.load(pca_run / "data" / "pca.json").anchor(domain.reference, k)
     z0 = pca.encode(domain.reference[None])[0]
     return domain, pca, z0
@@ -117,7 +118,7 @@ def max_volume_box(a, c, cap_minus, cap_plus, start_minus, start_plus):
 
 def stiffness_ratio(domain, weights):
     """min(Ixx / v / its limit, Ixx / its limit) per section (the Ixx part only if ixx_factor > 0)."""
-    ixx, ixx_v = section_stiffness(np.atleast_2d(weights), domain.te_thickness)
+    ixx, ixx_v = section_stiffness(np.atleast_2d(weights), domain.te_thickness, domain.ixx_v_rule)
     ratio = ixx_v / domain.ixx_v_min
     return np.minimum(ratio, ixx / domain.ixx_min) if domain.ixx_min > 0 else ratio
 
@@ -170,7 +171,7 @@ def main() -> None:
     c = domain.g @ weight_modes                                   # (rows, k)
     print(f"k = {args.k}: current decoded exactly ({np.abs(pca.decode(z0)[0] - current).max():.1e}),"
           f" min linear margin {a.min():.2e}, Ixx/v current / limit "
-          f"{section_modulus(current[None], domain.te_thickness)[0] / domain.ixx_v_min:.3f}")
+          f"{section_modulus(current[None], domain.te_thickness, domain.ixx_v_rule)[0] / domain.ixx_v_min:.3f}")
 
     # per-axis bounds
     ax_minus, ax_plus, limits = axis_bounds(domain, pca, z0, a, c)

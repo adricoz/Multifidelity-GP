@@ -24,7 +24,8 @@ admissible sections is admissible, the space has no holes and no separate pieces
    One constraint is not linear: the bending strength Ixx / v >= ixx_v_factor x that of the
    reference section, v = t_max / 2 (section_modulus; 2026-11-05, factor 0.9). It is checked on
    every section (contains, the sampler); on the segment tests of 2026-11-04 it left the domain
-   nearly convex (1 to 3 % of the segments between admissible sections leave it).
+   nearly convex (1 to 3 % of the segments between admissible sections leave it). Option
+   ixx_v_rule="neutral_fibre" (2026-12-18): v = the farthest fibre from the neutral axis instead.
    A second one, optional, is the bending stiffness Ixx >= ixx_factor x that of the reference
    section (section_ixx; 2026-11-10: factor 0.95 together with Ixx / v >= 0.9; 0 = not applied,
    as in the domains built before). Ixx (~ int t^3) is not convex either: treated as Ixx / v.
@@ -65,7 +66,7 @@ class SectionDomain:
     def __init__(self, reference: np.ndarray, te_thickness: float, box_scale: float = 3.0,
                  band: float = 0.05, le_factor: float = 0.5, stations=THICKNESS_STATIONS,
                  inflections=None, ixx_v_factor: float = 1.0, ixx_factor: float = 0.0,
-                 curvature: bool = True):
+                 curvature: bool = True, ixx_v_rule: str = "half_thickness"):
         """
         Args:
         - reference: Kulfan weights (2n,) of the reference (current) section: centre of the Kulfan
@@ -83,6 +84,8 @@ class SectionDomain:
         - curvature: the curvature rules (upper surface convex, lower surface sign zones); False =
           the free domain of 2026-11-26 (Adrian: "on libère tout, les zones de signe aussi"): Kulfan
           box, no crossing, leading edge, Ixx / v only. Still a polytope (convex).
+        - ixx_v_rule: definition of v in Ixx / v (section_pca.V_RULES), used for the reference value,
+          the minimum and every check.
         """
         self.reference = np.asarray(reference, dtype=float)
         self.te_thickness, self.box_scale = float(te_thickness), float(box_scale)
@@ -146,7 +149,8 @@ class SectionDomain:
         self.g, self.h = np.vstack(rows), np.concatenate(rhs)
         self.row_names = np.array(names)
         self.ixx_v_factor, self.ixx_factor = float(ixx_v_factor), float(ixx_factor)
-        ixx, ixx_v = section_stiffness(self.reference[None], te_thickness)
+        self.ixx_v_rule = ixx_v_rule
+        ixx, ixx_v = section_stiffness(self.reference[None], te_thickness, ixx_v_rule)
         self.ixx_reference, self.ixx_v_reference = float(ixx[0]), float(ixx_v[0])
         self.ixx_min = self.ixx_factor * self.ixx_reference
         self.ixx_v_min = self.ixx_v_factor * self.ixx_v_reference
@@ -162,19 +166,19 @@ class SectionDomain:
         margins = self.margins(weights)
         out = {name: np.any(margins[:, self.row_names == name] < -tolerance, axis=1)
                for name in dict.fromkeys(self.row_names)}
-        ixx, ixx_v = section_stiffness(weights, self.te_thickness)
+        ixx, ixx_v = section_stiffness(weights, self.te_thickness, self.ixx_v_rule)
         out["ixx_v"] = ixx_v < self.ixx_v_min * (1.0 - tolerance)
         out["ixx"] = ixx < self.ixx_min * (1.0 - tolerance)
         return out
 
     def ixx_v_ok(self, weights: np.ndarray, tolerance: float = 1e-10) -> np.ndarray:
         """Booleans (m,): the Ixx / v constraint alone."""
-        return section_stiffness(np.atleast_2d(weights), self.te_thickness)[1] \
+        return section_stiffness(np.atleast_2d(weights), self.te_thickness, self.ixx_v_rule)[1] \
             >= self.ixx_v_min * (1.0 - tolerance)
 
     def nonlinear_ok(self, weights: np.ndarray, tolerance: float = 1e-10) -> np.ndarray:
         """Booleans (m,): the non-linear constraints, Ixx / v and Ixx (if ixx_factor > 0)."""
-        ixx, ixx_v = section_stiffness(np.atleast_2d(weights), self.te_thickness)
+        ixx, ixx_v = section_stiffness(np.atleast_2d(weights), self.te_thickness, self.ixx_v_rule)
         return (ixx_v >= self.ixx_v_min * (1.0 - tolerance)) \
             & (ixx >= self.ixx_min * (1.0 - tolerance))
 
@@ -262,6 +266,7 @@ class SectionDomain:
         return {"reference": self.reference.tolist(), "te_thickness": self.te_thickness,
                 "box_scale": self.box_scale, "band": self.band, "le_factor": self.le_factor,
                 "inflections": list(self.inflections), "kappa": list(self.kappa),
+                "ixx_v_rule": self.ixx_v_rule,
                 "ixx_v_factor": self.ixx_v_factor, "ixx_v_reference": self.ixx_v_reference,
                 "ixx_v_min": self.ixx_v_min, "ixx_factor": self.ixx_factor,
                 "ixx_reference": self.ixx_reference, "ixx_min": self.ixx_min, "box_lower": self.box_lower.tolist(),
@@ -269,11 +274,14 @@ class SectionDomain:
                 "curvature": self.curvature}
 
 
-def load_search_space(pca_run, k: int, box_name: str = "C_envelope"):
+def load_search_space(pca_run, k: int, box_name: str = "C_envelope", ixx_v_rule: str = None,
+                      ixx_v_factor: float = None):
     """
     The search space written by scripts/build_section_pca.py and scripts/build_search_box.py in
     the run folder pca_run: (ScoreBoxFamily, PCA anchored on the current section with k modes,
-    scores z0 of the current section).
+    scores z0 of the current section). ixx_v_rule, ixx_v_factor: override those of domain.json
+    (None = the folder's); the reference Ixx / v and the minimum are always recomputed from the
+    reference section with the rule used, the box of the scores is the folder's.
     """
     import json  # noqa: PLC0415
     from pathlib import Path  # noqa: PLC0415
@@ -282,8 +290,10 @@ def load_search_space(pca_run, k: int, box_name: str = "C_envelope"):
     d = json.loads((pca_run / "data" / "domain.json").read_text(encoding="utf-8"))
     domain = SectionDomain(np.array(d["reference"]), d["te_thickness"], d["box_scale"], d["band"],
                            d["le_factor"], inflections=d["inflections"],
-                           ixx_v_factor=d.get("ixx_v_factor", 1.0),
-                           ixx_factor=d.get("ixx_factor", 0.0), curvature=d.get("curvature", True))
+                           ixx_v_factor=d.get("ixx_v_factor", 1.0) if ixx_v_factor is None
+                           else ixx_v_factor,
+                           ixx_factor=d.get("ixx_factor", 0.0), curvature=d.get("curvature", True),
+                           ixx_v_rule=ixx_v_rule or d.get("ixx_v_rule", "half_thickness"))
     pca = SectionPCA.load(pca_run / "data" / "pca.json").anchor(domain.reference, k)
     box = json.loads((pca_run / "data" / f"search_box_k{k}.json").read_text(encoding="utf-8"))
     box = box["boxes"][box_name]

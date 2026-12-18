@@ -174,6 +174,13 @@ def main():
                              "PCA, domain and box of the search (replaces --box)")
     parser.add_argument("--search-box-name", default="C_envelope",
                         help="box of data/search_box_k<k>.json (C_envelope, A_scaled, ...)")
+    # 2026-12-18: definition of v and factor of the Ixx / v constraint, overriding the folder's
+    parser.add_argument("--ixx-v-rule", choices=("half_thickness", "neutral_fibre"), default=None,
+                        help="with --search-box: v of Ixx / v, t_max / 2 or the farthest fibre from "
+                             "the neutral axis (default: the folder's domain.json, half_thickness)")
+    parser.add_argument("--ixx-v-factor", type=float, default=None,
+                        help="with --search-box: Ixx / v >= this factor x that of the current section, "
+                             "with the rule used (default: the folder's domain.json)")
     # 2026-11-11: 3D CFD as an asynchronous top level (src/cfd_queue.py, served by
     # scripts/cfd_level.py serve on the GPU)
     parser.add_argument("--cfd-queue", action="store_true",
@@ -208,6 +215,14 @@ def main():
     args.xtr = list(foil_codes.FLOW["xtr"])
     if args.restarts and args.converge is None:
         parser.error("--restarts needs --converge")
+    if (args.ixx_v_rule or args.ixx_v_factor is not None) and not args.search_box:
+        parser.error("--ixx-v-rule and --ixx-v-factor need --search-box")
+    search_space = None
+    if args.search_box:                  # loaded here: config.json records the rule and factor used
+        search_space = load_search_space(Path(args.search_box), args.k, args.search_box_name,
+                                         args.ixx_v_rule, args.ixx_v_factor)
+        args.ixx_v_rule = search_space[0].domain.ixx_v_rule
+        args.ixx_v_factor = search_space[0].domain.ixx_v_factor
     if args.fsi_model == "bdfoil" and not args.fsi:
         parser.error("--fsi-model bdfoil needs --fsi")
     if args.cavitation_margin is not None and args.fsi_model != "bdfoil":
@@ -269,8 +284,9 @@ def main():
               "levels_description": level_names, "criterion_costs": list(args.costs),
               "family": (f"convex domain of {args.search_box} (src/section_domain.py), "
                          f"{args.k} modes through the current section, box "
-                         f"{args.search_box_name}, constraints incl. Ixx/v (v = t_max/2) checked "
-                         "on the decoded sections at screening") if args.search_box else
+                         f"{args.search_box_name}, constraints incl. Ixx/v >= {args.ixx_v_factor:g} x "
+                         f"current (v rule {args.ixx_v_rule}) checked on the decoded sections at "
+                         "screening") if args.search_box else
               "Dim-Reduction box, no crossing, NF confident" if args.box == "dimred" else
               f"Dim-Reduction widths x {args.box_scale} centred on the current C-foil section, "
               "no crossing, Ixx >= Ixx(current), NF confident (checked on the decoded sections)",
@@ -290,9 +306,11 @@ def main():
     ).reference_weights()                                # the current C-foil section (cambered)
     ixx_current = float(section_ixx(current, 0.00197)[0])
     if args.search_box:
-        family, pca, _ = load_search_space(Path(args.search_box), args.k, args.search_box_name)
+        family, pca, _ = search_space
         run.log(f"search space: {args.search_box}, box {args.search_box_name}, k = {args.k} "
-                f"through the current section, Ixx/v >= {family.domain.ixx_v_min:.4e}, "
+                f"through the current section, Ixx/v >= {family.domain.ixx_v_min:.4e} = "
+                f"{family.domain.ixx_v_factor:g} x {family.domain.ixx_v_reference:.4e} "
+                f"(v rule {family.domain.ixx_v_rule}), "
                 f"Ixx >= {family.domain.ixx_min:.4e} (0 = no Ixx limit)")
     elif args.box == "dimred":
         family = KulfanBoxFamily.from_notebook(extra_check=confident)
@@ -477,6 +495,10 @@ def summarize(run, optimizer, runner, validation, conditions, code_labels) -> st
              "speeds of the incumbent: " + ", ".join(
                  f"{a:.0f}/{s:.0f}: {v:.3f}" for (a, s), v in zip(conditions,
                                                                    last["incumbent_speeds"]))]
+    domain = getattr(optimizer.problem.family, "domain", None)      # --search-box runs only
+    if domain is not None:
+        lines.insert(1, f"section constraint: Ixx/v >= {domain.ixx_v_min:.4e} = "
+                        f"{domain.ixx_v_factor:g} x the current section's (v rule {domain.ixx_v_rule})")
     if optimizer.compared:
         lines.append("local optima of the regions, final surrogate (results/optima.json): "
                      + ", ".join(f"region {e['region']} {e['final_speed']:.4f} kt"

@@ -24,6 +24,9 @@ JSON format (example: profiles/guess_bimodal.json):
      "modes": [{"name": "upwind", "weight": 0.5,
                 "twa": {"mean": 45, "std": 4, "lower": 38, "upper": 52},
                 "tws": {"mean": 13, "std": 3, "lower": 8, "upper": 18}}, ...]}
+A mode may fix its angle, "twa": {"fixed": 45} (a point of sail with a 1-D law of the wind, e.g.
+profiles/profile_v5.json): n nodes at that TWA, at the TWS strata, weight pi_m / n each. A mode may
+set its own "nodes_per_dim" (default: the profile's).
 """
 import json
 from pathlib import Path
@@ -34,6 +37,8 @@ from scipy.stats import truncnorm
 
 def strata_nodes(law: dict, n: int) -> np.ndarray:
     """The n mid-probability points of a truncated normal law {mean, std, lower, upper}."""
+    if "fixed" in law:
+        raise ValueError(f"a fixed value is not a law (only the TWA of a mode may be fixed): {law}")
     mean, std = float(law["mean"]), float(law["std"])
     lower, upper = float(law.get("lower", -np.inf)), float(law.get("upper", np.inf))
     a, b = (lower - mean) / std, (upper - mean) / std
@@ -63,12 +68,13 @@ class OperatingProfile:
                      "weight": float(node["weight"]) / total, "mode": node.get("mode", "")}
                     for node in self.explicit_nodes]
         total = sum(float(mode["weight"]) for mode in self.modes)
-        n = self.nodes_per_dim
         out = []
         for mode in self.modes:
-            for twa in strata_nodes(mode["twa"], n):
+            n = int(mode.get("nodes_per_dim", self.nodes_per_dim))
+            twas = [mode["twa"]["fixed"]] if "fixed" in mode["twa"] else strata_nodes(mode["twa"], n)
+            for twa in twas:
                 for tws in strata_nodes(mode["tws"], n):
                     out.append({"twa": float(twa), "tws": float(tws),
-                                "weight": float(mode["weight"]) / total / n ** 2,
+                                "weight": float(mode["weight"]) / total / (len(twas) * n),
                                 "mode": mode.get("name", "")})
         return out

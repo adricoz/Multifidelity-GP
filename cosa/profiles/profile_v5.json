@@ -1,0 +1,16 @@
+{
+ "name": "profile_v5",
+ "comment": "Profil indicatif du 18/12/2026 pour le nouveau VPP (coque split_v3, foil rigide), dans l'esprit des cas de navigation de Sodebo : trois allures a angle fixe (pres 45, travers 80, portant 130 deg), de meme poids, et sur chacune une loi de vent a une dimension (normale tronquee), 3 noeuds au milieu de strates equiprobables (operating_profile.strata_nodes). Vent limite : pas de changement de voiles dans le VPP de l'Intens, et le bateau doit rester sous 20 nd. Pas de dispersion en angle : jeu indicatif, pas une loi d'usage. Format modes a angle fixe (\"twa\": {\"fixed\": ...}) : lu par COSA et editable dans l'editeur Qwen-Projects/Bimodal-Sailing-Discretizer.",
+ "nodes_per_dim": 3,
+ "modes": [
+  {"name": "pres", "weight": 1,
+   "twa": {"fixed": 45},
+   "tws": {"mean": 12, "std": 3, "lower": 8, "upper": 16}},
+  {"name": "travers", "weight": 1,
+   "twa": {"fixed": 80},
+   "tws": {"mean": 10.5, "std": 3, "lower": 8, "upper": 13}},
+  {"name": "portant", "weight": 1,
+   "twa": {"fixed": 130},
+   "tws": {"mean": 12, "std": 3, "lower": 8, "upper": 16}}
+ ]
+}

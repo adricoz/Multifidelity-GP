@@ -553,14 +553,24 @@ def section_ixx(weights: np.ndarray, te_thickness: float) -> np.ndarray:
     return trapezoid(tau ** 3 / 12.0 + tau * (camber - y_g[:, None]) ** 2, x, axis=1)
 
 
-def section_stiffness(weights: np.ndarray, te_thickness: float) -> tuple:
+# Definitions of v in Ixx / v: "half_thickness" = t_max / 2 (2026-11-05, the default);
+# "neutral_fibre" = largest distance from the neutral axis y = y_g to a fibre (exact_ascent.py, 14/12).
+V_RULES = ("half_thickness", "neutral_fibre")
+
+
+def section_stiffness(weights: np.ndarray, te_thickness: float,
+                      v_def: str = "half_thickness") -> tuple:
     """
     Ixx (section_ixx) and Ixx / v (section_modulus) of a batch of sections from ONE evaluation of
-    the coordinates (the sampler of section_domain calls this often).
+    the coordinates (the sampler of section_domain calls this often). v_def: one of V_RULES;
+    "neutral_fibre": v = max over the stations of y_upper - y_g and y_g - y_lower, so that
+    M v / Ixx is the largest bending stress.
 
     Returns:
     - (ixx, ixx_v): numpy arrays (m,).
     """
+    if v_def not in V_RULES:
+        raise ValueError(f"v_def must be one of {V_RULES}, got {v_def!r}")
     x = THICKNESS_STATIONS
     coordinates = section_coordinates(weights, x, te_thickness)
     upper, lower = coordinates[:, :len(x)], coordinates[:, len(x):]
@@ -568,20 +578,24 @@ def section_stiffness(weights: np.ndarray, te_thickness: float) -> tuple:
     from scipy.integrate import trapezoid  # noqa: PLC0415
     y_g = trapezoid(tau * camber, x, axis=1) / trapezoid(tau, x, axis=1)
     ixx = trapezoid(tau ** 3 / 12.0 + tau * (camber - y_g[:, None]) ** 2, x, axis=1)
-    v = np.max(tau, axis=1) / 2.0
+    if v_def == "half_thickness":
+        v = np.max(tau, axis=1) / 2.0
+    else:
+        v = np.maximum(np.max(upper - y_g[:, None], axis=1), np.max(y_g[:, None] - lower, axis=1))
     return ixx, ixx / v
 
 
-def section_modulus(weights: np.ndarray, te_thickness: float) -> np.ndarray:
+def section_modulus(weights: np.ndarray, te_thickness: float,
+                    v_def: str = "half_thickness") -> np.ndarray:
     """
     Bending strength Ixx / v of a batch of sections (chord 1), the structural constraint chosen on
-    2026-11-04, with v = t_max / 2 (half the maximum thickness, decided with the colleague on
-    2026-11-05; before: y_upper(x_tmax) - y_g).
+    2026-11-04, by default with v = t_max / 2 (half the maximum thickness, decided with the colleague
+    on 2026-11-05; before: y_upper(x_tmax) - y_g); v_def: see section_stiffness.
 
     Returns:
     - numpy array (m,).
     """
-    return section_stiffness(weights, te_thickness)[1]
+    return section_stiffness(weights, te_thickness, v_def)[1]
 
 
 class KulfanBoxFamily:
