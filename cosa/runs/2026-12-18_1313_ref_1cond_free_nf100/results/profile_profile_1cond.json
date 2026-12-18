@@ -1,0 +1,49 @@
+{
+ "profile": "profile_1cond",
+ "start_section": "current_section",
+ "probability_common": 1.0,
+ "sections": {
+  "best": {
+   "probability_solved": 1.0,
+   "common": {
+    "probability": 1.0,
+    "expected_speed_kt": 14.218792176024612,
+    "time_equivalent_speed_kt": 14.218792176024612,
+    "speed_sigma_kt": 0.002512835606703635
+   },
+   "modes": {
+    "travers": {
+     "probability": 1.0,
+     "expected_speed_kt": 14.218792176024612,
+     "time_equivalent_speed_kt": 14.218792176024612,
+     "speed_sigma_kt": 0.002512835606703635
+    }
+   },
+   "gain_vs_start_kt": 0.4795644051984471,
+   "gain_by_mode_kt": {
+    "travers": 0.4795644051984471
+   },
+   "gain_vs_start_pct": 3.4904756890103585,
+   "gain_by_mode_pct": {
+    "travers": 3.4904756890103585
+   }
+  },
+  "current_section": {
+   "probability_solved": 1.0,
+   "common": {
+    "probability": 1.0,
+    "expected_speed_kt": 13.739227770826165,
+    "time_equivalent_speed_kt": 13.739227770826165,
+    "speed_sigma_kt": 0.0014458310160415009
+   },
+   "modes": {
+    "travers": {
+     "probability": 1.0,
+     "expected_speed_kt": 13.739227770826165,
+     "time_equivalent_speed_kt": 13.739227770826165,
+     "speed_sigma_kt": 0.0014458310160415009
+    }
+   }
+  }
+ }
+}

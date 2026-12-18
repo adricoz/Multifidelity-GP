@@ -1,0 +1,5 @@
+{
+ "name": "profile_1cond",
+ "comment": "Profil d'essai du 18/12/2026 : UNE seule condition de vent (travers, TWA 80 deg, TWS 10,5 nd), pour reduire les appels pendant la mise au point de la boucle de COSA et comparer deux versions de l'algorithme sur le meme probleme. Pas une loi d'usage.",
+ "nodes": [{"twa": 80.0, "tws": 10.5, "weight": 1.0, "mode": "travers"}]
+}
