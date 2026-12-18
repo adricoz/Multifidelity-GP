@@ -9,7 +9,11 @@ Truth (x = z1, z2, cant, rake, yaw):
 VPP of condition T: yaw* solves Fy(z, yaw) = T (side-force balance), speed V = V0 + G Fx(z, yaw*).
 Hence V_true(z) = V0 - G [cd0(z) + KI T^2]: the optimum is argmin cd0, known exactly.
 
-Importable: run(c_shift, seed, n_batches, mode) -> dict (tests/test_two_basins.py).
+Importable: run(c_shift, seed, n_batches, mode) -> dict (tests/test_two_basins.py); run_v2(c_shift, seed, budget_s)
+-> dict, the loop v2 of src/loop_v2.py on the same problem (tests/test_loop_v2.py, notebook part E).
+Code time (opt-in, times=CODE_TIMES): each run takes the measured mean time of the real codes of its level (a polar
+level pays its polar once per section) and the run's clock is the code time of the loop (start design excluded):
+time_limit_s is then a budget of code seconds, the same for both loops. Default (times=None): one batch = one unit.
 usage: python two_basins.py <C> <seed> [n_batches] [mode]
 mode: pool = base re-solved (vpp_optimize._vpp_task); nopool = as VPPSectionOptimizer.sensitivities without a pool
 """
@@ -34,6 +38,9 @@ A_LOCAL, A_GLOBAL, WIDTH = 0.002, 0.003, 0.8            # 0.2 kt and 0.3 kt basi
 CONDITIONS = [(45.0, 12.0), (60.0, 16.0)]
 TARGET = {12.0: 0.1, 16.0: 0.2}                          # side force asked by each condition
 CANT, RAKE = 4.0, 0.0
+# mean times of the real codes [s] (plan_boucle_v2.md, 18/12): NPLLT x NeuralFoil 0.4 s; AVL x XFOIL 8 s per attitude
+# after its polar, computed once per section, 220 s
+CODE_TIMES = {"run": {1: 0.4, 2: 8.0}, "polar": {2: 220.0}}
 
 
 def cd0(z):
@@ -94,11 +101,16 @@ class Run:
 class Runner:
     """Stand-in of CodeRunner: the truth. One batch (one tag "batch<n>", one or more calls) = one unit of 'time'.
     fail_region: None (no failure) or (centre (K,), radius): every run above level 1 of a section closer than
-    radius to centre fails (NaN row, as an XFOIL polar failure of the real codes, lot C)."""
+    radius to centre fails (NaN row, as an XFOIL polar failure of the real codes, lot C).
+    times: None, or CODE_TIMES-like {"run": {level: s}, "polar": {level: s}}: info["time_s"] is then the run's time
+    (its polar included at the first run of a section at a polar level, success or not) and the clock of `run` is the
+    code time of every call but the start design's (instead of one unit per batch). With None, the same seconds by
+    CODE_TIMES are only recorded (self.seconds, one per run of the loop), for the budget comparisons."""
 
-    def __init__(self, run, c_shift, fail_region=None):
+    def __init__(self, run, c_shift, fail_region=None, times=None):
         self.run, self.c_shift, self.points = run, c_shift, []
         self.fail_region, self.failures, self.last_tag = fail_region, [], None
+        self.times, self.polared, self.seconds = times, {}, []
 
     def run_tasks(self, points, levels, tag=""):
         points = np.atleast_2d(points)
@@ -113,9 +125,23 @@ class Runner:
                 infos[i] = {"error": "PolarError (stand-in failure region)", "time_s": 0.0}
                 if tag.startswith("batch"):
                     self.failures.append((points[i].copy(), int(levels[i])))
+        # code seconds of every run (CODE_TIMES when times is None: recorded only, not seen by the loop)
+        times, seconds = self.times or CODE_TIMES, []
+        for i, (p, level) in enumerate(zip(points, levels)):
+            seconds.append(times["run"].get(int(level), np.nan))       # NaN: a level without a time
+            if int(level) in times["polar"]:
+                done = self.polared.setdefault(int(level), [])
+                if not any(np.allclose(q, p[:K]) for q in done):
+                    seconds[-1] += times["polar"][int(level)]
+                    done.append(p[:K].copy())
+            if self.times is not None:
+                infos[i]["time_s"] = seconds[-1]
+                if tag != "start":
+                    self.run.t += seconds[-1]
         if tag.startswith("batch"):
             self.points.extend((p.copy(), int(level)) for p, level in zip(points, levels))
-            if tag != self.last_tag:
+            self.seconds.extend(seconds)
+            if tag != self.last_tag and self.times is None:
                 self.run.t += 1.0
             self.last_tag = tag
         return y, infos
@@ -163,17 +189,42 @@ class Vpp:
         return out
 
 
-def run(c_shift, seed, n_batches=40, mode="pool", fail_region=None, **optimizer_options) -> dict:
+class ExactVpp:
+    """Stand-in of vpp_exact.ExactVPP (loop v2): the same side-force balance as Vpp, with its exact sensitivities by
+    the implicit-function theorem: dV/dFx = G, dV/dFy = -G (dFx/dyaw) / (dFy/dyaw) at the equilibrium (slopes of the
+    model, centred differences of step 1e-5 deg), 0 for the other efforts (they enter no equation)."""
+    exact, fsi = True, None
+
+    def solve_section(self, predict, scores, ratio, conditions, with_gradient=False, guesses=None,
+                      extra_guesses=None):
+        vpp = Vpp("nopool")
+        vpp.set_foil(predict, scores)
+        states = []
+        for twa, tws in conditions:
+            state = vpp.solve(twa, tws)
+            if with_gradient:
+                state["gradient"] = np.full(6, np.nan)
+                if state["success"]:
+                    h = 1e-5
+                    slope = (vpp._c(state["Yaw_Eff"] + h) - vpp._c(state["Yaw_Eff"] - h)) / (2 * h)
+                    state["gradient"] = np.array([G, -G * slope[0] / slope[1], 0.0, 0.0, 0.0, 0.0])
+            states.append(state)
+        return states
+
+
+def run(c_shift, seed, n_batches=40, mode="pool", fail_region=None, times=None, **optimizer_options) -> dict:
     """One COSA run on the two-basin problem; what it found against the truth (loss: true speed lost, kt).
-    fail_region: Runner's failure rule (None = no failure). optimizer_options: extra keyword arguments of
+    fail_region: Runner's failure rule (None = no failure). times: Runner's code times (None: n_batches batches;
+    given: n_batches is the budget of code seconds). optimizer_options: extra keyword arguments of
     VPPSectionOptimizer (the opt-in additions of 2026-12-18)."""
     start = time.perf_counter()
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         run_log = Run()
         problem = RealFoilProblem(Pca(), Family())
-        runner, vpp = Runner(run_log, c_shift, fail_region), Vpp(mode)
+        runner, vpp = Runner(run_log, c_shift, fail_region, times), Vpp(mode)
         surrogate = start_design(problem, runner, [60, 15], seed, costs=(1.0, 6.0), n_threads=7)
+        start_x = [x.copy() for x in surrogate.x_lists]
         # the settings of the real runs since 2026-10-27 (run_real_vpp.py, config.json of the runs)
         optimizer = VPPSectionOptimizer(
             problem, surrogate, runner, vpp, CONDITIONS, run_log, time_limit_s=n_batches, seed=seed,
@@ -238,7 +289,45 @@ def run(c_shift, seed, n_batches=40, mode="pool", fail_region=None, **optimizer_
         "hf_batches": optimizer.hf_batches, "incumbent_hf_ok": optimizer.has_hf_run(optimizer.incumbent),
         "log": run_log.lines,
         "elapsed_s": time.perf_counter() - start,
+        # code runs of the loop and their seconds (CODE_TIMES when times is None: not seen by the loop)
+        "points": runner.points, "seconds": runner.seconds, "start_x": start_x,
     }
+
+
+def basin_counts(points) -> dict:
+    """Code runs of the loop (points [(x, level)]) whose section is in each basin (within WIDTH of its centre)."""
+    z = np.array([p[:K] for p, _ in points]) if points else np.zeros((0, K))
+    return {"runs_in_global_basin": int(np.sum(np.linalg.norm(z - Z_GLOBAL, axis=1) < WIDTH)),
+            "runs_in_local_basin": int(np.sum(np.linalg.norm(z - Z_LOCAL, axis=1) < WIDTH))}
+
+
+def run_v2(c_shift, seed, budget_s, times=None, max_iterations=None, **options) -> dict:
+    """The loop v2 (src/loop_v2.LoopV2) on the two-basin problem, same start design and settings as run where they
+    exist (refit schedule, radius rule, min_gain, kappa), with the code-time clock: budget_s code seconds
+    (times: CODE_TIMES by default). options: extra keyword arguments of LoopV2."""
+    from src.loop_v2 import LoopV2  # noqa: PLC0415
+    start = time.perf_counter()
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        run_log = Run()
+        problem = RealFoilProblem(Pca(), Family())
+        runner = Runner(run_log, c_shift, options.pop("fail_region", None), times or CODE_TIMES)
+        surrogate = start_design(problem, runner, [60, 15], seed, costs=(1.0, 6.0), n_threads=7)
+        start_x = [x.copy() for x in surrogate.x_lists]
+        loop = LoopV2(problem, surrogate, runner, ExactVpp(), CONDITIONS, run_log, time_limit_s=budget_s,
+                      max_iterations=max_iterations, seed=seed, start_scores=np.zeros(K), refit_every=10,
+                      refit_growth=1.25, kappa=1.0, radius=1.0, min_gain=0.002, sobol_seed=seed, **options)
+        loop.run_loop()
+        axis = np.linspace(-BOX, BOX, 241)
+        grid = np.stack(np.meshgrid(axis, axis), -1).reshape(-1, 2)
+        v_best = np.nanmax(true_speed(grid, c_shift))
+        v_found = true_speed(loop.incumbent, c_shift)[0]
+    return {"c_shift": c_shift, "seed": seed, "loss": v_best - v_found, "incumbent": loop.incumbent.copy(),
+            "v_best": v_best, "v_found": v_found, "n_iterations": loop.n_updates, "design": surrogate.sizes,
+            "n_code_runs": len(runner.points), **basin_counts(runner.points), "code_s": run_log.t,
+            "points": runner.points, "seconds": runner.seconds, "start_x": start_x, "updates": loop.updates,
+            "scale_history": loop.scale_history, "hf_failed": loop.hf_failed, "log": run_log.lines,
+            "elapsed_s": time.perf_counter() - start}
 
 
 def main():

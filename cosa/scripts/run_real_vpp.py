@@ -59,7 +59,8 @@ from src.vpp_optimize import (OUTPUT_NAMES, CodeRunner, RealFoilProblem,  # noqa
 CONDITIONS = [(45.0, 12.0), (45.0, 16.0), (60.0, 16.0), (75.0, 16.0), (90.0, 14.0)]
 
 
-def main():
+def make_parser() -> argparse.ArgumentParser:
+    """The options of a run (tests/test_loop_v2.py reads the defaults)."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--name", default="real_1h")
     parser.add_argument("--k", type=int, default=10, help="number of PCA modes of the section")
@@ -219,6 +220,28 @@ def main():
                         help="high-level failures handled per section: one probe per new section first, the "
                              "other high-level runs of a section only if it succeeded, a failed section never "
                              "asked again at the high level (src/vpp_optimize.VPPSectionOptimizer.run_by_section)")
+    # 2026-12-19, lot E of cosa_study/01_ameliorations_cosa/plan_boucle_v2.md: the loop v2 (src/loop_v2.py), opt-in
+    parser.add_argument("--loop", choices=("v1", "v2"), default="v1",
+                        help="v1: the loop of src/vpp_optimize.VPPSectionOptimizer; v2: an EGO over the sections "
+                             "(src/loop_v2.LoopV2; needs --vpp exact, rigid foil; --reevaluate-every and "
+                             "--n-reevaluated are then its archive settings, default 5 and 3)")
+    parser.add_argument("--n-near-pool", type=int, default=128, help="v2: near candidates (Sobol in the ball)")
+    parser.add_argument("--n-far-pool", type=int, default=64, help="v2: far candidates per iteration")
+    parser.add_argument("--n-near-eval", type=int, default=6, help="v2: near sections evaluated per iteration")
+    parser.add_argument("--n-far-eval", type=int, default=3, help="v2: far sections evaluated per iteration")
+    parser.add_argument("--max-iterations", type=int, default=None, help="v2: iterations at most (with the time)")
+    parser.add_argument("--far-source", choices=("correction", "prior"), default="correction",
+                        help="v2: correlation lengths of 'far' (src/section_speed.effort_lengthscales)")
+    parser.add_argument("--far-method", choices=("min", "geomean"), default="min",
+                        help="v2: one length per score from the 6 efforts (src/section_speed.section_lengthscales)")
+    parser.add_argument("--far-scan", type=int, default=4096,
+                        help="v2: admissible Sobol sections scanned per iteration for the far candidates")
+    parser.add_argument("--fp-max-iter", type=int, default=10, help="v2: rounds of codes of a fixed point at most")
+    return parser
+
+
+def main():
+    parser = make_parser()
     args = parser.parse_args()
     if args.no_xtr_fallback:
         foil_codes.XTR_FALLBACK = None                   # this process
@@ -232,6 +255,13 @@ def main():
     args.xtr = list(foil_codes.FLOW["xtr"])
     if args.restarts and args.converge is None:
         parser.error("--restarts needs --converge")
+    if args.loop == "v2":
+        if args.vpp != "exact" or args.fsi or args.cfd_queue:
+            parser.error("--loop v2 needs --vpp exact, a rigid foil (no --fsi) and no --cfd-queue")
+        if args.converge is not None or args.restarts:
+            parser.error("--loop v2 has no convergence test and no restart (only the budget stops it)")
+        if args.reevaluate_every == 0:
+            args.reevaluate_every = 5                    # its archive is on by default (plan_boucle_v2.md)
     if (args.ixx_v_rule or args.ixx_v_factor is not None) and not args.search_box:
         parser.error("--ixx-v-rule and --ixx-v-factor need --search-box")
     search_space = None
@@ -287,7 +317,7 @@ def main():
                 "reevaluate_every": args.reevaluate_every, "n_reevaluated": args.n_reevaluated,
                 "n_gradient": args.n_gradient, "recheck_last": args.recheck_last,
                 "hf_by_section": args.hf_by_section}
-    if args.batch > 1:
+    if args.batch > 1 or args.loop == "v2":         # v2: the schedule of the batch runs (one comparison per step)
         settings.update({"update_every": 1, "refit_growth": 1.25})
     # the codes of the runner: the levels of the surrogate (1..L), then the validation codes
     codes = list(args.levels) + [c for c in args.validate_with if c not in args.levels]
@@ -392,12 +422,25 @@ def main():
         from src.bdfoil_fsi import BdfoilRunner  # noqa: PLC0415
         # the first FSI model is the production RS, until bdfoil_v1 has run at the start section
         fsi_runner = BdfoilRunner(Path(run.root) / "data" / "bdfoil_fsi", n_workers=args.fsi_workers)
-    optimizer = VPPSectionOptimizer(problem, surrogate, runner, vpp, conditions, run,
-                                    time_limit_s=60.0 * args.time_limit_min, seed=args.seed,
-                                    start_scores=start_scores, batch_size=args.batch,
-                                    vpp_pool=vpp_pool, condition_weights=condition_weights,
-                                    screen_seed=args.screen_seed, fsi_runner=fsi_runner,
-                                    cavitation_margin=args.cavitation_margin, **settings)
+    if args.loop == "v2":
+        from src.loop_v2 import LoopV2  # noqa: PLC0415
+        # the v1 settings v2 reads (refit schedule, trust-region rule, kappa of the archive score, archive)
+        used = ("refit_every", "refit_growth", "max_refit_size", "radius", "min_gain", "kappa", "reevaluate_every",
+                "n_reevaluated")
+        optimizer = LoopV2(problem, surrogate, runner, vpp, conditions, run, time_limit_s=60.0 * args.time_limit_min,
+                           seed=args.seed, start_scores=start_scores, vpp_pool=vpp_pool,
+                           condition_weights=condition_weights, n_near_pool=args.n_near_pool,
+                           n_far_pool=args.n_far_pool, n_near_eval=args.n_near_eval, n_far_eval=args.n_far_eval,
+                           max_iterations=args.max_iterations, far_source=args.far_source,
+                           far_method=args.far_method, far_scan=args.far_scan, sobol_seed=args.screen_seed,
+                           fp_max_iter=args.fp_max_iter, **{key: settings[key] for key in used if key in settings})
+    else:
+        optimizer = VPPSectionOptimizer(problem, surrogate, runner, vpp, conditions, run,
+                                        time_limit_s=60.0 * args.time_limit_min, seed=args.seed,
+                                        start_scores=start_scores, batch_size=args.batch,
+                                        vpp_pool=vpp_pool, condition_weights=condition_weights,
+                                        screen_seed=args.screen_seed, fsi_runner=fsi_runner,
+                                        cavitation_margin=args.cavitation_margin, **settings)
     queue = None
     if args.cfd_queue:
         from src.cfd_queue import CFDQueue  # noqa: PLC0415

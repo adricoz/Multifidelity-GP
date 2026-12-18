@@ -38,6 +38,11 @@ PROMISES = [
     ("D2b", "D. Modèle de vitesse induit", "L'amélioration espérée calculée sur le modèle de vitesse induit met en "
                                            "tête des sections vraiment bonnes."),
     ("D3", "D. Modèle de vitesse induit", "La définition de « loin », avec la division par deux, couvre le domaine."),
+    ("E1", "E. La nouvelle boucle", "La nouvelle boucle trouve l'optimum global du problème à deux bassins là où "
+                                    "l'ancienne reste dans le bassin local, à budget de temps de codes égal."),
+    ("E2", "E. La nouvelle boucle", "Si on la laissait tourner indéfiniment, elle explorerait tout le domaine."),
+    ("E3", "E. La nouvelle boucle", "Elle le fait à un coût borné."),
+    ("E4", "E. La nouvelle boucle", "La chaîne fonctionne de bout en bout sur les vrais codes (contrôle)."),
 ]
 
 
@@ -2967,8 +2972,525 @@ environ 31 itérations, à $r = 1/2$ environ 600.
     return cells
 
 
+# -------------------------------------------------------------------------------------------------------------------
+def part_loop_v2():
+    cells = []
+    cells.append(md(r"""
+## Partie E — La nouvelle boucle : un EGO sur les sections
+
+**L'idée.** La boucle v2 (`cosa/src/loop_v2.py`, option `run_real_vpp.py --loop v2`, l'ancienne boucle reste le
+défaut) est un EGO sur les **sections**. Le modèle des efforts reste l'objet central ; le VPP en déduit un modèle de la
+vitesse par section (valeur : le VPP résolu sur le modèle ; incertitude : `gain_covariance`, partie D) ;
+l'**amélioration espérée** (EI) désigne les sections à évaluer, prometteuses **ou** incertaines ; une section désignée
+est **obligatoirement** calculée par les codes, au point fixe VPP ↔ codes (partie A), et ses calculs entrent dans le
+modèle. Une itération :
+
+1. la titulaire $z_0$ résolue par le VPP sur le modèle (états, sensibilités exactes) ;
+2. **proches** : 128 points d'une suite de Sobol dans la boule de confiance autour de $z_0$ (rayon réglé par la règle
+   de l'ancienne boucle : ×1,5 quand la titulaire change d'au moins 0,002 nd, ×0,7 sinon, entre 0,1 et 3), gain par
+   la formule à l'attitude de la titulaire, puis EI ;
+3. **lointaines** : les 64 points suivants d'**une** suite de Sobol reprise d'une itération à l'autre, admissibles et
+   à plus d'une distance de corrélation des données de niveau haut (échelle divisée par 2 quand il n'en reste plus
+   dans la fenêtre parcourue) ; gain par le VPP sur le modèle, $\sigma$ à leur propre équilibre ; EI ;
+4. **archive** : tous les 5 pas, les 3 meilleures sections déjà évaluées sont re-résolues ;
+5. **sélection** : les 6 proches et les 3 lointaines de plus grande EI (une famille trop courte donne ce qu'elle a) ;
+6. **évaluation** : pour chaque section, le **niveau** qui maximise (réduction de la variance de son gain par des
+   calculs à ses attitudes d'équilibre, aux niveaux 1 à $l$) / (leur coût) ; puis les points fixes ; échecs du niveau
+   haut par section (partie C) ;
+7. **comparaison** sur le modèle mis à jour ; la meilleure devient titulaire ; **équité** : si la gagnante et la
+   titulaire n'ont pas toutes deux (ou toutes deux pas) un calcul de niveau haut réussi, celle qui en manque est
+   évaluée au niveau haut, puis on compare de nouveau ;
+8. enregistrements. Aucun nuage tiré au hasard, aucun redémarrage, aucun test de convergence : seul le budget arrête
+   la boucle.
+
+**Les quatre promesses, et leurs critères (écrits avant les mesures).**
+
+- **E1** : la nouvelle boucle trouve l'optimum global du problème à deux bassins là où l'ancienne reste dans le bassin
+  local. *Critère* : perte de la v2 ≤ 0,001 nd (la tolérance de `test_two_basins.py`) dans les 6 cas (décalage 0,5 et
+  1, graines 0, 1, 2) → *tenue* ; dans au moins un des 3 cas de décalage 1 (où l'ancienne échoue) mais pas les 6 →
+  *partielle* ; dans aucun des cas de décalage 1 → *non tenue*.
+- **E2** : si on la laissait tourner indéfiniment, elle explorerait tout le domaine. *Critère* (observé sur un budget
+  long, décalage 1, graines 0 et 1) : le plus grand trou de la v2 décroît encore dans la seconde moitié de ses calculs
+  (pas de plateau), et celui de l'ancienne boucle ne décroît plus dans sa seconde moitié (plateau) ou elle s'arrête
+  d'elle-même → *tenue (observée)* ; seule la première condition → *partielle* ; sinon *non tenue*.
+- **E3** : elle le fait à un coût borné. *Critère* : le nombre de calculs par itération reste sous la borne
+  structurelle (sections évaluées × tours maximum × conditions × niveaux) **et** le temps de calcul par itération
+  hors codes ne croît pas (médiane du dernier quart des itérations ≤ celle du premier quart) → *tenue* ; seule la
+  première condition → *partielle* ; sinon *non tenue*.
+- **E4** : la chaîne fonctionne de bout en bout sur les vrais codes (contrôle, pas un résultat). *Critère* : une ou
+  deux itérations depuis l'état final du run `2026-12-18_1313_ref_1cond_free_nf100` (sélection, points fixes,
+  injection, comparaison, enregistrements) sans erreur → *tenue* ; avec une étape manquante → *partielle*.
+
+*À dire avant les chiffres* : un essai de mise au point (décalage 1, graine 0, 20 itérations) a été lancé avant
+l'écriture de ces critères ; aucun réglage n'en a été tiré, et il fait partie des cas mesurés ci-dessous.
+"""))
+    cells.append(md(r"""
+### Vocabulaire, une notion à la fois
+
+- **EI (amélioration espérée)** d'une section : la moyenne de la partie positive de son gain sur la titulaire,
+  $\mu\,\Phi(\mu/\sigma) + \sigma\,\varphi(\mu/\sigma)$ ; grande si $\mu$ est grand (prometteuse) ou si $\sigma$ est
+  grand (incertaine).
+- **Plus grande EI restante** (par famille) : la plus grande EI des candidates non retenues d'une itération ;
+  l'indicateur d'optimalité d'un EGO (petite : « d'après le modèle, plus rien à gagner ») ; ce n'est pas une preuve.
+- **Échelle lointaine** $r$ : une section est lointaine si aucune section calculée au niveau haut n'est à moins de $r$
+  distances de corrélation (longueurs de la correction du niveau haut, la plus courte des 6 efforts, partie D).
+- **Plus grand trou** : sur un ensemble fixe de 1024 sections (suite de Sobol), la plus grande distance à la section
+  calculée la plus proche, dans le cube unité de la boîte des scores ; il ne peut que décroître quand on calcule.
+- **Budget de temps de codes** : sur le banc, chaque calcul coûte le temps moyen mesuré des vrais codes (niveau 1 :
+  0,4 s ; niveau 2 : 8 s par attitude, plus la polaire XFOIL de 220 s au premier calcul d'une section), plan du 18/12.
+  Le budget est la somme de ces temps sur les calculs de la boucle (plan de départ exclu, le même pour les deux).
+"""))
+    cells.append(code(r"""
+import os
+import pickle
+import sys
+import time
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+for variable in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+    os.environ[variable] = "2"                       # shared machine: 2 BLAS threads, also in the worker processes
+HERE_E = Path(r"__HERE__")
+COSA = HERE_E.parents[1] / "cosa"
+for path in (COSA.parent / "mfego", COSA, COSA / "tests", COSA / "validation_experiments", HERE_E):
+    if str(path) not in sys.path:
+        sys.path.insert(0, str(path))
+import numpy as np                                   # noqa: E402
+import pandas as pd                                  # noqa: E402
+import plotly.graph_objects as go                    # noqa: E402
+from IPython.display import display                  # noqa: E402
+import two_basins as tb                              # noqa: E402
+from src.section_speed import nearest_data_distance, sobol_sections   # noqa: E402
+
+WORK_E = Path(r"__WORK__") / "work_lot_E"
+(WORK_E / "results").mkdir(parents=True, exist_ok=True)
+QUICK_E = __QUICK__
+N_PROC = 3                                           # + this kernel = 4 processes of this notebook at most
+
+
+def cached_e(name, compute):
+    # a long result written by THIS notebook is read back, not recomputed (delete work_lot_E/results to recompute)
+    path = WORK_E / "results" / f"{name}.pkl"
+    if path.exists():
+        return pickle.loads(path.read_bytes())
+    value = compute()
+    path.write_bytes(pickle.dumps(value))
+    return value
+
+
+def run_cases(prefix, function, cases):
+    # cases {name: kwargs}: the missing ones in N_PROC processes, each cached as soon as it is done
+    paths = {name: WORK_E / "results" / f"{prefix}_{name}.pkl" for name in cases}
+    todo = [name for name in cases if not paths[name].exists()]
+    if todo:
+        with ProcessPoolExecutor(N_PROC) as pool:
+            futures = {name: pool.submit(function, **cases[name]) for name in todo}
+            for name, future in futures.items():
+                paths[name].write_bytes(pickle.dumps(future.result()))
+                print(f"{prefix}_{name}: done", flush=True)
+    return {name: pickle.loads(paths[name].read_bytes()) for name in cases}
+
+
+SHIFTS, SEEDS = ([1.0], [0]) if QUICK_E else ([0.5, 1.0], [0, 1, 2])
+CAP = 3 if QUICK_E else 40                           # iterations at most of the v2 in E1 (computing time of the bench)
+print("cases:", [(c, s) for c in SHIFTS for s in SEEDS], "| v2 cap", CAP, "iterations")
+"""))
+    # ---------------------------------------------------------------------------------------------------------------
+    cells.append(md(r"""
+### E1. L'optimum global du problème à deux bassins
+
+**Protocole.** Le banc analytique `cosa/tests/two_basins.py` (vraies classes de COSA, codes et VPP remplacés par une
+vérité connue : deux bassins, le global en $z = (2, 1)$, 0,3 nd ; le local en $(-1, 0)$, 0,2 nd ; l'attitude
+d'équilibre se décale de « décalage » degrés par unité de score). Pour chaque cas :
+
+1. **ancienne boucle** : le run standard du banc (40 lots de 16, réglages des vrais runs, convergence et redémarrages
+   compris : celui que `test_two_basins.py` fige) ; son **temps de codes** $B$ est la somme des temps des calculs de
+   sa boucle ;
+2. **boucle v2** : même plan de départ, **même budget $B$** de temps de codes, au plus 40 itérations (plafond de temps
+   de calcul du banc, fixé avant les mesures ; s'il arrête la v2 avant $B$, elle a dépensé moins que l'ancienne, ce
+   qui est dit).
+
+La v2 a besoin d'un VPP exact avec sensibilités et de temps de calcul mesurés : le banc lui fournit `tb.ExactVpp`
+(même équilibre en yaw que `tb.Vpp`, sensibilités par le théorème des fonctions implicites) et des temps par calcul
+(`tb.CODE_TIMES`) ; ses réglages par défaut et les chiffres de l'audit sont inchangés (tests `test_two_basins.py`).
+"""))
+    cells.append(code(r"""
+def first_found(result, c_shift):
+    # first iteration whose incumbent is within 0.001 kt of the true optimum (None: never)
+    for u in result["updates"]:
+        if "final" not in u and tb.true_speed(np.array(u["incumbent"]), c_shift)[0] >= result["v_best"] - 1e-3:
+            return u["iteration"]
+    return None
+
+
+cases = {f"c{c}_s{s}": dict(c_shift=c, seed=s) for c in SHIFTS for s in SEEDS}
+OLD = run_cases("e1_old", tb.run, cases)
+BUDGET = {name: float(np.nansum(r["seconds"])) for name, r in OLD.items()}
+V2 = run_cases("e1_v2", tb.run_v2, {name: dict(**kw, budget_s=BUDGET[name], max_iterations=CAP)
+                                     for name, kw in cases.items()})
+rows = []
+for name in cases:
+    o, v = OLD[name], V2[name]
+    rows.append({"cas": name, "ancienne : perte [nd]": o["loss"], "ancienne : calculs bassin global / local":
+                 f"{o['runs_in_global_basin']} / {o['runs_in_local_basin']}", "ancienne : lots": o["n_batches"],
+                 "budget B [s]": BUDGET[name], "v2 : perte [nd]": v["loss"],
+                 "v2 : calculs bassin global / local": f"{v['runs_in_global_basin']} / {v['runs_in_local_basin']}",
+                 "v2 : itérations": v["n_iterations"], "v2 : temps de codes [s]": v["code_s"],
+                 "v2 arrêtée par": "budget" if v["code_s"] >= BUDGET[name] else "plafond d'itérations",
+                 "v2 : 1re itération à perte ≤ 0,001": first_found(v, cases[name]["c_shift"])})
+E1 = pd.DataFrame(rows).set_index("cas")
+E1.round(4)
+"""))
+    cells.append(code(r"""
+found = {name: V2[name]["loss"] <= 1e-3 for name in cases}
+large = [name for name in cases if cases[name]["c_shift"] == 1.0]
+old_local = [name for name in large if OLD[name]["loss"] > 1e-3]
+verdict_e1 = "tenue" if all(found.values()) else "partielle" if any(found[n] for n in large) else "non tenue"
+numbers_e1 = ("v2 : " + ", ".join(f"{n} perte {V2[n]['loss']:.4f} nd ({V2[n]['runs_in_global_basin']} calculs dans le "
+                                  f"bassin global, {V2[n]['n_iterations']} itérations, {V2[n]['code_s']:.0f} s de "
+                                  f"codes pour B = {BUDGET[n]:.0f} s)" for n in cases)
+              + f" ; ancienne boucle dans le bassin local pour {len(old_local)} des {len(large)} cas de décalage 1 "
+              + "(" + ", ".join(f"{n} perte {OLD[n]['loss']:.4f}" for n in large) + ")")
+set_verdict("E1", verdict_e1, numbers_e1)
+print("E1 ->", verdict_e1, "|", numbers_e1)
+"""))
+    cells.append(md(r"""
+**Lecture** (exécution du 18/12 au soir). L'ancienne boucle s'arrête d'elle-même (convergence et 3 redémarrages) après
+16 à 26 lots ; son temps de codes $B$ va de 2 152 à 3 121 s. Décalage 0,5 : les deux boucles trouvent l'optimum global.
+Décalage 1 : l'ancienne reste dans le bassin local dans les 3 cas (perte 0,1000 nd ; 3, 3 et 4 calculs dans le bassin
+global) ; la v2 finit à 0,0000 à 0,0001 nd de l'optimum, au même budget (elle est arrêtée par le budget après 11 à 13
+itérations, qu'elle dépasse d'au plus une itération : 0,1 à 13 %). Dans les 3 cas de décalage 1, c'est une section
+**lointaine** qui fait passer la titulaire dans le bassin global (itération 1 ou 2) ; les proches affinent ensuite
+(perte ≤ 0,001 nd aux itérations 5 à 7). Le banc teste le mécanisme sur 2 scores et 2 conditions ; il ne dit rien de
+la difficulté du vrai problème. Le cas décalage 1, graine 0 est figé dans la suite de tests (test lent
+`test_v2_finds_the_global_optimum_where_the_old_loop_does_not`).
+"""))
+    # ---------------------------------------------------------------------------------------------------------------
+    cells.append(md(r"""
+### E2. Exploration de tout le domaine à la limite (budget long)
+
+**Protocole.** Décalage 1, graines 0 et 1. Ancienne boucle : le banc avec 120 lots au plus (elle peut s'arrêter
+d'elle-même : convergence et 3 redémarrages, ses réglages). Boucle v2 : 60 itérations (budget de codes non limitant).
+Le **plus grand trou** est mesuré après chaque calcul, de la même façon pour les deux boucles, sur un ensemble fixe de
+1024 sections (Sobol, graine 2026), données du plan de départ comprises, tous niveaux confondus (« une section a été
+calculée ») ; l'échelle lointaine de la v2 est lue dans ses enregistrements.
+
+**Ce qui peut être prouvé ici, et ce qui ne l'est pas.** Une exécution finie ne prouve aucune propriété « à la
+limite » : on observe seulement si le trou continue de décroître (pas de plateau) tant que la boucle tourne. Les
+preuves publiées (Vazquez et Bect 2010) supposent des hyperparamètres fixes ; ils sont réestimés ici.
+"""))
+    cells.append(code(r"""
+LONG_SEEDS = [0] if QUICK_E else [0, 1]
+LONG_OLD = run_cases("e2_old", tb.run, {f"s{s}": dict(c_shift=1.0, seed=s, n_batches=6 if QUICK_E else 120)
+                                        for s in LONG_SEEDS})
+LONG_V2 = run_cases("e2_v2", tb.run_v2, {f"s{s}": dict(c_shift=1.0, seed=s, budget_s=1e12,
+                                                       max_iterations=4 if QUICK_E else 60) for s in LONG_SEEDS})
+LOWER, UPPER = np.full(tb.K, -tb.BOX), np.full(tb.K, tb.BOX)
+H_SET = sobol_sections(lambda z: np.ones(len(z), dtype=bool), LOWER, UPPER, 1024, seed=2026)[0]
+
+
+def hole_curve(result):
+    # largest hole after each code run of the loop (start design data included), any level
+    d = nearest_data_distance(H_SET, np.vstack([x[:, :tb.K] for x in result["start_x"]]), np.ones(tb.K), LOWER, UPPER)
+    out = [d.max()]
+    for p, _ in result["points"]:
+        d = np.minimum(d, np.linalg.norm((H_SET - p[:tb.K]) / (UPPER - LOWER), axis=1))
+        out.append(d.max())
+    return np.array(out)
+
+
+fig = go.Figure()
+rows = []
+for s in LONG_SEEDS:
+    for label, result in (("ancienne", LONG_OLD[f"s{s}"]), ("v2", LONG_V2[f"s{s}"])):
+        curve = hole_curve(result)
+        mid = len(curve) // 2
+        stopped = any("no restart left" in line for line in result["log"])
+        rows.append({"boucle": label, "graine": s, "calculs": len(curve) - 1, "trou au départ": curve[0],
+                     "trou à mi-parcours": curve[mid], "trou à la fin": curve[-1],
+                     "décroît dans la 2e moitié": bool(curve[-1] < curve[mid]), "arrêtée seule": stopped,
+                     "perte [nd]": result["loss"]})
+        fig.add_trace(go.Scatter(x=np.arange(len(curve)), y=curve, mode="lines", name=f"{label}, graine {s}",
+                                 line=dict(dash="solid" if label == "v2" else "dot")))
+fig.update_layout(xaxis_title="calculs de codes de la boucle", yaxis_title="plus grand trou (cube unité)",
+                  height=420, width=850)
+fig.show()
+E2 = pd.DataFrame(rows)
+display(E2.round(4))
+scale = go.Figure()
+for s in LONG_SEEDS:
+    ups = [u for u in LONG_V2[f"s{s}"]["updates"] if "final" not in u]
+    scale.add_trace(go.Scatter(x=[u["iteration"] for u in ups], y=[u["far"]["scale"] for u in ups],
+                               mode="lines+markers", name=f"graine {s}"))
+scale.update_layout(xaxis_title="itération de la v2", yaxis_title="échelle lointaine r", yaxis_type="log",
+                    height=350, width=850)
+scale.show()
+print({f"s{s}": LONG_V2[f"s{s}"]["scale_history"] for s in LONG_SEEDS})
+"""))
+    cells.append(code(r"""
+v2_rows, old_rows = E2[E2.boucle == "v2"], E2[E2.boucle == "ancienne"]
+a = bool(v2_rows["décroît dans la 2e moitié"].all())
+b = bool(((~old_rows["décroît dans la 2e moitié"]) | old_rows["arrêtée seule"]).all())
+verdict_e2 = "tenue (observée)" if a and b else "partielle" if a else "non tenue"
+numbers_e2 = "; ".join(f"{r.boucle} graine {r.graine} : trou {r['trou au départ']:.3f} → {r['trou à mi-parcours']:.3f} "
+                       f"(mi-parcours) → {r['trou à la fin']:.3f} en {r.calculs} calculs"
+                       f"{', arrêtée seule' if r['arrêtée seule'] else ''}" for _, r in E2.iterrows()) \
+    + " ; observé sur un budget fini, rien n'est prouvé à la limite"
+set_verdict("E2", verdict_e2, numbers_e2)
+print("E2 ->", verdict_e2, "|", numbers_e2)
+"""))
+    cells.append(md(r"""
+**Lecture.** L'ancienne boucle s'arrête d'elle-même dans les deux cas (18 et 16 lots, 291 et 257 calculs) : son trou se
+fige (0,115 et 0,172). La v2 fait ses 60 itérations (1 630 et 1 518 calculs, environ 37 min chacune). Graine 1 : son trou
+décroît encore dans la seconde moitié (0,162 → 0,122). Graine 0 : il vaut **0,140 à mi-parcours comme à la fin** (aucun
+recul sur les 815 derniers calculs), plus que celui de l'ancienne boucle (0,115) malgré 5 fois plus de calculs : **le
+critère écrit n'est pas tenu**. Les enregistrements disent pourquoi : dès l'itération 7 (graine 0) ou 9 (graine 1), la
+plus grande EI restante des lointaines vaut 0 en double précision, et les 3 lointaines retenues ont une EI nulle dans 49
+itérations sur 60 (graine 0) ; le modèle, dont les hyperparamètres sont réestimés, est sûr que les régions lointaines
+sont moins bonnes ($\mu \approx -0{,}3$ nd pour $\sigma$ de 0,0003 à 0,002 nd), et l'EI ne les distingue plus. Les
+lointaines sont aussi évaluées presque toujours au niveau 1 (9 sur 180 au niveau 2, graine 0), alors que « loin » se
+mesure aux données de niveau haut : elles ne vident pas l'ensemble lointain. Sur ce banc le modèle a raison (il n'y a
+pas de troisième bassin) : l'indicateur d'optimalité dit « plus rien à gagner », et c'est vrai ; mais l'exploration
+n'est alors plus portée par l'EI. C'est la limite connue (Bull 2011) : rien n'est prouvé à la limite, et l'observation
+finie contredit le critère pour une graine sur deux.
+"""))
+    # ---------------------------------------------------------------------------------------------------------------
+    cells.append(md(r"""
+### E3. Le coût : part des lointaines, croissance du modèle, temps, points fixes, erreurs du modèle
+
+Mesuré sur les exécutions v2 de E1 et E2 (banc, **2 conditions de vent**), plus E4 (vrai problème, **1 condition**).
+Pour **9 conditions**, la croissance du modèle est une **projection** (calculs par section et par itération × 9 / 2),
+pas une mesure.
+"""))
+    cells.append(code(r"""
+ALL_V2 = {**{f"E1 {n}": r for n, r in V2.items()}, **{f"E2 {n}": r for n, r in LONG_V2.items()}}
+N_EVAL, MAX_ITER, N_COND, N_LEV, N_REEV = 9, 10, len(tb.CONDITIONS), 2, 3
+BOUND = (N_EVAL + (1 + N_EVAL + N_REEV)) * MAX_ITER * N_COND * N_LEV   # evaluated + at most one fairness each
+rows, gaps, rounds = [], [], []
+for name, r in ALL_V2.items():
+    ups = [u for u in r["updates"] if "final" not in u]
+    sizes = np.array([u["n_l1"] + u["n_l2"] for u in ups])
+    added = np.diff(np.r_[sum(len(x) for x in r["start_x"]), sizes])
+    code = {"near": 0.0, "far": 0.0, "fair": 0.0}
+    for u in ups:
+        for s in u["selected"]:
+            if "fixed_point" in s:
+                code[s["family"]] += s["fixed_point"]["code_s"]
+                rounds.append({"run": name, "family": s["family"], "rounds": s["fixed_point"]["rounds"],
+                               "status": s["fixed_point"]["status"]})
+                gaps.append({"run": name, "family": s["family"], "gap": s["predicted_minus_seen"],
+                             "sigma": s["sigma"]})
+        code["fair"] += sum(f.get("code_s", 0.0) for f in u["fairness"])
+    wall = np.array([u["times"]["total"] - u["times"].get("codes", 0.0) for u in ups])
+    q = max(len(wall) // 4, 1)
+    rows.append({"run": name, "itérations": len(ups), "points ajoutés / itération (médiane, max)":
+                 f"{np.median(added):.0f}, {added.max():.0f}", "max sous la borne": bool(added.max() <= BOUND),
+                 "part du temps de codes aux lointaines": code["far"] / max(sum(code.values()), 1e-12),
+                 "évaluations d'équité": sum(len(u["fairness"]) for u in ups),
+                 "temps / itération hors codes, 1er quart [s]": np.median(wall[:q]),
+                 "dernier quart [s]": np.median(wall[-q:]), "taille finale": int(sizes[-1])})
+E3 = pd.DataFrame(rows).set_index("run")
+display(E3.round(3))
+R = pd.DataFrame(rounds)
+G = pd.DataFrame(gaps)
+G["|écart| / sigma"] = (G.gap.abs() / G.sigma).replace(np.inf, np.nan)
+print(f"borne structurelle : {BOUND} calculs par itération ({N_EVAL} sections + au plus {1 + N_EVAL + N_REEV} "
+      f"évaluations d'équité, {MAX_ITER} tours, {N_COND} conditions, {N_LEV} niveaux)")
+print("tours des points fixes (par famille):")
+display(R.groupby("family").rounds.describe().round(2))
+print("statuts:", R.status.value_counts().to_dict())
+print("écart gain prédit (à la sélection) − gain vu après les codes (modèle mis à jour), par famille [nd]:")
+display(G.groupby("family").agg(median_gap=("gap", "median"), median_abs_gap=("gap", lambda g: g.abs().median()),
+                                share_within_2_sigma=("|écart| / sigma", lambda z: float(np.mean(z <= 2)))).round(4))
+per_section = np.median([s["fixed_point"]["injected"] / N_COND for r in ALL_V2.values()
+                         for u in r["updates"] if "final" not in u for s in u["selected"] if "fixed_point" in s])
+print(f"points injectés par section évaluée et par condition (médiane) : {per_section:.1f} -> projection 9 conditions : "
+      f"{9 * per_section:.0f} points par section évaluée, {9 * 9 * per_section:.0f} par itération de 9 sections "
+      "(projection, pas une mesure)")
+"""))
+    cells.append(code(r"""
+ok_bound = bool(E3["max sous la borne"].all())
+grows = bool((E3["dernier quart [s]"] > E3["temps / itération hors codes, 1er quart [s]"]).any())
+verdict_e3 = "tenue" if ok_bound and not grows else "partielle" if ok_bound else "non tenue"
+numbers_e3 = (f"calculs par itération sous la borne ({BOUND}) : {'oui' if ok_bound else 'non'} (médianes "
+              + ", ".join(E3["points ajoutés / itération (médiane, max)"]) + ") ; temps hors codes par itération "
+              + ", ".join(f"{n} {r['temps / itération hors codes, 1er quart [s]']:.0f} → {r['dernier quart [s]']:.0f} s"
+                          for n, r in E3.iterrows())
+              + f" ; part du temps de codes aux lointaines {E3['part du temps de codes aux lointaines'].min():.2f} à "
+              f"{E3['part du temps de codes aux lointaines'].max():.2f} ; points fixes {R.status.value_counts().to_dict()}"
+              f", tours médians {R.rounds.median():.0f}")
+set_verdict("E3", verdict_e3, numbers_e3)
+print("E3 ->", verdict_e3, "|", numbers_e3)
+"""))
+    cells.append(md(r"""
+**Lecture.** Le nombre de calculs par itération reste sous la borne structurelle (880) : médiane 22 à 36, au plus 162
+(points fixes au plafond de 10 tours). Les points fixes convergent presque tous (1 866 sur 1 878 ; 1 tour médian près de
+la titulaire, 2 loin) ; les 12 autres s'arrêtent au plafond de 10 tours, la vitesse glissant encore de 1 à 5·10⁻⁴ nd
+par tour quand des calculs sont réinjectés presque aux mêmes attitudes (tolérance de 10⁻⁴ nd, celle de la partie A,
+sévère sur ce banc où $\partial V / \partial F_x = 100$). La part du temps de codes passée sur les lointaines va de 2 à
+50 % selon le cas (elle dépend des niveaux choisis : une polaire de niveau 2 coûte 220 s). L'écart entre le gain prédit
+à la sélection et le gain vu après les codes est petit (médiane de |écart| 0,0007 nd loin, moins de 0,0001 près) et
+dans 2 $\sigma$ pour 98 % des lointaines, 85 % des proches (leur $\sigma$ vient de la formule à l'attitude de la
+titulaire). Le temps de calcul par itération hors codes croît avec la taille du modèle (10 → 19 s sur les runs longs,
+pics de 250 à 560 s aux réajustements des hyperparamètres) : **partielle**. Vrai problème (E4, 1 condition) : 2 points
+par section et par itération ; pour 9 conditions, projection de 9 à 18 points par section, de l'ordre de 80 à 160 par
+itération de 9 sections, à mesurer.
+"""))
+    # ---------------------------------------------------------------------------------------------------------------
+    cells.append(md(r"""
+### E4. Contrôle sur le vrai problème (une ou deux itérations, pas un run)
+
+Depuis l'état final du run `2026-12-18_1313_ref_1cond_free_nf100` (son modèle final, sa titulaire, son rayon final ;
+une condition, TWA 80° / TWS 10,5 nd ; foil rigide), 2 itérations de la v2 sur les vrais codes (NPLLT × NeuralFoil,
+AVL × XFOIL, réglages du run : transition à 3 %, pas de second essai à 5 %), dans un dossier de travail
+`work_lot_E/e4_run` (rien n'est écrit dans `cosa/runs`). Pour rester à quelques minutes de codes de haut niveau sur
+une machine partagée : 2 proches et 1 lointaine par itération, 3 processus de codes, VPP dans ce processus. Le niveau
+de chaque section est choisi par la règle, rien n'est forcé dans la boucle. Pour contrôler aussi le chemin AVL × XFOIL
+de la v2 (sonde de la polaire, injection au niveau 2), **après** les deux itérations et hors de toute décision de la
+boucle, la titulaire finale reçoit un point fixe aux niveaux 1 et 2 (ce que ferait la règle d'équité) : c'est un
+contrôle de la chaîne, signalé comme tel. Si sa polaire XFOIL échoue (le cas de la partie C), le chemin d'échec est
+contrôlé ; le chemin de réussite l'est alors sur la titulaire du run, dont la polaire a réussi dans le run (choisie pour
+cette raison, et dit), par un point fixe aux niveaux 1 et 2 sur le modèle final du run.
+"""))
+    cells.append(code(r"""
+RUN_E = COSA / "runs" / "2026-12-18_1313_ref_1cond_free_nf100"
+
+
+def e4_loop():
+    # the loop v2 on the final state of the run (model, incumbent, radius), its runner and VPP; nothing run yet
+    import json  # noqa: PLC0415
+    config = json.loads((RUN_E / "config.json").read_text(encoding="utf-8"))
+    assert config["levels"] == ["nf_llt", "avl"] and config["fsi"] is False and config["vpp"] == "exact"
+    os.environ["VPP_FOIL_XTR"] = ",".join(str(v) for v in config["xtr"])
+    os.environ["VPP_FOIL_XTR_FALLBACK"] = "off" if config["no_xtr_fallback"] else "on"
+    from experiments import FinishedRun  # noqa: PLC0415
+    from src import foil_codes  # noqa: PLC0415
+    from src.foil_codes import CODE_LEVELS  # noqa: PLC0415
+    from src.loop_v2 import LoopV2  # noqa: PLC0415
+    from src.run_dir import RunDir  # noqa: PLC0415
+    from src.vpp_exact import ExactVPP  # noqa: PLC0415
+    from src.vpp_optimize import CodeRunner, RealFoilProblem  # noqa: PLC0415
+    foil_codes.FLOW["xtr"] = list(config["xtr"])
+    if config["no_xtr_fallback"]:
+        foil_codes.XTR_FALLBACK = None
+    finished = FinishedRun(RUN_E)
+    last = json.loads((RUN_E / "results" / "updates.json").read_text(encoding="utf-8"))[-1]
+    log_dir = RunDir(WORK_E / "e4_run")
+    problem = RealFoilProblem(finished.pca, finished.family)          # rigid: no Ixx reference
+    runner = CodeRunner(problem, log_dir, n_workers=3, levels=[CODE_LEVELS[n][0] for n in config["levels"]])
+    vpp = ExactVPP(None, WORK_E / "e4_run" / "vpp", degree=config["vpp_degree"][0])
+    loop = LoopV2(problem, finished.surrogate, runner, vpp, config["conditions"], log_dir, time_limit_s=np.inf,
+                  max_iterations=2, seed=0, start_scores=finished.best, condition_weights=config["condition_weights"],
+                  refit_growth=1.25, radius=last["radius"], min_gain=config["min_gain"], kappa=1.0,
+                  n_near_eval=2, n_far_eval=1, sobol_seed=config["screen_seed"])
+    loop.fitted_size = sum(finished.surrogate.sizes)                  # the run's hyperparameters: no refit at once
+    return loop, runner, finished, last
+
+
+def e4_compute():
+    loop, runner, finished, last = e4_loop()
+    sizes_start = list(finished.surrogate.sizes)
+    started = time.perf_counter()
+    loop.run_loop()
+    wall_loop = time.perf_counter() - started
+    # chain check of the level-2 path, outside the loop's decisions: a fixed point at levels 1 and 2 of the final
+    # incumbent (what the fairness rule would run)
+    z_check = loop.incumbent.copy()
+    check = loop.fixed_points([z_check], [loop.solve_states([z_check])[0]], [2], "level2check")[0]
+    check["has_level2_run"] = loop.has_run(z_check, 2)
+    runner.close()
+    return {"updates": loop.updates, "history": loop.history, "n_runs": dict(runner.n_runs),
+            "code_time": dict(runner.time), "hf_failed": [(s.tolist(), l) for s, l in loop.hf_failed],
+            "sizes_start": sizes_start, "sizes_end": list(loop.surrogate.sizes), "wall_s": wall_loop,
+            "wall_check_s": time.perf_counter() - started - wall_loop, "level2_check": check,
+            "start_speed": last["incumbent_speed"]}
+
+
+def e4_best_compute():
+    # success path of level 2: a fixed point at levels 1 and 2 of the run's incumbent, on the run's final model
+    loop, runner, finished, _ = e4_loop()
+    started = time.perf_counter()
+    check = loop.fixed_points([finished.best], [loop.solve_states([finished.best])[0]], [2], "level2best")[0]
+    check["has_level2_run"] = loop.has_run(finished.best, 2)
+    runner.close()
+    return {**check, "wall_s": time.perf_counter() - started, "sizes_end": list(loop.surrogate.sizes)}
+
+
+E4R = None if QUICK_E else cached_e("e4_smoke", e4_compute)
+E4B = None if QUICK_E or E4R["level2_check"]["has_level2_run"] else cached_e("e4_level2_best", e4_best_compute)
+if E4R is not None:
+    ups = [u for u in E4R["updates"] if "final" not in u]
+    for u in ups:
+        print(f"iteration {u['iteration']}: near pool {u['near']['pool']}, far pool {u['far']['pool']} (scale "
+              f"{u['far']['scale']:.4g}), selected {[s['family'] for s in u['selected']]}, levels "
+              f"{[s['rule_level'] for s in u['selected']]}, fixed points "
+              f"{[(s['fixed_point']['status'], s['fixed_point']['rounds']) for s in u['selected'] if 'fixed_point' in s]}"
+              f", fairness {u['fairness']}, incumbent {u['incumbent_speed']:.4f} kt ({u['winner']}), "
+              f"times {dict((k, round(v, 1)) for k, v in u['times'].items())}")
+        display(pd.DataFrame([{**{k: s.get(k) for k in ("family", "mu", "sigma", "ei", "rule_level", "rule_ratios",
+                                                        "gain_after", "predicted_minus_seen")},
+                               "injected": s.get("fixed_point", {}).get("injected")} for s in u["selected"]]))
+    print("code runs per level:", E4R["n_runs"], "| code time [s]:", {k: round(v) for k, v in E4R["code_time"].items()},
+          "| design", E4R["sizes_start"], "->", [ups[-1]["n_l1"], ups[-1]["n_l2"]], "| wall", round(E4R["wall_s"]), "s",
+          "| high-level failures", E4R["hf_failed"])
+    print("level-2 chain check (outside the loop), final incumbent:", E4R["level2_check"], "| design after it",
+          E4R["sizes_end"], f"| {E4R['wall_check_s']:.0f} s")
+    if E4B is not None:
+        print("level-2 chain check, the run's incumbent:", E4B)
+"""))
+    cells.append(code(r"""
+if E4R is None:
+    set_verdict("E4", "à calculer", "mode rapide : E4 non exécutée")
+else:
+    ups = [u for u in E4R["updates"] if "final" not in u]
+    steps = {"sélection": all(len(u["selected"]) > 0 for u in ups),
+             "points fixes": all("fixed_point" in s for u in ups for s in u["selected"]),
+             "injection": ups[-1]["n_l1"] + ups[-1]["n_l2"] > sum(E4R["sizes_start"]),
+             "comparaison": all(np.isfinite(u["incumbent_speed"]) for u in ups),
+             "niveau 2 demandé par la règle": any(s["rule_level"] == 2 for u in ups for s in u["selected"]),
+             "chemin d'échec du niveau 2 (sonde, fermeture)": not E4R["level2_check"]["has_level2_run"],
+             "chemin niveau 2 (contrôle hors boucle)": any(c is not None and c["has_level2_run"] and c["injected"] > 0
+                                                           for c in (E4R["level2_check"], E4B))}
+    core = ["sélection", "points fixes", "injection", "comparaison", "chemin niveau 2 (contrôle hors boucle)"]
+    verdict_e4 = "tenue" if all(steps[k] for k in core) else "partielle"
+    numbers_e4 = (", ".join(f"{k} : {'oui' if v else 'non'}" for k, v in steps.items())
+                  + f" ; {len(ups)} itérations, calculs {E4R['n_runs']}, temps de codes "
+                  f"{ {k: round(v) for k, v in E4R['code_time'].items()} } s, {E4R['wall_s'] / 60:.1f} min en tout ; "
+                  "contrôle de la chaîne, pas un résultat")
+    set_verdict("E4", verdict_e4, numbers_e4)
+    print("E4 ->", verdict_e4, "|", numbers_e4)
+"""))
+    cells.append(md(r"""
+**Lecture.** Les deux itérations tournent de bout en bout (environ 4 min chacune, dont 3,7 min de VPP : 64 lointaines,
+les sections retenues et la comparaison, dans ce processus). La règle de niveau choisit le niveau 1 pour les 6 sections
+(rapport niveau 1 / niveau 2 de 1,7 à 6,6 avec les coûts de réglage 1 et 6 : aucun temps de niveau 2 n'est encore mesuré
+dans la boucle) ; les points fixes convergent en 2 tours ; la titulaire change deux fois (proches, +0,0012 puis
++0,0004 nd sur le modèle). La lointaine retenue a une EI quasi nulle ($\mu = -0{,}21$ nd, $\sigma = 0{,}04$ nd) : c'est
+la meilleure de sa famille. Contrôle du niveau 2 hors boucle : la polaire XFOIL de la titulaire finale échoue (trois
+dépassements de 120 s, 361 s perdus), la section est fermée au niveau 2 et garde son niveau 1 (règle de la partie C) ;
+sur la titulaire du run (polaire réussie dans le run), le point fixe aux niveaux 1 et 2 converge en 2 tours et injecte
+ses 4 calculs (269 s de codes). Rien de cela n'est un résultat sur la vitesse.
+"""))
+    cells.append(md(r"""
+**Limites de la partie E.**
+- **Hyperparamètres réestimés** : les résultats publiés de densité de l'EI (Vazquez et Bect 2010) supposent un modèle à
+  paramètres fixes ; ils ne s'appliquent pas tels quels (Bull 2011 : avec des paramètres estimés, l'EI peut manquer
+  l'optimum). La partie D a mesuré un $\sigma$ prudent (jamais trop petit sur 66 sections réelles), sans garantie.
+- **Point fixe** : validé (partie A) seulement là où les équations fixent l'équilibre, et dans la configuration
+  « VPP sur le niveau haut, codes aux niveaux 1 et 2 ». Quand la règle de niveau choisit le seul niveau 1, le point
+  fixe converge vers l'équilibre du modèle conditionné par le niveau 1, configuration que la partie A n'a pas validée
+  contre une référence.
+- **Banc** : deux scores de section, deux conditions, des temps de codes modélisés ; il teste le mécanisme, pas la
+  difficulté du vrai problème (10 scores, 1,6 % de la boîte admissible).
+- **Foil rigide** partout.
+- **E3** : la projection à 9 conditions n'est pas une mesure ; le temps de calcul du modèle croît avec sa taille.
+- **E4** : deux itérations sur une condition ; un contrôle de la chaîne, pas un résultat sur la vitesse.
+"""))
+    return cells
+
+
 PARTS = [part_introduction, part_head_table, part_point_fixe, part_reevaluation, part_gradient, part_hf_by_section,
-         part_section_speed]
+         part_section_speed, part_loop_v2]
 
 
 def build(out=OUT, quick=False, parts=PARTS):
