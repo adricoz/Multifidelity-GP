@@ -1,0 +1,63 @@
+{
+ "profile": "profile_v3",
+ "start_section": "current_section",
+ "probability_common": 1.0,
+ "sections": {
+  "best": {
+   "probability_solved": 1.0,
+   "common": {
+    "probability": 1.0,
+    "expected_speed_kt": 13.04143264318995,
+    "time_equivalent_speed_kt": 12.453915732390623,
+    "speed_sigma_kt": 0.0010524947317680803
+   },
+   "modes": {
+    "upwind": {
+     "probability": 0.5,
+     "expected_speed_kt": 11.871454195531797,
+     "time_equivalent_speed_kt": 11.314199128296975,
+     "speed_sigma_kt": 0.0012614097703190792
+    },
+    "downwind": {
+     "probability": 0.5,
+     "expected_speed_kt": 14.211411090848102,
+     "time_equivalent_speed_kt": 13.84896796354084,
+     "speed_sigma_kt": 0.0007901491708169379
+    }
+   },
+   "gain_vs_start_kt": 0.15267615240013271,
+   "gain_by_mode_kt": {
+    "upwind": -0.09362328111417473,
+    "downwind": 0.39897558591444016
+   },
+   "gain_vs_start_pct": 1.025560627542094,
+   "gain_by_mode_pct": {
+    "upwind": -0.7423213585447004,
+    "downwind": 2.793442613628889
+   }
+  },
+  "current_section": {
+   "probability_solved": 1.0,
+   "common": {
+    "probability": 1.0,
+    "expected_speed_kt": 12.888756490789818,
+    "time_equivalent_speed_kt": 12.352022904100645,
+    "speed_sigma_kt": 0.005472219374984776
+   },
+   "modes": {
+    "upwind": {
+     "probability": 0.5,
+     "expected_speed_kt": 11.96507747664597,
+     "time_equivalent_speed_kt": 11.39416457343603,
+     "speed_sigma_kt": 0.006452492780439971
+    },
+    "downwind": {
+     "probability": 0.5,
+     "expected_speed_kt": 13.812435504933664,
+     "time_equivalent_speed_kt": 13.485708306198529,
+     "speed_sigma_kt": 0.00427266973849929
+    }
+   }
+  }
+ }
+}

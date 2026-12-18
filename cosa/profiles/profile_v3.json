@@ -1,0 +1,13 @@
+{
+ "name": "profile_v3",
+ "comment": "Profil du 17/12/2026 pour le nouveau VPP (coque split_v3, foil rigide) : les deux modes de profile_v2, un rectangle par mode restreint au domaine ou le VPP converge et ou le bateau reste sous 20 nd (la coque est simulee en CFD jusqu'a 20 nd). Pres : TWA 40 +- 10 sur [32, 50], TWS sur [8, 16]. Portant : TWA 80 +- 10 sur [32, 120], TWS sur [8, 13]. Loi de TWS inchangee (11 +- 15, quasi uniforme). Sans la queue du portant ni les points places a la main de profile_v2. Bornes relevees sur la section en tete du run 2026-11-25_1957 (grille de 0,5 nd).",
+ "nodes_per_dim": 4,
+ "modes": [
+  {"name": "upwind", "weight": 0.5,
+   "twa": {"mean": 40, "std": 10, "lower": 32, "upper": 50},
+   "tws": {"mean": 11, "std": 15, "lower": 8, "upper": 16}},
+  {"name": "downwind", "weight": 0.5,
+   "twa": {"mean": 80, "std": 10, "lower": 32, "upper": 120},
+   "tws": {"mean": 11, "std": 15, "lower": 8, "upper": 13}}
+ ]
+}

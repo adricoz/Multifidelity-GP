@@ -1,0 +1,1587 @@
+18:37:51 [  0.0 min] run folder C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\cosa\runs\2026-12-17_1837_vpp_exact_rigid_profile_v3_k10
+18:37:51 [  0.0 min] search space: runs/2026-11-11_1054_section_pca_convex_ixxv095, box C_envelope, k = 10 through the current section, Ixx/v >= 1.0419e-03, Ixx >= 0.0000e+00 (0 = no Ixx limit)
+18:37:51 [  0.0 min] PCA: rank 16, k = 10 modes carry 99.89 % of the geometric variance
+18:37:51 [  0.0 min] start of the search: current_section
+18:59:00 [ 21.1 min] start design: level 1 256 ok / 256, level 2 56 ok / 64
+18:59:00 [ 21.1 min] VPP of this run (exact): RIGID foil, no FSI correction (rigid-foil speeds)
+18:59:09 [ 21.3 min] batch 0: hyperparameters refitted on 312 points
+18:59:19 [ 21.5 min] speed sensitivities dV/dC (rows = conditions): [[ 46.87  -1.87   0.61   0.03  -0.09  -0.14]
+ [ 51.99  -2.22   0.8    0.02  -0.11  -0.15]
+ [ 64.94  -2.86   1.31   0.01  -0.14  -0.18]
+ [ 94.67  -4.04   2.76  -0.08  -0.25  -0.25]
+ [ 48.34  -1.57   0.68   0.02  -0.1   -0.12]
+ [ 59.03  -1.98   1.06   0.02  -0.12  -0.14]
+ [ 82.25  -2.64   2.11  -0.02  -0.19  -0.18]
+ [147.84  -3.74   5.64  -0.32  -0.43  -0.28]
+ [ 51.86  -1.29   0.8    0.02  -0.1   -0.1 ]
+ [ 68.22  -1.64   1.42   0.01  -0.14  -0.12]
+ [106.73  -2.1    3.34  -0.08  -0.26  -0.16]
+ [292.15  -1.4   13.46  -1.91  -0.82  -0.29]
+ [ 57.12  -0.94   0.96   0.02  -0.11  -0.08]
+ [ 81.25  -1.11   1.97   0.    -0.16  -0.09]
+ [144.4   -0.86   5.36  -0.2   -0.38  -0.11]
+ [126.76  -1.26   6.09   2.06  -0.13  -0.24]
+ [ 76.41   0.74   1.58   0.01  -0.14   0.02]
+ [104.93   1.46   2.83   0.02  -0.19   0.06]
+ [153.87   3.11   5.44  -0.02  -0.3    0.15]
+ [234.83   6.89  10.53  -0.44  -0.58   0.35]
+ [ 79.09   1.16   1.67   0.    -0.14   0.04]
+ [109.31   2.11   3.     0.01  -0.19   0.09]
+ [158.93   4.09   5.65   0.01  -0.3    0.2 ]
+ [229.8    7.83  10.19  -0.27  -0.51   0.42]
+ [ 77.96   1.34   1.63   0.    -0.14   0.04]
+ [106.63   2.34   2.86   0.01  -0.19   0.1 ]
+ [153.14   4.31   5.29   0.03  -0.28   0.21]
+ [214.25   7.63   9.16  -0.1   -0.44   0.4 ]
+ [ 73.42   1.46   1.47  -0.    -0.14   0.05]
+ [ 97.33   2.37   2.43  -0.    -0.17   0.1 ]
+ [136.62   4.12   4.37   0.02  -0.24   0.2 ]
+ [188.43   6.89   7.46   0.03  -0.35   0.36]]
+18:59:39 [ 21.8 min] update 0: incumbent speed 13.0014 kt (new, gain 0.1221 kt), candidates [12.879 12.977 12.962 13.001], on 100 % of the probability, radius 1.50, region 0, 30 s
+19:05:59 [ 28.1 min] batch 0: 16 choices (levels 1/2: 12/4), design 268/60, selection 55.4 s (update 30 s), 419.8 s
+19:06:13 [ 28.4 min] update 1: incumbent speed 12.9978 kt (kept, gain 0.0000 kt), candidates [12.998 12.981 12.988 12.935], on 100 % of the probability, radius 1.05, region 0, 14 s
+19:12:33 [ 34.7 min] batch 1: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+19:12:33 [ 34.7 min] batch 1: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+19:12:33 [ 34.7 min] batch 1: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+19:12:33 [ 34.7 min] batch 1: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+19:12:33 [ 34.7 min] batch 1: 16 choices (levels 1/2: 10/6), design 279/62, selection 32.2 s (update 14 s), 393.3 s
+19:12:47 [ 34.9 min] update 2: incumbent speed 12.9972 kt (kept, gain 0.0000 kt), candidates [12.997 12.979 12.991 12.974], on 100 % of the probability, radius 0.73, region 0, 14 s
+19:19:10 [ 41.3 min] batch 2: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+19:19:10 [ 41.3 min] batch 2: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+19:19:10 [ 41.3 min] batch 2: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+19:19:10 [ 41.3 min] batch 2: 16 choices (levels 1/2: 8/8), design 293/67, selection 35.8 s (update 14 s), 397.1 s
+19:19:13 [ 41.4 min] speed sensitivities dV/dC (rows = conditions): [[ 47.75  -2.31   0.65   0.03  -0.1   -0.11]
+ [ 51.73  -2.72   0.81   0.02  -0.11  -0.12]
+ [ 62.68  -3.53   1.27   0.01  -0.14  -0.14]
+ [ 85.56  -4.99   2.46  -0.04  -0.24  -0.2 ]
+ [ 48.57  -2.13   0.71   0.02  -0.11  -0.1 ]
+ [ 58.06  -2.71   1.06   0.01  -0.13  -0.12]
+ [ 77.72  -3.76   2.    -0.01  -0.19  -0.16]
+ [127.22  -5.88   4.86  -0.2   -0.41  -0.24]
+ [ 51.82  -1.95   0.82   0.02  -0.11  -0.09]
+ [ 66.77  -2.61   1.42   0.01  -0.15  -0.11]
+ [ 99.71  -3.85   3.15  -0.05  -0.27  -0.15]
+ [198.9   -6.36   9.34  -0.64  -0.72  -0.26]
+ [ 57.07  -1.71   0.99   0.01  -0.12  -0.07]
+ [ 79.73  -2.4    1.98   0.    -0.18  -0.09]
+ [135.39  -3.7    5.16  -0.15  -0.41  -0.13]
+ [141.19  -4.11   7.25   1.98  -0.35  -0.2 ]
+ [ 80.4   -0.23   1.75   0.    -0.16   0.04]
+ [112.55  -0.14   3.24   0.01  -0.23   0.07]
+ [167.12   0.28   6.34  -0.03  -0.41   0.13]
+ [251.12   1.97  12.22  -0.51  -0.81   0.27]
+ [ 85.01   0.23   1.89  -0.    -0.17   0.07]
+ [121.06   0.58   3.55   0.01  -0.24   0.12]
+ [179.33   1.43   6.87   0.    -0.42   0.2 ]
+ [255.72   3.52  12.33  -0.36  -0.76   0.37]
+ [ 84.54   0.48   1.86  -0.01  -0.17   0.08]
+ [119.83   0.95   3.44   0.01  -0.24   0.13]
+ [176.47   1.97   6.59   0.03  -0.39   0.23]
+ [243.78   3.92  11.3   -0.17  -0.66   0.38]
+ [ 79.65   0.69   1.67  -0.01  -0.16   0.08]
+ [109.7    1.21   2.94  -0.01  -0.22   0.14]
+ [159.64   2.26   5.52   0.03  -0.34   0.23]
+ [219.32   3.94   9.4    0.02  -0.52   0.36]]
+19:19:27 [ 41.6 min] update 3: incumbent speed 13.0181 kt (new, gain 0.0223 kt), candidates [12.996 13.018 13.006 13.009], on 100 % of the probability, radius 1.10, region 0, 17 s
+19:24:05 [ 46.2 min] batch 3: 16 choices (levels 1/2: 11/5), design 304/72, selection 37.7 s (update 17 s), 294.8 s
+19:24:20 [ 46.5 min] update 4: incumbent speed 13.0206 kt (new, gain 0.0028 kt), candidates [13.018 13.01  13.021 13.019], on 100 % of the probability, radius 1.65, region 0, 15 s
+19:29:59 [ 52.1 min] batch 4: 16 choices (levels 1/2: 9/7), design 314/79, selection 31.9 s (update 15 s), 354.3 s
+19:30:12 [ 52.4 min] batch 5: hyperparameters refitted on 393 points
+19:30:28 [ 52.6 min] update 5: incumbent speed 13.0203 kt (kept, gain 0.0000 kt), candidates [13.02  13.    13.008 13.017], on 100 % of the probability, radius 1.16, region 0, 16 s
+19:35:10 [ 57.3 min] batch 5: 16 choices (levels 1/2: 9/7), design 324/86, selection 47.5 s (update 16 s), 310.8 s
+19:35:13 [ 57.4 min] speed sensitivities dV/dC (rows = conditions): [[ 47.56  -2.15   0.63   0.03  -0.1   -0.12]
+ [ 52.19  -2.55   0.81   0.02  -0.11  -0.13]
+ [ 64.17  -3.32   1.31   0.01  -0.15  -0.16]
+ [ 90.2   -4.75   2.62  -0.06  -0.25  -0.22]
+ [ 48.74  -1.92   0.7    0.02  -0.1   -0.11]
+ [ 58.96  -2.45   1.07   0.02  -0.13  -0.13]
+ [ 80.57  -3.39   2.09  -0.01  -0.19  -0.17]
+ [138.07  -5.32   5.31  -0.25  -0.44  -0.27]
+ [ 52.2   -1.7    0.82   0.02  -0.11  -0.1 ]
+ [ 68.12  -2.25   1.44   0.01  -0.14  -0.11]
+ [104.53  -3.28   3.31  -0.06  -0.27  -0.16]
+ [229.52  -5.13  10.79  -0.95  -0.77  -0.28]
+ [ 57.6   -1.41   0.99   0.01  -0.12  -0.07]
+ [ 81.62  -1.93   2.02   0.    -0.17  -0.09]
+ [143.07  -2.73   5.45  -0.18  -0.41  -0.13]
+ [137.68  -2.98   6.85   2.05  -0.26  -0.22]
+ [ 80.13   0.17   1.72   0.    -0.15   0.03]
+ [112.34   0.53   3.17   0.01  -0.22   0.07]
+ [167.76   1.52   6.25  -0.03  -0.38   0.14]
+ [256.05   4.25  12.18  -0.55  -0.76   0.32]
+ [ 84.12   0.62   1.84  -0.    -0.16   0.06]
+ [119.51   1.25   3.44   0.01  -0.23   0.11]
+ [177.43   2.68   6.66   0.    -0.39   0.21]
+ [256.13   5.65  12.05  -0.38  -0.7    0.41]
+ [ 83.34   0.84   1.8   -0.    -0.16   0.07]
+ [117.54   1.58   3.31   0.01  -0.22   0.12]
+ [172.98   3.1    6.32   0.03  -0.36   0.23]
+ [241.21   5.78  10.92  -0.17  -0.6    0.41]
+ [ 78.37   1.     1.62  -0.01  -0.15   0.07]
+ [107.19   1.73   2.81  -0.01  -0.2    0.12]
+ [155.19   3.17   5.26   0.03  -0.31   0.22]
+ [214.34   5.43   8.98   0.02  -0.47   0.38]]
+19:35:29 [ 57.6 min] update 6: incumbent speed 13.0274 kt (new, gain 0.0070 kt), candidates [13.02  13.026 13.027 13.027], on 100 % of the probability, radius 1.74, region 0, 19 s
+19:39:32 [ 61.7 min] batch 6: 16 choices (levels 1/2: 10/6), design 336/92, selection 35.6 s (update 19 s), 262.8 s
+19:39:49 [ 62.0 min] update 7: incumbent speed 13.0297 kt (new, gain 0.0024 kt), candidates [13.027 13.03  13.025 13.024], on 100 % of the probability, radius 2.60, region 0, 16 s
+19:45:31 [ 67.7 min] batch 7: 16 choices (levels 1/2: 9/7), design 345/99, selection 32.4 s (update 16 s), 358.6 s
+19:45:48 [ 68.0 min] update 8: incumbent speed 13.0300 kt (new, gain 0.0004 kt), candidates [13.03  13.03  13.005 13.02 ], on 100 % of the probability, radius 1.82, region 0, 17 s
+19:52:07 [ 74.3 min] batch 8: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+19:52:07 [ 74.3 min] batch 8: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+19:52:07 [ 74.3 min] batch 8: 16 choices (levels 1/2: 11/5), design 358/102, selection 34.6 s (update 17 s), 395.7 s
+19:52:10 [ 74.3 min] speed sensitivities dV/dC (rows = conditions): [[ 47.74  -2.23   0.64   0.03  -0.1   -0.12]
+ [ 52.16  -2.64   0.82   0.02  -0.11  -0.13]
+ [ 63.81  -3.43   1.3    0.01  -0.15  -0.16]
+ [ 88.85  -4.89   2.58  -0.05  -0.25  -0.22]
+ [ 48.81  -2.03   0.71   0.02  -0.1   -0.11]
+ [ 58.82  -2.58   1.07   0.01  -0.13  -0.13]
+ [ 79.88  -3.58   2.07  -0.01  -0.2   -0.17]
+ [135.07  -5.64   5.2   -0.23  -0.44  -0.27]
+ [ 52.21  -1.82   0.82   0.02  -0.11  -0.1 ]
+ [ 67.89  -2.42   1.44   0.01  -0.15  -0.12]
+ [103.38  -3.56   3.28  -0.06  -0.28  -0.17]
+ [219.82  -5.74  10.37  -0.84  -0.77  -0.29]
+ [ 57.58  -1.54   0.99   0.01  -0.12  -0.08]
+ [ 81.31  -2.13   2.02   0.    -0.18  -0.1 ]
+ [141.4   -3.15   5.41  -0.17  -0.42  -0.14]
+ [139.59  -3.39   7.04   2.04  -0.31  -0.23]
+ [ 80.61   0.02   1.74   0.    -0.16   0.03]
+ [113.2    0.29   3.23   0.01  -0.23   0.06]
+ [169.12   1.07   6.37  -0.03  -0.4    0.13]
+ [257.31   3.46  12.39  -0.55  -0.8    0.29]
+ [ 84.89   0.47   1.88  -0.    -0.16   0.06]
+ [121.01   1.01   3.52   0.01  -0.24   0.11]
+ [179.91   2.23   6.83   0.    -0.41   0.2 ]
+ [259.     4.92  12.35  -0.39  -0.74   0.39]
+ [ 84.23   0.7    1.84  -0.01  -0.16   0.07]
+ [119.32   1.35   3.4    0.01  -0.23   0.12]
+ [176.01   2.7    6.51   0.03  -0.38   0.22]
+ [244.82   5.14  11.23  -0.18  -0.64   0.39]
+ [ 79.25   0.87   1.65  -0.01  -0.16   0.07]
+ [108.92   1.53   2.89  -0.01  -0.21   0.12]
+ [158.36   2.84   5.43   0.03  -0.32   0.22]
+ [218.4    4.91   9.26   0.01  -0.5    0.36]]
+19:52:28 [ 74.6 min] update 9: incumbent speed 13.0300 kt (kept, gain 0.0000 kt), candidates [13.03  13.028 13.026 13.025], on 100 % of the probability, radius 1.28, region 0, 21 s
+19:58:47 [ 80.9 min] batch 9: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+19:58:47 [ 80.9 min] batch 9: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+19:58:47 [ 80.9 min] batch 9: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+19:58:47 [ 80.9 min] batch 9: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+19:58:47 [ 80.9 min] batch 9: 16 choices (levels 1/2: 9/7), design 369/105, selection 39.2 s (update 21 s), 400.2 s
+19:59:06 [ 81.2 min] update 10: incumbent speed 13.0314 kt (new, gain 0.0015 kt), candidates [13.03  13.031 13.026 13.026], on 100 % of the probability, radius 0.89, region 0, 19 s
+20:05:30 [ 87.6 min] batch 10: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:05:30 [ 87.6 min] batch 10: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:05:30 [ 87.6 min] batch 10: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:05:30 [ 87.6 min] batch 10: 16 choices (levels 1/2: 7/9), design 381/111, selection 41.5 s (update 19 s), 402.8 s
+20:06:03 [ 88.2 min] batch 11: hyperparameters refitted on 492 points
+20:06:22 [ 88.5 min] update 11: incumbent speed 13.0348 kt (new, gain 0.0040 kt), candidates [13.031 13.035 13.032 13.03 ], on 100 % of the probability, radius 1.34, region 0, 19 s
+20:10:19 [ 92.5 min] batch 11: 16 choices (levels 1/2: 11/5), design 392/116, selection 73.1 s (update 19 s), 289.5 s
+20:10:23 [ 92.5 min] speed sensitivities dV/dC (rows = conditions): [[ 47.79  -2.25   0.64   0.03  -0.1   -0.12]
+ [ 52.15  -2.66   0.82   0.02  -0.11  -0.13]
+ [ 63.71  -3.46   1.29   0.01  -0.15  -0.15]
+ [ 88.43  -4.92   2.56  -0.05  -0.24  -0.21]
+ [ 48.82  -2.05   0.71   0.02  -0.1   -0.11]
+ [ 58.77  -2.61   1.07   0.01  -0.13  -0.13]
+ [ 79.65  -3.62   2.06  -0.01  -0.19  -0.17]
+ [133.99  -5.7    5.15  -0.23  -0.43  -0.26]
+ [ 52.2   -1.85   0.82   0.02  -0.11  -0.1 ]
+ [ 67.8   -2.46   1.44   0.01  -0.15  -0.12]
+ [102.94  -3.62   3.27  -0.06  -0.27  -0.16]
+ [216.14  -5.84  10.2   -0.8   -0.76  -0.28]
+ [ 57.56  -1.57   1.     0.01  -0.12  -0.07]
+ [ 81.17  -2.19   2.02   0.    -0.18  -0.09]
+ [140.62  -3.25   5.38  -0.17  -0.42  -0.14]
+ [139.93  -3.49   7.08   2.03  -0.31  -0.22]
+ [ 80.7   -0.01   1.75   0.    -0.16   0.04]
+ [113.33   0.23   3.24   0.01  -0.23   0.07]
+ [169.14   0.96   6.39  -0.03  -0.4    0.14]
+ [256.54   3.24  12.4   -0.55  -0.8    0.3 ]
+ [ 85.07   0.44   1.89  -0.    -0.16   0.06]
+ [121.31   0.94   3.54   0.01  -0.24   0.11]
+ [180.26   2.11   6.87   0.    -0.41   0.21]
+ [258.81   4.71  12.39  -0.38  -0.75   0.39]
+ [ 84.45   0.67   1.85  -0.01  -0.16   0.07]
+ [119.72   1.29   3.42   0.01  -0.23   0.13]
+ [176.58   2.59   6.55   0.03  -0.38   0.23]
+ [245.08   4.95  11.28  -0.17  -0.64   0.4 ]
+ [ 79.47   0.85   1.66  -0.01  -0.16   0.07]
+ [109.35   1.48   2.91  -0.01  -0.21   0.13]
+ [159.08   2.75   5.47   0.03  -0.33   0.22]
+ [219.08   4.76   9.33   0.02  -0.5    0.37]]
+20:10:43 [ 92.9 min] update 12: incumbent speed 13.0328 kt (new, gain 0.0002 kt), candidates [13.033 13.033 13.032 13.031], on 100 % of the probability, radius 0.94, region 0, 24 s
+20:17:09 [ 99.3 min] batch 12: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:17:09 [ 99.3 min] batch 12: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:17:09 [ 99.3 min] batch 12: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:17:09 [ 99.3 min] batch 12: 16 choices (levels 1/2: 8/8), design 405/121, selection 48.5 s (update 24 s), 409.9 s
+20:17:32 [ 99.7 min] update 13: incumbent speed 13.0334 kt (new, gain 0.0007 kt), candidates [13.033 13.033 13.033 13.033], on 100 % of the probability, radius 0.66, region 0, 23 s
+20:21:31 [103.7 min] batch 13: 16 choices (levels 1/2: 10/6), design 417/127, selection 46.6 s (update 23 s), 261.8 s
+20:21:54 [104.1 min] update 14: incumbent speed 13.0338 kt (new, gain 0.0026 kt), candidates [13.031 13.033 13.034 13.032], on 100 % of the probability, radius 0.98, region 0, 23 s
+20:27:47 [109.9 min] batch 14: 16 choices (levels 1/2: 8/8), design 429/135, selection 44.8 s (update 23 s), 376.1 s
+20:27:51 [110.0 min] speed sensitivities dV/dC (rows = conditions): [[ 47.73  -2.22   0.64   0.03  -0.1   -0.12]
+ [ 52.2   -2.63   0.82   0.02  -0.11  -0.13]
+ [ 63.91  -3.42   1.3    0.01  -0.15  -0.15]
+ [ 89.13  -4.87   2.59  -0.06  -0.25  -0.21]
+ [ 48.81  -2.01   0.71   0.02  -0.1   -0.11]
+ [ 58.86  -2.56   1.07   0.01  -0.13  -0.12]
+ [ 80.    -3.54   2.07  -0.01  -0.19  -0.16]
+ [135.5   -5.56   5.21  -0.24  -0.44  -0.26]
+ [ 52.21  -1.8    0.82   0.02  -0.11  -0.09]
+ [ 67.93  -2.39   1.44   0.01  -0.15  -0.11]
+ [103.52  -3.5    3.29  -0.06  -0.27  -0.16]
+ [220.71  -5.57  10.4   -0.85  -0.76  -0.27]
+ [ 57.59  -1.52   0.99   0.01  -0.12  -0.07]
+ [ 81.35  -2.1    2.02   0.    -0.18  -0.09]
+ [141.53  -3.07   5.41  -0.17  -0.42  -0.13]
+ [139.26  -3.31   7.     2.04  -0.29  -0.22]
+ [ 80.6    0.03   1.74   0.    -0.15   0.04]
+ [113.17   0.3    3.23   0.01  -0.22   0.07]
+ [168.97   1.1    6.36  -0.03  -0.39   0.14]
+ [256.81   3.52  12.35  -0.55  -0.79   0.31]
+ [ 84.87   0.48   1.88  -0.    -0.16   0.06]
+ [120.94   1.02   3.52   0.01  -0.24   0.11]
+ [179.7    2.26   6.82   0.    -0.4    0.21]
+ [258.42   4.96  12.3   -0.38  -0.73   0.4 ]
+ [ 84.21   0.71   1.84  -0.01  -0.16   0.07]
+ [119.24   1.36   3.39   0.01  -0.23   0.13]
+ [175.8    2.72   6.49   0.03  -0.37   0.23]
+ [244.31   5.17  11.19  -0.17  -0.62   0.4 ]
+ [ 79.23   0.88   1.64  -0.01  -0.16   0.07]
+ [108.85   1.54   2.89  -0.01  -0.21   0.13]
+ [158.19   2.86   5.42   0.03  -0.32   0.23]
+ [218.02   4.94   9.24   0.02  -0.49   0.37]]
+20:28:13 [110.4 min] update 15: incumbent speed 13.0343 kt (new, gain 0.0012 kt), candidates [13.033 13.034 13.034 13.032], on 100 % of the probability, radius 0.69, region 0, 25 s
+20:32:09 [114.3 min] batch 15: 16 choices (levels 1/2: 10/6), design 439/141, selection 47.5 s (update 25 s), 262.5 s
+20:32:31 [114.7 min] update 16: incumbent speed 13.0345 kt (new, gain 0.0011 kt), candidates [13.033 13.034 13.034 13.034], on 100 % of the probability, radius 0.48, region 0, 21 s
+20:38:39 [120.8 min] batch 16: 16 choices (levels 1/2: 9/7), design 452/148, selection 44.3 s (update 21 s), 389.4 s
+20:39:02 [121.2 min] update 17: incumbent speed 13.0362 kt (new, gain 0.0019 kt), candidates [13.034 13.036 13.036 13.035], on 100 % of the probability, radius 0.34, region 0, 23 s
+20:45:01 [127.2 min] batch 17: 16 choices (levels 1/2: 9/7), design 466/155, selection 49.7 s (update 23 s), 382.1 s
+20:45:48 [128.0 min] batch 18: hyperparameters refitted on 621 points
+20:45:52 [128.0 min] speed sensitivities dV/dC (rows = conditions): [[ 47.75  -2.23   0.64   0.03  -0.1   -0.12]
+ [ 52.2   -2.64   0.82   0.02  -0.11  -0.13]
+ [ 63.91  -3.44   1.3    0.01  -0.15  -0.15]
+ [ 89.09  -4.91   2.58  -0.06  -0.24  -0.21]
+ [ 48.82  -2.02   0.71   0.02  -0.1   -0.11]
+ [ 58.86  -2.57   1.07   0.01  -0.13  -0.12]
+ [ 79.98  -3.57   2.07  -0.01  -0.19  -0.16]
+ [135.46  -5.62   5.21  -0.24  -0.44  -0.26]
+ [ 52.23  -1.81   0.82   0.02  -0.11  -0.09]
+ [ 67.93  -2.41   1.44   0.01  -0.15  -0.11]
+ [103.52  -3.54   3.28  -0.06  -0.27  -0.16]
+ [220.84  -5.68  10.41  -0.85  -0.77  -0.27]
+ [ 57.61  -1.54   1.     0.01  -0.12  -0.07]
+ [ 81.38  -2.13   2.02   0.    -0.18  -0.09]
+ [141.64  -3.13   5.41  -0.17  -0.42  -0.13]
+ [139.66  -3.35   7.03   2.04  -0.3   -0.22]
+ [ 80.7    0.02   1.75   0.    -0.16   0.04]
+ [113.36   0.28   3.24   0.01  -0.22   0.07]
+ [169.35   1.07   6.38  -0.03  -0.4    0.14]
+ [257.54   3.47  12.4   -0.56  -0.8    0.31]
+ [ 84.99   0.47   1.88  -0.    -0.16   0.06]
+ [121.17   1.01   3.53   0.01  -0.24   0.11]
+ [180.13   2.24   6.84   0.    -0.4    0.21]
+ [259.12   4.94  12.35  -0.39  -0.74   0.4 ]
+ [ 84.32   0.71   1.84  -0.01  -0.16   0.07]
+ [119.48   1.36   3.4    0.01  -0.23   0.13]
+ [176.22   2.72   6.52   0.03  -0.38   0.23]
+ [244.92   5.17  11.23  -0.18  -0.63   0.41]
+ [ 79.32   0.88   1.65  -0.01  -0.16   0.07]
+ [109.04   1.55   2.89  -0.01  -0.21   0.13]
+ [158.55   2.87   5.43   0.03  -0.32   0.23]
+ [218.51   4.96   9.27   0.01  -0.5    0.38]]
+20:46:15 [128.4 min] update 18: incumbent speed 13.0365 kt (new, gain 0.0005 kt), candidates [13.036 13.036 13.036 13.036], on 100 % of the probability, radius 0.24, region 0, 26 s
+20:52:15 [134.4 min] batch 18: 16 choices (levels 1/2: 9/7), design 480/162, selection 99.8 s (update 26 s), 434.0 s
+20:52:39 [134.8 min] update 19: incumbent speed 13.0372 kt (new, gain 0.0006 kt), candidates [13.037 13.037 13.037 13.037], on 100 % of the probability, radius 0.17, region 0, 24 s
+20:59:06 [141.3 min] batch 19: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+20:59:06 [141.3 min] batch 19: 16 choices (levels 1/2: 9/7), design 495/168, selection 50.9 s (update 24 s), 411.5 s
+20:59:32 [141.7 min] update 20: incumbent speed 13.0380 kt (new, gain 0.0007 kt), candidates [13.037 13.038 13.038 13.038], on 100 % of the probability, radius 0.12, region 0, 25 s
+21:05:41 [147.8 min] batch 20: 16 choices (levels 1/2: 10/6), design 511/174, selection 56.6 s (update 25 s), 394.7 s
+21:05:46 [147.9 min] speed sensitivities dV/dC (rows = conditions): [[ 47.82  -2.26   0.64   0.03  -0.1   -0.12]
+ [ 52.21  -2.67   0.82   0.02  -0.11  -0.13]
+ [ 63.82  -3.48   1.29   0.01  -0.15  -0.15]
+ [ 88.71  -4.96   2.57  -0.05  -0.24  -0.21]
+ [ 48.85  -2.06   0.71   0.02  -0.1   -0.11]
+ [ 58.83  -2.62   1.07   0.01  -0.13  -0.13]
+ [ 79.8   -3.64   2.06  -0.01  -0.19  -0.17]
+ [134.6   -5.73   5.17  -0.23  -0.43  -0.26]
+ [ 52.24  -1.85   0.82   0.02  -0.11  -0.1 ]
+ [ 67.88  -2.47   1.44   0.01  -0.15  -0.11]
+ [103.21  -3.63   3.27  -0.06  -0.27  -0.16]
+ [218.1   -5.87  10.28  -0.82  -0.76  -0.28]
+ [ 57.61  -1.58   1.     0.01  -0.12  -0.07]
+ [ 81.3   -2.19   2.02   0.    -0.18  -0.09]
+ [141.15  -3.26   5.39  -0.17  -0.42  -0.13]
+ [140.15  -3.47   7.08   2.04  -0.31  -0.21]
+ [ 80.81  -0.02   1.75   0.    -0.16   0.04]
+ [113.56   0.22   3.25   0.01  -0.23   0.07]
+ [169.64   0.96   6.4   -0.04  -0.4    0.14]
+ [257.68   3.28  12.44  -0.56  -0.8    0.31]
+ [ 85.17   0.44   1.89  -0.    -0.16   0.06]
+ [121.53   0.95   3.54   0.01  -0.24   0.11]
+ [180.7    2.14   6.88   0.    -0.41   0.21]
+ [259.7    4.77  12.42  -0.39  -0.74   0.4 ]
+ [ 84.53   0.68   1.85  -0.01  -0.16   0.07]
+ [119.9    1.31   3.42   0.01  -0.23   0.13]
+ [176.92   2.63   6.56   0.03  -0.38   0.23]
+ [245.71   5.02  11.3   -0.18  -0.64   0.41]
+ [ 79.52   0.86   1.65  -0.01  -0.16   0.08]
+ [109.45   1.51   2.91  -0.01  -0.21   0.13]
+ [159.29   2.8    5.47   0.03  -0.32   0.23]
+ [219.43   4.83   9.33   0.01  -0.5    0.38]]
+21:06:12 [148.4 min] update 21: incumbent speed 13.0386 kt (new, gain 0.0004 kt), candidates [13.038 13.039 13.039 13.039], on 100 % of the probability, radius 0.10, region 0, 31 s
+21:12:06 [154.2 min] batch 21: 16 choices (levels 1/2: 9/7), design 527/181, selection 61.6 s (update 31 s), 384.7 s
+21:13:34 [155.7 min] region 0 converged (update 21, incumbent speed 13.0386 kt): region 1 starts from a section at distance 3.74 of the optima, predicted gain -0.019 +- 0.009 kt
+21:13:41 [155.8 min] speed sensitivities dV/dC (rows = conditions): [[ 47.72  -2.23   0.64   0.03  -0.1   -0.12]
+ [ 52.16  -2.63   0.81   0.02  -0.11  -0.13]
+ [ 63.87  -3.41   1.3    0.01  -0.15  -0.16]
+ [ 89.13  -4.86   2.58  -0.06  -0.25  -0.22]
+ [ 48.79  -2.01   0.71   0.02  -0.1   -0.11]
+ [ 58.84  -2.56   1.07   0.01  -0.13  -0.13]
+ [ 80.01  -3.54   2.07  -0.01  -0.19  -0.17]
+ [135.75  -5.56   5.21  -0.24  -0.44  -0.28]
+ [ 52.19  -1.8    0.82   0.02  -0.11  -0.1 ]
+ [ 67.91  -2.39   1.44   0.01  -0.15  -0.12]
+ [103.58  -3.49   3.28  -0.06  -0.27  -0.17]
+ [222.16  -5.56  10.46  -0.87  -0.77  -0.3 ]
+ [ 57.55  -1.51   0.99   0.01  -0.12  -0.08]
+ [ 81.31  -2.08   2.02   0.    -0.18  -0.1 ]
+ [141.6   -3.03   5.4   -0.17  -0.42  -0.14]
+ [138.69  -3.25   6.96   2.04  -0.29  -0.23]
+ [ 80.32   0.08   1.73   0.    -0.15   0.03]
+ [112.66   0.38   3.2    0.01  -0.22   0.06]
+ [168.17   1.23   6.31  -0.03  -0.39   0.13]
+ [256.09   3.72  12.27  -0.55  -0.78   0.3 ]
+ [ 84.48   0.54   1.86  -0.    -0.16   0.06]
+ [120.21   1.11   3.48   0.01  -0.23   0.11]
+ [178.55   2.4    6.75   0.    -0.4    0.2 ]
+ [257.28   5.16  12.21  -0.38  -0.72   0.39]
+ [ 83.77   0.77   1.82  -0.    -0.16   0.07]
+ [118.42   1.44   3.36   0.01  -0.23   0.12]
+ [174.47   2.85   6.42   0.03  -0.37   0.22]
+ [242.93   5.35  11.09  -0.17  -0.62   0.39]
+ [ 78.8    0.93   1.63  -0.01  -0.16   0.07]
+ [108.07   1.62   2.85  -0.    -0.21   0.12]
+ [156.82   2.96   5.35   0.03  -0.32   0.22]
+ [216.43   5.09   9.13   0.02  -0.49   0.36]]
+21:14:08 [156.3 min] update 22: incumbent speed 13.0245 kt (new, gain 0.0051 kt), candidates [13.019 13.02  13.018 13.024], on 100 % of the probability, radius 1.50, region 1, 35 s
+21:20:33 [162.7 min] batch 22: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:20:33 [162.7 min] batch 22: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:20:33 [162.7 min] batch 22: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:20:33 [162.7 min] batch 22: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:20:33 [162.7 min] batch 22: 16 choices (levels 1/2: 9/7), design 536/184, selection 146.1 s (update 35 s), 507.3 s
+21:21:01 [163.2 min] update 23: incumbent speed 13.0270 kt (new, gain 0.0045 kt), candidates [13.023 13.027 13.018 13.019], on 100 % of the probability, radius 2.25, region 1, 27 s
+21:27:25 [169.6 min] batch 23: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:27:25 [169.6 min] batch 23: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:27:25 [169.6 min] batch 23: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:27:25 [169.6 min] batch 23: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:27:25 [169.6 min] batch 23: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:27:25 [169.6 min] batch 23: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:27:25 [169.6 min] batch 23: 16 choices (levels 1/2: 8/8), design 549/186, selection 50.0 s (update 27 s), 411.4 s
+21:27:29 [169.6 min] speed sensitivities dV/dC (rows = conditions): [[ 47.86  -2.29   0.65   0.03  -0.1   -0.12]
+ [ 52.15  -2.7    0.82   0.02  -0.11  -0.13]
+ [ 63.59  -3.5    1.29   0.01  -0.15  -0.16]
+ [ 87.99  -4.98   2.54  -0.05  -0.24  -0.22]
+ [ 48.83  -2.09   0.71   0.02  -0.11  -0.11]
+ [ 58.71  -2.66   1.07   0.01  -0.13  -0.13]
+ [ 79.38  -3.69   2.05  -0.01  -0.19  -0.17]
+ [133.    -5.81   5.1   -0.22  -0.43  -0.27]
+ [ 52.19  -1.88   0.82   0.02  -0.11  -0.1 ]
+ [ 67.69  -2.52   1.44   0.01  -0.15  -0.12]
+ [102.49  -3.7    3.25  -0.06  -0.27  -0.17]
+ [213.95  -6.05  10.08  -0.78  -0.76  -0.29]
+ [ 57.52  -1.61   1.     0.01  -0.12  -0.08]
+ [ 81.    -2.25   2.02   0.    -0.18  -0.1 ]
+ [139.95  -3.38   5.35  -0.17  -0.42  -0.14]
+ [140.31  -3.61   7.11   2.02  -0.32  -0.22]
+ [ 80.7   -0.04   1.75   0.    -0.16   0.04]
+ [113.32   0.17   3.25   0.01  -0.23   0.07]
+ [169.08   0.85   6.39  -0.03  -0.4    0.13]
+ [256.4    3.04  12.41  -0.55  -0.81   0.29]
+ [ 85.11   0.42   1.89  -0.    -0.17   0.06]
+ [121.39   0.9    3.55   0.01  -0.24   0.11]
+ [180.37   2.03   6.88   0.    -0.41   0.2 ]
+ [258.97   4.54  12.41  -0.39  -0.75   0.38]
+ [ 84.5    0.66   1.85  -0.01  -0.17   0.07]
+ [119.84   1.26   3.43   0.01  -0.23   0.13]
+ [176.78   2.52   6.57   0.03  -0.38   0.23]
+ [245.37   4.82  11.31  -0.18  -0.65   0.39]
+ [ 79.52   0.84   1.66  -0.01  -0.16   0.07]
+ [109.46   1.47   2.92  -0.01  -0.21   0.13]
+ [159.31   2.71   5.48   0.03  -0.33   0.22]
+ [219.42   4.67   9.35   0.01  -0.51   0.36]]
+21:27:56 [170.1 min] update 24: incumbent speed 13.0277 kt (kept, gain 0.0000 kt), candidates [13.028 13.021 13.01  13.017], on 100 % of the probability, radius 1.57, region 1, 31 s
+21:34:21 [176.5 min] batch 24: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:34:21 [176.5 min] batch 24: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:34:21 [176.5 min] batch 24: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:34:21 [176.5 min] batch 24: 16 choices (levels 1/2: 10/6), design 560/189, selection 55.4 s (update 31 s), 416.6 s
+21:34:49 [177.0 min] update 25: incumbent speed 13.0278 kt (kept, gain 0.0000 kt), candidates [13.028 13.027 13.023 13.022], on 100 % of the probability, radius 1.10, region 1, 28 s
+21:41:18 [183.4 min] batch 25: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:41:18 [183.4 min] batch 25: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:41:18 [183.4 min] batch 25: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:41:18 [183.4 min] batch 25: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:41:18 [183.4 min] batch 25: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:41:18 [183.4 min] batch 25: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:41:18 [183.4 min] batch 25: 16 choices (levels 1/2: 9/7), design 571/190, selection 55.2 s (update 28 s), 416.6 s
+21:41:46 [183.9 min] update 26: incumbent speed 13.0274 kt (new, gain 0.0028 kt), candidates [13.025 13.027 13.027 13.025], on 100 % of the probability, radius 1.65, region 1, 28 s
+21:48:12 [190.3 min] batch 26: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:48:12 [190.3 min] batch 26: 16 choices (levels 1/2: 9/7), design 584/196, selection 53.3 s (update 28 s), 414.0 s
+21:49:31 [191.7 min] batch 27: hyperparameters refitted on 780 points
+21:49:35 [191.7 min] speed sensitivities dV/dC (rows = conditions): [[ 47.78  -2.26   0.64   0.03  -0.1   -0.12]
+ [ 52.12  -2.66   0.81   0.02  -0.11  -0.13]
+ [ 63.67  -3.46   1.29   0.01  -0.15  -0.15]
+ [ 88.38  -4.93   2.56  -0.05  -0.24  -0.21]
+ [ 48.79  -2.05   0.71   0.02  -0.1   -0.11]
+ [ 58.73  -2.61   1.07   0.01  -0.13  -0.13]
+ [ 79.57  -3.63   2.05  -0.01  -0.19  -0.17]
+ [133.99  -5.71   5.14  -0.23  -0.43  -0.27]
+ [ 52.17  -1.85   0.82   0.02  -0.11  -0.1 ]
+ [ 67.74  -2.46   1.44   0.01  -0.15  -0.12]
+ [102.87  -3.62   3.26  -0.06  -0.27  -0.17]
+ [216.92  -5.88  10.21  -0.81  -0.76  -0.29]
+ [ 57.52  -1.58   0.99   0.01  -0.12  -0.08]
+ [ 81.11  -2.19   2.02   0.    -0.18  -0.09]
+ [140.62  -3.27   5.37  -0.17  -0.42  -0.14]
+ [139.94  -3.49   7.07   2.03  -0.31  -0.22]
+ [ 80.65  -0.02   1.75   0.    -0.16   0.04]
+ [113.25   0.21   3.24   0.01  -0.23   0.07]
+ [169.07   0.94   6.38  -0.03  -0.4    0.13]
+ [256.8    3.23  12.39  -0.55  -0.81   0.29]
+ [ 85.     0.44   1.88  -0.    -0.16   0.06]
+ [121.19   0.94   3.53   0.01  -0.24   0.11]
+ [180.12   2.11   6.86   0.    -0.41   0.2 ]
+ [258.91   4.71  12.37  -0.39  -0.75   0.39]
+ [ 84.37   0.67   1.84  -0.01  -0.16   0.07]
+ [119.58   1.29   3.41   0.01  -0.23   0.12]
+ [176.38   2.6    6.54   0.03  -0.38   0.22]
+ [245.03   4.97  11.26  -0.18  -0.64   0.39]
+ [ 79.38   0.85   1.65  -0.01  -0.16   0.07]
+ [109.19   1.49   2.9   -0.01  -0.21   0.13]
+ [158.82   2.77   5.46   0.03  -0.33   0.22]
+ [218.86   4.78   9.3    0.01  -0.5    0.36]]
+21:50:04 [192.2 min] update 27: incumbent speed 13.0283 kt (kept, gain 0.0000 kt), candidates [13.028 13.025 13.026 13.017], on 100 % of the probability, radius 1.16, region 1, 32 s
+21:56:31 [198.7 min] batch 27: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:56:31 [198.7 min] batch 27: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:56:31 [198.7 min] batch 27: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+21:56:31 [198.7 min] batch 27: 16 choices (levels 1/2: 10/6), design 595/199, selection 138.0 s (update 32 s), 499.1 s
+21:57:01 [199.2 min] update 28: incumbent speed 13.0307 kt (new, gain 0.0022 kt), candidates [13.029 13.031 13.031 13.028], on 100 % of the probability, radius 1.74, region 1, 29 s
+22:03:28 [205.6 min] batch 28: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:03:28 [205.6 min] batch 28: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:03:28 [205.6 min] batch 28: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:03:28 [205.6 min] batch 28: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:03:28 [205.6 min] batch 28: 16 choices (levels 1/2: 9/7), design 608/202, selection 56.3 s (update 29 s), 417.4 s
+22:03:59 [206.1 min] update 29: incumbent speed 13.0310 kt (new, gain 0.0015 kt), candidates [13.03  13.031 13.026 13.026], on 100 % of the probability, radius 1.22, region 1, 30 s
+22:10:28 [212.6 min] batch 29: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:10:28 [212.6 min] batch 29: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:10:28 [212.6 min] batch 29: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:10:28 [212.6 min] batch 29: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:10:28 [212.6 min] batch 29: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:10:28 [212.6 min] batch 29: 16 choices (levels 1/2: 9/7), design 622/204, selection 58.5 s (update 30 s), 419.5 s
+22:10:32 [212.7 min] speed sensitivities dV/dC (rows = conditions): [[ 47.82  -2.28   0.65   0.03  -0.1   -0.12]
+ [ 52.08  -2.69   0.82   0.02  -0.11  -0.12]
+ [ 63.48  -3.49   1.29   0.01  -0.15  -0.15]
+ [ 87.72  -4.96   2.54  -0.05  -0.24  -0.21]
+ [ 48.79  -2.09   0.71   0.02  -0.11  -0.11]
+ [ 58.63  -2.65   1.07   0.01  -0.13  -0.13]
+ [ 79.19  -3.68   2.04  -0.01  -0.19  -0.16]
+ [132.39  -5.79   5.07  -0.22  -0.43  -0.26]
+ [ 52.15  -1.89   0.82   0.02  -0.11  -0.1 ]
+ [ 67.59  -2.52   1.43   0.01  -0.15  -0.12]
+ [102.23  -3.71   3.24  -0.06  -0.27  -0.16]
+ [212.47  -6.09  10.01  -0.76  -0.75  -0.28]
+ [ 57.49  -1.63   1.     0.01  -0.12  -0.08]
+ [ 80.9   -2.27   2.01   0.    -0.18  -0.09]
+ [139.63  -3.43   5.33  -0.17  -0.41  -0.14]
+ [140.79  -3.71   7.14   2.02  -0.32  -0.22]
+ [ 80.78  -0.08   1.75   0.    -0.16   0.04]
+ [113.46   0.1    3.25   0.01  -0.23   0.07]
+ [169.31   0.74   6.41  -0.03  -0.4    0.13]
+ [256.58   2.87  12.43  -0.55  -0.81   0.29]
+ [ 85.24   0.38   1.89  -0.    -0.17   0.06]
+ [121.64   0.84   3.56   0.01  -0.24   0.11]
+ [180.77   1.92   6.91   0.    -0.41   0.2 ]
+ [259.36   4.39  12.45  -0.39  -0.76   0.39]
+ [ 84.66   0.62   1.86  -0.01  -0.17   0.07]
+ [120.13   1.2    3.44   0.01  -0.24   0.13]
+ [177.27   2.43   6.59   0.03  -0.39   0.23]
+ [245.88   4.69  11.35  -0.18  -0.65   0.39]
+ [ 79.67   0.81   1.66  -0.01  -0.16   0.08]
+ [109.74   1.42   2.93  -0.01  -0.21   0.13]
+ [159.82   2.64   5.51   0.03  -0.33   0.23]
+ [220.01   4.57   9.38   0.01  -0.51   0.37]]
+22:11:03 [213.2 min] update 30: incumbent speed 13.0312 kt (new, gain 0.0016 kt), candidates [13.03  13.031 13.029 13.028], on 100 % of the probability, radius 0.85, region 1, 34 s
+22:17:36 [219.7 min] batch 30: 16 choices (levels 1/2: 12/4), design 635/208, selection 63.2 s (update 34 s), 428.0 s
+22:18:07 [220.3 min] update 31: incumbent speed 13.0288 kt (new, gain 0.0043 kt), candidates [13.025 13.029 13.024 13.025], on 100 % of the probability, radius 1.28, region 1, 31 s
+22:24:34 [226.7 min] batch 31: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:24:34 [226.7 min] batch 31: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:24:34 [226.7 min] batch 31: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:24:34 [226.7 min] batch 31: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:24:34 [226.7 min] batch 31: 16 choices (levels 1/2: 10/6), design 647/210, selection 57.0 s (update 31 s), 418.2 s
+22:25:07 [227.3 min] update 32: incumbent speed 13.0308 kt (new, gain 0.0028 kt), candidates [13.028 13.025 13.03  13.031], on 100 % of the probability, radius 1.91, region 1, 32 s
+22:31:33 [233.7 min] batch 32: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:31:33 [233.7 min] batch 32: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:31:33 [233.7 min] batch 32: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:31:33 [233.7 min] batch 32: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:31:33 [233.7 min] batch 32: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:31:33 [233.7 min] batch 32: 16 choices (levels 1/2: 10/6), design 659/211, selection 57.5 s (update 32 s), 418.6 s
+22:31:37 [233.8 min] speed sensitivities dV/dC (rows = conditions): [[ 47.76  -2.24   0.64   0.03  -0.1   -0.12]
+ [ 52.17  -2.65   0.81   0.02  -0.11  -0.13]
+ [ 63.8   -3.45   1.29   0.01  -0.15  -0.16]
+ [ 88.76  -4.91   2.57  -0.05  -0.24  -0.22]
+ [ 48.81  -2.04   0.71   0.02  -0.1   -0.11]
+ [ 58.81  -2.59   1.07   0.01  -0.13  -0.13]
+ [ 79.81  -3.6    2.06  -0.01  -0.19  -0.17]
+ [134.85  -5.67   5.18  -0.23  -0.43  -0.27]
+ [ 52.19  -1.83   0.82   0.02  -0.11  -0.1 ]
+ [ 67.85  -2.44   1.44   0.01  -0.15  -0.12]
+ [103.26  -3.58   3.27  -0.06  -0.27  -0.17]
+ [219.16  -5.77  10.32  -0.83  -0.77  -0.29]
+ [ 57.56  -1.55   0.99   0.01  -0.12  -0.08]
+ [ 81.25  -2.15   2.02   0.    -0.18  -0.09]
+ [141.19  -3.18   5.39  -0.17  -0.42  -0.14]
+ [139.7   -3.42   7.04   2.04  -0.3   -0.22]
+ [ 80.59   0.02   1.74   0.    -0.16   0.04]
+ [113.16   0.28   3.23   0.01  -0.22   0.07]
+ [169.02   1.05   6.36  -0.04  -0.4    0.13]
+ [257.02   3.42  12.37  -0.56  -0.8    0.3 ]
+ [ 84.88   0.47   1.88  -0.    -0.16   0.06]
+ [120.98   1.     3.52   0.01  -0.24   0.11]
+ [179.84   2.22   6.83   0.    -0.4    0.2 ]
+ [258.78   4.88  12.33  -0.39  -0.74   0.39]
+ [ 84.22   0.7    1.84  -0.01  -0.16   0.07]
+ [119.3    1.35   3.39   0.01  -0.23   0.12]
+ [175.97   2.69   6.5    0.03  -0.38   0.23]
+ [244.67   5.11  11.21  -0.18  -0.63   0.4 ]
+ [ 79.23   0.88   1.64  -0.01  -0.16   0.07]
+ [108.9    1.53   2.89  -0.01  -0.21   0.12]
+ [158.33   2.83   5.42   0.03  -0.32   0.22]
+ [218.32   4.89   9.25   0.01  -0.5    0.37]]
+22:32:08 [234.3 min] update 33: incumbent speed 13.0318 kt (new, gain 0.0024 kt), candidates [13.029 13.032 13.028 13.026], on 100 % of the probability, radius 2.87, region 1, 35 s
+22:38:34 [240.7 min] batch 33: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:38:34 [240.7 min] batch 33: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:38:34 [240.7 min] batch 33: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:38:34 [240.7 min] batch 33: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:38:34 [240.7 min] batch 33: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:38:34 [240.7 min] batch 33: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:38:34 [240.7 min] batch 33: 16 choices (levels 1/2: 8/8), design 669/213, selection 60.1 s (update 35 s), 421.4 s
+22:39:06 [241.3 min] update 34: incumbent speed 13.0311 kt (kept, gain 0.0000 kt), candidates [13.031 13.021 13.014 13.015], on 100 % of the probability, radius 2.01, region 1, 31 s
+22:45:25 [247.6 min] batch 34: 16 choices (levels 1/2: 9/7), design 679/220, selection 59.5 s (update 31 s), 411.4 s
+22:45:59 [248.1 min] update 35: incumbent speed 13.0347 kt (new, gain 0.0032 kt), candidates [13.031 13.028 13.035 13.033], on 100 % of the probability, radius 3.00, region 1, 33 s
+22:50:44 [252.9 min] batch 35: 16 choices (levels 1/2: 10/6), design 689/226, selection 58.6 s (update 33 s), 318.6 s
+22:50:49 [253.0 min] speed sensitivities dV/dC (rows = conditions): [[ 47.8   -2.26   0.64   0.03  -0.1   -0.12]
+ [ 52.18  -2.66   0.82   0.02  -0.11  -0.13]
+ [ 63.79  -3.46   1.29   0.01  -0.15  -0.15]
+ [ 88.7   -4.93   2.57  -0.05  -0.24  -0.21]
+ [ 48.83  -2.05   0.71   0.02  -0.1   -0.11]
+ [ 58.82  -2.61   1.07   0.01  -0.13  -0.13]
+ [ 79.79  -3.62   2.06  -0.01  -0.19  -0.17]
+ [134.71  -5.7    5.17  -0.23  -0.44  -0.27]
+ [ 52.23  -1.85   0.82   0.02  -0.11  -0.1 ]
+ [ 67.87  -2.46   1.44   0.01  -0.15  -0.12]
+ [103.23  -3.61   3.27  -0.06  -0.27  -0.16]
+ [218.65  -5.84  10.3   -0.83  -0.77  -0.28]
+ [ 57.59  -1.58   0.99   0.01  -0.12  -0.08]
+ [ 81.28  -2.18   2.02   0.    -0.18  -0.09]
+ [141.2   -3.24   5.39  -0.17  -0.42  -0.14]
+ [139.98  -3.46   7.06   2.04  -0.3   -0.22]
+ [ 80.72  -0.01   1.75   0.    -0.16   0.04]
+ [113.41   0.23   3.24   0.01  -0.23   0.07]
+ [169.44   0.98   6.39  -0.04  -0.4    0.14]
+ [257.54   3.31  12.42  -0.56  -0.8    0.3 ]
+ [ 85.06   0.45   1.88  -0.    -0.16   0.06]
+ [121.34   0.96   3.53   0.01  -0.24   0.11]
+ [180.42   2.16   6.86   0.    -0.41   0.21]
+ [259.48   4.79  12.39  -0.39  -0.74   0.4 ]
+ [ 84.42   0.69   1.84  -0.01  -0.16   0.07]
+ [119.69   1.31   3.41   0.01  -0.23   0.13]
+ [176.62   2.64   6.54   0.03  -0.38   0.23]
+ [245.44   5.04  11.27  -0.18  -0.63   0.4 ]
+ [ 79.42   0.86   1.65  -0.01  -0.16   0.07]
+ [109.26   1.51   2.9   -0.01  -0.21   0.13]
+ [158.98   2.8    5.45   0.03  -0.32   0.23]
+ [219.11   4.83   9.3    0.01  -0.5    0.37]]
+22:51:21 [253.5 min] update 36: incumbent speed 13.0350 kt (kept, gain 0.0000 kt), candidates [13.035 13.027 13.027 13.027], on 100 % of the probability, radius 2.10, region 1, 37 s
+22:57:49 [260.0 min] batch 36: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:57:49 [260.0 min] batch 36: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:57:49 [260.0 min] batch 36: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+22:57:49 [260.0 min] batch 36: 16 choices (levels 1/2: 9/7), design 701/230, selection 64.5 s (update 37 s), 425.4 s
+22:58:25 [260.6 min] update 37: incumbent speed 13.0352 kt (kept, gain 0.0000 kt), candidates [13.035 13.024 13.027 13.028], on 100 % of the probability, radius 1.47, region 1, 35 s
+23:04:54 [267.0 min] batch 37: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:04:54 [267.0 min] batch 37: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:04:54 [267.0 min] batch 37: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:04:54 [267.0 min] batch 37: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:04:54 [267.0 min] batch 37: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:04:54 [267.0 min] batch 37: 16 choices (levels 1/2: 8/8), design 712/233, selection 63.4 s (update 35 s), 424.6 s
+23:05:30 [267.6 min] update 38: incumbent speed 13.0352 kt (kept, gain 0.0000 kt), candidates [13.035 13.033 13.033 13.031], on 100 % of the probability, radius 1.03, region 1, 35 s
+23:10:21 [272.5 min] batch 38: 16 choices (levels 1/2: 10/6), design 722/239, selection 66.3 s (update 35 s), 327.0 s
+23:10:26 [272.6 min] speed sensitivities dV/dC (rows = conditions): [[ 47.78  -2.25   0.64   0.03  -0.1   -0.12]
+ [ 52.17  -2.66   0.82   0.02  -0.11  -0.13]
+ [ 63.79  -3.46   1.3    0.01  -0.15  -0.15]
+ [ 88.72  -4.93   2.57  -0.05  -0.24  -0.21]
+ [ 48.82  -2.05   0.71   0.02  -0.1   -0.11]
+ [ 58.81  -2.6    1.07   0.01  -0.13  -0.13]
+ [ 79.79  -3.61   2.06  -0.01  -0.19  -0.17]
+ [134.75  -5.7    5.18  -0.23  -0.44  -0.26]
+ [ 52.22  -1.84   0.82   0.02  -0.11  -0.1 ]
+ [ 67.86  -2.45   1.44   0.01  -0.15  -0.12]
+ [103.24  -3.61   3.27  -0.06  -0.27  -0.16]
+ [218.82  -5.83  10.32  -0.83  -0.77  -0.28]
+ [ 57.59  -1.57   1.     0.01  -0.12  -0.08]
+ [ 81.29  -2.18   2.02   0.    -0.18  -0.09]
+ [141.24  -3.23   5.4   -0.17  -0.42  -0.14]
+ [139.98  -3.44   7.07   2.04  -0.31  -0.22]
+ [ 80.74  -0.01   1.75   0.    -0.16   0.04]
+ [113.44   0.23   3.24   0.01  -0.23   0.07]
+ [169.46   0.99   6.39  -0.04  -0.4    0.14]
+ [257.52   3.32  12.42  -0.56  -0.8    0.3 ]
+ [ 85.07   0.45   1.88  -0.    -0.16   0.06]
+ [121.35   0.97   3.54   0.01  -0.24   0.11]
+ [180.43   2.16   6.86   0.    -0.41   0.21]
+ [259.44   4.81  12.39  -0.39  -0.74   0.4 ]
+ [ 84.42   0.69   1.84  -0.01  -0.16   0.07]
+ [119.69   1.32   3.41   0.01  -0.23   0.13]
+ [176.61   2.65   6.54   0.03  -0.38   0.23]
+ [245.41   5.05  11.27  -0.18  -0.64   0.4 ]
+ [ 79.41   0.86   1.65  -0.01  -0.16   0.07]
+ [109.25   1.52   2.9   -0.01  -0.21   0.13]
+ [158.96   2.81   5.45   0.03  -0.32   0.23]
+ [219.08   4.85   9.3    0.01  -0.5    0.37]]
+23:11:00 [273.2 min] update 39: incumbent speed 13.0352 kt (kept, gain 0.0000 kt), candidates [13.035 13.034 13.033 13.034], on 100 % of the probability, radius 0.72, region 1, 39 s
+23:17:36 [279.7 min] batch 39: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:17:36 [279.7 min] batch 39: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:17:36 [279.7 min] batch 39: 16 choices (levels 1/2: 8/8), design 737/245, selection 74.0 s (update 39 s), 434.8 s
+23:19:54 [282.0 min] batch 40: hyperparameters refitted on 982 points
+23:20:29 [282.6 min] update 40: incumbent speed 13.0371 kt (new, gain 0.0020 kt), candidates [13.035 13.037 13.036 13.036], on 100 % of the probability, radius 0.50, region 1, 35 s
+23:27:04 [289.2 min] batch 40: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:27:04 [289.2 min] batch 40: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:27:04 [289.2 min] batch 40: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:27:04 [289.2 min] batch 40: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:27:04 [289.2 min] batch 40: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:27:04 [289.2 min] batch 40: 16 choices (levels 1/2: 10/6), design 752/246, selection 206.0 s (update 35 s), 567.3 s
+23:27:40 [289.8 min] update 41: incumbent speed 13.0387 kt (new, gain 0.0015 kt), candidates [13.037 13.038 13.039 13.039], on 100 % of the probability, radius 0.35, region 1, 35 s
+23:34:18 [296.4 min] batch 41: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:34:18 [296.4 min] batch 41: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:34:18 [296.4 min] batch 41: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:34:18 [296.4 min] batch 41: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:34:18 [296.4 min] batch 41: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:34:18 [296.4 min] batch 41: 16 choices (levels 1/2: 9/7), design 765/248, selection 72.4 s (update 35 s), 433.7 s
+23:34:23 [296.5 min] speed sensitivities dV/dC (rows = conditions): [[ 47.8   -2.25   0.64   0.03  -0.1   -0.12]
+ [ 52.22  -2.66   0.82   0.02  -0.11  -0.13]
+ [ 63.89  -3.46   1.3    0.01  -0.15  -0.16]
+ [ 88.94  -4.94   2.58  -0.06  -0.24  -0.22]
+ [ 48.85  -2.04   0.71   0.02  -0.1   -0.11]
+ [ 58.87  -2.6    1.07   0.01  -0.13  -0.13]
+ [ 79.94  -3.62   2.07  -0.01  -0.19  -0.17]
+ [135.28  -5.71   5.2   -0.24  -0.44  -0.27]
+ [ 52.25  -1.84   0.82   0.02  -0.11  -0.1 ]
+ [ 67.94  -2.45   1.44   0.01  -0.15  -0.12]
+ [103.48  -3.6    3.28  -0.06  -0.27  -0.16]
+ [220.46  -5.83  10.39  -0.85  -0.77  -0.28]
+ [ 57.63  -1.56   1.     0.01  -0.12  -0.08]
+ [ 81.39  -2.17   2.02   0.    -0.18  -0.09]
+ [141.65  -3.22   5.41  -0.17  -0.42  -0.14]
+ [140.02  -3.42   7.06   2.04  -0.3   -0.22]
+ [ 80.8   -0.     1.75   0.    -0.16   0.04]
+ [113.56   0.25   3.25   0.01  -0.23   0.07]
+ [169.74   1.02   6.4   -0.04  -0.4    0.14]
+ [258.23   3.39  12.45  -0.56  -0.8    0.3 ]
+ [ 85.13   0.46   1.88  -0.    -0.16   0.06]
+ [121.47   0.98   3.54   0.01  -0.24   0.11]
+ [180.67   2.19   6.87   0.    -0.41   0.21]
+ [259.97   4.87  12.41  -0.4   -0.74   0.4 ]
+ [ 84.48   0.69   1.84  -0.01  -0.16   0.07]
+ [119.79   1.33   3.41   0.01  -0.23   0.13]
+ [176.8    2.68   6.54   0.03  -0.38   0.23]
+ [245.77   5.11  11.28  -0.18  -0.63   0.4 ]
+ [ 79.46   0.87   1.65  -0.01  -0.16   0.07]
+ [109.33   1.53   2.9   -0.01  -0.21   0.13]
+ [159.09   2.84   5.46   0.03  -0.32   0.23]
+ [219.29   4.9    9.31   0.01  -0.5    0.37]]
+23:35:00 [297.1 min] update 42: incumbent speed 13.0403 kt (new, gain 0.0006 kt), candidates [13.04 13.04 13.04 13.04], on 100 % of the probability, radius 0.25, region 1, 41 s
+23:41:40 [303.8 min] batch 42: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:41:40 [303.8 min] batch 42: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:41:40 [303.8 min] batch 42: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:41:40 [303.8 min] batch 42: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:41:40 [303.8 min] batch 42: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:41:40 [303.8 min] batch 42: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:41:40 [303.8 min] batch 42: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:41:40 [303.8 min] batch 42: 16 choices (levels 1/2: 9/7), design 779/248, selection 80.5 s (update 41 s), 442.2 s
+23:43:41 [305.8 min] region 1 converged (update 42, incumbent speed 13.0403 kt): region 2 starts from a section at distance 2.96 of the optima, predicted gain -0.021 +- 0.006 kt
+23:43:49 [306.0 min] speed sensitivities dV/dC (rows = conditions): [[ 47.65  -2.2    0.64   0.03  -0.1   -0.12]
+ [ 52.19  -2.59   0.81   0.02  -0.11  -0.13]
+ [ 64.09  -3.37   1.3    0.01  -0.15  -0.16]
+ [ 89.97  -4.81   2.61  -0.06  -0.25  -0.22]
+ [ 48.8   -1.98   0.71   0.02  -0.1   -0.11]
+ [ 58.96  -2.51   1.07   0.01  -0.13  -0.13]
+ [ 80.5   -3.48   2.08  -0.02  -0.19  -0.17]
+ [137.96  -5.47   5.29  -0.25  -0.44  -0.28]
+ [ 52.24  -1.76   0.82   0.02  -0.11  -0.1 ]
+ [ 68.14  -2.33   1.44   0.01  -0.15  -0.12]
+ [104.49  -3.39   3.31  -0.07  -0.27  -0.17]
+ [229.51  -5.33  10.78  -0.95  -0.78  -0.3 ]
+ [ 57.64  -1.47   0.99   0.01  -0.12  -0.08]
+ [ 81.65  -2.01   2.02   0.    -0.17  -0.1 ]
+ [143.12  -2.87   5.45  -0.18  -0.42  -0.14]
+ [137.97  -3.04   6.87   2.05  -0.27  -0.23]
+ [ 80.18   0.15   1.72   0.    -0.15   0.03]
+ [112.44   0.51   3.18   0.01  -0.22   0.07]
+ [167.94   1.48   6.26  -0.04  -0.38   0.14]
+ [256.39   4.2   12.21  -0.56  -0.77   0.32]
+ [ 84.17   0.62   1.85  -0.    -0.16   0.06]
+ [119.63   1.25   3.45   0.01  -0.23   0.11]
+ [177.65   2.66   6.68   0.    -0.39   0.21]
+ [256.46   5.63  12.08  -0.38  -0.7    0.41]
+ [ 83.38   0.85   1.8   -0.    -0.16   0.07]
+ [117.65   1.59   3.32   0.01  -0.22   0.12]
+ [173.18   3.11   6.33   0.03  -0.36   0.23]
+ [241.49   5.78  10.94  -0.17  -0.6    0.41]
+ [ 78.39   1.01   1.62  -0.01  -0.15   0.07]
+ [107.25   1.75   2.82  -0.01  -0.2    0.12]
+ [155.34   3.19   5.26   0.03  -0.31   0.22]
+ [214.55   5.46   8.99   0.01  -0.47   0.38]]
+23:44:26 [306.6 min] update 43: incumbent speed 13.0298 kt (new, gain 0.0120 kt), candidates [13.018 13.03  13.024 13.025], on 100 % of the probability, radius 1.50, region 2, 45 s
+23:50:58 [313.1 min] batch 43: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:50:58 [313.1 min] batch 43: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:50:58 [313.1 min] batch 43: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:50:58 [313.1 min] batch 43: 16 choices (levels 1/2: 9/7), design 788/252, selection 196.8 s (update 45 s), 557.9 s
+23:51:42 [313.8 min] update 44: incumbent speed 13.0281 kt (new, gain 0.0050 kt), candidates [13.023 13.028 13.023 13.028], on 100 % of the probability, radius 2.25, region 2, 42 s
+23:58:14 [320.4 min] batch 44: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:58:14 [320.4 min] batch 44: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:58:14 [320.4 min] batch 44: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:58:14 [320.4 min] batch 44: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:58:14 [320.4 min] batch 44: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:58:14 [320.4 min] batch 44: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+23:58:14 [320.4 min] batch 44: 16 choices (levels 1/2: 8/8), design 802/254, selection 74.1 s (update 42 s), 435.4 s
+23:58:20 [320.5 min] speed sensitivities dV/dC (rows = conditions): [[ 47.77  -2.25   0.64   0.03  -0.1   -0.12]
+ [ 52.16  -2.65   0.81   0.02  -0.11  -0.13]
+ [ 63.79  -3.45   1.29   0.01  -0.15  -0.16]
+ [ 88.78  -4.92   2.57  -0.06  -0.24  -0.22]
+ [ 48.81  -2.04   0.71   0.02  -0.1   -0.11]
+ [ 58.81  -2.59   1.07   0.01  -0.13  -0.13]
+ [ 79.83  -3.6    2.06  -0.01  -0.19  -0.17]
+ [135.01  -5.69   5.18  -0.24  -0.44  -0.27]
+ [ 52.2   -1.83   0.82   0.02  -0.11  -0.1 ]
+ [ 67.86  -2.44   1.44   0.01  -0.15  -0.12]
+ [103.3   -3.58   3.27  -0.06  -0.27  -0.17]
+ [220.01  -5.8   10.35  -0.84  -0.77  -0.29]
+ [ 57.57  -1.56   0.99   0.01  -0.12  -0.08]
+ [ 81.27  -2.16   2.02   0.    -0.18  -0.09]
+ [141.31  -3.19   5.39  -0.17  -0.42  -0.14]
+ [139.61  -3.4    7.03   2.04  -0.3   -0.22]
+ [ 80.6    0.02   1.74   0.    -0.16   0.03]
+ [113.19   0.28   3.23   0.01  -0.22   0.07]
+ [169.1    1.05   6.36  -0.04  -0.4    0.13]
+ [257.36   3.44  12.38  -0.56  -0.8    0.3 ]
+ [ 84.88   0.48   1.88  -0.    -0.16   0.06]
+ [121.     1.01   3.52   0.01  -0.24   0.11]
+ [179.9    2.23   6.83   0.    -0.4    0.2 ]
+ [259.01   4.92  12.34  -0.39  -0.74   0.39]
+ [ 84.22   0.71   1.84  -0.01  -0.16   0.07]
+ [119.3    1.36   3.39   0.01  -0.23   0.12]
+ [175.98   2.71   6.5    0.03  -0.38   0.23]
+ [244.78   5.15  11.22  -0.18  -0.63   0.4 ]
+ [ 79.22   0.89   1.64  -0.01  -0.16   0.07]
+ [108.88   1.55   2.89  -0.01  -0.21   0.13]
+ [158.31   2.87   5.42   0.03  -0.32   0.22]
+ [218.31   4.94   9.25   0.01  -0.5    0.37]]
+23:59:02 [321.2 min] update 45: incumbent speed 13.0300 kt (kept, gain 0.0000 kt), candidates [13.03  13.029 13.022 13.021], on 100 % of the probability, radius 1.57, region 2, 47 s
+00:05:36 [327.7 min] batch 45: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:05:36 [327.7 min] batch 45: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:05:36 [327.7 min] batch 45: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:05:36 [327.7 min] batch 45: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:05:36 [327.7 min] batch 45: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:05:36 [327.7 min] batch 45: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:05:36 [327.7 min] batch 45: 16 choices (levels 1/2: 8/8), design 812/256, selection 81.1 s (update 47 s), 442.2 s
+00:06:15 [328.4 min] update 46: incumbent speed 13.0283 kt (kept, gain 0.0000 kt), candidates [13.028 13.025 13.022 13.023], on 100 % of the probability, radius 1.10, region 2, 38 s
+00:12:55 [335.0 min] batch 46: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:12:55 [335.0 min] batch 46: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:12:55 [335.0 min] batch 46: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:12:55 [335.0 min] batch 46: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:12:55 [335.0 min] batch 46: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:12:55 [335.0 min] batch 46: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:12:55 [335.0 min] batch 46: 16 choices (levels 1/2: 8/8), design 826/258, selection 77.6 s (update 38 s), 438.8 s
+00:13:35 [335.7 min] update 47: incumbent speed 13.0293 kt (new, gain 0.0041 kt), candidates [13.025 13.029 13.028 13.028], on 100 % of the probability, radius 1.65, region 2, 39 s
+00:20:08 [342.3 min] batch 47: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:20:08 [342.3 min] batch 47: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:20:08 [342.3 min] batch 47: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:20:08 [342.3 min] batch 47: 16 choices (levels 1/2: 9/7), design 841/262, selection 72.7 s (update 39 s), 433.8 s
+00:20:14 [342.4 min] speed sensitivities dV/dC (rows = conditions): [[ 47.76  -2.25   0.64   0.03  -0.1   -0.12]
+ [ 52.08  -2.66   0.81   0.02  -0.11  -0.12]
+ [ 63.58  -3.46   1.29   0.01  -0.15  -0.15]
+ [ 88.18  -4.92   2.55  -0.05  -0.24  -0.21]
+ [ 48.76  -2.05   0.71   0.02  -0.1   -0.11]
+ [ 58.66  -2.61   1.07   0.01  -0.13  -0.12]
+ [ 79.43  -3.63   2.05  -0.01  -0.19  -0.16]
+ [133.53  -5.72   5.12  -0.23  -0.43  -0.26]
+ [ 52.14  -1.85   0.82   0.02  -0.11  -0.09]
+ [ 67.66  -2.47   1.43   0.01  -0.15  -0.11]
+ [102.63  -3.63   3.25  -0.06  -0.27  -0.16]
+ [215.62  -5.92  10.14  -0.8   -0.76  -0.28]
+ [ 57.49  -1.59   0.99   0.01  -0.12  -0.07]
+ [ 81.    -2.21   2.01   0.    -0.18  -0.09]
+ [140.27  -3.3    5.35  -0.17  -0.41  -0.13]
+ [140.16  -3.55   7.08   2.03  -0.31  -0.22]
+ [ 80.66  -0.04   1.75   0.    -0.16   0.04]
+ [113.26   0.17   3.24   0.01  -0.23   0.07]
+ [169.07   0.87   6.38  -0.04  -0.4    0.13]
+ [256.66   3.11  12.38  -0.55  -0.8    0.3 ]
+ [ 85.04   0.41   1.88  -0.    -0.16   0.06]
+ [121.27   0.9    3.54   0.01  -0.24   0.11]
+ [180.24   2.04   6.86   0.    -0.41   0.21]
+ [258.93   4.6   12.38  -0.39  -0.75   0.39]
+ [ 84.42   0.65   1.85  -0.01  -0.16   0.07]
+ [119.69   1.26   3.42   0.01  -0.23   0.13]
+ [176.56   2.54   6.54   0.03  -0.38   0.23]
+ [245.16   4.87  11.27  -0.18  -0.64   0.4 ]
+ [ 79.44   0.84   1.65  -0.01  -0.16   0.08]
+ [109.3    1.47   2.91  -0.01  -0.21   0.13]
+ [159.03   2.72   5.46   0.03  -0.33   0.23]
+ [219.08   4.72   9.31   0.01  -0.5    0.37]]
+00:20:53 [343.0 min] update 48: incumbent speed 13.0294 kt (new, gain 0.0006 kt), candidates [13.029 13.027 13.029 13.027], on 100 % of the probability, radius 1.16, region 2, 43 s
+00:27:30 [349.6 min] batch 48: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:27:30 [349.6 min] batch 48: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:27:30 [349.6 min] batch 48: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:27:30 [349.6 min] batch 48: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:27:30 [349.6 min] batch 48: 16 choices (levels 1/2: 10/6), design 852/264, selection 80.9 s (update 43 s), 442.1 s
+00:28:11 [350.3 min] update 49: incumbent speed 13.0332 kt (new, gain 0.0026 kt), candidates [13.031 13.033 13.031 13.03 ], on 100 % of the probability, radius 1.74, region 2, 39 s
+00:34:46 [356.9 min] batch 49: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:34:46 [356.9 min] batch 49: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:34:46 [356.9 min] batch 49: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:34:46 [356.9 min] batch 49: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:34:46 [356.9 min] batch 49: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:34:46 [356.9 min] batch 49: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:34:46 [356.9 min] batch 49: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:34:46 [356.9 min] batch 49: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:34:46 [356.9 min] batch 49: 16 choices (levels 1/2: 7/9), design 864/265, selection 73.9 s (update 39 s), 435.2 s
+00:35:27 [357.6 min] update 50: incumbent speed 13.0331 kt (new, gain 0.0001 kt), candidates [13.033 13.033 13.024 13.023], on 100 % of the probability, radius 1.22, region 2, 40 s
+00:42:05 [364.2 min] batch 50: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:42:05 [364.2 min] batch 50: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:42:05 [364.2 min] batch 50: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:42:05 [364.2 min] batch 50: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:42:05 [364.2 min] batch 50: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:42:05 [364.2 min] batch 50: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:42:05 [364.2 min] batch 50: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:42:05 [364.2 min] batch 50: 16 choices (levels 1/2: 9/7), design 880/265, selection 78.1 s (update 40 s), 439.6 s
+00:42:11 [364.3 min] speed sensitivities dV/dC (rows = conditions): [[ 47.77  -2.26   0.64   0.03  -0.1   -0.11]
+ [ 52.06  -2.67   0.81   0.02  -0.11  -0.12]
+ [ 63.52  -3.47   1.29   0.01  -0.15  -0.15]
+ [ 87.92  -4.93   2.54  -0.05  -0.24  -0.21]
+ [ 48.77  -2.07   0.71   0.02  -0.1   -0.11]
+ [ 58.63  -2.63   1.07   0.01  -0.13  -0.12]
+ [ 79.28  -3.65   2.05  -0.01  -0.19  -0.16]
+ [132.87  -5.75   5.1   -0.23  -0.43  -0.26]
+ [ 52.14  -1.87   0.82   0.02  -0.11  -0.09]
+ [ 67.62  -2.49   1.43   0.01  -0.15  -0.11]
+ [102.4   -3.67   3.25  -0.06  -0.27  -0.16]
+ [213.58  -6.01  10.06  -0.78  -0.76  -0.27]
+ [ 57.5   -1.62   1.     0.01  -0.12  -0.07]
+ [ 80.96  -2.25   2.01   0.    -0.18  -0.09]
+ [139.93  -3.38   5.35  -0.17  -0.42  -0.13]
+ [140.7   -3.65   7.13   2.02  -0.32  -0.21]
+ [ 80.84  -0.09   1.75   0.    -0.16   0.04]
+ [113.55   0.1    3.25   0.01  -0.23   0.07]
+ [169.47   0.75   6.41  -0.04  -0.4    0.13]
+ [256.89   2.91  12.43  -0.55  -0.81   0.3 ]
+ [ 85.28   0.38   1.89  -0.    -0.17   0.07]
+ [121.71   0.84   3.56   0.01  -0.24   0.11]
+ [180.9    1.94   6.91   0.    -0.41   0.21]
+ [259.54   4.43  12.44  -0.39  -0.75   0.39]
+ [ 84.68   0.63   1.85  -0.01  -0.17   0.08]
+ [120.18   1.21   3.44   0.01  -0.24   0.13]
+ [177.35   2.45   6.59   0.03  -0.38   0.23]
+ [245.98   4.73  11.34  -0.18  -0.64   0.4 ]
+ [ 79.68   0.82   1.66  -0.01  -0.16   0.08]
+ [109.76   1.44   2.92  -0.01  -0.21   0.13]
+ [159.84   2.67   5.51   0.03  -0.33   0.23]
+ [220.03   4.62   9.38   0.01  -0.51   0.38]]
+00:42:51 [365.0 min] update 51: incumbent speed 13.0382 kt (new, gain 0.0040 kt), candidates [13.034 13.037 13.038 13.035], on 100 % of the probability, radius 1.82, region 2, 45 s
+00:49:24 [371.5 min] batch 51: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:49:24 [371.5 min] batch 51: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:49:24 [371.5 min] batch 51: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:49:24 [371.5 min] batch 51: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:49:24 [371.5 min] batch 51: 16 choices (levels 1/2: 8/8), design 892/269, selection 77.1 s (update 45 s), 438.3 s
+00:50:06 [372.2 min] update 52: incumbent speed 13.0363 kt (kept, gain 0.0000 kt), candidates [13.036 13.032 13.032 13.033], on 100 % of the probability, radius 1.28, region 2, 41 s
+00:56:42 [378.8 min] batch 52: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:56:42 [378.8 min] batch 52: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+00:56:42 [378.8 min] batch 52: 16 choices (levels 1/2: 8/8), design 905/275, selection 77.1 s (update 41 s), 438.1 s
+00:57:24 [379.5 min] update 53: incumbent speed 13.0389 kt (new, gain 0.0025 kt), candidates [13.036 13.039 13.037 13.036], on 100 % of the probability, radius 1.91, region 2, 41 s
+01:03:56 [386.1 min] batch 53: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:03:56 [386.1 min] batch 53: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:03:56 [386.1 min] batch 53: 16 choices (levels 1/2: 8/8), design 917/281, selection 73.5 s (update 41 s), 434.6 s
+01:04:02 [386.2 min] speed sensitivities dV/dC (rows = conditions): [[ 47.81  -2.27   0.65   0.03  -0.1   -0.11]
+ [ 52.11  -2.68   0.82   0.02  -0.11  -0.12]
+ [ 63.57  -3.49   1.29   0.01  -0.15  -0.15]
+ [ 87.99  -4.97   2.55  -0.05  -0.24  -0.21]
+ [ 48.8   -2.07   0.71   0.02  -0.1   -0.11]
+ [ 58.67  -2.64   1.07   0.01  -0.13  -0.12]
+ [ 79.34  -3.67   2.05  -0.01  -0.19  -0.16]
+ [132.98  -5.8    5.1   -0.23  -0.43  -0.26]
+ [ 52.16  -1.88   0.82   0.02  -0.11  -0.09]
+ [ 67.65  -2.51   1.44   0.01  -0.15  -0.11]
+ [102.47  -3.7    3.25  -0.06  -0.27  -0.16]
+ [213.85  -6.07  10.08  -0.78  -0.76  -0.27]
+ [ 57.51  -1.62   1.     0.01  -0.12  -0.07]
+ [ 80.99  -2.25   2.02   0.    -0.18  -0.09]
+ [140.04  -3.4    5.35  -0.17  -0.42  -0.13]
+ [140.93  -3.67   7.15   2.03  -0.32  -0.21]
+ [ 80.88  -0.09   1.76   0.    -0.16   0.04]
+ [113.66   0.1    3.26   0.01  -0.23   0.07]
+ [169.72   0.74   6.42  -0.04  -0.4    0.13]
+ [257.47   2.89  12.48  -0.56  -0.82   0.29]
+ [ 85.35   0.38   1.9   -0.    -0.17   0.07]
+ [121.87   0.83   3.57   0.01  -0.24   0.11]
+ [181.21   1.92   6.92   0.    -0.41   0.21]
+ [260.17   4.4   12.49  -0.4   -0.76   0.39]
+ [ 84.76   0.62   1.86  -0.01  -0.17   0.08]
+ [120.35   1.2    3.45   0.01  -0.24   0.13]
+ [177.68   2.43   6.61   0.03  -0.39   0.23]
+ [246.54   4.7   11.38  -0.18  -0.65   0.4 ]
+ [ 79.76   0.81   1.66  -0.01  -0.16   0.08]
+ [109.92   1.43   2.93  -0.01  -0.21   0.13]
+ [160.15   2.65   5.52   0.03  -0.33   0.23]
+ [220.5    4.59   9.4    0.01  -0.51   0.37]]
+01:04:44 [386.9 min] update 54: incumbent speed 13.0370 kt (kept, gain 0.0000 kt), candidates [13.037 13.034 13.034 13.026], on 100 % of the probability, radius 1.34, region 2, 46 s
+01:11:19 [393.4 min] batch 54: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:11:19 [393.4 min] batch 54: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:11:19 [393.4 min] batch 54: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:11:19 [393.4 min] batch 54: 16 choices (levels 1/2: 8/8), design 928/286, selection 81.4 s (update 46 s), 442.8 s
+01:12:04 [394.2 min] update 55: incumbent speed 13.0387 kt (new, gain 0.0017 kt), candidates [13.037 13.039 13.037 13.039], on 100 % of the probability, radius 0.94, region 2, 44 s
+01:18:38 [400.8 min] batch 55: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:18:38 [400.8 min] batch 55: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:18:38 [400.8 min] batch 55: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:18:38 [400.8 min] batch 55: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:18:38 [400.8 min] batch 55: 16 choices (levels 1/2: 10/6), design 942/288, selection 78.4 s (update 44 s), 439.1 s
+01:22:42 [404.8 min] batch 56: hyperparameters refitted on 1230 points
+01:23:25 [405.5 min] update 56: incumbent speed 13.0391 kt (kept, gain 0.0000 kt), candidates [13.039 13.036 13.038 13.038], on 100 % of the probability, radius 0.66, region 2, 42 s
+01:30:03 [412.2 min] batch 56: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:30:03 [412.2 min] batch 56: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:30:03 [412.2 min] batch 56: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:30:03 [412.2 min] batch 56: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:30:03 [412.2 min] batch 56: 16 choices (levels 1/2: 8/8), design 958/292, selection 323.4 s (update 42 s), 684.5 s
+01:30:09 [412.3 min] speed sensitivities dV/dC (rows = conditions): [[ 47.83  -2.27   0.64   0.03  -0.1   -0.11]
+ [ 52.16  -2.68   0.82   0.02  -0.11  -0.12]
+ [ 63.68  -3.49   1.29   0.01  -0.15  -0.15]
+ [ 88.27  -4.97   2.56  -0.05  -0.24  -0.21]
+ [ 48.83  -2.07   0.71   0.02  -0.1   -0.11]
+ [ 58.75  -2.64   1.07   0.01  -0.13  -0.12]
+ [ 79.53  -3.66   2.06  -0.01  -0.19  -0.16]
+ [133.59  -5.77   5.13  -0.23  -0.43  -0.26]
+ [ 52.2   -1.87   0.82   0.02  -0.11  -0.09]
+ [ 67.75  -2.49   1.44   0.01  -0.15  -0.11]
+ [102.76  -3.67   3.26  -0.06  -0.27  -0.16]
+ [215.36  -6.    10.16  -0.79  -0.76  -0.27]
+ [ 57.56  -1.6    1.     0.01  -0.12  -0.07]
+ [ 81.12  -2.23   2.02   0.    -0.18  -0.09]
+ [140.47  -3.35   5.37  -0.17  -0.42  -0.13]
+ [140.76  -3.61   7.13   2.03  -0.32  -0.21]
+ [ 80.88  -0.06   1.76   0.    -0.16   0.04]
+ [113.66   0.14   3.26   0.01  -0.23   0.07]
+ [169.75   0.82   6.42  -0.04  -0.4    0.14]
+ [257.63   3.02  12.47  -0.56  -0.81   0.3 ]
+ [ 85.32   0.4    1.89  -0.    -0.17   0.07]
+ [121.8    0.87   3.56   0.01  -0.24   0.11]
+ [181.12   1.99   6.91   0.    -0.41   0.21]
+ [260.11   4.52  12.47  -0.4   -0.75   0.4 ]
+ [ 84.72   0.64   1.86  -0.01  -0.17   0.08]
+ [120.25   1.23   3.44   0.01  -0.24   0.13]
+ [177.52   2.5    6.6    0.03  -0.38   0.23]
+ [246.36   4.8   11.36  -0.18  -0.65   0.4 ]
+ [ 79.71   0.83   1.66  -0.01  -0.16   0.08]
+ [109.82   1.45   2.93  -0.01  -0.21   0.13]
+ [159.96   2.69   5.51   0.03  -0.33   0.23]
+ [220.26   4.66   9.39   0.01  -0.51   0.37]]
+01:30:52 [413.0 min] update 57: incumbent speed 13.0400 kt (new, gain 0.0010 kt), candidates [13.039 13.04  13.039 13.039], on 100 % of the probability, radius 0.46, region 2, 48 s
+01:37:34 [419.7 min] batch 57: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:37:34 [419.7 min] batch 57: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:37:34 [419.7 min] batch 57: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:37:34 [419.7 min] batch 57: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:37:34 [419.7 min] batch 57: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:37:34 [419.7 min] batch 57: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:37:34 [419.7 min] batch 57: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:37:34 [419.7 min] batch 57: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:37:34 [419.7 min] batch 57: 16 choices (levels 1/2: 8/8), design 972/292, selection 89.3 s (update 48 s), 451.0 s
+01:38:19 [420.4 min] update 58: incumbent speed 13.0412 kt (new, gain 0.0013 kt), candidates [13.04  13.041 13.04  13.04 ], on 100 % of the probability, radius 0.32, region 2, 43 s
+01:45:01 [427.1 min] batch 58: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:45:01 [427.1 min] batch 58: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:45:01 [427.1 min] batch 58: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:45:01 [427.1 min] batch 58: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:45:01 [427.1 min] batch 58: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:45:01 [427.1 min] batch 58: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:45:01 [427.1 min] batch 58: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:45:01 [427.1 min] batch 58: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:45:01 [427.1 min] batch 58: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:45:01 [427.1 min] batch 58: 16 choices (levels 1/2: 6/10), design 987/293, selection 84.8 s (update 43 s), 447.4 s
+01:45:48 [427.9 min] update 59: incumbent speed 13.0416 kt (new, gain 0.0005 kt), candidates [13.041 13.042 13.041 13.041], on 100 % of the probability, radius 0.23, region 2, 45 s
+01:52:33 [434.7 min] batch 59: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:52:33 [434.7 min] batch 59: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:52:33 [434.7 min] batch 59: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:52:33 [434.7 min] batch 59: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:52:33 [434.7 min] batch 59: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+01:52:33 [434.7 min] batch 59: 16 choices (levels 1/2: 7/9), design 1003/297, selection 90.8 s (update 45 s), 452.2 s
+01:55:06 [437.2 min] region 2 converged (update 59, incumbent speed 13.0416 kt): region 3 starts from a section at distance 2.14 of the optima, predicted gain -0.024 +- 0.005 kt
+01:55:16 [437.4 min] speed sensitivities dV/dC (rows = conditions): [[ 47.5   -2.12   0.63   0.03  -0.1   -0.12]
+ [ 52.21  -2.51   0.81   0.02  -0.11  -0.13]
+ [ 64.4   -3.26   1.31   0.01  -0.15  -0.16]
+ [ 91.22  -4.66   2.65  -0.07  -0.25  -0.23]
+ [ 48.74  -1.89   0.7    0.02  -0.1   -0.11]
+ [ 59.07  -2.39   1.07   0.01  -0.13  -0.13]
+ [ 81.1   -3.3    2.1   -0.02  -0.19  -0.17]
+ [140.66  -5.13   5.41  -0.27  -0.44  -0.27]
+ [ 52.23  -1.65   0.82   0.02  -0.11  -0.1 ]
+ [ 68.32  -2.18   1.44   0.01  -0.14  -0.12]
+ [105.44  -3.13   3.34  -0.07  -0.27  -0.16]
+ [239.37  -4.67  11.24  -1.07  -0.79  -0.29]
+ [ 57.64  -1.36   0.99   0.02  -0.12  -0.08]
+ [ 81.87  -1.82   2.02   0.    -0.17  -0.09]
+ [144.41  -2.46   5.48  -0.19  -0.41  -0.13]
+ [136.3   -2.69   6.74   2.06  -0.24  -0.23]
+ [ 79.76   0.26   1.7    0.    -0.15   0.03]
+ [111.64   0.69   3.14   0.01  -0.21   0.07]
+ [166.6    1.81   6.16  -0.03  -0.37   0.14]
+ [254.96   4.79  12.02  -0.55  -0.74   0.33]
+ [ 83.52   0.71   1.82   0.    -0.16   0.05]
+ [118.33   1.42   3.38   0.01  -0.22   0.11]
+ [175.45   2.97   6.54   0.    -0.37   0.21]
+ [253.83   6.13  11.84  -0.37  -0.67   0.42]
+ [ 82.65   0.94   1.78  -0.    -0.16   0.06]
+ [116.17   1.73   3.25   0.01  -0.22   0.12]
+ [170.6    3.37   6.18   0.03  -0.35   0.23]
+ [238.37   6.21  10.7   -0.17  -0.57   0.42]
+ [ 77.69   1.09   1.59  -0.01  -0.15   0.07]
+ [105.86   1.87   2.76  -0.01  -0.2    0.12]
+ [152.74   3.4    5.13   0.03  -0.3    0.22]
+ [211.19   5.79   8.77   0.02  -0.45   0.38]]
+01:56:02 [438.2 min] update 60: incumbent speed 13.0260 kt (new, gain 0.0179 kt), candidates [13.008 13.026 13.025 13.025], on 100 % of the probability, radius 1.50, region 3, 57 s
+02:02:43 [444.8 min] batch 60: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:02:43 [444.8 min] batch 60: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:02:43 [444.8 min] batch 60: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:02:43 [444.8 min] batch 60: 16 choices (levels 1/2: 9/7), design 1012/301, selection 248.4 s (update 57 s), 609.6 s
+02:03:33 [445.7 min] update 61: incumbent speed 13.0273 kt (kept, gain 0.0000 kt), candidates [13.027 13.017 13.018 13.018], on 100 % of the probability, radius 1.05, region 3, 49 s
+02:10:20 [452.5 min] batch 61: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:10:20 [452.5 min] batch 61: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:10:20 [452.5 min] batch 61: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:10:20 [452.5 min] batch 61: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:10:20 [452.5 min] batch 61: 16 choices (levels 1/2: 9/7), design 1022/304, selection 95.6 s (update 49 s), 456.7 s
+02:11:10 [453.3 min] update 62: incumbent speed 13.0274 kt (new, gain 0.0001 kt), candidates [13.027 13.024 13.027 13.02 ], on 100 % of the probability, radius 0.73, region 3, 48 s
+02:17:58 [460.1 min] batch 62: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:17:58 [460.1 min] batch 62: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:17:58 [460.1 min] batch 62: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:17:58 [460.1 min] batch 62: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:17:58 [460.1 min] batch 62: 16 choices (levels 1/2: 11/5), design 1033/305, selection 97.1 s (update 48 s), 458.2 s
+02:18:04 [460.2 min] speed sensitivities dV/dC (rows = conditions): [[ 47.84  -2.3    0.65   0.03  -0.1   -0.11]
+ [ 52.01  -2.71   0.82   0.02  -0.11  -0.12]
+ [ 63.27  -3.53   1.28   0.01  -0.15  -0.15]
+ [ 87.04  -5.01   2.51  -0.05  -0.24  -0.21]
+ [ 48.75  -2.11   0.71   0.02  -0.11  -0.11]
+ [ 58.49  -2.69   1.07   0.01  -0.13  -0.12]
+ [ 78.76  -3.73   2.03  -0.01  -0.19  -0.16]
+ [130.71  -5.89   5.01  -0.21  -0.43  -0.26]
+ [ 52.07  -1.92   0.82   0.02  -0.11  -0.09]
+ [ 67.36  -2.57   1.43   0.01  -0.15  -0.11]
+ [101.44  -3.79   3.21  -0.05  -0.27  -0.16]
+ [207.76  -6.26   9.78  -0.72  -0.74  -0.28]
+ [ 57.38  -1.66   1.     0.01  -0.12  -0.07]
+ [ 80.56  -2.33   2.01   0.    -0.18  -0.09]
+ [138.29  -3.55   5.29  -0.16  -0.41  -0.14]
+ [141.24  -3.88   7.21   2.01  -0.34  -0.22]
+ [ 80.8   -0.14   1.76   0.    -0.16   0.04]
+ [113.43  -0.     3.26   0.01  -0.23   0.07]
+ [169.06   0.54   6.42  -0.03  -0.41   0.13]
+ [255.62   2.5   12.43  -0.54  -0.82   0.28]
+ [ 85.37   0.32   1.9   -0.    -0.17   0.07]
+ [121.84   0.72   3.58   0.01  -0.24   0.11]
+ [180.98   1.7    6.94   0.    -0.42   0.2 ]
+ [259.19   4.02  12.49  -0.39  -0.77   0.37]
+ [ 84.85   0.56   1.87  -0.01  -0.17   0.08]
+ [120.48   1.09   3.46   0.01  -0.24   0.13]
+ [177.77   2.23   6.64   0.03  -0.39   0.22]
+ [246.22   4.36  11.41  -0.18  -0.66   0.38]
+ [ 79.88   0.75   1.67  -0.01  -0.16   0.08]
+ [110.16   1.33   2.95  -0.01  -0.22   0.13]
+ [160.52   2.47   5.56   0.03  -0.34   0.22]
+ [220.78   4.29   9.46   0.01  -0.52   0.36]]
+02:18:51 [461.0 min] update 63: incumbent speed 13.0367 kt (new, gain 0.0110 kt), candidates [13.026 13.037 13.03  13.03 ], on 100 % of the probability, radius 1.10, region 3, 52 s
+02:25:32 [467.7 min] batch 63: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:25:32 [467.7 min] batch 63: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:25:32 [467.7 min] batch 63: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:25:32 [467.7 min] batch 63: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:25:32 [467.7 min] batch 63: 16 choices (levels 1/2: 10/6), design 1044/307, selection 92.5 s (update 52 s), 453.8 s
+02:26:20 [468.5 min] update 64: incumbent speed 13.0332 kt (kept, gain 0.0000 kt), candidates [13.033 13.027 13.022 13.031], on 100 % of the probability, radius 0.77, region 3, 47 s
+02:33:00 [475.1 min] batch 64: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:33:00 [475.1 min] batch 64: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:33:00 [475.1 min] batch 64: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:33:00 [475.1 min] batch 64: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:33:00 [475.1 min] batch 64: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:33:00 [475.1 min] batch 64: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:33:00 [475.1 min] batch 64: 16 choices (levels 1/2: 9/7), design 1055/308, selection 87.7 s (update 47 s), 448.9 s
+02:33:50 [476.0 min] update 65: incumbent speed 13.0345 kt (new, gain 0.0015 kt), candidates [13.033 13.035 13.034 13.029], on 100 % of the probability, radius 0.54, region 3, 48 s
+02:40:35 [482.7 min] batch 65: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:40:35 [482.7 min] batch 65: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:40:35 [482.7 min] batch 65: 16 choices (levels 1/2: 10/6), design 1069/312, selection 93.3 s (update 48 s), 454.1 s
+02:40:42 [482.8 min] speed sensitivities dV/dC (rows = conditions): [[ 47.73  -2.22   0.64   0.03  -0.1   -0.12]
+ [ 52.24  -2.62   0.82   0.02  -0.11  -0.13]
+ [ 64.03  -3.42   1.3    0.01  -0.15  -0.16]
+ [ 89.51  -4.88   2.6   -0.06  -0.25  -0.22]
+ [ 48.82  -2.     0.71   0.02  -0.1   -0.11]
+ [ 58.93  -2.55   1.07   0.01  -0.13  -0.13]
+ [ 80.23  -3.54   2.07  -0.01  -0.19  -0.17]
+ [136.49  -5.56   5.25  -0.24  -0.44  -0.27]
+ [ 52.24  -1.78   0.82   0.02  -0.11  -0.1 ]
+ [ 68.03  -2.37   1.44   0.01  -0.15  -0.12]
+ [103.94  -3.48   3.3   -0.06  -0.27  -0.16]
+ [224.14  -5.55  10.56  -0.89  -0.77  -0.29]
+ [ 57.62  -1.5    0.99   0.01  -0.12  -0.08]
+ [ 81.5   -2.07   2.02   0.    -0.18  -0.09]
+ [142.29  -3.02   5.43  -0.18  -0.42  -0.13]
+ [139.29  -3.27   6.99   2.05  -0.29  -0.23]
+ [ 80.58   0.06   1.74   0.    -0.15   0.03]
+ [113.18   0.35   3.22   0.01  -0.22   0.07]
+ [169.2    1.19   6.35  -0.04  -0.39   0.13]
+ [258.04   3.69  12.37  -0.56  -0.79   0.3 ]
+ [ 84.79   0.51   1.87  -0.    -0.16   0.06]
+ [120.82   1.07   3.5    0.01  -0.23   0.11]
+ [179.69   2.36   6.8   -0.    -0.4    0.2 ]
+ [259.15   5.14  12.3   -0.4   -0.73   0.4 ]
+ [ 84.09   0.74   1.83  -0.01  -0.16   0.07]
+ [119.04   1.42   3.38   0.01  -0.23   0.12]
+ [175.59   2.82   6.47   0.03  -0.37   0.23]
+ [244.55   5.34  11.16  -0.18  -0.62   0.4 ]
+ [ 79.08   0.92   1.64  -0.01  -0.16   0.07]
+ [108.6    1.6    2.87  -0.01  -0.21   0.12]
+ [157.8    2.95   5.39   0.03  -0.32   0.22]
+ [217.77   5.09   9.2    0.01  -0.49   0.37]]
+02:41:29 [483.6 min] update 66: incumbent speed 13.0357 kt (new, gain 0.0015 kt), candidates [13.034 13.036 13.035 13.034], on 100 % of the probability, radius 0.38, region 3, 52 s
+02:48:13 [490.3 min] batch 66: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:48:13 [490.3 min] batch 66: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:48:13 [490.3 min] batch 66: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:48:13 [490.3 min] batch 66: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:48:13 [490.3 min] batch 66: 16 choices (levels 1/2: 10/6), design 1080/314, selection 97.8 s (update 52 s), 458.8 s
+02:49:06 [491.2 min] update 67: incumbent speed 13.0371 kt (new, gain 0.0017 kt), candidates [13.035 13.037 13.035 13.035], on 100 % of the probability, radius 0.26, region 3, 51 s
+02:58:04 [500.2 min] batch 67: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:58:04 [500.2 min] batch 67: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:58:04 [500.2 min] batch 67: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:58:04 [500.2 min] batch 67: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:58:04 [500.2 min] batch 67: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:58:04 [500.2 min] batch 67: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:58:04 [500.2 min] batch 67: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:58:04 [500.2 min] batch 67: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+02:58:04 [500.2 min] batch 67: 16 choices (levels 1/2: 5/11), design 1096/317, selection 99.3 s (update 51 s), 590.4 s
+02:58:55 [501.0 min] update 68: incumbent speed 13.0380 kt (new, gain 0.0006 kt), candidates [13.037 13.038 13.037 13.037], on 100 % of the probability, radius 0.19, region 3, 49 s
+03:05:44 [507.9 min] batch 68: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:05:44 [507.9 min] batch 68: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:05:44 [507.9 min] batch 68: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:05:44 [507.9 min] batch 68: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:05:44 [507.9 min] batch 68: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:05:44 [507.9 min] batch 68: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:05:44 [507.9 min] batch 68: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:05:44 [507.9 min] batch 68: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:05:44 [507.9 min] batch 68: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:05:44 [507.9 min] batch 68: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:05:44 [507.9 min] batch 68: 16 choices (levels 1/2: 6/10), design 1110/317, selection 98.0 s (update 49 s), 460.2 s
+03:05:52 [508.0 min] speed sensitivities dV/dC (rows = conditions): [[ 47.84  -2.27   0.65   0.03  -0.1   -0.12]
+ [ 52.17  -2.68   0.82   0.02  -0.11  -0.13]
+ [ 63.7   -3.5    1.29   0.01  -0.15  -0.15]
+ [ 88.3   -4.98   2.55  -0.05  -0.24  -0.21]
+ [ 48.84  -2.07   0.71   0.02  -0.11  -0.11]
+ [ 58.77  -2.64   1.07   0.01  -0.13  -0.13]
+ [ 79.57  -3.67   2.06  -0.01  -0.19  -0.17]
+ [133.67  -5.8    5.13  -0.23  -0.43  -0.26]
+ [ 52.21  -1.87   0.82   0.02  -0.11  -0.1 ]
+ [ 67.78  -2.5    1.44   0.01  -0.15  -0.11]
+ [102.81  -3.69   3.26  -0.06  -0.27  -0.16]
+ [215.6   -6.02  10.17  -0.79  -0.76  -0.28]
+ [ 57.57  -1.6    1.     0.01  -0.12  -0.07]
+ [ 81.15  -2.23   2.02   0.    -0.18  -0.09]
+ [140.54  -3.35   5.38  -0.17  -0.42  -0.14]
+ [140.69  -3.61   7.13   2.03  -0.32  -0.22]
+ [ 80.87  -0.05   1.76   0.    -0.16   0.04]
+ [113.65   0.15   3.26   0.01  -0.23   0.07]
+ [169.77   0.83   6.42  -0.04  -0.4    0.13]
+ [257.82   3.04  12.47  -0.56  -0.81   0.29]
+ [ 85.3    0.4    1.89  -0.    -0.17   0.06]
+ [121.78   0.88   3.56   0.01  -0.24   0.11]
+ [181.12   2.01   6.91  -0.    -0.41   0.2 ]
+ [260.28   4.54  12.47  -0.4   -0.75   0.39]
+ [ 84.7    0.64   1.85  -0.01  -0.17   0.07]
+ [120.22   1.24   3.44   0.01  -0.24   0.13]
+ [177.49   2.51   6.59   0.03  -0.38   0.23]
+ [246.46   4.82  11.35  -0.18  -0.65   0.4 ]
+ [ 79.69   0.83   1.66  -0.01  -0.16   0.08]
+ [109.79   1.45   2.92  -0.01  -0.21   0.13]
+ [159.91   2.7    5.51   0.03  -0.33   0.22]
+ [220.27   4.67   9.38   0.01  -0.51   0.37]]
+03:06:42 [508.8 min] update 69: incumbent speed 13.0388 kt (new, gain 0.0008 kt), candidates [13.038 13.039 13.038 13.038], on 100 % of the probability, radius 0.13, region 3, 56 s
+03:13:31 [515.6 min] batch 69: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:13:31 [515.6 min] batch 69: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:13:31 [515.6 min] batch 69: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:13:31 [515.6 min] batch 69: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:13:31 [515.6 min] batch 69: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:13:31 [515.6 min] batch 69: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:13:31 [515.6 min] batch 69: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:13:31 [515.6 min] batch 69: 16 choices (levels 1/2: 9/7), design 1126/317, selection 105.6 s (update 56 s), 467.0 s
+03:14:22 [516.5 min] update 70: incumbent speed 13.0389 kt (new, gain 0.0002 kt), candidates [13.039 13.038 13.039 13.039], on 100 % of the probability, radius 0.10, region 3, 50 s
+03:21:14 [523.4 min] batch 70: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:21:14 [523.4 min] batch 70: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:21:14 [523.4 min] batch 70: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:21:14 [523.4 min] batch 70: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:21:14 [523.4 min] batch 70: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:21:14 [523.4 min] batch 70: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:21:14 [523.4 min] batch 70: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:21:14 [523.4 min] batch 70: 16 choices (levels 1/2: 7/9), design 1142/319, selection 101.1 s (update 50 s), 463.0 s
+03:22:07 [524.2 min] update 71: incumbent speed 13.0389 kt (new, gain 0.0004 kt), candidates [13.039 13.039 13.039 13.039], on 100 % of the probability, radius 0.10, region 3, 51 s
+03:29:07 [531.2 min] batch 71: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:29:07 [531.2 min] batch 71: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:29:07 [531.2 min] batch 71: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:29:07 [531.2 min] batch 71: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:29:07 [531.2 min] batch 71: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:29:07 [531.2 min] batch 71: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:29:07 [531.2 min] batch 71: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:29:07 [531.2 min] batch 71: 16 choices (levels 1/2: 4/12), design 1157/324, selection 102.6 s (update 51 s), 473.1 s
+03:29:15 [531.4 min] speed sensitivities dV/dC (rows = conditions): [[ 47.82  -2.26   0.64   0.03  -0.1   -0.12]
+ [ 52.17  -2.67   0.82   0.02  -0.11  -0.12]
+ [ 63.71  -3.48   1.29   0.01  -0.15  -0.15]
+ [ 88.36  -4.96   2.56  -0.05  -0.24  -0.21]
+ [ 48.83  -2.06   0.71   0.02  -0.11  -0.11]
+ [ 58.77  -2.63   1.07   0.01  -0.13  -0.13]
+ [ 79.6   -3.65   2.06  -0.01  -0.19  -0.17]
+ [133.87  -5.77   5.14  -0.23  -0.43  -0.26]
+ [ 52.21  -1.86   0.82   0.02  -0.11  -0.09]
+ [ 67.79  -2.48   1.44   0.01  -0.15  -0.11]
+ [102.9   -3.66   3.27  -0.06  -0.27  -0.16]
+ [216.28  -5.98  10.2   -0.8   -0.76  -0.28]
+ [ 57.58  -1.59   1.     0.01  -0.12  -0.07]
+ [ 81.18  -2.22   2.02   0.    -0.18  -0.09]
+ [140.7   -3.33   5.38  -0.17  -0.42  -0.14]
+ [140.57  -3.57   7.12   2.03  -0.32  -0.22]
+ [ 80.86  -0.04   1.75   0.    -0.16   0.04]
+ [113.64   0.17   3.26   0.01  -0.23   0.07]
+ [169.75   0.87   6.42  -0.04  -0.4    0.13]
+ [257.83   3.11  12.47  -0.56  -0.81   0.3 ]
+ [ 85.27   0.42   1.89  -0.    -0.16   0.06]
+ [121.72   0.9    3.56   0.01  -0.24   0.11]
+ [181.02   2.05   6.9    0.    -0.41   0.21]
+ [260.16   4.61  12.46  -0.4   -0.75   0.39]
+ [ 84.66   0.65   1.85  -0.01  -0.16   0.07]
+ [120.14   1.26   3.43   0.01  -0.23   0.13]
+ [177.35   2.55   6.58   0.03  -0.38   0.23]
+ [246.28   4.88  11.34  -0.18  -0.64   0.4 ]
+ [ 79.65   0.84   1.66  -0.01  -0.16   0.08]
+ [109.7    1.47   2.92  -0.01  -0.21   0.13]
+ [159.75   2.73   5.5    0.03  -0.33   0.23]
+ [220.05   4.72   9.37   0.01  -0.51   0.37]]
+03:30:05 [532.2 min] update 72: incumbent speed 13.0386 kt (new, gain 0.0001 kt), candidates [13.038 13.039 13.038 13.038], on 100 % of the probability, radius 0.10, region 3, 56 s
+03:42:52 [545.0 min] batch 72: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:42:52 [545.0 min] batch 72: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:42:52 [545.0 min] batch 72: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:42:52 [545.0 min] batch 72: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:42:52 [545.0 min] batch 72: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:42:52 [545.0 min] batch 72: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:42:52 [545.0 min] batch 72: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:42:52 [545.0 min] batch 72: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:42:52 [545.0 min] batch 72: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:42:52 [545.0 min] batch 72: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:42:52 [545.0 min] batch 72: 16 choices (levels 1/2: 2/14), design 1173/328, selection 103.5 s (update 56 s), 824.6 s
+03:43:47 [545.9 min] update 73: incumbent speed 13.0388 kt (new, gain 0.0001 kt), candidates [13.039 13.039 13.039 13.039], on 100 % of the probability, radius 0.10, region 3, 53 s
+03:54:30 [556.6 min] batch 73: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:54:30 [556.6 min] batch 73: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:54:30 [556.6 min] batch 73: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:54:30 [556.6 min] batch 73: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:54:30 [556.6 min] batch 73: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:54:30 [556.6 min] batch 73: level 2 failed (SolverFailure: bdfoil_v1 avl x xfoil failed: PolarError: XFOIL polar(s) failed:
+)
+03:54:30 [556.6 min] batch 73: 16 choices (levels 1/2: 4/12), design 1189/334, selection 97.5 s (update 53 s), 698.4 s
+03:54:32 [556.7 min] region 3 converged, no restart left: end of the loop
+04:01:26 [563.6 min] local optima with the final surrogate, on 100 % of the probability: region 0 13.0388 kt, region 1 13.0402 kt, region 2 13.0410 kt, region 3 13.0394 kt -> region 2
+04:01:32 [563.7 min] speed sensitivities dV/dC (rows = conditions): [[ 47.79  -2.24   0.64   0.03  -0.1   -0.12]
+ [ 52.22  -2.65   0.82   0.02  -0.11  -0.13]
+ [ 63.91  -3.45   1.3    0.01  -0.15  -0.15]
+ [ 89.06  -4.92   2.58  -0.06  -0.24  -0.21]
+ [ 48.86  -2.04   0.71   0.02  -0.1   -0.11]
+ [ 58.89  -2.59   1.07   0.01  -0.13  -0.13]
+ [ 80.01  -3.6    2.07  -0.01  -0.19  -0.17]
+ [135.54  -5.67   5.21  -0.24  -0.44  -0.26]
+ [ 52.26  -1.83   0.82   0.02  -0.11  -0.1 ]
+ [ 67.98  -2.44   1.44   0.01  -0.15  -0.11]
+ [103.6   -3.58   3.29  -0.06  -0.27  -0.16]
+ [221.19  -5.76  10.43  -0.85  -0.77  -0.28]
+ [ 57.65  -1.56   1.     0.01  -0.12  -0.07]
+ [ 81.45  -2.15   2.03   0.    -0.18  -0.09]
+ [141.82  -3.18   5.42  -0.18  -0.42  -0.13]
+ [140.    -3.39   7.05   2.04  -0.3   -0.22]
+ [ 80.8    0.02   1.75   0.    -0.16   0.04]
+ [113.56   0.27   3.24   0.01  -0.23   0.07]
+ [169.74   1.05   6.4   -0.04  -0.4    0.14]
+ [258.32   3.44  12.45  -0.56  -0.8    0.31]
+ [ 85.11   0.47   1.88  -0.    -0.16   0.06]
+ [121.42   1.01   3.54   0.01  -0.24   0.11]
+ [180.6    2.24   6.87   0.    -0.4    0.21]
+ [259.95   4.93  12.4   -0.4   -0.74   0.4 ]
+ [ 84.44   0.71   1.84  -0.01  -0.16   0.07]
+ [119.73   1.36   3.41   0.01  -0.23   0.13]
+ [176.69   2.72   6.54   0.03  -0.38   0.23]
+ [245.66   5.16  11.27  -0.18  -0.63   0.41]
+ [ 79.42   0.89   1.65  -0.01  -0.16   0.07]
+ [109.26   1.55   2.9   -0.01  -0.21   0.13]
+ [158.96   2.87   5.45   0.03  -0.32   0.23]
+ [219.11   4.95   9.29   0.01  -0.5    0.38]]
+04:02:25 [564.5 min] update 74: incumbent speed 13.0414 kt (new, gain 0.0004 kt), candidates [13.041 13.041 13.041 13.041], on 100 % of the probability, radius 0.10, region 2, 59 s
+04:02:25 [564.5 min] loop done: 1184 choices in 74 batches, design per level (1189, 334), runs {1: 1189, 2: 602}, code time {1: 437.7192425999201, 2: 158510.36888900003}
+04:34:19 [596.4 min] validation done
+04:34:46 [596.9 min] operating profile profile_v3: results/profile_profile_v3.json
+04:34:47 [596.9 min] done

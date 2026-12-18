@@ -1,0 +1,263 @@
+{
+ "name": "vpp_exact_rigid_profile_v3_k10",
+ "k": 10,
+ "n_low": 120,
+ "n_high": 30,
+ "levels": [
+  "nf_llt",
+  "avl"
+ ],
+ "n_design": [
+  256,
+  64
+ ],
+ "costs": [
+  1.0,
+  6.0
+ ],
+ "validate_with": [],
+ "time_limit_min": 600.0,
+ "workers": 10,
+ "seed": 0,
+ "smoke": false,
+ "box": "dimred",
+ "box_scale": 1.0,
+ "hf": "avl",
+ "hf_cost": 6.0,
+ "fsi": false,
+ "fsi_model": "rs",
+ "fsi_workers": 4,
+ "cavitation_margin": null,
+ "batch": 16,
+ "vpp_solver": "engine",
+ "vpp": "exact",
+ "vpp_degree": [
+  10,
+  2
+ ],
+ "vpp_workers": 6,
+ "compare": [],
+ "profile": [
+  "profiles/profile_v3.json"
+ ],
+ "search_profile": "profiles/profile_v3.json",
+ "screen_seed": 197583743,
+ "local_fraction": 0.5,
+ "radius": 1.0,
+ "max_refit_size": null,
+ "converge": [
+  10.0,
+  0.01
+ ],
+ "restarts": 3,
+ "restart_distance": 2.0,
+ "min_gain": 0.002,
+ "sensitivity_median": 1,
+ "start_section": null,
+ "search_box": "runs/2026-11-11_1054_section_pca_convex_ixxv095",
+ "search_box_name": "C_envelope",
+ "cfd_queue": false,
+ "cfd_cost": 240.0,
+ "cfd_start_yaw": -1.0,
+ "xtr": [
+  0.03,
+  0.03
+ ],
+ "polar_timeout": null,
+ "no_xtr_fallback": true,
+ "conditions": [
+  [
+   34.48196711577494,
+   9.000102551574086
+  ],
+  [
+   34.48196711577494,
+   10.978274256777974
+  ],
+  [
+   34.48196711577494,
+   12.956066536854253
+  ],
+  [
+   34.48196711577494,
+   14.968617376438615
+  ],
+  [
+   38.690663661961445,
+   9.000102551574086
+  ],
+  [
+   38.690663661961445,
+   10.978274256777974
+  ],
+  [
+   38.690663661961445,
+   12.956066536854253
+  ],
+  [
+   38.690663661961445,
+   14.968617376438615
+  ],
+  [
+   42.67054085551569,
+   9.000102551574086
+  ],
+  [
+   42.67054085551569,
+   10.978274256777974
+  ],
+  [
+   42.67054085551569,
+   12.956066536854253
+  ],
+  [
+   42.67054085551569,
+   14.968617376438615
+  ],
+  [
+   47.148805689045126,
+   9.000102551574086
+  ],
+  [
+   47.148805689045126,
+   10.978274256777974
+  ],
+  [
+   47.148805689045126,
+   12.956066536854253
+  ],
+  [
+   47.148805689045126,
+   14.968617376438615
+  ],
+  [
+   68.49634759935431,
+   8.631855765453864
+  ],
+  [
+   68.49634759935431,
+   9.884180823971157
+  ],
+  [
+   68.49634759935431,
+   11.128762946800343
+  ],
+  [
+   68.49634759935431,
+   12.374233684761322
+  ],
+  [
+   76.81330622631593,
+   8.631855765453864
+  ],
+  [
+   76.81330622631593,
+   9.884180823971157
+  ],
+  [
+   76.81330622631593,
+   11.128762946800343
+  ],
+  [
+   76.81330622631593,
+   12.374233684761322
+  ],
+  [
+   83.18587947527116,
+   8.631855765453864
+  ],
+  [
+   83.18587947527116,
+   9.884180823971157
+  ],
+  [
+   83.18587947527116,
+   11.128762946800343
+  ],
+  [
+   83.18587947527116,
+   12.374233684761322
+  ],
+  [
+   91.50215250830594,
+   8.631855765453864
+  ],
+  [
+   91.50215250830594,
+   9.884180823971157
+  ],
+  [
+   91.50215250830594,
+   11.128762946800343
+  ],
+  [
+   91.50215250830594,
+   12.374233684761322
+  ]
+ ],
+ "condition_weights": [
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125,
+  0.03125
+ ],
+ "optimizer": {
+  "n_per_state": 16,
+  "n_local": 512,
+  "refit_every": 10,
+  "update_every": 1,
+  "sensitivities_every": 3,
+  "n_screen": 256,
+  "n_top": 3,
+  "kappa": 1.0,
+  "local_fraction": 0.5,
+  "radius": 1.0,
+  "max_refit_size": null,
+  "min_gain": 0.002,
+  "convergence": [
+   10,
+   0.01
+  ],
+  "max_restarts": 3,
+  "restart_distance": 2.0,
+  "sensitivity_memory": 1,
+  "refit_growth": 1.25
+ },
+ "levels_description": "1 = NPLLT x NeuralFoil xxxlarge, 2 = AVL x XFOIL (src/foil_codes.py)",
+ "criterion_costs": [
+  1.0,
+  6.0
+ ],
+ "family": "convex domain of runs/2026-11-11_1054_section_pca_convex_ixxv095 (src/section_domain.py), 10 modes through the current section, box C_envelope, constraints incl. Ixx/v (v = t_max/2) checked on the decoded sections at screening",
+ "inputs": "10 PCA scores + Cant_Eff, Rake_Eff, Yaw_Eff (no Hvol)",
+ "foil_variant_mds": "CFoilFSI (R 9.8 m), dyn RS replaced by the rigid surrogate",
+ "vpp_foil": "RIGID (no FSI correction; --vpp exact: speed degree 0, whatever --vpp-degree says)"
+}
