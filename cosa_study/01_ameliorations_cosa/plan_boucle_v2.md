@@ -223,3 +223,24 @@ l'arrête ; plan de départ inchangé pour rester comparable à la référence.
 
 **Problème ouvert** : sur 9 conditions de vent, le point fixe ajoute une centaine de points par section-itération
 et la surface complète 125 par section ; le modèle grossit vite. À mesurer, non réglé.
+
+### Lot G — Validation élargie du point fixe (dernière étape, demandée le 18/12)
+
+Le lot A valide le point fixe sur 16 sections et 9 conditions, où l'équilibre est partout fixé par les équations. Avant
+de s'appuyer dessus définitivement, refaire l'étude sur un jeu de conditions beaucoup plus large :
+
+- **Conditions** : une grille serrée en angle et en vent sur tout le domaine valide du VPP, y compris les bords (vent
+  fort, où la puissance des voiles n'est plus au maximum et où une inconnue du VPP devient libre ; petit temps ;
+  approche de la borne de vitesse). Le cas « inconnue libre » n'a jamais été rencontré dans le lot A : il doit l'être
+  ici, et son biais mesuré.
+- **Sections** : celles de la carte de vérité, dont les surfaces complètes par les codes existent déjà et se
+  réutilisent pour n'importe quel vent. Seuls les calculs du point fixe sont à faire.
+- **Référence** : au degré 6 là où la précision par condition compte (le degré 4 se trompe de 0,003 nd par condition
+  et de 0,003° en attitude).
+- **Mesures** : convergence et nombre de tours par régime, écart de vitesse ET d'attitude à la référence, cas non
+  convergés, comportement quand l'ensemble des bornes actives change d'un tour à l'autre.
+- **Verdict** : les promesses P1 à P3 du lot A, rejugées sur ce jeu élargi.
+
+Relecture indépendante du lot A (18/12, références re-résolues à part) : mêmes chiffres que le notebook. À la
+convergence, l'écart à la référence de degré 6 est au plus de 0,0017 nd par condition et de 0,002° en attitude au
+niveau bas, de 0,0004 nd et 0,0004° au niveau haut. Le modèle seul se trompait jusqu'à 0,028 à 0,036 nd et 0,03°.
