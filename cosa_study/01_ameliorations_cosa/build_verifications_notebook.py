@@ -31,6 +31,13 @@ PROMISES = [
     ("C", "C. Échecs du code haut niveau, par section", "Traiter un échec du code haut niveau comme une propriété de "
                                                         "la section supprime les échecs répétés et leur coût, sans "
                                                         "changer ce que la boucle apprend."),
+    ("D1", "D. Modèle de vitesse induit", "Au premier ordre, l'erreur de vitesse d'une section ne dépend de l'erreur "
+                                          "du modèle qu'à son attitude d'équilibre."),
+    ("D2", "D. Modèle de vitesse induit", "L'écart-type généralisé du gain mesure de façon calibrée l'erreur réelle "
+                                          "du modèle sur la vitesse, y compris loin des données."),
+    ("D2b", "D. Modèle de vitesse induit", "L'amélioration espérée calculée sur le modèle de vitesse induit met en "
+                                           "tête des sections vraiment bonnes."),
+    ("D3", "D. Modèle de vitesse induit", "La définition de « loin », avec la division par deux, couvre le domaine."),
 ]
 
 
@@ -2199,7 +2206,769 @@ print("C ->", verdict_c, "|", numbers_c)
     return cells
 
 
-PARTS = [part_introduction, part_head_table, part_point_fixe, part_reevaluation, part_gradient, part_hf_by_section]
+# -------------------------------------------------------------------------------------------------------------------
+def part_section_speed():
+    cells = []
+    cells.append(md(r"""
+## Partie D — Le modèle de vitesse induit par le modèle des efforts
+
+**L'idée.** Le cœur de COSA est un modèle des 6 efforts du foil $F(z, a)$, en fonction de la section $z$ (10 scores) et
+de l'attitude $a$ (cant, rake, yaw), avec une incertitude. Le VPP transforme ce modèle en une vitesse par section :
+$J(z) = \sum_c w_c V_c[F(z, \cdot)] / \sum_c w_c$ sur les conditions de vent $c$. Le modèle des efforts **induit**
+donc un modèle de la vitesse sur l'espace des sections :
+
+- sa **valeur** : le VPP résolu sur la moyenne du modèle ;
+- son **incertitude** : par le théorème des multiplicateurs (théorème de l'enveloppe), au premier ordre, l'erreur de
+  vitesse d'une section ne dépend de l'erreur du modèle $\varepsilon = F - \text{moyenne}$ **qu'à ses propres
+  attitudes d'équilibre** $a_c(z)$ : $\delta V_c = d_c(z) \cdot \varepsilon(z, a_c(z))$, avec $d_c = \partial V_c /
+  \partial F$ les sensibilités exactes du VPP à cet équilibre. Pour le **gain** sur la titulaire $z_0$,
+  $G(z) = J(z) - J(z_0)$, l'erreur est une combinaison linéaire de l'erreur gaussienne du modèle ; sa variance se
+  calcule exactement avec la covariance a posteriori du co-krigeage (`src/section_speed.gain_covariance`).
+  Aujourd'hui COSA prend pour toutes les sections les attitudes et sensibilités **de la titulaire**
+  (`first_order_scores`, `gain_variance`) : juste près d'elle, faux loin d'elle ;
+- l'**amélioration espérée** $EI(z) = \mu \Phi(\mu / \sigma) + \sigma \varphi(\mu / \sigma)$ ($\mu$ le gain prédit,
+  $\sigma$ son écart-type) désigne les sections prometteuses **ou** incertaines ;
+- **loin** : une section est lointaine quand aucune section calculée ne se trouve à moins d'une distance de
+  corrélation du modèle ; quand il n'en reste plus, la distance est divisée par 2.
+
+Cette partie ne change pas la boucle de COSA (c'est le lot suivant) : elle prouve ou réfute les briques.
+
+### Les promesses et leurs critères, écrits avant la mesure
+
+- **D1** : *au premier ordre, l'erreur de vitesse d'une section ne dépend de l'erreur du modèle qu'à son attitude
+  d'équilibre.* On ajoute au modèle une bosse lisse d'amplitude $t$ sur un effort, à une section et une condition
+  données, et on mesure le changement de vitesse $\Delta V(t)$ de cette condition :
+  (i) bosse **centrée sur** l'attitude d'équilibre : prédiction $\Delta V = t \, d \cdot \text{bosse}(a_c)$ ;
+  (ii-a) une bosse de même amplitude et largeur centrée **à une largeur** de l'équilibre, décalée d'une constante pour
+  que la surface lue par le VPP soit **nulle à l'équilibre, avec une pente non nulle** ;
+  (ii-b) la même, à laquelle on retire aussi son plan tangent : **nulle avec sa pente** à l'équilibre.
+  Prédiction pour (ii) : $\Delta V = 0$ au premier ordre (un $O(t^2)$ au plus ; quand les équations fixent l'état,
+  $d = 0$ degré de liberté, l'ancien état reste solution exacte et $\Delta V = 0$ à la tolérance du solveur près).
+  *Critère* : (a) cas (i), pour chaque série avec $d = 0$ : erreur relative $|\Delta V / \Delta V_{pred} - 1| \le 1\,\%$
+  au plus petit $t$ ($10^{-3}$ de l'étendue de l'effort) et pente log-log de $|\Delta V|$ en fonction de $t$ entre
+  0,95 et 1,05 ; (b) cas (ii) : à chaque $t$, $|\Delta V| \le \max(1\,\% \text{ de } |\Delta V_{pred}(i)|,\
+  10 \times \text{plancher})$, le plancher étant l'écart mesuré au cas (i) pour $t = 10^{-9}$ (bruit du solveur).
+  *Tenue* si (a) et (b) pour toutes les séries ; *partielle* si pour au moins 90 % ; *non tenue* sinon.
+- **D2** : *l'écart-type généralisé du gain est une mesure calibrée de l'erreur réelle du modèle sur la vitesse, y
+  compris loin des données.* Vérité : la carte de vérité (codes sur toute la grille d'attitudes, niveau haut). Pour
+  chaque section : $z = (\text{gain vrai} - \mu) / \sigma$. *Critère* : dans chaque case {1 condition, 9 conditions}
+  × {proche, loin} contenant au moins 10 sections, la part des $|z| \le 2$ est d'au moins 90 % et celle des
+  $|z| \le 1$ est entre 50 et 85 % (gaussienne : 95,4 % et 68,3 %). *Tenue* si toutes les cases mesurables sont
+  calibrées ; *partielle* si au moins une ; *non tenue* si aucune. La même mesure est donnée pour la formule actuelle de
+  COSA (attitudes de la titulaire).
+- **D2b** : *l'amélioration espérée calculée sur le modèle de vitesse induit met en tête des sections vraiment
+  bonnes.* *Critère*, par jeu de conditions : (1) le gain vrai moyen du premier décile selon l'EI dépasse le gain vrai
+  moyen de toutes les sections de plus de 2 erreurs-types d'un décile tiré au hasard ; (2) la meilleure section vraie
+  est dans ce décile. *Tenue* si (1) et (2) avec 1 et avec 9 conditions ; *non tenue* si (1) échoue avec les deux ;
+  *partielle* sinon.
+- **D3** : *la définition de « loin », avec la division par deux, couvre le domaine.* On ajoute des sections
+  lointaines une à une (ordre de la suite de Sobol, sans aucun calcul de code : seulement les distances), en divisant
+  l'échelle par 2 quand il n'en reste plus. *Critère* : chaque fois que les candidates sont couvertes à l'échelle
+  $r$, le plus grand trou mesuré sur un jeu **témoin** de sections (une autre suite de Sobol, jamais candidate) est au
+  plus $2r$. *Tenue* si c'est vrai à chaque échelle atteinte et qu'au moins deux échelles sont atteintes sans épuiser
+  les candidates ; *partielle* si c'est vrai partout mais sur une seule échelle non épuisée ; *non tenue* sinon.
+
+**Foil rigide**, comme tout ce notebook.
+"""))
+    cells.append(md(r"""
+### Mise en place
+
+- **Modèle** : le modèle final du run `cosa/runs/2026-12-18_1313_ref_1cond_free_nf100` (domaine à courbure libre,
+  règle Ixx/v à la fibre neutre à 1,0 ; codes NPLLT × NeuralFoil puis AVL × XFOIL, transition 3 %). Ce run a cherché
+  sur **une seule** condition (TWA 80°, TWS 10,5 nd) : ses données sont autour des attitudes de cette condition.
+- **Vérité** : la carte de vérité `carte_verite/` (en cours de calcul par une autre tâche : on en lit une **copie** de
+  `carte.csv`, avec les sections disponibles au moment de l'exécution ; rien n'y est écrit). Même domaine, mêmes codes,
+  9 conditions de `profile_v5`, surfaces des codes de degré 4 (erreur d'interpolation ≈ 0,0005 nd sur la vitesse
+  pondérée, jusqu'à 0,003 nd par condition).
+- **VPP** : le nouveau VPP exact (rigide, degré 10), 4 processus. Tout résultat long est gardé dans
+  `work_lot_D/results/` et relu à la ré-exécution.
+"""))
+    cells.append(code(r"""
+import json
+import math
+import os
+import pickle
+import shutil
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+for variable in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+    os.environ[variable] = "2"                       # shared machine: 2 BLAS threads (also in the VPP workers)
+HERE_D = Path(r"__HERE__")
+COSA = HERE_D.parents[1] / "cosa"
+for path in (COSA.parent / "mfego", COSA, COSA / "validation_experiments", HERE_D):
+    if str(path) not in sys.path:
+        sys.path.insert(0, str(path))
+import numpy as np                                   # noqa: E402
+import pandas as pd                                  # noqa: E402
+import plotly.graph_objects as go                    # noqa: E402
+from plotly.subplots import make_subplots            # noqa: E402
+from scipy.stats import spearmanr                    # noqa: E402
+from experiments import FinishedRun                  # noqa: E402
+from src.operating_profile import OperatingProfile   # noqa: E402
+from src.section_speed import (effort_lengthscales, effort_prior_std, expected_improvement,  # noqa: E402
+                               far_sections, gain_covariance, nearest_data_distance, section_lengthscales,
+                               sobol_sections)
+from src.sequential_design import level_variances, level_weights, to_unit   # noqa: E402
+from src.vpp_optimize import VPPSectionOptimizer     # noqa: E402
+import point_fixe as pf                              # noqa: E402
+
+WORK_D = Path(r"__WORK__") / "work_lot_D"
+(WORK_D / "results").mkdir(parents=True, exist_ok=True)
+QUICK_D = __QUICK__
+
+
+def cached_d(name, compute):
+    # a long result written by THIS notebook is read back, not recomputed (delete work_lot_D/results to recompute)
+    path = WORK_D / "results" / f"{name}.pkl"
+    if path.exists():
+        print(f"{name}: read back from work_lot_D/results")
+        return pickle.loads(path.read_bytes())
+    value = compute()
+    path.write_bytes(pickle.dumps(value))
+    return value
+
+
+RUN_D = COSA / "runs" / "2026-12-18_1313_ref_1cond_free_nf100"
+MAP = HERE_D / "carte_verite"
+run_d = FinishedRun(RUN_D)
+K = run_d.k
+models_d = run_d.surrogate.models[:6]                # the 6 efforts the VPP reads (Cpmin is not read)
+EFFORTS = ["Fx", "Fy", "Fz", "Mx", "My", "Mz"]
+nodes_d = OperatingProfile.from_json(COSA / "profiles" / "profile_v5.json").nodes()
+conds = [(node["twa"], node["tws"]) for node in nodes_d]
+w9 = np.array([node["weight"] for node in nodes_d])
+labels = [f"{twa:.0f}_{tws:.2f}" for twa, tws in conds]
+ONE = labels.index("80_10.50")                       # the condition the run searched
+assert run_d.config["conditions"] == [[80.0, 10.5]] and run_d.config["fsi"] is False
+
+# same problem for the model and the truth map: domain, rule, codes, conditions
+setup = json.loads((MAP / "setup.json").read_text(encoding="utf-8"))
+assert Path(setup["search_space"]).name == Path(run_d.config["search_box"]).name and setup["k"] == K
+assert setup["box"] == run_d.config["search_box_name"] and setup["ixx_v_rule"] == run_d.config["ixx_v_rule"]
+assert setup["ixx_v_factor"] == run_d.config["ixx_v_factor"] and setup["levels"] == run_d.config["levels"]
+assert Path(setup["codes_of"]).name == RUN_D.name and setup["foil"] == "RIGID" and setup["degree"] == 4
+assert np.allclose(np.array(setup["conditions"]), np.array(conds))
+shutil.copy(MAP / "carte.csv", WORK_D / "carte_copy.csv")     # the map is being written: read a copy
+carte = pd.read_csv(WORK_D / "carte_copy.csv")
+ZC = [f"z{i}" for i in range(K)]
+z0 = run_d.best                                      # the run's incumbent, in the map as best_ref_1cond
+assert np.allclose(carte.loc[carte.id == "best_ref_1cond", ZC].to_numpy(float)[0], z0, rtol=0, atol=1e-12)
+LO, HI = np.array(run_d.surrogate.bounds, dtype=float).T
+x_check = run_d.surrogate.x_lists[0][:5]
+assert np.allclose(to_unit(models_d[0], x_check), (x_check - LO) / (HI - LO))   # the model's unit cube = its bounds
+vpp_d = pf.VPPSolver(WORK_D / "vpp", conds, n_workers=4, degree=run_d.config["vpp_degree"][0])
+BOX_D = vpp_d.box
+print(f"model: {run_d.surrogate.sizes} points per level | truth map: {len(carte)} sections in the copy "
+      f"({int((carte.L2_status == 'ok').sum())} with level 2 ok) | weights {np.round(w9, 4)}")
+
+
+def model_states(sections):
+    # the VPP on the model's top-level mean, with the exact sensitivities dV/dF at each equilibrium
+    coefficients = [vpp_d.surface(run_d.surrogate.predict, z) for z in sections]
+    out = []
+    for states in vpp_d.solve_coefficients(coefficients, with_gradient=True):
+        out.append({"success": np.array([bool(s["success"]) for s in states]),
+                    "speed": np.array([s["speed"] if s["success"] else np.nan for s in states], dtype=float),
+                    "attitude": np.array([s["attitude"] for s in states], dtype=float),
+                    "gradient": np.array([s["gradient"] for s in states], dtype=float),
+                    "dof": [s["dof"] for s in states]})
+    return out
+
+
+inc = cached_d("incumbent_states", lambda: model_states([z0])[0])
+assert inc["success"].all() and np.isfinite(inc["gradient"]).all()
+print("incumbent on the model:", dict(zip(labels, np.round(inc["speed"], 4))), "| dof", inc["dof"])
+"""))
+    cells.append(md(r"""
+### La distance de corrélation dans l'espace des sections
+
+Le co-krigeage a **6 modèles d'efforts**, chacun à **2 niveaux** ; chaque niveau a ses propres longueurs de
+corrélation (une par entrée, entrées ramenées à $[0, 1]$). Il faut en tirer **une** distance. Le modèle du niveau haut
+s'écrit $Z_2 = \rho Z_1 + \delta_2$ : la correction $\delta_2$ n'est renseignée que par les calculs du niveau haut.
+
+Candidates calculées ci-dessous :
+
+1. **« a priori »** : la longueur effective du niveau haut entier ($Z_2$, mélange des deux niveaux pondéré par leurs
+   variances a priori), la plus courte des 6 efforts ;
+2. **« correction, min »** : les longueurs de $\delta_2$, la plus courte des 6 efforts dans chaque dimension (une
+   section n'est proche que si **aucun** modèle d'effort n'extrapole) ;
+3. **« correction, moyenne géométrique »** sur les 6 efforts ;
+4. **« correction, pondérée »** : moyenne géométrique pondérée par la part de chaque effort dans l'incertitude de la
+   vitesse, $\sum_c w_c |d_{ck}| \times$ écart-type a priori de $\delta_2$ (sensibilités de la titulaire).
+
+La distance d'une section aux données est $\sqrt{\sum_i ((z_i - z'_i) / ((b_i - a_i)\, \ell_i))^2}$ vers la section
+calculée la plus proche ($[a_i, b_i]$ la boîte des entrées du modèle). Le choix est **ouvert** (décision de
+l'utilisateur) ; on donne les chiffres de chacune.
+"""))
+    cells.append(code(r"""
+d_top = np.unique(run_d.surrogate.x_lists[-1][:, :K], axis=0)     # sections with top-level code data
+d_all = np.unique(np.vstack(run_d.surrogate.x_lists)[:, :K], axis=0)
+T_corr = effort_lengthscales(models_d, range(K))
+T_prior = effort_lengthscales(models_d, range(K), source="prior")
+omega = (w9[:, None] * np.abs(inc["gradient"])).sum(axis=0) * effort_prior_std(models_d)
+LENGTHS = {"prior, min": section_lengthscales(T_prior),
+           "correction, min": section_lengthscales(T_corr),
+           "correction, geomean": section_lengthscales(T_corr, "geomean"),
+           "correction, weighted": section_lengthscales(T_corr, "weighted", omega)}
+CHOSEN = "correction, min"
+L_D = LENGTHS[CHOSEN]
+print("effort weights of the speed uncertainty (normalised):", dict(zip(EFFORTS, np.round(omega / omega.sum(), 3))))
+display(pd.DataFrame(T_corr, index=EFFORTS, columns=ZC).round(3).rename_axis("delta_2 lengths"))
+display(pd.DataFrame(T_prior, index=EFFORTS, columns=ZC).round(2).rename_axis("whole top level (prior)"))
+
+# which level carries the posterior uncertainty of the top level, at the map's sections (incumbent's attitudes)?
+Z_map = carte[ZC].to_numpy(float)
+share = []
+for k, model in enumerate(models_d):
+    p = level_weights(model)
+    parts = []
+    for a in inc["attitude"]:
+        x = np.column_stack([Z_map, np.repeat(a[None], len(Z_map), 0)])
+        lv = (p[:, None] ** 2) * level_variances(model, to_unit(model, x))
+        parts.append(lv[-1] / lv.sum(axis=0))
+    share.append(np.median(parts))
+print("median share of the top-level posterior variance carried by delta_2:", dict(zip(EFFORTS, np.round(share, 2))))
+
+rows = []
+for name, lengths in LENGTHS.items():
+    for data_name, data in (("top level", d_top), ("all levels", d_all)):
+        dist = nearest_data_distance(Z_map, data, lengths, LO[:K], HI[:K])
+        rows.append({"lengths": name, "data": data_name, "median distance": np.median(dist),
+                     "max distance": dist.max(), "far at scale 1 [%]": 100 * np.mean(dist > 1.0),
+                     "far at scale 1/2 [%]": 100 * np.mean(dist > 0.5)})
+LT = pd.DataFrame(rows).set_index(["lengths", "data"])
+display(pd.DataFrame(LENGTHS, index=ZC).T.round(3))
+print(f"truth-map sections, distance to the run's data ({len(d_top)} sections with top-level data, "
+      f"{len(d_all)} with any):")
+LT.round(3)
+"""))
+    cells.append(code(r"""
+def distance_d(sections):
+    # the distance used below: delta_2 lengths, shortest over the efforts, to the sections with top-level data
+    return nearest_data_distance(sections, d_top, L_D, LO[:K], HI[:K])
+
+
+print(f"chosen: {CHOSEN}, data = the {len(d_top)} sections with top-level code data;",
+      "lengths (unit cube):", np.round(L_D, 3))
+"""))
+    cells.append(md(r"""
+**Choix retenu ici (ouvert)** : « correction, min », vers les sections qui ont des données de niveau haut.
+Raisons : le niveau bas a des longueurs plus grandes que la boîte (2 à 10 en unités de la boîte) et beaucoup de
+points ; la mesure « a priori » est dominée par lui et déclare tout le domaine proche, alors que la ligne précédente
+montre qu'une grande part de l'incertitude a posteriori du niveau haut est portée par la correction $\delta_2$. Le
+minimum sur les efforts est le choix prudent. Les autres candidates restent possibles : leurs parts de sections
+lointaines sont dans le tableau.
+"""))
+    # ---------------------------------------------------------------------------------------------------------------
+    cells.append(md(r"""
+### D1. L'erreur de vitesse ne dépend, au premier ordre, que de l'erreur à l'équilibre
+
+**Protocole.** 4 sections (la titulaire du run, la section actuelle, les deux premières sections Sobol de la carte),
+les 9 conditions, et pour chaque condition les **2 efforts** qui pèsent le plus sur sa vitesse ($|d_k| \times$
+étendue de l'effort sur la surface). La bosse est une gaussienne en attitude, de largeur 0,2 de la boîte dans chaque
+angle, d'amplitude $t \times$ l'étendue de l'effort, $t \in \{10^{-3}, 3\cdot10^{-3}, 10^{-2}, 3\cdot10^{-2}\}$, plus
+$t = 10^{-9}$ pour mesurer le plancher du solveur. Le VPP lit une surface polynomiale (Chebyshev, degré 10) ajustée
+sur le modèle : la bosse est vue à travers cette interpolation, qui est linéaire ; on ajoute donc aux coefficients de
+la surface du modèle ceux de la bosse, et la prédiction utilise la valeur de la bosse **interpolée** à l'équilibre.
+Pour (ii-a) et (ii-b), la constante et le plan tangent retirés sont ceux de la bosse interpolée : la surface lue par
+le VPP est exactement nulle à l'équilibre (et de pente nulle en (ii-b)), ce qui est vérifié. Une résolution par
+condition (les conditions sont indépendantes).
+"""))
+    cells.append(code(r"""
+W_BUMP = 0.2                                         # width of the bump, fraction of the attitude box
+T_LIST = [1e-9, 1e-3, 3e-3, 1e-2, 3e-2]
+lo3, span3 = BOX_D[:3, 0], BOX_D[:3, 1] - BOX_D[:3, 0]
+sobol_map = carte[carte.kind == "sobol"]
+d1_sections = {"incumbent": z0, "current": carte.loc[carte.id == "current", ZC].to_numpy(float)[0],
+               sobol_map.iloc[0].id: sobol_map.iloc[0][ZC].to_numpy(float),
+               sobol_map.iloc[1].id: sobol_map.iloc[1][ZC].to_numpy(float)}
+
+
+def unit_att(a):
+    return (np.atleast_2d(a) - lo3) / span3
+
+
+def gaussian(centre):
+    return lambda a: np.exp(-np.sum((unit_att(a) - centre) ** 2, axis=1) / (2.0 * W_BUMP ** 2))
+
+
+def effort_surface(z, effort, f):
+    # coefficients of the interpolant the VPP reads, of f(attitude) on one effort and 0 on the others
+    def predict(x):
+        out = np.zeros((len(x), 6))
+        out[:, effort] = f(x[:, K:K + 3])
+        return out
+    return vpp_d.surface(predict, z)
+
+
+def value_gradient(coefficients, effort, a, h=1e-4):
+    value = lambda p: pf.surface_values(coefficients, BOX_D, p)[:, effort]      # noqa: E731
+    a = np.asarray(a, dtype=float)
+    return value(a)[0], np.array([(value(a + h * e) - value(a - h * e))[0] / (2.0 * h) for e in np.eye(3)])
+
+
+def away_centre(u):
+    # one width from the equilibrium, along the axis and side with the most room left in the box
+    options = [(min(u[i] + s * W_BUMP, 1.0 - u[i] - s * W_BUMP), i, s) for i in range(3) for s in (1.0, -1.0)]
+    _, i, s = max(options)
+    centre = u.copy()
+    centre[i] += s * W_BUMP
+    return centre
+
+
+def compute_d1():
+    sections = list(d1_sections.values())
+    base = model_states(sections)
+    jobs, meta = [], []
+    for (name, z), st in zip(d1_sections.items(), base):
+        c0 = vpp_d.surface(run_d.surrogate.predict, z)
+        grid = np.column_stack([np.repeat(z[None], 125, 0), pf.attitude_grid(BOX_D, 4)])
+        spread = np.ptp(run_d.surrogate.predict(grid)[:, :6], axis=0)          # range of each effort
+        for c in np.flatnonzero(st["success"]):
+            a_c, d_c = st["attitude"][c], st["gradient"][c]
+            u_c = unit_att(a_c)[0]
+            jobs.append((c0, conds[c]))
+            meta.append({"section": name, "c": int(c), "effort": -1, "case": "base", "t": 0.0, "dof": st["dof"][c]})
+            for e in np.argsort(-np.abs(d_c) * spread)[:2]:
+                ci = effort_surface(z, e, gaussian(u_c))
+                vi, _ = value_gradient(ci, e, a_c)
+                away = gaussian(away_centre(u_c))
+                va, ga = value_gradient(effort_surface(z, e, away), e, a_c)
+                ca = effort_surface(z, e, lambda a, f=away, va=va: f(a) - va)
+                cb = effort_surface(z, e, lambda a, f=away, va=va, ga=ga, a_c=a_c:
+                                    f(a) - va - (np.atleast_2d(a) - a_c) @ ga)
+                checks = {"i": value_gradient(ci, e, a_c), "ii-a": value_gradient(ca, e, a_c),
+                          "ii-b": value_gradient(cb, e, a_c)}
+                for case, cf in (("i", ci), ("ii-a", ca), ("ii-b", cb)):
+                    for t in T_LIST:
+                        amplitude = t * spread[e]
+                        jobs.append((c0 + amplitude * cf, conds[c]))
+                        meta.append({"section": name, "c": int(c), "effort": int(e), "case": case, "t": t,
+                                     "dof": st["dof"][c], "d": d_c[e], "amplitude": amplitude,
+                                     "scale_i": amplitude * d_c[e] * vi,
+                                     "predicted": amplitude * d_c[e] * vi if case == "i" else 0.0,
+                                     "value_at_eq": checks[case][0], "slope_at_eq": np.linalg.norm(checks[case][1])})
+    states = [s[0] for s in vpp_d.pool.map(pf._solve_task, [(cf, [cond], False) for cf, cond in jobs])]
+    for m, s in zip(meta, states):
+        m.update(success=bool(s["success"]), speed=s["speed"] if s["success"] else np.nan, dof_solved=s["dof"])
+    return meta
+
+
+D1 = pd.DataFrame(cached_d("d1_bumps", compute_d1))
+base_speed = D1[D1.case == "base"].set_index(["section", "c"]).speed
+B1 = D1[D1.case != "base"].copy()
+B1["dV"] = B1.speed.to_numpy() - base_speed.loc[list(zip(B1.section, B1.c))].to_numpy()
+print(f"{len(D1)} single-condition solves, {int((~D1.success).sum())} failed; dof of the base states:",
+      D1[D1.case == "base"].dof.value_counts().to_dict())
+print("surface read by the VPP at the equilibrium: case (ii-a) max |value| / slope norm",
+      f"{B1[B1.case == 'ii-a'].value_at_eq.abs().max():.1e} / min {B1[B1.case == 'ii-a'].slope_at_eq.min():.2f};",
+      f"case (ii-b) max |value| {B1[B1.case == 'ii-b'].value_at_eq.abs().max():.1e}, "
+      f"max slope {B1[B1.case == 'ii-b'].slope_at_eq.max():.1e} (per unit amplitude)")
+assert B1[B1.case != "i"].value_at_eq.abs().max() < 1e-9 and B1[B1.case == "ii-b"].slope_at_eq.max() < 1e-6
+"""))
+    cells.append(code(r"""
+FLOOR = float((B1[(B1.case == "i") & (B1.t == T_LIST[0])].dV - B1[(B1.case == "i") & (B1.t == T_LIST[0])].predicted)
+              .abs().max())
+T_MEAS = T_LIST[1:]
+series = []
+for key, g in B1.groupby(["section", "c", "effort", "case"]):
+    g = g.set_index("t").loc[T_MEAS]
+    ok = bool(g.success.all())
+    dv = g.dV.to_numpy()
+    above = np.abs(dv) > 10 * FLOOR
+    slope = np.polyfit(np.log(T_MEAS)[above], np.log(np.abs(dv[above])), 1)[0] if above.sum() >= 2 else np.nan
+    row = {"section": key[0], "condition": labels[key[1]], "effort": EFFORTS[key[2]], "case": key[3],
+           "dof": g.dof.iloc[0], "solved": ok, "slope": slope, "max |dV| [kt]": np.abs(dv).max(),
+           "max |dV| / |dV_pred(i)|": np.max(np.abs(dv) / np.abs(g.scale_i.to_numpy()))}
+    if key[3] == "i":
+        row["rel. error at t=1e-3"] = abs(dv[0] / g.predicted.iloc[0] - 1.0)
+        row["pass"] = ok and row["rel. error at t=1e-3"] <= 0.01 and 0.95 <= slope <= 1.05
+    else:
+        row["pass"] = ok and bool(np.all(np.abs(dv) <= np.maximum(0.01 * np.abs(g.scale_i.to_numpy()), 10 * FLOOR)))
+    series.append(row)
+S1 = pd.DataFrame(series)
+print(f"solver floor (case i at t = 1e-9): {FLOOR:.2e} kt")
+summary_d1 = S1.groupby("case").agg(series=("pass", "size"), passed=("pass", "sum"),
+                                    slope_min=("slope", "min"), slope_max=("slope", "max"),
+                                    max_ratio=("max |dV| / |dV_pred(i)|", "max"), max_dV=("max |dV| [kt]", "max"))
+summary_d1["rel. error max (i)"] = [S1[S1.case == "i"]["rel. error at t=1e-3"].max(), np.nan, np.nan]
+display(summary_d1)
+print("dof of the series:", S1.dof.value_counts().to_dict())
+
+fig = make_subplots(rows=1, cols=2, subplot_titles=["|ΔV| / |ΔV prédit (i)| selon t", "cas (i) : ΔV / ΔV prédit − 1"])
+colors = {"i": "#1f77b4", "ii-a": "#d62728", "ii-b": "#2ca02c"}
+for case in ("i", "ii-a", "ii-b"):
+    for n, (key, g) in enumerate(B1[B1.case == case].groupby(["section", "c", "effort"])):
+        g = g.set_index("t").loc[T_MEAS]
+        fig.add_trace(go.Scatter(x=T_MEAS, y=np.maximum(np.abs(g.dV / g.scale_i), 1e-12), mode="lines",
+                                 line=dict(color=colors[case], width=1), opacity=0.4, name=f"cas {case}",
+                                 legendgroup=case, showlegend=n == 0), row=1, col=1)
+        if case == "i":
+            fig.add_trace(go.Scatter(x=T_MEAS, y=g.dV / g.predicted - 1.0, mode="lines", showlegend=False,
+                                     line=dict(color=colors[case], width=1), opacity=0.4), row=1, col=2)
+fig.update_xaxes(type="log", title="t (fraction de l'étendue de l'effort)")
+fig.update_yaxes(type="log", row=1, col=1)
+fig.update_layout(height=420, width=1000)
+fig.show()
+"""))
+    cells.append(code(r"""
+ok_series = S1[S1.dof == 0]
+share_pass = ok_series["pass"].mean() if len(ok_series) else 0.0
+verdict_d1 = "tenue" if share_pass == 1.0 else "partielle" if share_pass >= 0.9 else "non tenue"
+si = S1[S1.case == "i"]
+numbers_d1 = (f"{len(ok_series)} séries à d = 0 ({S1.section.nunique()} sections, {S1.condition.nunique()} conditions, "
+              f"2 efforts chacune), {int(ok_series['pass'].sum())} conformes ; cas (i) : erreur relative au plus "
+              f"{si['rel. error at t=1e-3'].max() * 100:.2f} % à t = 1e-3, pentes log-log {si.slope.min():.3f} à "
+              f"{si.slope.max():.3f} ; cas (ii-a) et (ii-b) : |ΔV| au plus "
+              f"{S1[S1.case != 'i']['max |dV| / |dV_pred(i)|'].max():.1e} fois celui du cas (i) "
+              f"(max {S1[S1.case != 'i']['max |dV| [kt]'].max():.1e} nd ; plancher du solveur {FLOOR:.1e} nd) ; "
+              f"séries à d > 0 : {int((S1.dof != 0).sum())}")
+set_verdict("D1", verdict_d1, numbers_d1)
+print("D1 ->", verdict_d1, "|", numbers_d1)
+"""))
+    cells.append(md(r"""
+**Limites de D1.**
+- La perturbation est ajoutée à la surface lue par le VPP (linéarité de l'interpolation) : on teste la propriété du
+  VPP et de ses sensibilités, pas l'interpolation de Chebyshev elle-même.
+- Toutes les conditions rencontrées ont $d = 0$ (les équations fixent l'état), comme au lot A : le cas d'une inconnue
+  libre, où un $O(t^2)$ est attendu en (ii-a), n'est pas exercé ici (lot G).
+- 4 sections, 2 efforts par condition : un échantillon, pas tout le domaine.
+"""))
+    # ---------------------------------------------------------------------------------------------------------------
+    cells.append(md(r"""
+### D2. L'écart-type généralisé du gain est-il calibré ?
+
+**Protocole.** Pour chaque section de la carte (niveau 2 réussi) : le VPP sur le modèle (niveau haut) donne la
+vitesse prédite par condition, l'attitude d'équilibre et les sensibilités exactes ; la carte donne la vitesse vraie
+(niveau haut, VPP sur la surface des codes). Gain prédit $\mu$ et gain vrai sur la titulaire du run ; écart-type
+généralisé $\sigma$ (chaque section à ses propres attitudes et sensibilités) ; $z = (\text{vrai} - \mu)/\sigma$.
+À côté, la formule actuelle de COSA (`first_order_scores` : $\mu_1$ par développement à l'ordre 1 aux attitudes de la
+titulaire, $\sigma_1$ aux attitudes de la titulaire), avec les sensibilités exactes de la titulaire. D'abord sur la
+**seule condition du run** (TWA 80°, TWS 10,5 nd), puis sur les **9**. Proche / loin : distance de corrélation
+choisie plus haut, échelle 1. Une section dont une condition n'a pas d'équilibre (modèle ou vérité) est écartée et
+comptée.
+"""))
+    cells.append(code(r"""
+ok_cols = [f"L2_{label}_ok" for label in labels]
+truth = carte[carte.L2_status == "ok"].copy()
+truth[ok_cols] = truth[ok_cols].fillna(False).astype(bool)
+truth = truth[truth.id != "best_ref_1cond"].reset_index(drop=True)
+if QUICK_D:
+    truth = truth.iloc[:12]
+inc_truth = carte[carte.id == "best_ref_1cond"].iloc[0]
+V0_true = inc_truth[[f"L2_{label}_V" for label in labels]].to_numpy(float)
+assert np.all(np.isfinite(V0_true))
+
+store_path = WORK_D / "results" / "d2_model_states.pkl"
+store = pickle.loads(store_path.read_bytes()) if store_path.exists() else {}
+todo = [i for i in truth.id if i not in store]
+print(f"{len(truth)} truth-map sections with level 2 ok (incumbent apart); {len(store)} read back, "
+      f"{len(todo)} to solve on the model")
+for start in range(0, len(todo), 16):                # saved after every batch (a stop of the machine)
+    ids = todo[start:start + 16]
+    sections = truth.set_index("id").loc[ids, ZC].to_numpy(float)
+    store.update(zip(ids, model_states(sections)))
+    store_path.write_bytes(pickle.dumps(store))
+    print(f"  {min(start + 16, len(todo))}/{len(todo)} solved", flush=True)
+
+Z2 = truth[ZC].to_numpy(float)
+M2 = [store[i] for i in truth.id]
+Vm = np.array([m["speed"] for m in M2])
+Am = np.array([m["attitude"] for m in M2])
+Dm = np.array([m["gradient"] for m in M2])
+okm = np.array([m["success"] for m in M2])
+Vt = truth[[f"L2_{label}_V" for label in labels]].to_numpy(float)
+okt = truth[ok_cols].to_numpy(bool)
+dist2 = distance_d(Z2)
+print("dof of the model's states:", pd.Series([d for m in M2 for d in m["dof"]]).value_counts(dropna=False).to_dict())
+
+
+def analyse(cs):
+    # gains over the incumbent on the conditions cs: induced model (own attitudes) and COSA's first-order formula
+    cs = list(cs)
+    w = w9[cs]
+    sel = okm[:, cs].all(axis=1) & okt[:, cs].all(axis=1) & np.isfinite(Dm[:, cs]).all(axis=(1, 2))
+    mu = (Vm[sel][:, cs] - inc["speed"][cs]) @ w / w.sum()
+    true = (Vt[sel][:, cs] - V0_true[cs]) @ w / w.sum()
+    error_j = (Vm[sel][:, cs] - Vt[sel][:, cs]) @ w / w.sum()               # the speed itself, model - truth
+    sigma = gain_covariance(models_d, Z2[sel], Am[sel][:, cs], Dm[sel][:, cs], w, z0, inc["attitude"][cs],
+                            inc["gradient"][cs])
+    fake = SimpleNamespace(
+        surrogate=run_d.surrogate, condition_weights=w, derivatives=inc["gradient"][cs],
+        incumbent_states=[{"success": True, "Cant_Eff": a[0], "Rake_Eff": a[1], "Yaw_Eff": a[2], "speed": v}
+                          for a, v in zip(inc["attitude"][cs], inc["speed"][cs])],
+        vpp=SimpleNamespace(fsi=None), problem=SimpleNamespace(stiffness_ratios=lambda z: np.ones(len(z))))
+    mu1, sigma1 = VPPSectionOptimizer.first_order_scores(fake, np.vstack([z0, Z2[sel]]))
+    return pd.DataFrame({"id": truth.id[sel].to_numpy(), "distance": dist2[sel], "near": dist2[sel] <= 1.0,
+                         "mu": mu, "sigma": sigma, "true": true, "mu1": mu1[1:], "sigma1": sigma1[1:],
+                         "z": (true - mu) / sigma, "z1": (true - mu1[1:]) / sigma1[1:],
+                         "error_J": error_j}), int((~sel).sum())
+
+
+R1, out1 = analyse([ONE])
+R9, out9 = analyse(range(len(conds)))
+print(f"left out (no equilibrium somewhere): 1 condition {out1}, 9 conditions {out9}")
+
+
+def coverage(frame, zc, mc, sc):
+    z = frame[zc].to_numpy()
+    return pd.Series({"n": len(frame), "|z|<=1 [%]": 100 * np.mean(np.abs(z) <= 1),
+                      "|z|<=2 [%]": 100 * np.mean(np.abs(z) <= 2), "|z|<=3 [%]": 100 * np.mean(np.abs(z) <= 3),
+                      "rms z": np.sqrt(np.mean(z ** 2)) if len(z) else np.nan,
+                      # the speed itself: the first-order formula has none of its own
+                      "rms error of J [mkt]": 1e3 * np.sqrt(np.mean(frame.error_J ** 2)) if mc == "mu" else np.nan,
+                      "rms error of mu [mkt]": 1e3 * np.sqrt(np.mean((frame.true - frame[mc]) ** 2)),
+                      "median sigma [mkt]": 1e3 * np.median(frame[sc])})
+
+
+rows = {}
+for set_name, frame in (("1 condition", R1), ("9 conditions", R9)):
+    for group, part in (("near", frame[frame.near]), ("far", frame[~frame.near]), ("all", frame)):
+        rows[(set_name, group, "induced (own equilibria)")] = coverage(part, "z", "mu", "sigma")
+        rows[(set_name, group, "COSA first order")] = coverage(part, "z1", "mu1", "sigma1")
+COV = pd.DataFrame(rows).T
+print("Gaussian reference: 68.3 / 95.4 / 99.7 %")
+COV.round(2)
+"""))
+    cells.append(code(r"""
+# the same by distance terciles (9 conditions), a graded view of "far"
+R9["tercile"] = pd.qcut(R9.distance, 3, labels=["near third", "middle third", "far third"])
+display(pd.DataFrame({name: pd.concat([coverage(f, "z", "mu", "sigma").add_prefix("induced: "),
+                                        coverage(f, "z1", "mu1", "sigma1").add_prefix("first order: ")])
+                      for name, f in R9.groupby("tercile", observed=True)}).round(2))
+
+fig = make_subplots(rows=1, cols=2, subplot_titles=["9 conditions : gain prédit (±2σ) et gain vrai [nd]",
+                                                    "z selon la distance aux données"])
+for near, color in ((True, "#1f77b4"), (False, "#d62728")):
+    part = R9[R9.near == near]
+    name = "proche" if near else "loin"
+    fig.add_trace(go.Scatter(x=part.true, y=part.mu, error_y=dict(array=2 * part.sigma, thickness=1), mode="markers",
+                             marker=dict(color=color, size=6), name=f"induit, {name}", text=part.id), row=1, col=1)
+    fig.add_trace(go.Scatter(x=part.distance, y=part.z, mode="markers", marker=dict(color=color, size=6),
+                             name=f"z induit, {name}", text=part.id), row=1, col=2)
+fig.add_trace(go.Scatter(x=R9.distance, y=R9.z1, mode="markers", marker=dict(color="gray", symbol="x", size=6),
+                         name="z formule actuelle", text=R9.id), row=1, col=2)
+lim = [min(R9.true.min(), R9.mu.min()), max(R9.true.max(), R9.mu.max())]
+fig.add_trace(go.Scatter(x=lim, y=lim, mode="lines", line=dict(color="black", dash="dot"), showlegend=False), 1, 1)
+for level in (-2, 2):
+    fig.add_hline(y=level, line=dict(color="gray", dash="dot"), row=1, col=2)
+fig.update_xaxes(title="gain vrai [nd]", row=1, col=1)
+fig.update_yaxes(title="gain prédit [nd]", row=1, col=1)
+fig.update_xaxes(title="distance de corrélation à la donnée la plus proche", row=1, col=2)
+fig.update_layout(height=450, width=1100)
+fig.show()
+"""))
+    cells.append(code(r"""
+def calibrated(row):
+    return row["|z|<=2 [%]"] >= 90.0 and 50.0 <= row["|z|<=1 [%]"] <= 85.0
+
+
+cells_d2 = {(s, g): COV.loc[(s, g, "induced (own equilibria)")] for s in ("1 condition", "9 conditions")
+            for g in ("near", "far")}
+measurable = {key: row for key, row in cells_d2.items() if row["n"] >= 10}
+n_ok = sum(calibrated(row) for row in measurable.values())
+verdict_d2 = ("tenue" if measurable and n_ok == len(measurable) else "partielle" if n_ok else "non tenue")
+first = {key: COV.loc[(key[0], key[1], "COSA first order")] for key in cells_d2}
+numbers_d2 = "; ".join(
+    f"{s}, {g} (n = {int(row['n'])}) : |z|≤1 {row['|z|<=1 [%]']:.0f} %, |z|≤2 {row['|z|<=2 [%]']:.0f} %, "
+    f"σ médian {row['median sigma [mkt]']:.2f} mnd, erreur rms de μ {row['rms error of mu [mkt]']:.2f} mnd "
+    f"[formule actuelle : |z|≤2 {first[(s, g)]['|z|<=2 [%]']:.0f} %, erreur rms de μ "
+    f"{first[(s, g)]['rms error of mu [mkt]']:.2f} mnd]" for (s, g), row in cells_d2.items())
+numbers_d2 += f" ; cases mesurables (≥ 10 sections) : {len(measurable)}, calibrées : {n_ok}"
+ratio = {key: row["rms error of mu [mkt]"] / row["median sigma [mkt]"] for key, row in cells_d2.items()}
+print("rms error of mu / median sigma (1 = sigma of the right size, < 1 = sigma too large):",
+      {f"{s}, {g}": round(r, 2) for (s, g), r in ratio.items()})
+set_verdict("D2", verdict_d2, numbers_d2)
+print("D2 ->", verdict_d2, "|", numbers_d2)
+"""))
+    cells.append(md(r"""
+**L'amélioration espérée (D2b).** On classe les sections par l'EI calculée sur le modèle induit ($\mu$, $\sigma$
+généralisé), et on regarde leur gain vrai. À titre de comparaison : le classement par $\mu$ seul, et le score du
+criblage actuel de COSA, $\mu_1 + \sigma_1$ ($\kappa = 1$).
+"""))
+    cells.append(code(r"""
+def ranking(frame):
+    n_top = max(1, math.ceil(0.1 * len(frame)))
+    se = frame.true.std(ddof=1) / math.sqrt(n_top)
+    best = frame.true.idxmax()
+    out = {}
+    for name, score in (("EI induced", expected_improvement(frame.mu, frame.sigma)), ("mu induced", frame.mu),
+                        ("COSA screening mu1 + sigma1", frame.mu1 + frame.sigma1)):
+        top = frame.index[np.argsort(-np.asarray(score))[:n_top]]
+        out[name] = {"top decile size": n_top, "mean true gain top [mkt]": 1e3 * frame.true[top].mean(),
+                     "mean true gain all [mkt]": 1e3 * frame.true.mean(), "2 SE [mkt]": 2e3 * se,
+                     "(1) above": frame.true[top].mean() > frame.true.mean() + 2 * se,
+                     "(2) true best in top": best in top, "best true gain [mkt]": 1e3 * frame.true.max(),
+                     "Spearman with true gain": spearmanr(score, frame.true)[0]}
+    return pd.DataFrame(out).T
+
+
+RK = {"1 condition": ranking(R1), "9 conditions": ranking(R9)}
+display(pd.concat(RK))
+grade = {s: int(bool(r.loc["EI induced", "(1) above"])) + int(bool(r.loc["EI induced", "(1) above"])
+                                                              and bool(r.loc["EI induced", "(2) true best in top"]))
+         for s, r in RK.items()}
+verdict_d2b = ("tenue" if all(g == 2 for g in grade.values()) else
+               "non tenue" if all(g == 0 for g in grade.values()) else "partielle")
+numbers_d2b = "; ".join(
+    f"{s} : premier décile EI ({int(r.loc['EI induced', 'top decile size'])} sections) gain vrai moyen "
+    f"{r.loc['EI induced', 'mean true gain top [mkt]']:.1f} mnd contre {r.loc['EI induced', 'mean true gain all [mkt]']:.1f}"
+    f" (2 ET {r.loc['EI induced', '2 SE [mkt]']:.1f}), meilleure vraie dans le décile : "
+    f"{'oui' if r.loc['EI induced', '(2) true best in top'] else 'non'}, Spearman "
+    f"{r.loc['EI induced', 'Spearman with true gain']:.2f} (criblage actuel : "
+    f"{r.loc['COSA screening mu1 + sigma1', 'Spearman with true gain']:.2f})" for s, r in RK.items())
+set_verdict("D2b", verdict_d2b, numbers_d2b)
+print("D2b ->", verdict_d2b, "|", numbers_d2b)
+"""))
+    cells.append(md(r"""
+**Lecture** (exécution du 18/12 au soir, 66 sections de la carte ; à une ré-exécution, les tableaux font foi).
+- **La formule actuelle de COSA se trompe lourdement loin de la titulaire** : erreur rms de son gain prédit $\mu_1$
+  de 113 à 144 mnd, contre 14 à 28 mnd pour le modèle induit (VPP résolu sur le modèle). Son $\sigma_1$ est du même
+  ordre que $\sigma$ : ses $z$ sont donc très grands ($|z| \le 2$ pour 8 à 50 % des sections seulement). Ce n'est pas
+  le modèle des efforts qui est faux, c'est le développement autour des attitudes de la titulaire.
+- **Le $\sigma$ généralisé n'est jamais trop petit** ($|z| \le 2$ pour 100 % des sections, partout), **mais il est
+  trop grand** : près des données, environ deux fois (erreur rms / $\sigma$ médian = 0,50 à 0,57 ; $|z| \le 1$ pour 96
+  à 98 %) ; loin, moins (rapport 0,69 à 0,75 ; $|z| \le 1$ pour 86 %, juste au-dessus de la borne de 85 % du critère ;
+  avec les 50 premières sections c'était 80 % : le verdict est au bord du critère). Il croît avec la distance moins
+  vite que l'erreur réelle (par tiers de distance, 9 conditions : $\sigma$ médian 23 → 27 mnd, erreur rms 12, 11 puis
+  21 mnd). Pour l'EGO du lot suivant : un $\sigma$ prudent ne bloque pas l'exploration, mais un $\sigma$ trop grand
+  près des données y dépense plus de calculs que nécessaire.
+- **1 condition contre 9** : sur la seule condition du run, $\sigma$ et l'erreur sont plus grands que sur la moyenne
+  des 9 (près des données : $\sigma$ 35 contre 24 mnd, erreur 18 contre 14 mnd) : les erreurs des 9 conditions ne sont
+  pas parfaitement corrélées et la moyenne en efface une partie. La justesse condition par condition n'est pas mesurée
+  ici.
+- **D2b** : l'EI classe les sections avec une corrélation de rang de 0,82 (1 condition) et 0,88 (9 conditions) avec
+  le gain vrai, contre 0,997 pour $\mu$ seul : elle sacrifie une partie du classement à l'exploration, comme voulu.
+  Aucune section de la carte ne bat la titulaire (meilleur gain vrai : −107 et −34 mnd) : le test porte sur le
+  classement relatif, pas sur la découverte d'une amélioration.
+"""))
+    cells.append(md(r"""
+**Limites de D2 et D2b.**
+- **Vérité approchée** : la surface des codes de la carte est de degré 4 ; son erreur d'interpolation (≈ 0,5 mnd sur
+  la vitesse pondérée, jusqu'à 3 mnd par condition) entre dans « gain vrai − $\mu$ » sans être dans $\sigma$. Le
+  tableau donne $\sigma$ médian pour juger de son poids, surtout sur une seule condition.
+- **Bruit des codes** : $\sigma$ est l'écart-type de la fonction latente (sans le bruit appris du modèle) ; la vérité
+  contient le bruit des codes, lissé par l'ajustement de degré 4.
+- **Premier ordre** : $\sigma$ suppose l'erreur du modèle petite devant ce qui déplace l'équilibre ; le biais du
+  second ordre (l'équilibre bouge quand le modèle change) n'est pas dans $\sigma$.
+- **Échantillon** : les sections disponibles de la carte au moment de l'exécution (nombre affiché), une seule
+  titulaire, un seul modèle (celui d'un run sur une condition), hyperparamètres du modèle fixés.
+- **Proche / loin** dépend de la distance choisie (choix ouvert) ; la vue par tiers de distance ne dépend que de
+  l'ordre des distances.
+"""))
+    # ---------------------------------------------------------------------------------------------------------------
+    cells.append(md(r"""
+### D3. La définition de « loin », avec la division par deux, couvre-t-elle le domaine ?
+
+**Protocole** (aucun calcul de code : seulement des distances).
+- **Candidates** : les 2048 premières sections admissibles de la suite de Sobol de la carte (brouillée, graine 0, sur
+  la boîte des scores ; `section_speed.sobol_sections`). On vérifie que les sections Sobol de la carte en sont bien
+  les premières (même suite, mêmes indices).
+- **Témoin** : 1024 sections admissibles d'une autre suite (graine 1), jamais candidates : on y mesure le **plus grand
+  trou**, la plus grande distance d'une section témoin à la donnée la plus proche.
+- **Départ** : les sections du run qui ont des données de niveau haut. On ajoute à chaque pas la première candidate
+  lointaine dans l'ordre de la suite (ordre indépendant de l'EI) ; quand il n'y a plus de lointaine à l'échelle $r$,
+  les candidates sont couvertes à $r$ et l'échelle passe à $r/2$ (`far_sections`).
+"""))
+    cells.append(code(r"""
+N_CAND, N_TEST = (256, 128) if QUICK_D else (2048, 1024)
+cand, cand_index, _ = cached_d(f"d3_candidates_{N_CAND}", lambda: sobol_sections(
+    run_d.admissible, run_d.family.lower, run_d.family.upper, N_CAND, seed=0))
+test, _, _ = cached_d(f"d3_test_{N_TEST}", lambda: sobol_sections(
+    run_d.admissible, run_d.family.lower, run_d.family.upper, N_TEST, seed=1))
+in_range = sobol_map[sobol_map.sobol_index <= cand_index[-1]]
+position = {int(i): j for j, i in enumerate(cand_index)}
+assert all(int(i) in position for i in in_range.sobol_index)
+assert np.allclose(cand[[position[int(i)] for i in in_range.sobol_index]], in_range[ZC].to_numpy(float), atol=1e-12)
+assert list(in_range.sobol_index) == list(cand_index[:len(in_range)])          # the map's are the first ones
+print(f"the {len(in_range)} Sobol sections of the map are the first {len(in_range)} candidates (same indices, "
+      f"same scores); candidates up to index {cand_index[-1]} of the sequence")
+
+scale_d = (HI[:K] - LO[:K]) * L_D
+start_c, start_t, start_map = distance_d(cand), distance_d(test), distance_d(sobol_map[ZC].to_numpy(float))
+# the smallest hole these candidates can leave on the held-out set (every candidate and the run's data as data)
+floor_hole = float(np.minimum(start_t, nearest_data_distance(test, cand, L_D, LO[:K], HI[:K])).max())
+print(f"smallest held-out hole reachable with these {len(cand)} candidates: {floor_hole:.3f}")
+display(pd.DataFrame({f"far at r = 1/{int(1 / r)} [%]" if r < 1 else "far at r = 1 [%]":
+                      {"truth-map Sobol sections": 100 * np.mean(start_map > r),
+                       "candidates": 100 * np.mean(start_c > r), "held-out": 100 * np.mean(start_t > r)}
+                      for r in (1.0, 0.5, 0.25, 0.125)}).round(1))
+
+
+def simulate():
+    dc, dt = start_c.copy(), start_t.copy()
+    sc, st = cand / scale_d, test / scale_d
+    is_data = np.zeros(len(cand), dtype=bool)
+    scale, history, events = 1.0, [(0, 1.0, dt.max())], []
+    while True:
+        far, used = far_sections(np.where(is_data, 0.0, dc), scale)
+        if used < scale or not far.any():            # the candidates are covered at `scale`
+            events.append({"scale covered": scale, "added so far": int(is_data.sum()), "held-out hole": dt.max(),
+                           "exhausted": bool(is_data.all())})
+        if not far.any():
+            break
+        scale = used
+        i = int(np.flatnonzero(far)[0])               # first far candidate in the order of the sequence
+        is_data[i] = True
+        dc = np.minimum(dc, np.linalg.norm(sc - sc[i], axis=1))
+        dt = np.minimum(dt, np.linalg.norm(st - sc[i], axis=1))
+        history.append((int(is_data.sum()), scale, dt.max()))
+    return pd.DataFrame(history, columns=["added", "scale", "held-out hole"]), pd.DataFrame(events)
+
+
+H3, E3 = simulate()
+E3["added for this scale"] = E3["added so far"].diff().fillna(E3["added so far"]).astype(int)
+E3["hole <= 2 r"] = E3["held-out hole"] <= 2 * E3["scale covered"]
+display(E3)
+fig = go.Figure(go.Scatter(x=H3.added, y=H3["held-out hole"], mode="lines", name="plus grand trou (témoin)"))
+fig.add_trace(go.Scatter(x=H3.added, y=H3.scale, mode="lines", line=dict(dash="dot"), name="échelle r"))
+fig.update_layout(xaxis_title="sections ajoutées (ordre de la suite de Sobol)", yaxis_title="distance de corrélation",
+                  height=400, width=800)
+fig.show()
+"""))
+    cells.append(code(r"""
+real = E3[~E3.exhausted]
+holds = bool(E3["hole <= 2 r"].all())
+verdict_d3 = ("tenue" if holds and len(real) >= 2 else "partielle" if holds and len(real) == 1 else "non tenue")
+numbers_d3 = (f"au départ, lointaines à r = 1 : {100 * np.mean(start_map > 1):.0f} % des sections Sobol de la carte, "
+              f"{100 * np.mean(start_c > 1):.0f} % des {len(cand)} candidates ; "
+              + "; ".join(f"couvert à r = {e['scale covered']:.4g} après {e['added so far']} ajouts "
+                          f"(+{e['added for this scale']}), trou témoin {e['held-out hole']:.3f}"
+                          f"{' (candidates épuisées)' if e['exhausted'] else ''}" for _, e in E3.iterrows())
+              + f" ; trou témoin au départ {H3['held-out hole'].iloc[0]:.3f}, plus petit trou atteignable avec ces "
+              f"candidates {floor_hole:.3f}")
+set_verdict("D3", verdict_d3, numbers_d3)
+print("D3 ->", verdict_d3, "|", numbers_d3)
+vpp_d.close()
+"""))
+    cells.append(md(r"""
+**Lecture** (exécution du 18/12 au soir). Au départ, 16 % des candidates sont lointaines à $r = 1$. Il faut en ajouter 92 pour
+couvrir les candidates à $r = 1$ (trou témoin 1,23 → 1,13, au plus $2r$), puis 1 755 de plus pour $r = 1/2$ (trou
+0,82, au plus $2r$) : **diviser l'échelle par 2 a coûté environ 19 fois plus de sections** (soit $2^d$ avec une
+dimension effective $d \approx 4{,}2$). À $r = 1/4$, les 2048 candidates sont épuisées et le trou témoin reste à
+0,815, le plus petit possible avec elles : **le critère écrit échoue à cette échelle**, faute de candidates, alors
+qu'il tient aux deux échelles précédentes. Au rythme de 3 lointaines par itération, couvrir à $r = 1$ demanderait
+environ 31 itérations, à $r = 1/2$ environ 600.
+"""))
+    cells.append(md(r"""
+**Limites de D3.**
+- **Ensemble fini** : on ne peut pas descendre sous l'échelle à laquelle les 2048 candidates elles-mêmes couvrent le
+  domaine ; dans la boucle, la liste se prolonge (la suite de Sobol reprend où elle s'était arrêtée), ce qui n'est pas
+  simulé ici.
+- **Dimension** : en dimension effective $d$, diviser l'échelle par 2 multiplie le nombre de sections nécessaires par
+  jusqu'à $2^d$ ; les nombres d'ajouts par échelle ci-dessus le mesurent sur ce domaine.
+- **Ordre d'ajout** : ordre de la suite, pas l'EI ; la boucle choisira par l'EI parmi les lointaines, ce qui change
+  l'ordre mais pas la règle de couverture (une échelle n'est divisée que quand plus aucune lointaine ne reste).
+- **Distance figée** : les longueurs de corrélation sont celles du modèle final ; dans la boucle elles changent à
+  chaque réajustement des hyperparamètres.
+"""))
+    return cells
+
+
+PARTS = [part_introduction, part_head_table, part_point_fixe, part_reevaluation, part_gradient, part_hf_by_section,
+         part_section_speed]
 
 
 def build(out=OUT, quick=False, parts=PARTS):
