@@ -125,6 +125,11 @@ gradient), éteintes par défaut.
 
 ### Lot E — La partie lointaine
 
+**Décidé le 18/12, définition de « loin »** : une section est lointaine si aucune section calculée ne se trouve à
+moins d'une distance de corrélation du modèle. Quand il n'existe plus de section lointaine à cette échelle (le
+domaine est couvert), on divise la distance et on recommence. Le nombre de sections évaluées par lot et le partage
+entre proches et lointaines seront réglés après le lot A, avec les coûts mesurés.
+
 **Le critère, en une phrase** : un EGO sur les sections. On calcule pour chaque section l'amélioration espérée de sa
 vitesse (prometteuse ou incertaine), on prend le maximum sur tout le domaine admissible, et la section choisie est
 **obligatoirement** calculée par les codes.
@@ -188,3 +193,33 @@ Sont aussi dans ce lot : la titulaire évaluée par les codes de la même façon
 - Notebook exécuté de bout en bout par `python -m nbconvert --to notebook --execute --inplace`, sans erreur.
 - Chaque lot : son tableau « promesse / mesure / verdict » dans le notebook, et la ligne correspondante du tableau de
   tête.
+
+## Une itération de la nouvelle boucle (validé le 18/12 pour la mise en place du week-end)
+
+Valeurs de départ, toutes en option ; l'ancienne boucle reste le comportement par défaut.
+
+**Sans code (modèle seul)**
+
+| Famille | Nombre | Estimation du gain |
+|---|---|---|
+| Proches | 128 par suite de Sobol dans la zone de confiance, plus 3 sur la pente du gain | formule ΔV |
+| Lointaines | 64 parmi les sections à plus d'une distance de corrélation des données (distance divisée par 2 quand il n'en reste plus) | VPP résolu sur le modèle, incertitude à leur propre équilibre |
+| Anciennes | toute l'archive | formule ΔV ; tous les 5 pas, les 3 meilleures re-résolues par le VPP |
+| Titulaire | 1 | VPP résolu sur le modèle |
+
+**Avec les codes** : 9 sections par itération, 6 proches et 3 lointaines (le nombre de processus de codes, 10, fixe
+l'ordre de grandeur : les polaires de 9 sections se calculent en parallèle). Chacune est calculée de la même façon,
+au point fixe ou en surface complète selon le verdict du lot A. Dans chaque famille, les sections sont choisies par
+l'amélioration espérée.
+
+**Comparaison** : après réinjection des calculs, les 9 sections, la titulaire et les anciennes re-résolues sont
+comparées sur leur vitesse (VPP sur le modèle mis à jour, mêmes conditions). La meilleure devient titulaire.
+
+**Enrichissement** : uniquement les calculs de ces 9 sections, à leurs équilibres, niveau choisi par le critère de
+mfego selon le coût. Le lot de 16 points en nuage, tiré au hasard, disparaît dans la nouvelle boucle.
+
+**Autres réglages** : échecs haut niveau gérés par section (lot C) ; la boucle ne s'arrête plus seule, seul le budget
+l'arrête ; plan de départ inchangé pour rester comparable à la référence.
+
+**Problème ouvert** : sur 9 conditions de vent, le point fixe ajoute une centaine de points par section-itération
+et la surface complète 125 par section ; le modèle grossit vite. À mesurer, non réglé.
