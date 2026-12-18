@@ -214,6 +214,11 @@ def main():
     parser.add_argument("--recheck-last", action="store_true",
                         help="record only: each update solves again the sections of the previous update with "
                              "its model, gains then and now in updates.json")
+    # 2026-12-18, lot C of cosa_study/01_ameliorations_cosa/plan_boucle_v2.md, off by default
+    parser.add_argument("--hf-by-section", action="store_true",
+                        help="high-level failures handled per section: one probe per new section first, the "
+                             "other high-level runs of a section only if it succeeded, a failed section never "
+                             "asked again at the high level (src/vpp_optimize.VPPSectionOptimizer.run_by_section)")
     args = parser.parse_args()
     if args.no_xtr_fallback:
         foil_codes.XTR_FALLBACK = None                   # this process
@@ -280,7 +285,8 @@ def main():
                 "max_restarts": args.restarts, "restart_distance": args.restart_distance,
                 "sensitivity_memory": args.sensitivity_median,
                 "reevaluate_every": args.reevaluate_every, "n_reevaluated": args.n_reevaluated,
-                "n_gradient": args.n_gradient, "recheck_last": args.recheck_last}
+                "n_gradient": args.n_gradient, "recheck_last": args.recheck_last,
+                "hf_by_section": args.hf_by_section}
     if args.batch > 1:
         settings.update({"update_every": 1, "refit_growth": 1.25})
     # the codes of the runner: the levels of the surrogate (1..L), then the validation codes
@@ -527,6 +533,8 @@ def summarize(run, optimizer, runner, validation, conditions, code_labels) -> st
                      f"{sum(u['gradient']['in_top'] for u in updates if 'gradient' in u)} in the top "
                      f"{optimizer.n_top}, {sum(u.get('gradient_became_incumbent', False) for u in updates)} "
                      "became the incumbent")
+    if optimizer.hf_by_section:
+        lines.append(optimizer.hf_summary())
     if optimizer.compared:
         lines.append("local optima of the regions, final surrogate (results/optima.json): "
                      + ", ".join(f"region {e['region']} {e['final_speed']:.4f} kt"

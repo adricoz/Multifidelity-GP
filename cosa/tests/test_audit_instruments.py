@@ -56,7 +56,7 @@ def fake_update_optimizer():
         incumbent_feasible=None, updates=[],
         # the opt-in additions of 2026-12-18, off (tests/test_loop_archive_gradient.py)
         top_gradient=np.zeros(2, dtype=bool), revisits=lambda sections: [], reevaluate_every=0, n_gradient=0,
-        recheck_last=False)
+        recheck_last=False, hf_by_section=False)
     return fake
 
 

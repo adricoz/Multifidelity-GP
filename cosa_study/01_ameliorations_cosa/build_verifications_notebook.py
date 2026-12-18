@@ -28,6 +28,9 @@ PROMISES = [
                                                    "corrige des choix anciens, à coût faible."),
     ("B2", "B2. Un pas de gradient en plus du tirage", "Le gradient du gain prédit propose de meilleures candidates "
                                                        "que le tirage au hasard."),
+    ("C", "C. Échecs du code haut niveau, par section", "Traiter un échec du code haut niveau comme une propriété de "
+                                                        "la section supprime les échecs répétés et leur coût, sans "
+                                                        "changer ce que la boucle apprend."),
 ]
 
 
@@ -1798,7 +1801,405 @@ LOG_B.log("end of parts B1 and B2")
     return cells
 
 
-PARTS = [part_introduction, part_head_table, part_point_fixe, part_reevaluation, part_gradient]
+def part_hf_by_section():
+    cells = []
+    cells.append(md(r"""
+## Partie C — Les échecs du code haut niveau, traités par section
+
+**La promesse (C).** Traiter un échec du code haut niveau comme une propriété de la section supprime les échecs
+répétés et leur coût, sans changer ce que la boucle apprend.
+
+**Le problème.** Le niveau haut est AVL × XFOIL. La polaire XFOIL ne dépend que de la **section** : elle est calculée
+au premier calcul haut niveau d'une section (de l'ordre de 150 à 360 s), puis gardée en cache (les attitudes
+suivantes de cette section : quelques secondes). Quand la polaire échoue (XFOIL ne converge pas assez d'incidences
+dans ses 3 essais de 120 s), le calcul coûte environ 360 s. Aujourd'hui la boucle traite un échec comme celui d'un
+**point** : seul un voisinage de 1e-3 autour du point en échec est exclu. Donc (a) plusieurs attitudes d'une même
+section nouvelle partent dans le même lot et échouent toutes (et, quand la polaire réussit, plusieurs processus la
+calculent chacun en même temps) ; (b) la section peut être redemandée plus tard.
+
+**Le changement** (option `--hf-by-section`, éteinte par défaut ; `VPPSectionOptimizer.run_by_section`) :
+
+1. **une sonde d'abord** : dans un lot, les calculs haut niveau sont groupés par section (« même section » = la règle
+   existante du code, `np.allclose` sur les scores). Une section qui n'a encore aucun calcul haut niveau réussi dans
+   le run reçoit **un seul** calcul haut niveau d'abord (toutes les sondes du lot en parallèle, avec tous les calculs
+   bas niveau et les calculs haut niveau des sections qui marchent déjà) ; ses autres calculs haut niveau ne partent
+   que si la sonde réussit (la polaire est alors en cache). Si elle échoue, ils ne sont **pas lancés** : ils sont
+   traités pour le modèle exactement comme des calculs en échec ;
+2. **une section en échec n'est plus redemandée au niveau haut** (son niveau bas reste disponible). Règle à
+   l'identique : rien n'est supposé sur les sections voisines ;
+3. **signalement** (enregistrement seul) : un titulaire, ou une section rendue à la fin, sans aucun calcul haut niveau
+   réussi qui lui soit propre est signalé dans le journal, dans `updates.json` et dans le résumé.
+
+Pour L niveaux : les « niveaux haut » sont ceux dont le code calcule une polaire par section (par défaut, tous les
+niveaux au-dessus de 1) ; la sonde est le calcul du plus bas d'entre eux.
+
+### Le critère, écrit avant la mesure
+
+- **(a) plus d'échec répété** : sur le rejeu de chaque run enregistré, aucun calcul haut niveau en échec ne reste sur
+  une section qui a déjà échoué (ni dans le même lot, ni plus tard) ; on donne les heures non dépensées ;
+- **(b) ce que la boucle apprend ne change pas** : les calculs que la règle retire (non lancés ou non redemandés)
+  ont **tous** échoué dans les enregistrements, donc l'ensemble des points qui entrent dans le modèle est inchangé ;
+- **(c) de bout en bout** : avec les vraies classes sur le problème à deux bassins muni d'une région où le niveau haut
+  échoue, l'option allumée coûte **exactement un** calcul haut niveau en échec par section en échec, et l'option
+  éteinte en coûte plus (sinon le banc n'exerce pas la règle).
+
+Verdict : *tenue* si (a), (b) et (c) ; *partielle* si (a) et (c) mais pas (b) ; *non tenue* si (a) ou (c) échoue.
+"""))
+    cells.append(code(r"""
+import json
+import os
+import pickle
+import sys
+from pathlib import Path
+
+for variable in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+    os.environ[variable] = "2"                       # shared machine
+COSA = Path(r"__HERE__").parents[1] / "cosa"
+for path in (COSA.parent / "mfego", COSA, COSA / "tests"):
+    if str(path) not in sys.path:
+        sys.path.insert(0, str(path))
+import numpy as np                                   # noqa: E402
+import pandas as pd                                  # noqa: E402
+import plotly.graph_objects as go                    # noqa: E402
+
+WORK_C = Path(r"__WORK__") / "work_lot_C"
+(WORK_C / "results").mkdir(parents=True, exist_ok=True)
+
+
+def cached_c(name, compute):
+    # a long result written by THIS notebook is read back, not recomputed (delete work_lot_C/results to recompute)
+    path = WORK_C / "results" / f"{name}.pkl"
+    if path.exists():
+        print(f"{name}: read back from work_lot_C/results")
+        return pickle.loads(path.read_bytes())
+    value = compute()
+    path.write_bytes(pickle.dumps(value))
+    return value
+
+
+RUNS = ["2026-12-17_1837_vpp_exact_rigid_profile_v3_k10", "2026-12-18_1313_ref_1cond_free_nf100",
+        "2026-11-25_1957_ixxv095_rigidcodes_fsi_k10", "2026-11-12_1118_ixxv095_rigid_xtr003_k10_nocfd"]
+HF = 2                                               # the high level of these runs (checked below)
+
+
+def section_ids(scores):
+    # the code's notion of "same section": np.allclose on the scores, first representative kept
+    reps, ids = [], []
+    for z in scores:
+        j = next((j for j, r in enumerate(reps) if np.allclose(r, z)), None)
+        if j is None:
+            reps.append(z)
+            j = len(reps) - 1
+        ids.append(j)
+    return np.array(ids)
+
+
+records, KS = {}, {}
+for name in RUNS:
+    config = json.loads((COSA / "runs" / name / "config.json").read_text(encoding="utf-8"))
+    ev = pd.read_csv(COSA / "runs" / name / "data" / "evaluations.csv")
+    k = int(config["k"])
+    assert {"tag", "level", "ok", "time_s", "error", *[f"x{i}" for i in range(k + 3)]} <= set(ev.columns), name
+    assert len(config["levels"]) == 2 and config["levels"][-1] == "avl", name      # level 2 = AVL x XFOIL
+    ev["section"] = section_ids(ev[[f"x{i}" for i in range(k)]].to_numpy())
+    ev["batch"] = ev.tag.str.extract(r"^batch(\d+)$")[0].astype(float)          # NaN: start, validation
+    records[name], KS[name] = ev, k
+print("records read:", {n: len(e) for n, e in records.items()})
+"""))
+    cells.append(md(r"""
+### 1. Les faits, dans les enregistrements
+
+Pour chaque run, tous ses calculs haut niveau (départ, boucle, validation) : nombre, sections distinctes, échecs et
+leur temps, premiers échecs d'une section et répétitions. On vérifie d'abord que les chiffres du plan (run du 17/12)
+sont reproduits. Puis la question qui conditionne la règle : **une section qui a échoué échoue-t-elle toujours ?**
+"""))
+    cells.append(code(r"""
+rows = []
+for name, ev in records.items():
+    hf = ev[ev.level == HF]
+    failed_before, first, repeat = set(), 0, 0
+    for s, ok in zip(hf.section, hf.ok):
+        if not ok:
+            repeat += s in failed_before
+            first += s not in failed_before
+            failed_before.add(s)
+    later_ok = 0                                     # sections with a success AFTER a failure (any tags)
+    for s, g in hf.groupby("section"):
+        okv = g.ok.to_numpy()
+        later_ok += bool((~okv).any() and okv[np.argmax(~okv):].any())
+    rows.append({"run": name[:16], "HF runs": len(hf), "sections": hf.section.nunique(),
+                 "failed": int((~hf.ok).sum()), "failed [h]": hf.time_s[~hf.ok].sum() / 3600,
+                 "HF time [h]": hf.time_s.sum() / 3600, "first failures": first, "repeats": repeat,
+                 "not a polar error": int((~hf.ok & ~hf.error.astype(str).str.contains("PolarError")).sum()),
+                 "sections ok after a failure": later_ok})
+facts = pd.DataFrame(rows)
+f17 = facts.iloc[0]
+assert (f17["HF runs"], f17["sections"], f17["failed"], f17["first failures"], f17["repeats"]) == (762, 327, 312, 128, 184)
+assert round(f17["failed [h]"]) == 31 and round(f17["HF time [h]"]) == 49
+display(facts.round(2))
+hf17 = records[RUNS[0]][records[RUNS[0]].level == HF]
+fig = go.Figure()
+for ok, label in ((True, "réussi"), (False, "en échec")):
+    fig.add_histogram(x=np.log10(hf17.time_s[hf17.ok == ok]), name=label, nbinsx=60, opacity=0.75)
+fig.update_layout(template="plotly_white", barmode="overlay", height=360, xaxis_title="log10 durée du calcul [s]",
+                  yaxis_title="calculs", title="Run du 17/12 : durée des calculs haut niveau (AVL × XFOIL)")
+fig.show()
+print("failed runs: time", hf17.time_s[~hf17.ok].min().round(1), "-", hf17.time_s[~hf17.ok].max().round(1), "s;",
+      "error:", hf17.error[~hf17.ok].str.extract(r"(polar end gap: [^(]*)")[0].value_counts().to_dict())
+"""))
+    cells.append(md(r"""
+**Lecture.** Trois populations de durées : quelques secondes (polaire déjà en cache), 100 à 360 s (polaire calculée
+par ce calcul), et ≈ 360 s pour **tous** les échecs (3 essais XFOIL de 120 s : « polar end gap », pas assez
+d'incidences convergées). Un échec n'est donc **pas strictement** une propriété de la section : la durée limite fait
+que le résultat dépend aussi de la charge de la machine. La dernière colonne compte les sections qui ont réussi
+**après** avoir échoué (souvent en validation, où 20 à 50 attitudes de la même section partent ensemble et où
+quelques-unes passent juste sous la limite, puis les suivantes lisent la polaire en cache). Dans le run du 12/11,
+quelques échecs ne viennent pas de la polaire (AVL : « strips or panels outside ») : la règle, qui ne lit pas le
+message d'erreur, les traite comme des échecs de section s'ils tombent sur une sonde.
+"""))
+    cells.append(md(r"""
+### 2. Le rejeu de la règle sur les lots enregistrés (aucun code lancé)
+
+**Comment les lots sont identifiés.** Chaque calcul enregistré porte le `tag` de son origine : `start` (plan de
+départ), `batch<n>` (le lot n de la boucle, tous ses calculs, des deux niveaux), `validation_*` (après la boucle).
+Dans un même tag, les lignes sont dans l'ordre des tâches (`CodeRunner.run_tasks` les enregistre dans l'ordre :
+choix par choix, niveau 1 puis niveau 2). La sonde d'une section dans un lot est donc **sa première ligne haut
+niveau** dans le tag, comme dans le code (le premier calcul du plus bas niveau haut).
+
+**La règle rejouée, lot par lot dans l'ordre** (les sections connues au départ : celles du plan de départ réussies
+au niveau haut ; la règle ne s'applique qu'aux lots de la boucle) :
+- section déjà en échec → la ligne **n'est pas redemandée** ;
+- section avec un calcul haut niveau réussi → la ligne part comme enregistrée ;
+- sinon : la première ligne est la **sonde** ; si elle a réussi, les autres partent **après** elle (polaire en cache) ;
+  si elle a échoué, la section passe en échec et les autres sont **non lancées**.
+
+**L'hypothèse du rejeu, en clair.** La règle change les calculs lancés, donc les choix suivants de la boucle auraient
+été différents (le modèle, les états, les candidats). Le rejeu mesure le **coût sur la séquence enregistrée**, pas
+un nouveau run. On prend aussi le résultat enregistré de chaque calcul comme celui qu'il aurait eu (les sondes ont
+tourné avec, autour d'elles, les calculs en double que la règle aurait évités).
+"""))
+    cells.append(code(r"""
+RAN = ["run (known)", "probe ok", "probe failed", "after probe"]
+REMOVED = ["skipped", "not asked"]
+
+
+def replay(ev):
+    # fate of every high-level row of the loop's batches under the rule (rows outside the batches: "outside")
+    ev = ev.copy()
+    hf = ev.level == HF
+    ev["fate"] = np.where(hf & ev.batch.notna(), "", "outside")
+    known = set(ev[hf & ev.ok & (ev.tag == "start")].section)
+    failed = set()
+    for b in sorted(ev.batch.dropna().unique()):
+        rows = ev[(ev.batch == b) & hf]
+        groups = {}
+        for i, s in zip(rows.index, rows.section):
+            if s in failed:
+                ev.at[i, "fate"] = "not asked"
+            elif s in known:
+                ev.at[i, "fate"] = "run (known)"
+            else:
+                groups.setdefault(s, []).append(i)
+        for s, index in groups.items():
+            probe, rest = index[0], index[1:]
+            good = bool(ev.at[probe, "ok"])
+            ev.at[probe, "fate"] = "probe ok" if good else "probe failed"
+            ev.loc[rest, "fate"] = "after probe" if good else "skipped"
+            if not good:
+                failed.add(s)
+        ran = ev.loc[rows.index]
+        known |= set(ran[ran.fate.isin(RAN) & ran.ok].section)
+    loop = ev[ev.fate != "outside"]
+    assert (loop.fate != "").all() and (loop.fate.isin(RAN + REMOVED)).all()
+    assert loop[loop.fate == "probe failed"].section.is_unique             # one failed probe per section at most
+    return ev
+
+
+replays = {name: replay(ev) for name, ev in records.items()}
+fates = pd.concat({name[:16]: r[r.fate != "outside"].groupby(["fate", "ok"]).time_s.agg(["count", "sum"])
+                   for name, r in replays.items()}, names=["run"])
+fates["sum"] = fates["sum"] / 3600
+display(fates.rename(columns={"count": "rows", "sum": "code time [h]"}).round(2))
+"""))
+    cells.append(md(r"""
+### 3. Ce que la règle aurait économisé, et ce qu'elle ne récupère pas
+
+- **Non dépensé** : les lignes non lancées (après une sonde en échec) et non redemandées (section déjà en échec),
+  leur temps enregistré ;
+- **polaires en double évitées** : les calculs réussis d'une section nouvelle lancés dans le **même lot** que sa sonde
+  réussie ; ils ont calculé la polaire en même temps qu'elle (leurs durées le montrent, à comparer à la durée d'un
+  calcul en cache : la médiane des calculs réussis de sections déjà connues, dans le même run). Sous la règle, ils
+  partent après la sonde : on compte leur temps moins cette médiane ;
+- **non récupéré** : le premier échec de chaque section (la sonde en échec) coûte toujours ses 360 s ; les échecs en
+  validation et au départ sont hors de la boucle, la règle ne les touche pas.
+
+Les parts sont rapportées au temps haut niveau de tout le run et à celui des lots de la boucle.
+"""))
+    cells.append(code(r"""
+rows = []
+for name, r in replays.items():
+    hf = r[r.level == HF]
+    loop = hf[hf.fate != "outside"]
+    cached = loop[(loop.fate == "run (known)") & loop.ok].time_s.median()
+    removed = loop[loop.fate.isin(REMOVED)]
+    duplicates = loop[(loop.fate == "after probe") & loop.ok]
+    saved_dup = np.maximum(duplicates.time_s - cached, 0.0).sum()
+    ran_failed = loop[loop.fate.isin(RAN) & ~loop.ok]
+    repeats_left = int((ran_failed.groupby("section").size() - 1).sum())   # a section failing more than once
+    outside_failed = hf[(hf.fate == "outside") & ~hf.ok]
+    probe_failed = loop[loop.fate == "probe failed"]
+    not_spent = removed.time_s.sum() + saved_dup
+    rows.append({"run": name[:16], "batches": int(r.batch.max()) + 1,
+                 "removed rows": len(removed), "removed [h]": removed.time_s.sum() / 3600,
+                 "duplicates": len(duplicates), "duplicates median [s]": duplicates.time_s.median(),
+                 "cached median [s]": cached, "duplicates saved [h]": saved_dup / 3600,
+                 "not spent [h]": not_spent / 3600, "share of HF time [%]": 100 * not_spent / hf.time_s.sum(),
+                 "share of loop HF time [%]": 100 * not_spent / loop.time_s.sum(),
+                 "kept: failed probes": len(probe_failed), "kept: failed probes [h]": probe_failed.time_s.sum() / 3600,
+                 "failed probes not polar": int((~probe_failed.error.astype(str).str.contains("PolarError")).sum()),
+                 "point failures of known sections": len(ran_failed) - len(probe_failed),
+                 "repeated failures left": repeats_left,
+                 "outside the loop: failed [h]": outside_failed.time_s.sum() / 3600})
+costs = pd.DataFrame(rows).set_index("run")
+display(costs.T.round(2))
+fig = go.Figure()
+for column, label in (("removed [h]", "non lancés / non redemandés"), ("duplicates saved [h]", "polaires en double"),
+                      ("kept: failed probes [h]", "premiers échecs (gardés)"),
+                      ("outside the loop: failed [h]", "échecs hors boucle (non couverts)")):
+    fig.add_bar(x=costs.index, y=costs[column], name=label)
+fig.update_layout(template="plotly_white", barmode="group", height=380, yaxis_title="temps de code [h]",
+                  title="Rejeu de la règle : temps de code haut niveau, par run")
+fig.show()
+"""))
+    cells.append(md(r"""
+### 4. La boucle apprend-elle la même chose ?
+
+Un point entre dans le modèle au niveau haut quand son calcul haut niveau réussit **et** que son calcul bas niveau
+(même point, même lot) a réussi (règle du plan emboîté de `step`). Sous la règle, sur la séquence enregistrée, les
+points qui entrent sont les mêmes **à condition** que chaque calcul retiré ait échoué. On le vérifie, et on liste les
+contre-exemples. Les calculs bas niveau ne sont jamais retirés (ils partent tous à la première vague) ; un calcul non
+lancé est traité comme un échec (aucune valeur, point exclu), ce que fait déjà `step` pour un échec : la tenue des
+comptes du « kriging believer » n'en dépend pas (les valeurs crues sont oubliées au réajustement suivant).
+"""))
+    cells.append(code(r"""
+rows, lost_rows = [], []
+for name, r in replays.items():
+    xcols = [f"x{i}" for i in range(KS[name] + 3)]
+    loop = r[r.batch.notna()]
+    lf_ok = {(b, tuple(np.round(x, 12))) for b, x in zip(loop.batch[(loop.level == 1) & loop.ok],
+                                                           loop[(loop.level == 1) & loop.ok][xcols].to_numpy())}
+    hf = loop[loop.level == HF]
+    enters = np.array([(b, tuple(np.round(x, 12))) in lf_ok for b, x in zip(hf.batch, hf[xcols].to_numpy())]) & hf.ok
+    recorded = hf[enters]
+    under_rule = recorded[~recorded.fate.isin(REMOVED)]
+    lost = recorded[recorded.fate.isin(REMOVED)]
+    unknown = hf[(hf.fate == "after probe") & ~hf.ok]
+    rows.append({"run": name[:16], "HF points in the model (recorded)": len(recorded),
+                 "under the rule": len(under_rule), "lost": len(lost),
+                 "lost share [%]": 100 * len(lost) / len(recorded),
+                 "failed after a successful probe (outcome unknown)": len(unknown)})
+    lost_rows += [{"run": name[:16], "batch": int(b), "fate": f, "time_s": t}
+                  for b, f, t in zip(lost.batch, lost.fate, lost.time_s)]
+model_check = pd.DataFrame(rows).set_index("run")
+display(model_check.round(2))
+display(pd.DataFrame(lost_rows))
+"""))
+    cells.append(md(r"""
+**Lecture.** Les calculs perdus sont des calculs réussis sur une section dont un autre calcul avait échoué juste
+avant (même lot, la sonde tirée en premier a échoué alors qu'une attitude voisine passait), ou plus tard (la section
+réussit au lot suivant, quand la polaire passe sous la limite de temps). Ce sont les cas de la partie 1 où l'échec
+n'est pas une propriété pure de la section.
+"""))
+    cells.append(md(r"""
+### 5. De bout en bout : les vraies classes, sur le problème à deux bassins
+
+Le banc `cosa/tests/two_basins.py` (vraies classes de COSA : `RealFoilProblem`, `start_design`, `TorsorCoKriging`,
+`VPPSectionOptimizer` ; codes et VPP analytiques ; décalage `c_shift` = 1, graine 0, 40 lots, les réglages des runs
+réels) reçoit une **région où le niveau haut échoue** : tout calcul au-dessus du niveau 1 d'une section à moins de
+0,4 (la demi-largeur des bassins) du bassin local $z = (-1, 0)$ renvoie un échec, comme une polaire XFOIL en échec.
+Région choisie avant le calcul : c'est là que la boucle passe la plupart de ses calculs sur ce banc (audit du
+17/12), donc là que la règle est exercée. Deux runs : option éteinte, option allumée. Le reste du banc est inchangé
+(sans région d'échec, ses chiffres d'audit ne bougent pas : `tests/test_two_basins.py`).
+"""))
+    cells.append(code(r"""
+import two_basins as tb                              # noqa: E402  (cosa/tests)
+
+REGION = (tb.Z_LOCAL, tb.WIDTH / 2)
+bench = {mode: cached_c(f"two_basins_{mode}", lambda on=on: tb.run(1.0, seed=0, n_batches=40, fail_region=REGION,
+                                                                  hf_by_section=on))
+         for mode, on in (("off", False), ("on", True))}
+rows = []
+for mode, b in bench.items():
+    sections = section_ids(np.array([p[:tb.K] for p, _ in b["hf_failures"]])) if b["hf_failures"] else np.array([])
+    per_section = np.bincount(sections) if len(sections) else np.array([0])
+    rows.append({"option": mode, "batches": b["n_batches"], "HF failed runs": len(b["hf_failures"]),
+                 "failed sections": len(set(sections.tolist())), "max failed runs per section": int(per_section.max()),
+                 "probes": sum(x["hf_probes"] for x in b["hf_batches"]),
+                 "skipped": sum(x["hf_skipped"] for x in b["hf_batches"]),
+                 "design (levels 1/2)": "/".join(map(str, b["design"])),
+                 "final incumbent": np.round(b["incumbent"], 2).tolist(), "loss [kt]": b["loss"],
+                 "incumbent has an HF run": b["incumbent_hf_ok"],
+                 "in the failure region": bool(np.linalg.norm(b["incumbent"] - tb.Z_LOCAL) < REGION[1])})
+demo = pd.DataFrame(rows).set_index("option")
+display(demo.T)
+flags = [line for line in bench["on"]["log"] if "high level by section:" in line]
+print("option on, end of the run:", flags[-1] if flags else "no summary line")
+exercised = demo.loc["off", "max failed runs per section"] > 1
+print("the bench exercises the rule (a section fails twice at the high level without the option):", exercised)
+print("same design and same final incumbent with and without the option:",
+      demo.loc["off", "design (levels 1/2)"] == demo.loc["on", "design (levels 1/2)"]
+      and demo.loc["off", "final incumbent"] == demo.loc["on", "final incumbent"])
+"""))
+    cells.append(md(r"""
+### Verdict C
+
+Le critère est celui écrit en tête de partie.
+"""))
+    cells.append(code(r"""
+crit_a = int(costs["repeated failures left"].sum()) == 0
+crit_b = int(model_check["lost"].sum()) == 0
+crit_c = demo.loc["on", "max failed runs per section"] == 1 and demo.loc["off", "max failed runs per section"] > 1
+verdict_c = "tenue" if crit_a and crit_b and crit_c else "partielle" if crit_a and crit_c else "non tenue"
+bench_note = "" if exercised else " : le banc n'exerce pas la règle (aucune section en double échec sans l'option)"
+per_run = "; ".join(f"{run}: {c['not spent [h]']:.1f} h ({c['share of HF time [%]']:.0f} % du temps haut niveau), "
+                    f"dont {int(c['duplicates'])} polaires en double ({c['duplicates saved [h]']:.1f} h)"
+                    for run, c in costs.iterrows())
+numbers_c = (f"(a) échecs répétés restants : {int(costs['repeated failures left'].sum())} ; non dépensé : {per_run} ; "
+             f"non récupéré : {int(costs['kept: failed probes'].sum())} premiers échecs "
+             f"({costs['kept: failed probes [h]'].sum():.1f} h) ; (b) calculs réussis retirés : "
+             f"{int(model_check['lost'].sum())} sur {int(model_check['HF points in the model (recorded)'].sum())} points "
+             f"haut niveau du modèle ({', '.join(f'{r}: {int(n)}' for r, n in model_check['lost'].items())}) ; "
+             f"(c) deux bassins : échecs haut niveau {demo.loc['off', 'HF failed runs']} -> "
+             f"{demo.loc['on', 'HF failed runs']}, au plus {demo.loc['on', 'max failed runs per section']} par section "
+             f"avec l'option (contre {demo.loc['off', 'max failed runs per section']} sans), {demo.loc['on', 'skipped']} "
+             f"non lancés{bench_note} ; "
+             f"perte {demo.loc['off', 'loss [kt]']:.4f} -> {demo.loc['on', 'loss [kt]']:.4f} nd")
+set_verdict("C", verdict_c, numbers_c)
+print("C ->", verdict_c, "|", numbers_c)
+"""))
+    cells.append(md(r"""
+### Limites
+
+- **Le niveau haut reste sans données là où XFOIL échoue.** Une section en échec n'a jamais de valeur haute : le
+  modèle y **extrapole** depuis les sections voisines et le niveau bas, et rien ne le corrige. Le signalement (titulaire
+  ou section rendue sans calcul haut niveau propre) le dit, il ne change aucune décision.
+- **Règle à l'identique seulement.** Une section voisine d'une section en échec, à 1e-6 près en scores, est une
+  section nouvelle : elle reçoit sa sonde. Rien n'est supposé sur le voisinage.
+- **Un échec n'est pas une propriété pure de la section.** La polaire échoue par manque de temps (3 × 120 s), donc
+  aussi selon la charge : quelques sections réussissent après un échec (partie 1), et la règle perd ces calculs
+  (partie 4). Elle ne lit pas le message d'erreur : un échec AVL (non lié à la polaire) sur une sonde ferme aussi la
+  section au niveau haut.
+- **Rejeu, pas re-run.** Les heures sont celles de la séquence enregistrée ; la boucle aurait fait d'autres choix
+  (un calcul non redemandé aurait été remplacé par un autre, dont le coût n'est pas compté). C'est du temps de code
+  (somme des durées des calculs), pas du temps d'horloge : un lot avec une sonde réussie attend sa sonde avant de
+  lancer les autres attitudes (une seconde vague, en cache, de quelques secondes).
+- **Hors de la boucle.** Le plan de départ et la validation finale ne passent pas par la règle (colonne « outside
+  the loop » de la partie 3 : la validation d'une section en échec lance toutes ses attitudes, qui échouent).
+"""))
+    return cells
+
+
+PARTS = [part_introduction, part_head_table, part_point_fixe, part_reevaluation, part_gradient, part_hf_by_section]
 
 
 def build(out=OUT, quick=False, parts=PARTS):

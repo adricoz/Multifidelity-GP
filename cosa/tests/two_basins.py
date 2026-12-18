@@ -92,19 +92,33 @@ class Run:
 
 
 class Runner:
-    """Stand-in of CodeRunner: the truth, no failure. One call of run_tasks = one unit of 'time'."""
+    """Stand-in of CodeRunner: the truth. One batch (one tag "batch<n>", one or more calls) = one unit of 'time'.
+    fail_region: None (no failure) or (centre (K,), radius): every run above level 1 of a section closer than
+    radius to centre fails (NaN row, as an XFOIL polar failure of the real codes, lot C)."""
 
-    def __init__(self, run, c_shift):
+    def __init__(self, run, c_shift, fail_region=None):
         self.run, self.c_shift, self.points = run, c_shift, []
+        self.fail_region, self.failures, self.last_tag = fail_region, [], None
 
     def run_tasks(self, points, levels, tag=""):
         points = np.atleast_2d(points)
         levels = np.broadcast_to(np.asarray(levels, dtype=int), (len(points),))
         y = np.vstack([truth(p[None], int(level), self.c_shift) for p, level in zip(points, levels)])
+        infos = [{"error": "", "time_s": 0.0} for _ in points]
+        if self.fail_region is not None:
+            centre, radius = self.fail_region
+            bad = (levels > 1) & (np.linalg.norm(points[:, :K] - np.asarray(centre), axis=1) < radius)
+            y[bad] = np.nan
+            for i in np.flatnonzero(bad):
+                infos[i] = {"error": "PolarError (stand-in failure region)", "time_s": 0.0}
+                if tag.startswith("batch"):
+                    self.failures.append((points[i].copy(), int(levels[i])))
         if tag.startswith("batch"):
             self.points.extend((p.copy(), int(level)) for p, level in zip(points, levels))
-            self.run.t += 1.0
-        return y, [{"error": "", "time_s": 0.0}] * len(points)
+            if tag != self.last_tag:
+                self.run.t += 1.0
+            self.last_tag = tag
+        return y, infos
 
     evaluate = run_tasks
 
@@ -149,15 +163,16 @@ class Vpp:
         return out
 
 
-def run(c_shift, seed, n_batches=40, mode="pool", **optimizer_options) -> dict:
+def run(c_shift, seed, n_batches=40, mode="pool", fail_region=None, **optimizer_options) -> dict:
     """One COSA run on the two-basin problem; what it found against the truth (loss: true speed lost, kt).
-    optimizer_options: extra keyword arguments of VPPSectionOptimizer (the opt-in additions of 2026-12-18)."""
+    fail_region: Runner's failure rule (None = no failure). optimizer_options: extra keyword arguments of
+    VPPSectionOptimizer (the opt-in additions of 2026-12-18)."""
     start = time.perf_counter()
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         run_log = Run()
         problem = RealFoilProblem(Pca(), Family())
-        runner, vpp = Runner(run_log, c_shift), Vpp(mode)
+        runner, vpp = Runner(run_log, c_shift, fail_region), Vpp(mode)
         surrogate = start_design(problem, runner, [60, 15], seed, costs=(1.0, 6.0), n_threads=7)
         # the settings of the real runs since 2026-10-27 (run_real_vpp.py, config.json of the runs)
         optimizer = VPPSectionOptimizer(
@@ -218,6 +233,10 @@ def run(c_shift, seed, n_batches=40, mode="pool", **optimizer_options) -> dict:
         "won_by": {key: sum(u.get(f"{key}_became_incumbent", False) for u in optimizer.updates)
                    for key in ("reevaluated", "gradient")},
         "recheck": [u["recheck"] for u in optimizer.updates if u.get("recheck")],
+        # failures above level 1 in the loop (Runner.fail_region) and the records of hf_by_section
+        "hf_failures": runner.failures,
+        "hf_batches": optimizer.hf_batches, "incumbent_hf_ok": optimizer.has_hf_run(optimizer.incumbent),
+        "log": run_log.lines,
         "elapsed_s": time.perf_counter() - start,
     }
 

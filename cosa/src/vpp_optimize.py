@@ -78,6 +78,17 @@ all off by default, the loop is then the one above; verified in verifications_bo
   - record only (recheck_last): each update solves again, with its model, the sections the previous
     update solved, and records their gain over the previous incumbent then and now (no decision uses it).
 
+High-level failures by section (hf_by_section, opt-in 2026-12-18, lot C of cosa_study/01_ameliorations_cosa/
+plan_boucle_v2.md). The XFOIL polar of the high levels depends on the section only: computed at the first run of a
+section (~200 s), cached after (~8 s); when it fails (too few converged alphas within its 3 x 120 s time-outs) the
+other runs of that section almost always fail too (not always: the time-outs depend on the load of the machine;
+measured in verifications_boucle_cosa.ipynb, part C).
+With the option, in a batch, a section without a successful high-level run gets ONE high-level task first (the
+probes of the batch run together with every other task); its other high-level tasks run only if it succeeded,
+otherwise they are skipped and handled as failed runs; a section whose probe failed is never asked again at the
+high level (its low level still is); an incumbent or a returned section without a successful high-level run of its
+own is flagged (record only). run_by_section, candidates, has_hf_run.
+
 Parallel pieces (third run, 2026-10-22, 32 logical cores): the codes of a batch in a pool of
 worker processes, the VPP solves of an update and the finite differences of the sensitivities in
 another pool (VPPPool: one MDS per process), the 7 co-krigings in threads (TorsorCoKriging).
@@ -499,7 +510,8 @@ class VPPSectionOptimizer:
                  radius_bounds=(0.1, 3.0), radius_factors=(0.7, 1.5), max_refit_size=None,
                  min_gain=0.0, convergence=None, max_restarts=0, restart_distance=2.0,
                  merge_distance=1.0, sensitivity_memory=1, fsi_runner=None, cavitation_margin=None,
-                 reevaluate_every=0, n_reevaluated=3, n_gradient=0, recheck_last=False):
+                 reevaluate_every=0, n_reevaluated=3, n_gradient=0, recheck_last=False,
+                 hf_by_section=False, hf_levels=None):
         """
         - refit_growth: new hyperparameters when the design has grown by this factor since the
           last fit (e.g. 1.25; a fit costs O(n^3) and the batches add many points), instead of
@@ -535,6 +547,8 @@ class VPPSectionOptimizer:
         - n_gradient: sections along the gradient of mu added to each screening (gradient_sections); 0 = off.
         - recheck_last: record only, each update solves again the sections of the previous update with its
           own model (recheck); no decision uses it.
+        - hf_by_section: high-level failures handled per section (module docstring, run_by_section); hf_levels:
+          the levels whose code computes a polar per section (None = every synchronous level above 1).
         """
         self.problem, self.surrogate, self.runner, self.vpp = problem, surrogate, runner, vpp
         self.exact = getattr(vpp, "exact", False)          # src/vpp_exact.ExactVPP (--vpp exact)
@@ -594,6 +608,10 @@ class VPPSectionOptimizer:
         self.recheck_last = bool(recheck_last)
         self.archive, self.last_solved = [], None
         self.top_gradient = None                           # which screened sections came from the gradient
+        # high-level failures by section (opt-in): the sections whose probe failed, with the probe's level; the
+        # sections with a successful high-level run that the model does not hold (nested rule); per-batch counts
+        self.hf_by_section, self._hf_levels = bool(hf_by_section), hf_levels
+        self.hf_failed, self.hf_ok, self.hf_batches = [], [], []
 
     # --- bdfoil_v1 FSI and cavitation check (plan B, 26/11) ---
     def publish(self) -> None:
@@ -932,6 +950,10 @@ class VPPSectionOptimizer:
             extra["archive_size"] = len(self.archive)
         if self.recheck_last:
             extra["recheck"] = self.recheck(results)
+        if self.hf_by_section:                       # record only: no decision reads it
+            extra["incumbent_hf_ok"] = self.has_hf_run(self.incumbent)
+            if not extra["incumbent_hf_ok"]:
+                self.run.log(f"update {self.n_updates}: the incumbent has no successful high-level run of its own")
         record = {"update": self.n_updates, "iteration": self.iteration,
                   "elapsed_min": self.run.elapsed() / 60, "cost": self.surrogate.cost,
                   **self.size_columns(),
@@ -1164,7 +1186,106 @@ class VPPSectionOptimizer:
             gaps = np.abs(x_cand[:, None, :] - np.array(self.failed)[None]) / span
             keep = np.min(np.max(gaps, axis=2), axis=1) > EXCLUSION_RADIUS
             x_cand, missing = x_cand[keep], missing[keep]
+        k = self.problem.n_scores
+        for scores, level in self.hf_failed if self.hf_by_section else []:
+            # exact match on the section (np.allclose), not a neighbourhood: nothing is assumed about nearby
+            # sections; the levels from the probe's up are closed (nested design), the lower ones stay open
+            missing[np.all(np.isclose(x_cand[:, :k], scores), axis=1), level - 1:] = False
         return x_cand, missing
+
+    # --- high-level failures by section (opt-in, module docstring) ---
+    @property
+    def hf_levels(self) -> list:
+        """The levels whose code computes a polar per section (default: every synchronous level above 1)."""
+        if self._hf_levels is not None:
+            return [int(level) for level in self._hf_levels]
+        return list(range(2, (self.max_sync_level or self.surrogate.n_levels) + 1))
+
+    def has_hf_run(self, scores) -> bool:
+        """The section (np.allclose on the scores) has a successful run at a level of hf_levels in this run: a
+        point of that level in the model (start design included), or a success the nested rule left out."""
+        k = self.problem.n_scores
+        scores = np.asarray(scores, dtype=float)
+        if any(np.allclose(s, scores) for s in self.hf_ok):
+            return True
+        for level in self.hf_levels:
+            x = self.surrogate.x_lists[level - 1] if level <= len(self.surrogate.x_lists) else np.zeros((0, k))
+            if len(x) and np.any(np.all(np.isclose(np.asarray(x)[:, :k], scores), axis=1)):
+                return True
+        return False
+
+    def _run_some(self, choices, tasks, rows) -> dict:
+        """runner.run_tasks on tasks[rows] (one call, the tag of the batch): {(choice, level): (values, info)}."""
+        picked = [tasks[r] for r in rows]
+        if not picked:
+            return {}
+        y, infos = self.runner.run_tasks(np.array([choices[i]["x"] for i, _ in picked]),
+                                         [level for _, level in picked], tag=f"batch{self.n_batches}")
+        return {task: (y[row], infos[row]) for row, task in enumerate(picked)}
+
+    def run_by_section(self, choices, tasks) -> dict:
+        """
+        The codes of a batch with hf_by_section, in two calls of runner.run_tasks (same tag):
+          1. every task at a level outside hf_levels, every high-level task of a section that already has a
+             successful high-level run (has_hf_run), and ONE probe per other section (its lowest-level task, the
+             first in the batch's order among equals), all in parallel;
+          2. the other high-level tasks of the sections whose probe succeeded (polar cached by then).
+        A section whose probe failed goes to hf_failed (exact match, candidates); its other tasks are not run:
+        NaN values and info["skipped"], so step() handles them exactly as failed runs (no value added, point
+        excluded, nested rule). Returns {(choice, level): (values, info)}.
+        """
+        k, high = self.problem.n_scores, set(self.hf_levels)
+        first, groups = [], []                       # groups: [scores, task rows] of the sections to probe
+        for row, (i, level) in enumerate(tasks):
+            scores = choices[i]["x"][:k]
+            if level not in high or self.has_hf_run(scores):
+                first.append(row)
+                continue
+            group = next((g for g in groups if np.allclose(g[0], scores)), None)
+            if group is None:
+                groups.append([scores, [row]])
+            else:
+                group[1].append(row)
+        probes = [min(rows, key=lambda r: tasks[r][1]) for _, rows in groups]
+        results = self._run_some(choices, tasks, sorted(first + probes))
+        then, n_skipped, n_failed = [], 0, 0
+        for (scores, rows), probe in zip(groups, probes):
+            values, info = results[tasks[probe]]
+            rest = [r for r in rows if r != probe]
+            if np.all(np.isfinite(values)):
+                then.extend(rest)
+                continue
+            n_failed += 1
+            self.hf_failed.append((np.array(scores, dtype=float), tasks[probe][1]))
+            reason = f"skipped: the first level-{tasks[probe][1]} run of its section failed"
+            for r in rest:
+                results[tasks[r]] = (np.full_like(values, np.nan, dtype=float),
+                                     {"error": reason, "time_s": 0.0, "skipped": True})
+            n_skipped += len(rest)
+        if then:
+            results.update(self._run_some(choices, tasks, sorted(then)))
+        for (i, level), (values, info) in results.items():
+            scores = choices[i]["x"][:k]
+            if level in high and np.all(np.isfinite(values)) and not self.has_hf_run(scores):
+                self.hf_ok.append(np.array(scores, dtype=float))
+        entry = {"batch": self.n_batches, "hf_probes": len(probes), "hf_failed_sections": n_failed,
+                 "hf_skipped": n_skipped}
+        self.hf_batches.append(entry)
+        self.run.log(f"batch {self.n_batches}: high level by section, {len(probes)} probes, {n_failed} failed "
+                     f"sections, {n_skipped} high-level tasks skipped, {len(then)} run after their probe")
+        return results
+
+    def hf_summary(self) -> str:
+        """Totals of run_by_section and the returned sections (incumbent, other local optima) without a
+        successful high-level run of their own (record only)."""
+        sections = {"final incumbent": self.incumbent,
+                    **{f"region {e['region']}": np.array(e["scores"]) for e in self.compared if not e["best"]}}
+        without = [name for name, scores in sections.items() if not self.has_hf_run(scores)]
+        skipped = sum(b["hf_skipped"] for b in self.hf_batches)
+        flag = ("returned sections WITHOUT a successful high-level run of their own: " + ", ".join(without)
+                if without else "every returned section has a successful high-level run of its own")
+        return (f"high level by section: {sum(b['hf_probes'] for b in self.hf_batches)} probes, "
+                f"{len(self.hf_failed)} failed sections, {skipped} high-level tasks skipped; {flag}")
 
     levels_to_run = staticmethod(levels_to_run)     # vpp_targeted.levels_to_run
 
@@ -1215,9 +1336,12 @@ class VPPSectionOptimizer:
         select_s = time.perf_counter() - start
 
         tasks = [(i, level) for i, choice in enumerate(choices) for level in self.levels_to_run(choice)]
-        y, infos = self.runner.run_tasks(np.array([choices[i]["x"] for i, _ in tasks]),
-                                         [level for _, level in tasks], tag=f"batch{self.n_batches}")
-        results = {task: (y[row], infos[row]) for row, task in enumerate(tasks)}
+        if self.hf_by_section:
+            results = self.run_by_section(choices, tasks)
+        else:
+            y, infos = self.runner.run_tasks(np.array([choices[i]["x"] for i, _ in tasks]),
+                                             [level for _, level in tasks], tag=f"batch{self.n_batches}")
+            results = {task: (y[row], infos[row]) for row, task in enumerate(tasks)}
         records = []
         for i, choice in enumerate(choices):
             x, ok = choice["x"], True
@@ -1245,7 +1369,10 @@ class VPPSectionOptimizer:
                             if same_section.any() else float("nan"),
                             "x": x.tolist(), "time_s": (time.perf_counter() - start) / len(choices),
                             "select_s": select_s, "update_s": update_s,
-                            **self.size_columns(), "region": self.region})
+                            **self.size_columns(), "region": self.region,
+                            # the batch's counts of run_by_section (absent when off)
+                            **({k: v for k, v in self.hf_batches[-1].items() if k != "batch"}
+                               if self.hf_by_section else {})})
             self.iteration += 1
         self.history.extend(records)
         self.n_batches += 1
@@ -1271,6 +1398,8 @@ class VPPSectionOptimizer:
         if self.optima:
             self.compare_optima()                          # the best region, final model
         self.update()                                      # final incumbent with the final model
+        if self.hf_by_section:
+            self.run.log(self.hf_summary())
 
     def refit_allowed(self, size: int) -> bool:
         return self.max_refit_size is None or size <= self.max_refit_size
