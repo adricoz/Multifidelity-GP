@@ -202,6 +202,18 @@ def main():
     parser.add_argument("--no-xtr-fallback", action="store_true",
                         help="no rerun at xtr 5 %% of the XFOIL runs that fail at a forward transition "
                              "(src/foil_codes.XTR_FALLBACK, on by default since 2026-11-12)")
+    # 2026-12-18 (cosa_study/01_ameliorations_cosa/note_classement_exploration.md), all off by default
+    parser.add_argument("--reevaluate-every", type=int, default=0, metavar="N",
+                        help="every N updates, the best archived sections by the screening score are solved "
+                             "again with the trio and compete (0 = off)")
+    parser.add_argument("--n-reevaluated", type=int, default=3, metavar="M",
+                        help="archived sections re-solved at each re-evaluation")
+    parser.add_argument("--n-gradient", type=int, default=0, metavar="G",
+                        help="sections along the gradient of the predicted gain added to each screening "
+                             "(0 = off)")
+    parser.add_argument("--recheck-last", action="store_true",
+                        help="record only: each update solves again the sections of the previous update with "
+                             "its model, gains then and now in updates.json")
     args = parser.parse_args()
     if args.no_xtr_fallback:
         foil_codes.XTR_FALLBACK = None                   # this process
@@ -266,7 +278,9 @@ def main():
                 "convergence": None if args.converge is None
                 else (int(args.converge[0]), args.converge[1]),
                 "max_restarts": args.restarts, "restart_distance": args.restart_distance,
-                "sensitivity_memory": args.sensitivity_median}
+                "sensitivity_memory": args.sensitivity_median,
+                "reevaluate_every": args.reevaluate_every, "n_reevaluated": args.n_reevaluated,
+                "n_gradient": args.n_gradient, "recheck_last": args.recheck_last}
     if args.batch > 1:
         settings.update({"update_every": 1, "refit_growth": 1.25})
     # the codes of the runner: the levels of the surrogate (1..L), then the validation codes
@@ -499,6 +513,20 @@ def summarize(run, optimizer, runner, validation, conditions, code_labels) -> st
     if domain is not None:
         lines.insert(1, f"section constraint: Ixx/v >= {domain.ixx_v_min:.4e} = "
                         f"{domain.ixx_v_factor:g} x the current section's (v rule {domain.ixx_v_rule})")
+    updates = optimizer.updates
+    if optimizer.reevaluate_every:
+        lines.append(f"re-evaluation every {optimizer.reevaluate_every} updates: "
+                     f"{sum(len(u.get('reevaluated', [])) for u in updates)} archived sections re-solved, "
+                     f"{sum(u.get('reevaluated_became_incumbent', False) for u in updates)} became the "
+                     "incumbent, "
+                     f"{sum(u.get('reevaluation_s', 0.0) for u in updates):.0f} s, final archive "
+                     f"{len(optimizer.archive)} sections")
+    if optimizer.n_gradient:
+        lines.append(f"gradient step ({optimizer.n_gradient} candidates): "
+                     f"{sum(u['gradient']['in_family'] for u in updates if 'gradient' in u)} in the family, "
+                     f"{sum(u['gradient']['in_top'] for u in updates if 'gradient' in u)} in the top "
+                     f"{optimizer.n_top}, {sum(u.get('gradient_became_incumbent', False) for u in updates)} "
+                     "became the incumbent")
     if optimizer.compared:
         lines.append("local optima of the regions, final surrogate (results/optima.json): "
                      + ", ".join(f"region {e['region']} {e['final_speed']:.4f} kt"

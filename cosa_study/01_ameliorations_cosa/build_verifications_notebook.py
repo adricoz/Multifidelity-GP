@@ -24,6 +24,10 @@ PROMISES = [
                                         "la vraie surface de réponse de la section, à l'erreur d'interpolation de "
                                         "cette surface près."),
     ("P3", "A. Point fixe VPP ↔ codes", "Cela tient aussi loin des données et avec un modèle grossier."),
+    ("B1", "B1. Réévaluer les sections déjà vues", "Re-résoudre les sections déjà vues avec le modèle amélioré "
+                                                   "corrige des choix anciens, à coût faible."),
+    ("B2", "B2. Un pas de gradient en plus du tirage", "Le gradient du gain prédit propose de meilleures candidates "
+                                                       "que le tirage au hasard."),
 ]
 
 
@@ -1046,7 +1050,755 @@ log("end of the notebook")
     return cells
 
 
-PARTS = [part_introduction, part_head_table, part_point_fixe]
+# -------------------------------------------------------------------------------------------------------------------
+def part_reevaluation():
+    cells = []
+    cells.append(md(r"""
+## Partie B1 — Réévaluer les sections déjà vues
+
+**La promesse (B1).** Re-résoudre les sections déjà vues avec le modèle amélioré corrige des choix anciens, à coût
+faible.
+
+**Le problème.** Une section résolue tôt, puis écartée, a été jugée avec un modèle grossier. Sans changement, COSA ne
+la regarde plus jamais. **Le changement** (option `--reevaluate-every n`, éteinte par défaut) : COSA garde une
+*archive* de toutes les sections résolues ; toutes les n mises à jour, il note toute l'archive avec le modèle
+**courant** par la même note que le criblage ($\mu + \kappa\sigma$, gratuite, sans VPP), et ajoute les
+`n_reevaluated` meilleures (3 par défaut) aux sections résolues par le VPP dans cette mise à jour. Elles concourent
+avec le trio et le titulaire sur les mêmes critères. Avec `--recheck-last` (enregistrement seul), chaque mise à jour
+re-résout aussi les sections de la mise à jour précédente avec son modèle et note leur gain « alors » et
+« maintenant ».
+
+**Rappel : une mise à jour de COSA.** 1) *criblage* : 256 sections tirées (la moitié dans la zone de confiance
+autour du titulaire), notées sans VPP ; 2) *résolution* : les 3 meilleures notes (le *trio*) et le titulaire sont
+résolus par le VPP sur le modèle, la plus grande vitesse pondérée devient titulaire ; 3) *enrichissement* : un lot de
+16 calculs de codes autour de leurs états d'équilibre.
+
+**Données.** Le run du 17/12 (`2026-12-17_1837_vpp_exact_rigid_profile_v3_k10`), **rejoué en entier** (ses 75 mises
+à jour). Attention : les parties B utilisent les **32 conditions du profil v3** du run (poids 1/32), pas les 9
+conditions de `profile_v5` de la partie A. Seul le VPP tourne, sur le modèle final ; aucun code n'est lancé.
+
+### Le critère, écrit avant la mesure
+
+Au modèle final du run, sur le rejeu complet :
+
+- **(a) des choix anciens à corriger** : au moins une mise à jour où une section résolue avec la gagnante est plus
+  rapide qu'elle de plus de **0,002 nd** (le gain minimal de COSA pour changer de titulaire) ;
+- **(b) la règle les retrouve** : la meilleure section de l'archive (VPP, modèle final) est parmi les 3 premières de
+  la note du criblage (`VPPSectionOptimizer.revisits`, `n_reevaluated` = 3) ;
+- **(c) coût faible** : réévaluer toutes les 5 mises à jour (classement + 3 sections) coûte au plus **5 %** de la
+  durée du run.
+
+Verdict : *tenue* si (a), (b) et (c) ; *partielle* si (b) et (c) mais pas (a) (la règle marche et coûte peu, mais
+ce run n'avait pas de choix à corriger) ; *non tenue* si (b) ou (c) échoue. On donne en plus, sans qu'il entre dans
+le verdict : (d) une section écartée battrait-elle la section finale ?
+"""))
+    cells.append(md(r"""
+### Vocabulaire et mise en place
+
+- **Section** $z$ : 10 scores d'ACP ; **attitude** $a$ : cant, rake, yaw ; **efforts** $F(z, a)$ : les 6
+  coefficients du foil, prédits par le **modèle** (co-krigeage) ; **résoudre une section** : chercher l'équilibre du
+  bateau par le VPP à chaque condition, avec les efforts du modèle.
+- **Vitesse pondérée** : $\bar V = \sum_c w_c V_c / \sum_c w_c$ sur les conditions résolues par toutes les sections
+  comparées. **mkt** : millinœud (0,001 nd).
+- **Sensibilités** $d_c = \partial V_c / \partial F$ (exactes avec le nouveau VPP).
+
+On construit le vrai `VPPSectionOptimizer` avec le modèle final du run, le VPP du run (rigide, degrés `vpp_degree`)
+et ses réglages ; ses résolutions passent par un groupe de 4 processus (`VPPPool`, machine partagée). Les résultats
+longs sont gardés dans `work_lot_B/results/` et relus à la ré-exécution (supprimer ce dossier pour tout recalculer).
+Première vérification : **la résolution de la section finale redonne exactement les vitesses enregistrées par le
+run** à sa dernière mise à jour (même modèle, même VPP déterministe).
+"""))
+    cells.append(code(r"""
+import json
+import os
+import pickle
+import sys
+import time
+from pathlib import Path
+
+for variable in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+    os.environ[variable] = "2"                       # shared machine: 2 BLAS threads (also in the VPP workers)
+
+COSA = Path(r"__HERE__").parents[1] / "cosa"
+for path in (COSA.parent / "mfego", COSA, COSA / "validation_experiments", COSA / "tests"):
+    if str(path) not in sys.path:
+        sys.path.insert(0, str(path))
+import numpy as np                                   # noqa: E402
+import pandas as pd                                  # noqa: E402
+import plotly.graph_objects as go                    # noqa: E402
+from experiments import FinishedRun                  # noqa: E402
+from src.run_dir import RunDir                       # noqa: E402
+from src.vpp_exact import ExactVPP                   # noqa: E402
+from src.vpp_optimize import GRADIENT_STEP, RealFoilProblem, VPPPool, VPPSectionOptimizer   # noqa: E402
+
+RUN = COSA / "runs" / "2026-12-17_1837_vpp_exact_rigid_profile_v3_k10"
+WORK_B = Path(r"__WORK__") / "work_lot_B"
+(WORK_B / "results").mkdir(parents=True, exist_ok=True)
+run = FinishedRun(RUN)                               # final model (conditioned again), search space, sections
+run.surrogate.n_threads = 1
+config = run.config
+assert config["fsi"] is False and config["vpp"] == "exact"            # rigid foil, new VPP
+conditions = [tuple(c) for c in config["conditions"]]
+weights = np.array(config["condition_weights"], dtype=float)
+settings = config["optimizer"]
+updates = json.loads((RUN / "results" / "updates.json").read_text(encoding="utf-8"))
+history = pd.read_csv(RUN / "results" / "history.csv")
+K = run.k
+MIN_GAIN = config["min_gain"]                        # 0.002 kt: COSA's yardstick for a change of incumbent
+
+
+def cached_b(name, compute):
+    # a long result written by THIS notebook is read back, not recomputed (delete work_lot_B/results to recompute)
+    path = WORK_B / "results" / f"{name}.pkl"
+    if path.exists():
+        print(f"{name}: read back from work_lot_B/results")
+        return pickle.loads(path.read_bytes())
+    value = compute()
+    path.write_bytes(pickle.dumps(value))
+    return value
+
+
+N_VPP_WORKERS = 4                                    # shared machine
+LOG_B = RunDir(WORK_B / "vpp")                       # the optimizer's log (progress: work_lot_B/vpp/run.log)
+vpp = ExactVPP(None, WORK_B / "vpp" / "data" / "main", *config["vpp_degree"])          # rigid: fsi None
+vpp_pool = VPPPool(LOG_B, N_VPP_WORKERS, {"vpp": "exact", "work_dir": str(WORK_B / "vpp" / "data" / "workers"),
+                                          "degree": config["vpp_degree"], "fsi": False, "foil": "CFoilFSI",
+                                          "with_hvol": False})
+problem = RealFoilProblem(run.pca, run.family)       # rigid run: no Ixx reference, stiffness ratios 1
+opt = VPPSectionOptimizer(problem, run.surrogate, None, vpp, conditions, LOG_B, time_limit_s=0.0,
+                          condition_weights=weights, start_scores=run.best, n_screen=settings["n_screen"],
+                          n_top=settings["n_top"], kappa=settings["kappa"], vpp_pool=vpp_pool,
+                          local_fraction=settings["local_fraction"], radius=settings["radius"])
+opt.publish()                                        # the final model for the VPP workers
+
+
+def solve(sections):
+    # VPP on the final model (pool of N_VPP_WORKERS processes): states [section][condition]
+    return opt.solve_sections([np.asarray(z, dtype=float) for z in sections])
+
+
+def speeds_of(states):
+    return np.array([s["speed"] if s["success"] else np.nan for s in states])
+
+
+def gap(speeds_a, speeds_b):
+    # weighted speed of a minus b, on the conditions solved by both (the rule of update())
+    both = np.isfinite(speeds_a) & np.isfinite(speeds_b)
+    return float(np.sum(weights[both] * (speeds_a - speeds_b)[both]) / weights[both].sum())
+
+
+solve([run.best])                                    # starts the workers (first call: imports, MDS)
+started = time.perf_counter()
+best_states = solve([run.best])[0]
+t_one = time.perf_counter() - started                # one section, 32 conditions, one process
+best_speeds = speeds_of(best_states)
+difference = np.nanmax(np.abs(best_speeds - np.array(updates[-1]["incumbent_speeds"])))
+print(f"{len(updates)} updates, {len(conditions)} conditions, k = {K}, final design per level {run.surrogate.sizes}")
+print(f"final incumbent: weighted speed {np.sum(weights * best_speeds):.5f} kt, all conditions solved: "
+      f"{np.isfinite(best_speeds).all()}, largest difference with the run's record {difference:.1e} kt; "
+      f"one section solved in {t_one:.1f} s")
+assert np.allclose(updates[-1]["incumbent"], run.best)
+assert np.isfinite(best_speeds).all() and difference < 1e-6
+"""))
+    cells.append(md(r"""
+### 1. Ce que le run a gardé, et ce qu'on retrouve
+
+`updates.json` garde, à chaque mise à jour, les vitesses pondérées des sections résolues (`candidate_speeds` :
+l'ancien titulaire, puis le trio dans l'ordre de sa note) et les scores du titulaire. **Il ne garde pas les scores
+du trio.** On les retrouve autrement : les calculs de codes du lot qui suit la mise à jour u sont choisis dans des
+nuages de points autour des états des sections résolues en u, et un point sur deux garde la section **exacte**
+(seule l'attitude bouge). Dans `history.csv`, `near_state = True` signale exactement ces points. Les sections
+distinctes des points `near_state` du lot u sont donc des sections résolues à la mise à jour u. On ne retrouve que
+celles qui ont reçu au moins un calcul : on compte ce qui manque.
+
+Pour une section écartée, la vitesse au moment de son jugement est l'une des vitesses du trio enregistrées, sans
+qu'on sache laquelle : on dispose de l'**ensemble** des vitesses des écartées de chaque mise à jour. Les vitesses de
+la gagnante et de l'ancien titulaire, elles, sont connues section par section.
+"""))
+    cells.append(code(r"""
+x_history = np.array([json.loads(s) for s in history["x"]])
+batch_of = history["batch"].to_numpy()
+near_state = history["near_state"].to_numpy(dtype=bool)
+start_scores = run.sections["current_section"]        # the incumbent before update 0
+
+
+def same(a, b):
+    return np.allclose(a, b)                           # the optimizer's notion of "same section" (update)
+
+
+records, coverage = [], []                             # one row per solved section and update
+for u, rec in enumerate(updates[:-1]):                 # update u is followed by batch u (update_every 1)
+    found = []
+    for z in x_history[(batch_of == u) & near_state][:, :K]:
+        if not any(same(z, q) for q in found):
+            found.append(z)
+    assert len(found) <= settings["n_top"] + 1         # at most the incumbent + the trio
+    winner = np.array(rec["incumbent"])
+    if u == 0:
+        old = start_scores
+    elif updates[u - 1]["region"] == rec["region"]:
+        old = np.array(updates[u - 1]["incumbent"])
+    else:
+        old = None                                     # first update of a new region: start section not stored
+    speeds = list(rec["candidate_speeds"])
+    pool = speeds[1:] if old is not None else speeds[:]   # early speeds of the discarded sections (a set)
+    if rec["changed"] or old is None:
+        pool.pop(int(np.argmin(np.abs(np.array(pool) - rec["incumbent_speed"]))))
+    losers = [z for z in found if not same(z, winner) and (old is None or not same(z, old))]
+    coverage.append({"update": u, "expected": len(pool), "found": len(losers)})
+    records.append({"update": u, "region": rec["region"], "role": "gagnante", "scores": winner,
+                    "early_speed": rec["incumbent_speed"]})
+    if old is not None and not same(old, winner):
+        records.append({"update": u, "region": rec["region"], "role": "ancien titulaire", "scores": old,
+                        "early_speed": speeds[0]})
+    for z in losers:
+        records.append({"update": u, "region": rec["region"], "role": "écartée", "scores": z, "early_speed": np.nan})
+    rec["_loser_pool"] = pool
+
+coverage = pd.DataFrame(coverage)
+print(f"discarded sections recovered: {coverage.found.sum()} of {coverage.expected.sum()} "
+      f"({100 * coverage.found.sum() / coverage.expected.sum():.0f} %); updates with all of them: "
+      f"{int((coverage.found == coverage.expected).sum())} of {len(coverage)}")
+assert (coverage.found <= coverage.expected).all()
+assert all(u["probability_compared"] == 1.0 for u in updates)   # every update compared on all 32 conditions
+
+unique = []                                            # the distinct sections: the archive the run would have had
+for r in records:
+    match = next((i for i, q in enumerate(unique) if same(q["scores"], r["scores"])), None)
+    if match is None:
+        unique.append({"scores": r["scores"], "first_update": r["update"], "region": r["region"]})
+    r["section"] = match if match is not None else len(unique) - 1
+records = pd.DataFrame(records)
+print(f"{len(unique)} distinct solved sections recovered ({len(records)} (section, update) pairs)")
+"""))
+    cells.append(md(r"""
+### 2. Toutes ces sections, re-résolues sur le modèle final
+
+L'étape coûteuse de la partie : chaque section, 32 conditions, sur 4 processus. La section finale est parmi elles :
+elle sert de référence.
+"""))
+    cells.append(code(r"""
+def replay():
+    started = time.perf_counter()
+    out = []
+    for i in range(0, len(unique), 40):
+        out += [speeds_of(s) for s in solve([q["scores"] for q in unique[i:i + 40]])]
+        LOG_B.log(f"replay: {min(i + 40, len(unique))} / {len(unique)} sections")
+    return {"speeds": np.array(out), "wall_s": time.perf_counter() - started}
+
+
+REPLAY = cached_b("replay_final_speeds", replay)
+final_speeds = REPLAY["speeds"]
+assert len(final_speeds) == len(unique)
+n_failed = int((~np.isfinite(final_speeds)).sum())
+print(f"{len(unique)} sections in {REPLAY['wall_s'] / 60:.1f} min on {N_VPP_WORKERS} processes; "
+      f"{n_failed} failed (section, condition) solves out of {final_speeds.size}")
+final_gap = np.array([gap(v, best_speeds) for v in final_speeds])     # to the final incumbent, final model
+records["final_gap"] = final_gap[records.section]
+records["final_mean"] = [float(np.sum(weights * final_speeds[s])) if np.isfinite(final_speeds[s]).all()
+                         else np.nan for s in records.section]
+"""))
+    cells.append(md(r"""
+### 3. De combien les vitesses bougent
+
+Pour la gagnante et l'ancien titulaire de chaque mise à jour, on connaît la vitesse pondérée **sur le modèle de
+cette mise à jour**. La différence avec la vitesse de la **même section** sur le modèle final ne vient que du
+modèle : le VPP est déterministe et les 32 conditions sont résolues dans les deux cas.
+"""))
+    cells.append(code(r"""
+known = records[records.early_speed.notna() & records.final_mean.notna()].copy()
+known["drift"] = known.early_speed - known.final_mean
+fig = go.Figure()
+for region, part in known.groupby("region"):
+    fig.add_scatter(x=part["update"], y=1000 * part.drift, mode="markers", name=f"région {region}")
+fig.update_layout(template="plotly_white", height=380, xaxis_title="mise à jour u (modèle u)",
+                  yaxis_title="V(modèle u) - V(modèle final) [mkt]",
+                  title="Même section, modèle de la mise à jour contre modèle final")
+fig.show()
+thirds = pd.cut(known["update"], 3, labels=["premier tiers", "deuxième tiers", "dernier tiers"])
+drift_table = known.groupby(thirds, observed=True).drift.agg(
+    n="size", median_abs=lambda d: np.median(np.abs(d)), max_abs=lambda d: np.max(np.abs(d)))
+print((drift_table.assign(median_abs=1000 * drift_table.median_abs, max_abs=1000 * drift_table.max_abs)
+       .rename(columns={"median_abs": "|écart| médian [mkt]", "max_abs": "|écart| max [mkt]"})).round(2))
+"""))
+    cells.append(md(r"""
+### 4. Le classement change-t-il ? (critère a)
+
+À chaque mise à jour, sur le modèle final, la gagnante reste-t-elle la plus rapide des sections résolues avec elle
+(ancien titulaire et écartées retrouvées), et de combien ? La figure compare, pour les mises à jour dont toutes les
+écartées ont été retrouvées, l'écart de la meilleure écartée à la gagnante au moment du jugement (modèle u, connu par
+l'ensemble des vitesses) et sur le modèle final.
+"""))
+    cells.append(code(r"""
+rows = []
+for u, part in records.groupby("update"):
+    win = part[part.role == "gagnante"].iloc[0]
+    others = part[part.role != "gagnante"]
+    if others.empty or not np.isfinite(others.final_gap).all():
+        continue
+    margin = win.final_gap - others.final_gap.max()     # winner minus the best of the others, final model
+    complete = bool(coverage.found[u] == coverage.expected[u])
+    pool = updates[u]["_loser_pool"]
+    losers = part[part.role == "écartée"]
+    rows.append({"update": u, "region": win.region, "winner_still_best": margin >= 0.0,
+                 "final_margin_mkt": 1000 * margin,
+                 "early_best_loser_gap_mkt": 1000 * (max(pool) - updates[u]["incumbent_speed"]) if complete else np.nan,
+                 "final_best_loser_gap_mkt": 1000 * (losers.final_gap.max() - win.final_gap)
+                 if complete and len(losers) else np.nan})
+ranking = pd.DataFrame(rows)
+flipped = ranking[~ranking.winner_still_best]
+flipped_big = ranking[ranking.final_margin_mkt < -1000 * MIN_GAIN]
+print(f"updates where the winner is still the fastest of its update on the final model: "
+      f"{int(ranking.winner_still_best.sum())} of {len(ranking)}; beaten by more than {MIN_GAIN} kt: "
+      f"{len(flipped_big)}")
+if len(flipped):
+    print(flipped[["update", "region", "final_margin_mkt"]].round(3).to_string(index=False))
+both = ranking.dropna(subset=["early_best_loser_gap_mkt", "final_best_loser_gap_mkt"])
+fig = go.Figure(go.Scatter(x=both.early_best_loser_gap_mkt, y=both.final_best_loser_gap_mkt, mode="markers",
+                           text=[f"u = {u}" for u in both["update"]], marker=dict(color=both.region)))
+lim = [min(both.early_best_loser_gap_mkt.min(), both.final_best_loser_gap_mkt.min()) - 1, 1]
+fig.add_scatter(x=lim, y=lim, mode="lines", line=dict(dash="dot", color="grey"), name="y = x")
+fig.update_layout(template="plotly_white", height=420, showlegend=False,
+                  xaxis_title="meilleure écartée - gagnante, modèle u [mkt]",
+                  yaxis_title="meilleure écartée - gagnante, modèle final [mkt]",
+                  title="Écart de la meilleure écartée à la gagnante, au moment du jugement et à la fin")
+fig.show()
+"""))
+    cells.append(md(r"""
+### 5. Une section écartée bat-elle la section finale ? (information d)
+
+Pour chaque section écartée retrouvée et jamais titulaire ensuite : sa vitesse pondérée moins celle de la section
+finale, toutes deux sur le modèle final (conditions résolues par les deux).
+"""))
+    cells.append(code(r"""
+winners = set(records.section[records.role == "gagnante"])
+discarded = records[(records.role == "écartée") & ~records.section.isin(winners)].drop_duplicates("section")
+fig = go.Figure()
+for region, part in discarded.groupby("region"):
+    fig.add_scatter(x=part["update"], y=1000 * part.final_gap, mode="markers", name=f"région {region}")
+fig.add_hline(y=0.0, line_dash="dot", line_color="grey")
+fig.update_layout(template="plotly_white", height=380, xaxis_title="mise à jour où elle a été écartée",
+                  yaxis_title="V(section) - V(section finale), modèle final [mkt]",
+                  title="Les sections écartées, rejugées sur le modèle final")
+fig.show()
+top = discarded.nlargest(5, "final_gap")[["update", "region", "final_gap"]]
+print("the 5 best discarded sections on the final model (gap to the final incumbent, mkt):")
+print(top.assign(final_gap=1000 * top.final_gap).round(3).to_string(index=False))
+for threshold in (MIN_GAIN, 0.0, -0.5e-3, -1e-3):
+    print(f"discarded sections at {1000 * threshold:+.1f} mkt of the final incumbent or better: "
+          f"{int((discarded.final_gap >= threshold).sum())} of {len(discarded)}")
+"""))
+    cells.append(md(r"""
+### 6. La note du criblage retrouverait-elle les bonnes ? (critère b)
+
+C'est la règle du changement : on ne re-résout pas toute l'archive, on la classe par la note du criblage
+$\mu + \kappa\sigma$ autour du titulaire, et on re-résout les `n_reevaluated` premières. On l'applique avec la
+fonction de COSA (`VPPSectionOptimizer.revisits`), à la fin du run : titulaire = section finale, archive = toutes
+les autres sections retrouvées, `n_reevaluated` = 3. On compare au classement vrai (VPP sur le modèle final).
+"""))
+    cells.append(code(r"""
+opt.incumbent, opt.incumbent_states = run.best.copy(), best_states
+opt.derivatives = vpp.sensitivities(run.surrogate.predict, run.best, 1.0, conditions)   # exact dV/dC
+best_derivatives = opt.derivatives.copy()
+assert np.isfinite(opt.derivatives).all()
+archive = [i for i, q in enumerate(unique) if not same(q["scores"], run.best)]
+opt.archive = [{"scores": unique[i]["scores"], "update": unique[i]["first_update"], "speed": np.nan,
+                "sizes": None, "region": unique[i]["region"], "n_solved": 1} for i in archive]
+opt.reevaluate_every, opt.n_reevaluated, opt.n_updates = 1, 3, 1
+started = time.perf_counter()
+picked = opt.revisits([run.best])
+t_ranking = time.perf_counter() - started
+picked_index = [archive[next(j for j, e in enumerate(opt.archive) if e is p)] for p in picked]
+mu, sigma = opt.first_order_scores(np.vstack([run.best[None]] + [unique[i]["scores"][None] for i in archive]))
+score = (mu + opt.kappa * sigma)[1:]
+true = final_gap[archive]
+order_true = np.argsort(-true)
+rank_true = {archive[j]: r + 1 for r, j in enumerate(order_true)}
+best_found = archive[order_true[0]] in picked_index      # the true best archived section is picked
+print(f"ranking of {len(archive)} archived sections by the screening score: {t_ranking:.1f} s")
+print("picked by the score (true rank among the archive, gap to the final incumbent):")
+for i in picked_index:
+    print(f"   section first solved at update {unique[i]['first_update']}: true rank {rank_true[i]}, "
+          f"gap {1000 * final_gap[i]:+.3f} mkt")
+print("true best 3:", [f"update {unique[archive[j]]['first_update']}, {1000 * true[j]:+.3f} mkt"
+                       for j in order_true[:3]])
+spearman = pd.Series(score).rank().corr(pd.Series(true).rank())
+print(f"rank correlation (Spearman) between the score and the true gap: {spearman:.2f}; "
+      f"the true best archived section is among the 3 picked: {best_found}")
+fig = go.Figure(go.Scatter(x=1000 * mu[1:], y=1000 * true, mode="markers",
+                           error_x=dict(array=1000 * sigma[1:], thickness=0.5),
+                           marker=dict(color=[unique[i]["region"] for i in archive])))
+fig.add_scatter(x=[1000 * true.min(), 0], y=[1000 * true.min(), 0], mode="lines", line=dict(dash="dot", color="grey"))
+fig.update_layout(template="plotly_white", height=420, showlegend=False,
+                  xaxis_title="gain prédit au premier ordre mu (barres : sigma) [mkt]",
+                  yaxis_title="gain vrai sur le modèle final (VPP) [mkt]",
+                  title="Archive : note du criblage contre VPP, autour de la section finale")
+fig.show()
+"""))
+    cells.append(md(r"""
+### 7. Le coût d'une réévaluation tous les n pas (critère c)
+
+Deux variantes : re-résoudre **toute** l'archive tous les n pas (le coût grandit avec l'archive, donc
+quadratiquement sur le run), ou la **classer** par la note et ne re-résoudre que les 3 premières (la règle retenue).
+Taille de l'archive à la mise à jour u : les sections distinctes retrouvées résolues jusqu'à u. Les secondes sont
+celles d'**un processus** (une section mesurée seule, $t_1$) ; le run avait 6 processus VPP, qui divisent les
+résolutions mais pas le classement. La part du run est comptée avec ses 6 processus.
+"""))
+    cells.append(code(r"""
+first = np.array([q["first_update"] for q in unique])
+archive_size = np.array([(first <= u).sum() for u in range(len(updates))])
+run_minutes = updates[-1]["elapsed_min"]
+RUN_VPP_WORKERS = config["vpp_workers"]
+rows = []
+for n in (1, 5, 10, 25):
+    due = [u for u in range(1, len(updates)) if u % n == 0]
+    whole = sum(archive_size[u] for u in due) * t_one
+    ranked = len(due) * (t_ranking + 3 * t_one)          # t_ranking: the full final archive (upper bound)
+    ranked_run = len(due) * (t_ranking + np.ceil(3 / RUN_VPP_WORKERS) * t_one)
+    rows.append({"n": n, "re-evaluations": len(due), "whole archive, 1 process [min]": whole / 60,
+                 "ranked + 3 solved, 1 process [min]": ranked / 60,
+                 "ranked + 3 solved, share of the run [%]": 100 * ranked_run / 60 / run_minutes})
+cost_table = pd.DataFrame(rows)
+print(f"one section {t_one:.1f} s, ranking of {len(archive)} sections {t_ranking:.1f} s, run length "
+      f"{run_minutes:.0f} min with {RUN_VPP_WORKERS} VPP processes")
+cost_table.round(2)
+"""))
+    cells.append(md(r"""
+### 8. Le modèle du début se trompe-t-il ? (`--recheck-last`, hors critère)
+
+Question : à quel point le modèle se trompe-t-il au début d'un run, là où il décide de l'exploration locale ? Avec
+`--recheck-last`, chaque mise à jour re-résout, avec son modèle (qui a reçu un lot de calculs de plus), les sections
+de la mise à jour précédente, et enregistre leur gain sur le titulaire d'alors **tel que prédit à ce moment-là** et
+**tel que vu maintenant**. Aucune décision ne le lit.
+
+**Aucun run réel n'a encore cette option** ; on la montre sur le problème analytique à deux bassins
+(`cosa/tests/two_basins.py` : vraies classes de COSA, codes et VPP analytiques ; décalage `c_shift` = 1, graine 0,
+20 lots), où le vrai gain est connu exactement.
+"""))
+    cells.append(code(r"""
+import two_basins as tb                              # noqa: E402  (cosa/tests)
+
+bench = cached_b("two_basins_recheck", lambda: tb.run(1.0, seed=0, n_batches=20, recheck_last=True))
+pairs = pd.DataFrame([{"update": r["previous_update"], "n_then": sum(r["sizes_then"]), "n_now": sum(r["sizes_now"]),
+                       "gain_then": p["gain_then"], "gain_now": p["gain_now"],
+                       "gain_true": tb.true_speed(np.array(p["scores"]), 1.0)[0]
+                       - tb.true_speed(np.array(r["reference_scores"]), 1.0)[0]}
+                      for r in bench["recheck"] for p in r["pairs"]]).dropna()
+fig = go.Figure()
+fig.add_scatter(x=1000 * pairs.gain_then, y=1000 * pairs.gain_now, mode="markers",
+                marker=dict(color=pairs["update"], colorscale="Viridis", showscale=True,
+                            colorbar=dict(title="mise à jour")), name="sections")
+lim = [1000 * pairs[["gain_then", "gain_now"]].min().min(), 1000 * pairs[["gain_then", "gain_now"]].max().max()]
+fig.add_scatter(x=lim, y=lim, mode="lines", line=dict(dash="dot", color="grey"), name="y = x")
+fig.update_layout(template="plotly_white", height=420, xaxis_title="gain prédit alors [mkt]",
+                  yaxis_title="gain vu au pas suivant [mkt]",
+                  title="Deux bassins : gain d'une section sur le titulaire, au pas n et au pas n + 1")
+fig.show()
+pairs["error_then"] = pairs.gain_then - pairs.gain_true
+pairs["error_now"] = pairs.gain_now - pairs.gain_true
+halves = pd.cut(pairs["update"], 2, labels=["première moitié", "seconde moitié"])
+print((1000 * pairs.groupby(halves, observed=True)[["error_then", "error_now"]]
+       .agg(lambda e: np.sqrt(np.mean(e ** 2)))).round(2).rename(columns=lambda c: c + " RMS [mkt]"))
+print(f"two-basin run: loss {bench['loss']:+.4f} kt, {len(pairs)} pairs")
+"""))
+    cells.append(md(r"""
+### Verdict B1
+
+Le critère est celui écrit en tête de partie.
+"""))
+    cells.append(code(r"""
+crit_a = len(flipped_big) > 0
+crit_b = bool(best_found)
+share_5 = float(cost_table.loc[cost_table.n == 5, "ranked + 3 solved, share of the run [%]"].iloc[0])
+crit_c = share_5 <= 5.0
+verdict_b1 = ("tenue" if crit_a and crit_b and crit_c else "partielle" if crit_b and crit_c else "non tenue")
+numbers_b1 = (f"(a) gagnante battue de plus de {MIN_GAIN} nd sur le modèle final dans {len(flipped_big)} mises à jour "
+              f"sur {len(ranking)} (battue tout court : {len(flipped)}) ; (b) meilleure section de l'archive parmi les "
+              f"3 choisies : {'oui' if crit_b else 'non'} (Spearman note/VPP {spearman:.2f}) ; (c) tous les 5 pas : "
+              f"{share_5:.1f} % du run ; (d, hors critère) meilleure écartée contre la section finale "
+              f"{1000 * discarded.final_gap.max():+.1f} mkt ; dérive médiane même section, premier tiers "
+              f"{1000 * drift_table.median_abs.iloc[0]:.1f} mkt, dernier {1000 * drift_table.median_abs.iloc[-1]:.1f} mkt")
+set_verdict("B1", verdict_b1, numbers_b1)
+print("B1 ->", verdict_b1, "|", numbers_b1)
+"""))
+    cells.append(md(r"""
+### Limites
+
+- **Sections retrouvées, pas enregistrées.** Le run n'a pas gardé les scores du trio ; on les a retrouvés par les
+  calculs de codes faits sur la section exacte (le compte est donné en 1), et la section de départ de chaque région
+  n'est pas connue.
+- **Vitesse au moment du jugement.** Pour une écartée on ne connaît que l'ensemble des vitesses du trio : la dérive
+  « même section » (3) n'est mesurée que sur les gagnantes et les anciens titulaires.
+- **Le modèle final n'est pas la vérité.** Tout est jugé sur le modèle final, foil rigide. Une section écartée tôt
+  n'a souvent pas reçu de calculs ensuite : son jugement final repose sur un modèle peu informé chez elle.
+- **La règle n'est testée qu'à la fin du run.** Le critère (b) applique la note à la fin ; la note d'une mise à jour
+  ancienne dépendait de son modèle, que le run n'a pas gardé. La question « la réévaluation aurait-elle changé le
+  chemin du run » n'est pas mesurée ici.
+- **La note est locale.** C'est un développement au premier ordre autour du titulaire ; pour une section lointaine
+  de l'archive, c'est la formule qui juge.
+- **Interaction avec les redémarrages.** L'archive est gardée d'une région à l'autre : une section du bassin d'une
+  région déjà convergée peut gagner et clore aussitôt la région courante (règle `merge_distance`). Sur le banc à deux
+  bassins, les régions 1 à 3 duraient déjà une seule mise à jour sans l'option ; à décider.
+- **`--recheck-last` montré sur un problème analytique seulement** (8). Avec l'ancien VPP (dépendant du chemin),
+  ces résolutions en plus peuvent changer les résolutions suivantes ; avec le nouveau VPP (départ à froid), non.
+"""))
+    return cells
+
+
+# -------------------------------------------------------------------------------------------------------------------
+def part_gradient():
+    cells = []
+    cells.append(md(r"""
+## Partie B2 — Un pas de gradient en plus du tirage
+
+**La promesse (B2).** Le gradient du gain prédit propose de meilleures candidates que le tirage au hasard.
+
+**Le problème.** En 10 dimensions, 128 tirages au hasard couvrent mal la zone de confiance. Le modèle donne une
+pente gratuitement. **Le changement** (option `--n-gradient G`, éteinte par défaut) : à chaque criblage, on ajoute
+aux sections tirées G sections le long de la pente du gain prédit,
+
+$$ z_0 + t\,r\,\frac{g}{\lVert g\rVert}, \qquad t = \tfrac1G, \tfrac2G, \dots, 1, $$
+
+$r$ le rayon de la zone de confiance, mesuré comme le tirage (distance euclidienne des scores). Une candidate hors de
+la famille est **abandonnée, pas projetée** (version simple). Le gradient **propose**, il ne décide rien : ses
+candidates reçoivent la même note et le même contrôle par le VPP que les autres. Cette partie réutilise la mise en
+place de la partie B1 (même run, même modèle final, mêmes 32 conditions).
+
+### Le critère, écrit avant la mesure
+
+Sur les couples (centre, rayon) de la section 2 (6 centres × 3 rayons) :
+
+- **(a) le gradient propose** : part des couples où au moins une candidate du gradient reste dans la famille ;
+- **(b) il propose mieux** : parmi ces couples, part de ceux où la meilleure candidate du gradient a un gain vrai
+  (VPP sur le modèle final) supérieur de plus de **0,002 nd** (le gain minimal de COSA) à celui de la meilleure des 3
+  tirées que le criblage aurait gardées.
+
+Verdict : *tenue* si (a) ≥ 75 % et (b) ≥ 75 % ; *partielle* si (b) ≥ 50 % ; *non tenue* sinon.
+
+### 1. Le gradient lui-même (vérification)
+
+Le gain prédit au premier ordre (la note $\mu$ du criblage) est, autour du titulaire $z_0$ :
+
+$$ \mu(z) = \frac{\sum_c w_c\, d_c \cdot [F(z, a_c) - F(z_0, a_c)]}{\sum_c w_c}, $$
+
+avec $a_c$ les attitudes d'équilibre du titulaire et $d_c$ ses sensibilités. Sa pente en $z_0$ :
+
+$$ g = \frac{\sum_c w_c\, d_c \cdot \partial F / \partial z\,(z_0, a_c)}{\sum_c w_c}. $$
+
+COSA la calcule par **différences centrées** de `predict` (pas `GRADIENT_STEP` sur les scores), car les classes du
+modèle n'offrent pas de dérivée. On la vérifie contre la **dérivée analytique** de la moyenne du co-krigeage :
+$m(x) = \mu_L + \sum_j c(x, x_j)\,\alpha_j$, $c$ la covariance (noyau de Matérn 5/2 par niveau) ; la dérivée du
+noyau en $x$ est exacte, $\partial k / \partial u_i = -t_1 \tfrac53 (1 + \sqrt5 r) e^{-\sqrt5 r} (u_i - u_{j,i}) /
+\ell_i^2$. Le pas d'une différence centrée fait un compromis : l'arrondi de `predict` (relatif $\varepsilon$) donne
+une erreur $\approx \varepsilon |F| / h$, la courbure une erreur $\approx h^2 |F'''| / 6$. On trace l'erreur contre
+le pas.
+"""))
+    cells.append(code(r"""
+def kernel_input_gradient(kernel, u, data):
+    # d k(u, data_j) / d u (n, d) for the kernels of mfego (exact)
+    diff = u - data
+    scaled = diff / kernel.lengthscale ** 2
+    name = type(kernel).__name__
+    if name == "Matern52Kernel":
+        r = np.sqrt(np.sum(diff * scaled, axis=1))
+        factor = -kernel.signal_variance * 5.0 / 3.0 * (1.0 + np.sqrt(5.0) * r) * np.exp(-np.sqrt(5.0) * r)
+    elif name == "SquaredExponentialKernel":
+        factor = -kernel.signal_variance * np.exp(-0.5 * np.sum(diff * scaled, axis=1))
+    else:
+        raise NotImplementedError(name)
+    return factor[:, None] * scaled
+
+
+def mean_gradient(model, x):
+    # d m_L / d x (d,) of a co-kriging's top-level mean at x (d,), raw units
+    lo, hi = model.input_bounds[:, 0], model.input_bounds[:, 1]
+    u, data = (x - lo) / (hi - lo), model._unit(model.x_all)
+    p_x = model._factors(np.array([model.num_levels]))[0]
+    p_data = model._factors(model.levels_all)
+    grad = np.zeros(len(x))
+    for m, gp in enumerate(model.gps):
+        grad += gp.y_std ** 2 * p_x[m] * ((p_data[:, m] * model.alpha) @ kernel_input_gradient(gp.kernel, u, data))
+    return grad / (hi - lo)
+
+
+def analytic_gain_gradient(z0, states, derivatives):
+    # g from the analytic mean gradients
+    g, total = np.zeros(K), 0.0
+    for state, d, w in zip(states, derivatives, weights):
+        if not state["success"]:
+            continue
+        x = np.concatenate([z0, [state["Cant_Eff"], state["Rake_Eff"], state["Yaw_Eff"]]])
+        g += w * sum(d[k] * mean_gradient(run.models[k], x)[:K] for k in range(6))
+        total += w
+    return g / total
+
+
+def fd_gain_gradient(h):
+    # centred differences of the first-order gain, step h (the stencil of VPPSectionOptimizer.gain_gradient)
+    eye = h * np.eye(K)
+    gain, _ = opt.first_order_scores(np.vstack([opt.incumbent[None], opt.incumbent + eye, opt.incumbent - eye]),
+                                     with_sigma=False)
+    return (gain[1:K + 1] - gain[K + 1:]) / (2.0 * h)
+
+
+opt.incumbent, opt.incumbent_states, opt.derivatives = run.best.copy(), best_states, best_derivatives
+g_exact = analytic_gain_gradient(run.best, best_states, best_derivatives)
+g_cosa = opt.gain_gradient()
+steps = np.logspace(-7, -1, 13)
+errors = [np.linalg.norm(fd_gain_gradient(h) - g_exact) / np.linalg.norm(g_exact) for h in steps]
+error_cosa = np.linalg.norm(g_cosa - g_exact) / np.linalg.norm(g_exact)
+error_check = np.linalg.norm(fd_gain_gradient(10 * GRADIENT_STEP) - g_exact) / np.linalg.norm(g_exact)
+x0 = np.concatenate([run.best, run.attitudes[0]])  # round-off of predict: one point alone and inside a batch
+batch_points = np.vstack([x0 + 0.1 * np.random.default_rng(0).standard_normal((50, len(x0))), x0[None]])
+roundoff = np.max(np.abs(run.surrogate.predict(x0[None])[0, :6] - run.surrogate.predict(batch_points)[-1, :6])
+                  / np.abs(run.surrogate.predict(x0[None])[0, :6]))
+fig = go.Figure(go.Scatter(x=steps, y=errors, mode="lines+markers", name="différences centrées"))
+fig.add_vline(x=GRADIENT_STEP, line_dash="dot", annotation_text="pas de COSA")
+fig.update_layout(template="plotly_white", height=380, xaxis_type="log", yaxis_type="log",
+                  xaxis_title="pas h (scores)", yaxis_title="|g_DF - g_analytique| / |g_analytique|",
+                  title="Gradient du gain prédit en la section finale : erreur contre le pas")
+fig.show()
+print(f"|g| = {np.linalg.norm(g_exact):.4f} kt per unit score; relative round-off of predict {roundoff:.1e}")
+print(f"COSA's gradient (step {GRADIENT_STEP:g}): relative error {error_cosa:.1e}; step {10 * GRADIENT_STEP:g}: "
+      f"{error_check:.1e}")
+assert error_cosa < 1e-4 and error_check < 1e-3
+"""))
+    cells.append(md(r"""
+### 2. Où se classent les candidates du gradient ?
+
+Pour chaque centre et chaque rayon, on fait ce que fait le criblage dans la zone de confiance : 128 sections tirées
+(`local_sections`, comme le run : `local_fraction` = 0,5 de 256), plus les G = 3 candidates du gradient
+(`VPPSectionOptimizer.gradient_sections`), toutes notées par $\mu + \kappa\sigma$. On donne le rang de la meilleure
+candidate du gradient parmi les 131 (1 = la meilleure note).
+
+**Centres** : la section finale, et, parce qu'en un optimum la pente pousse souvent contre une contrainte du
+domaine, des titulaires **en cours de route** : la section de départ du run et le premier titulaire de chaque région
+(6 centres). Pour chaque centre : ses états d'équilibre et ses sensibilités exactes sur le modèle final.
+**Rayons** : 0,1 (le plancher du run, atteint en fin de région), 0,3 et 1 (le rayon de départ).
+"""))
+    cells.append(code(r"""
+first_of_region = {}
+for rec in updates:
+    first_of_region.setdefault(rec["region"], np.array(rec["incumbent"]))
+centres = {"section finale": run.best, "départ du run": start_scores,
+           **{f"début région {r}": z for r, z in first_of_region.items()}}
+radii = (0.1, 0.3, 1.0)
+n_local = int(round(settings["local_fraction"] * settings["n_screen"]))
+
+
+def screen_all():
+    opt.n_gradient = 3
+    screens, centre_states = [], {}
+    for c, (name, z0) in enumerate(centres.items()):
+        opt.incumbent, opt.incumbent_states = np.asarray(z0, dtype=float), solve([z0])[0]
+        opt.derivatives = vpp.sensitivities(run.surrogate.predict, opt.incumbent, 1.0, conditions)
+        centre_states[name] = (opt.incumbent_states, opt.derivatives.copy())
+        for radius in radii:
+            opt.radius = radius
+            local = problem.local_sections(opt.incumbent, radius, n_local, seed=1000 * c + int(100 * radius))
+            grad, n_proposed, norm_g = opt.gradient_sections()
+            candidates = np.vstack([opt.incumbent[None], local, grad])
+            mu, sigma = opt.first_order_scores(candidates)
+            score = (mu + opt.kappa * sigma)[1:]
+            rank = np.argsort(np.argsort(-score)) + 1        # 1 = best score
+            is_grad = np.r_[np.zeros(len(local), bool), np.ones(len(grad), bool)]
+            screens.append({"centre": name, "radius": radius, "g_norm": norm_g, "proposed": n_proposed,
+                            "in_family": len(grad),
+                            "best_gradient_rank": int(rank[is_grad].min()) if len(grad) else None,
+                            "gradient_in_top3": int(np.sum(rank[is_grad] <= 3)),
+                            "best_mu_gradient_mkt": 1000 * mu[1:][is_grad].max() if len(grad) else np.nan,
+                            "best_mu_random_mkt": 1000 * mu[1:][~is_grad].max(),
+                            "_sections": candidates[1:], "_score": score, "_is_grad": is_grad, "_mu": mu[1:]})
+        LOG_B.log(f"gradient screening: centre {name} done")
+    return {"screens": screens, "centre_states": centre_states}
+
+
+SCREENS = cached_b("gradient_screens", screen_all)
+screens, centre_states = SCREENS["screens"], SCREENS["centre_states"]
+screens_table = pd.DataFrame([{k: v for k, v in s.items() if not k.startswith("_")} for s in screens])
+screens_table.round(3)
+"""))
+    cells.append(md(r"""
+### 3. Le gain vrai : le gradient propose-t-il mieux ? (critères a et b)
+
+La note n'est qu'une prédiction au premier ordre. On résout par le VPP (sur le modèle final) les candidates du
+gradient restées dans la famille et les **3 meilleures tirées** (par la note : ce que le criblage aurait gardé), et
+on calcule leur gain vrai : vitesse pondérée moins celle du centre, sur les conditions résolues par les deux.
+"""))
+    cells.append(code(r"""
+def true_gains_all():
+    rows = []
+    for s in screens:
+        centre_speeds = speeds_of(centre_states[s["centre"]][0])
+        random_top = np.where(~s["_is_grad"])[0][np.argsort(-s["_score"][~s["_is_grad"]])[:3]]
+        chosen = list(np.where(s["_is_grad"])[0]) + list(random_top)
+        for i, st in zip(chosen, solve(s["_sections"][chosen])):
+            rows.append({"centre": s["centre"], "radius": s["radius"],
+                         "source": "gradient" if s["_is_grad"][i] else "tirage (top 3)",
+                         "mu_mkt": 1000 * s["_mu"][i], "true_gain_mkt": 1000 * gap(speeds_of(st), centre_speeds)})
+    return pd.DataFrame(rows)
+
+
+true_gains = cached_b("gradient_true_gains", true_gains_all)
+summary = true_gains.pivot_table(index=["centre", "radius"], columns="source", values="true_gain_mkt", aggfunc="max")
+print("best TRUE gain over the centre [mkt] (VPP on the final model):")
+print(summary.round(3).to_string())
+fig = go.Figure()
+for source, part in true_gains.groupby("source"):
+    fig.add_scatter(x=part.mu_mkt, y=part.true_gain_mkt, mode="markers", name=source,
+                    text=[f"{c}, r = {r}" for c, r in zip(part.centre, part.radius)])
+lim = [true_gains[["mu_mkt", "true_gain_mkt"]].min().min(), true_gains[["mu_mkt", "true_gain_mkt"]].max().max()]
+fig.add_scatter(x=lim, y=lim, mode="lines", line=dict(dash="dot", color="grey"), name="y = x")
+fig.update_layout(template="plotly_white", height=420, xaxis_title="gain prédit mu [mkt]",
+                  yaxis_title="gain vrai (VPP sur le modèle final) [mkt]",
+                  title="Candidates du gradient et meilleures tirées : prédiction contre VPP")
+fig.show()
+"""))
+    cells.append(md(r"""
+### Verdict B2
+
+Le critère est celui écrit en tête de partie.
+"""))
+    cells.append(code(r"""
+n_pairs = len(screens_table)
+proposing = screens_table[screens_table.in_family > 0]
+share_a = len(proposing) / n_pairs
+compared = summary.dropna() if "gradient" in summary.columns else summary.iloc[0:0]
+difference_mkt = (compared["gradient"] - compared["tirage (top 3)"]) if len(compared) else pd.Series(dtype=float)
+better = int((difference_mkt > 1000 * MIN_GAIN).sum())
+share_b = better / len(compared) if len(compared) else 0.0
+verdict_b2 = "tenue" if share_a >= 0.75 and share_b >= 0.75 else "partielle" if share_b >= 0.5 else "non tenue"
+final = screens_table[screens_table.centre == "section finale"]
+numbers_b2 = (f"(a) une candidate du gradient dans la famille pour {len(proposing)} couples sur {n_pairs} "
+              f"({100 * share_a:.0f} %), aucune à la section finale ({int(final.in_family.sum())} sur "
+              f"{int(final.proposed.sum())}) ; (b) meilleure que la meilleure des 3 tirées de plus de {MIN_GAIN} nd "
+              f"dans {better} couples sur {len(compared)} ({100 * share_b:.0f} %), plus grande tout court dans "
+              f"{int((difference_mkt > 0).sum())}, écart médian {difference_mkt.median():+.2f} mkt ; "
+              f"gradient vérifié (erreur relative {error_cosa:.1e})")
+set_verdict("B2", verdict_b2, numbers_b2)
+print("B2 ->", verdict_b2, "|", numbers_b2)
+vpp_pool.close()
+if vpp_pool.path is not None and vpp_pool.path.exists():
+    vpp_pool.path.unlink()                           # the published model (~90 MB), read by the workers only
+LOG_B.log("end of parts B1 and B2")
+"""))
+    cells.append(md(r"""
+### Limites
+
+- **Un modèle figé.** Tout est mesuré sur le modèle final ; pendant un run, le modèle des premières mises à jour est
+  plus grossier et sa pente moins sûre.
+- **Version simple.** Une candidate hors de la famille est abandonnée. En un optimum dont une contrainte est
+  active, la pente pousse contre la contrainte et la version simple ne propose rien ; suivre la pente *le long* de
+  la contrainte (projection) serait un autre algorithme, non testé ici.
+- **Un seul pas.** On ne fait qu'un pas, sur trois longueurs ; on ne cherche pas le meilleur pas le long de la pente.
+- **Gain vrai = VPP sur le modèle.** Le « gain vrai » est celui du modèle final, pas des codes ; foil rigide.
+- **Quelques centres.** Six centres et trois rayons : une mesure, pas une statistique.
+- **L'option reste éteinte par défaut** (`--n-gradient 0`).
+"""))
+    return cells
+
+
+PARTS = [part_introduction, part_head_table, part_point_fixe, part_reevaluation, part_gradient]
 
 
 def build(out=OUT, quick=False, parts=PARTS):

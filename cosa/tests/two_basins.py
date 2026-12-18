@@ -149,8 +149,9 @@ class Vpp:
         return out
 
 
-def run(c_shift, seed, n_batches=40, mode="pool") -> dict:
-    """One COSA run on the two-basin problem; what it found against the truth (loss: true speed lost, kt)."""
+def run(c_shift, seed, n_batches=40, mode="pool", **optimizer_options) -> dict:
+    """One COSA run on the two-basin problem; what it found against the truth (loss: true speed lost, kt).
+    optimizer_options: extra keyword arguments of VPPSectionOptimizer (the opt-in additions of 2026-12-18)."""
     start = time.perf_counter()
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -165,7 +166,7 @@ def run(c_shift, seed, n_batches=40, mode="pool") -> dict:
             n_per_state=16, n_local=512, refit_every=10, update_every=1, refit_growth=1.25,
             sensitivities_every=3, n_screen=256, n_top=3, kappa=1.0, local_fraction=0.5, radius=1.0,
             min_gain=0.002, convergence=(10, 0.01), max_restarts=3, restart_distance=2.0,
-            sensitivity_memory=3)
+            sensitivity_memory=3, **optimizer_options)
         optimizer.run_loop()
 
         axis = np.linspace(-BOX, BOX, 241)
@@ -213,6 +214,10 @@ def run(c_shift, seed, n_batches=40, mode="pool") -> dict:
         "n_sensitivities": len(d), "worst_dfx_error": np.nanmax(d[:, 0]),
         "worst_other_error": np.nanmax(d[:, 1:]),
         "stops": [line for line in run_log.lines if "converged" in line or "local optima" in line],
+        # the opt-in additions: how often each brought the incumbent (0 when off)
+        "won_by": {key: sum(u.get(f"{key}_became_incumbent", False) for u in optimizer.updates)
+                   for key in ("reevaluated", "gradient")},
+        "recheck": [u["recheck"] for u in optimizer.updates if u.get("recheck")],
         "elapsed_s": time.perf_counter() - start,
     }
 

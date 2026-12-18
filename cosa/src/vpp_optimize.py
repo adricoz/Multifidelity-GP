@@ -67,6 +67,17 @@ kept; otherwise the loop stops. At the end, the optima and the last incumbent ar
 with the final surrogate, and the best becomes the incumbent (compare_optima). The run also stops
 at a wall-clock limit.
 
+Opt-in additions to the update (2026-12-18, cosa_study/01_ameliorations_cosa/note_classement_exploration.md;
+all off by default, the loop is then the one above; verified in verifications_boucle_cosa.ipynb):
+  - archive and re-evaluation (reevaluate_every, n_reevaluated): every section solved in an update is kept in
+    an archive (across regions); every reevaluate_every updates the whole archive is ranked by the screening
+    score with the current model and the n_reevaluated best (not the incumbent, not a section of the update)
+    are solved with the others and compete on the same criteria;
+  - one gradient step (n_gradient): the screening also scores n_gradient sections along the gradient of mu
+    at the incumbent, inside the trust region (gradient_sections);
+  - record only (recheck_last): each update solves again, with its model, the sections the previous
+    update solved, and records their gain over the previous incumbent then and now (no decision uses it).
+
 Parallel pieces (third run, 2026-10-22, 32 logical cores): the codes of a batch in a pool of
 worker processes, the VPP solves of an update and the finite differences of the sensitivities in
 another pool (VPPPool: one MDS per process), the 7 co-krigings in threads (TorsorCoKriging).
@@ -92,6 +103,9 @@ from src.vpp_targeted import TorsorCoKriging, choose, levels_to_run, nested_subs
 ATTITUDE_BOUNDS = [(0.0, 8.0), (-1.5, 1.5), (-6.0, 6.0)]       # box of the C-foil RS
 SPREAD = np.array([1.0, 0.3, 1.0])                              # cloud half-width [deg]
 EXCLUSION_RADIUS = 1e-3            # a candidate this close to a failed run is not a candidate
+# centred-difference step of the gradient of mu in the scores (gain_gradient): predict has a relative
+# round-off ~1e-10, error ~1e-10 / h + h^2 (curvature on a correlation length ~1 score): h ~ 1e-3 balances them
+GRADIENT_STEP = 1e-3
 OUTPUT_NAMES = ["Fx", "Fy", "Fz", "Mx", "My", "Mz", "Cpmin"]
 # the worker processes compute one run at a time: one BLAS thread each
 SINGLE_THREAD = {name: "1" for name in ("OMP_NUM_THREADS", "MKL_NUM_THREADS",
@@ -484,7 +498,8 @@ class VPPSectionOptimizer:
                  condition_weights=None, screen_seed=None, local_fraction=0.0, radius=1.0,
                  radius_bounds=(0.1, 3.0), radius_factors=(0.7, 1.5), max_refit_size=None,
                  min_gain=0.0, convergence=None, max_restarts=0, restart_distance=2.0,
-                 merge_distance=1.0, sensitivity_memory=1, fsi_runner=None, cavitation_margin=None):
+                 merge_distance=1.0, sensitivity_memory=1, fsi_runner=None, cavitation_margin=None,
+                 reevaluate_every=0, n_reevaluated=3, n_gradient=0, recheck_last=False):
         """
         - refit_growth: new hyperparameters when the design has grown by this factor since the
           last fit (e.g. 1.25; a fit costs O(n^3) and the batches add many points), instead of
@@ -515,6 +530,11 @@ class VPPSectionOptimizer:
           at every state; the candidates are checked in the order of their speed. While the
           incumbent itself fails (e.g. the start section), a feasible candidate replaces it even
           slower; if none is feasible the fastest is kept, as without the check. None = no check.
+        - reevaluate_every: every that many updates, the n_reevaluated best sections of the archive by the
+          screening score (current model) are solved with the trio (revisits); 0 = off.
+        - n_gradient: sections along the gradient of mu added to each screening (gradient_sections); 0 = off.
+        - recheck_last: record only, each update solves again the sections of the previous update with its
+          own model (recheck); no decision uses it.
         """
         self.problem, self.surrogate, self.runner, self.vpp = problem, surrogate, runner, vpp
         self.exact = getattr(vpp, "exact", False)          # src/vpp_exact.ExactVPP (--vpp exact)
@@ -567,6 +587,13 @@ class VPPSectionOptimizer:
         # bdfoil_v1 FSI and XFOIL cavitation check of the incumbent (plan B, 26/11)
         self.fsi_runner, self.cavitation_margin = fsi_runner, cavitation_margin
         self.incumbent_feasible, self.rejected, self.checks = None, [], []
+        # opt-in additions of 2026-12-18 (module docstring); the archive is kept across regions: its point
+        # is to judge old sections again, whichever region solved them
+        self.reevaluate_every, self.n_reevaluated = int(reevaluate_every), int(n_reevaluated)
+        self.n_gradient = int(n_gradient)
+        self.recheck_last = bool(recheck_last)
+        self.archive, self.last_solved = [], None
+        self.top_gradient = None                           # which screened sections came from the gradient
 
     # --- bdfoil_v1 FSI and cavitation check (plan B, 26/11) ---
     def publish(self) -> None:
@@ -715,10 +742,16 @@ class VPPSectionOptimizer:
             parts.append(self.problem.local_sections(self.incumbent, self.radius, n_local,
                                                      seed + 1))
         parts.append(self.problem.sample_sections(self.n_screen - n_local, seed))
+        if self.n_gradient:                            # after the others: their indices are unchanged
+            gradient, n_proposed, norm_g = self.gradient_sections()
+            parts.append(gradient)
         candidates = np.vstack(parts)
+        n_gradient = len(parts[-1]) if self.n_gradient else 0
+        is_gradient = np.arange(len(candidates)) >= len(candidates) - n_gradient
         near = self.near_rejected(candidates)
         near[0] = False
         candidates = candidates[~near]                 # not again near a section that cavitates
+        is_gradient = is_gradient[~near]
         gain, sigma = self.first_order_scores(candidates)
         score = gain + self.kappa * sigma
         order = np.argsort(-score[1:])[:self.n_top] + 1
@@ -727,9 +760,41 @@ class VPPSectionOptimizer:
                             "incumbent_sigma": float(sigma[0]), "n_local": len(parts[1])
                             if n_local else 0, "local_in_top": int(np.sum(order <= len(parts[1])))
                             if n_local else 0}
+        self.top_gradient = is_gradient[order]
+        if self.n_gradient:
+            self.last_screen["gradient"] = {"norm": norm_g, "proposed": n_proposed, "in_family": n_gradient,
+                                            "in_top": int(self.top_gradient.sum())}
         return candidates[order]
 
-    def first_order_scores(self, candidates: np.ndarray) -> tuple:
+    def gain_gradient(self) -> np.ndarray:
+        """Gradient (k,) in the scores of the first-order predicted gain mu at the incumbent
+        (first_order_scores): g = sum_c w_c d_c . dF/dz (z_0, a_c) / sum_c w_c, FSI term included.
+        Centred differences of step GRADIENT_STEP (mfego's co-kriging has no input derivative; checked
+        against the analytic derivative of its mean in verifications_boucle_cosa.ipynb)."""
+        k = self.problem.n_scores
+        eye = GRADIENT_STEP * np.eye(k)
+        gain, _ = self.first_order_scores(np.vstack([self.incumbent[None], self.incumbent + eye,
+                                                     self.incumbent - eye]), with_sigma=False)
+        return (gain[1:k + 1] - gain[k + 1:]) / (2.0 * GRADIENT_STEP)
+
+    def gradient_sections(self) -> tuple:
+        """
+        The n_gradient candidates of one gradient step: z_0 + t radius g / |g|, t = 1/n, 2/n, ..., 1,
+        radius = the trust-region radius, measured as local_sections (Euclidean distance of the scores).
+        Simple version: a candidate outside the family is dropped, not projected (a projection on the
+        domain would be a second algorithm). Returns (sections (m, k), number proposed, |g|); no candidate
+        when |g| is 0 or not finite.
+        """
+        g = self.gain_gradient()
+        norm_g = float(np.linalg.norm(g))
+        if not np.isfinite(norm_g) or norm_g == 0.0:
+            self.run.log(f"gradient step: |g| = {norm_g}, no gradient candidate")
+            return np.zeros((0, self.problem.n_scores)), 0, norm_g
+        steps = np.arange(1, self.n_gradient + 1) / self.n_gradient
+        sections = self.incumbent + np.outer(steps * self.radius, g / norm_g)
+        return sections[self.problem.family.contains(self.problem.weights(sections))], len(sections), norm_g
+
+    def first_order_scores(self, candidates: np.ndarray, with_sigma: bool = True) -> tuple:
         """
         mu and sigma of the screening (screen) for sections (m, k) whose first row is the
         incumbent z_0 (its mu and sigma are 0). Over the solved states c of the incumbent, with
@@ -740,6 +805,7 @@ class VPPSectionOptimizer:
         model errors; the old sum of variances, sum_c b_ck^2 Var f_k(z, a_c), took them as
         independent and gave the incumbent a sigma: about 3 times too small a sigma on the run of
         2026-11-25 (cosa_study/01_ameliorations_cosa). The FSI term is taken as certain.
+        with_sigma False: mu only (sigma returned as 0), e.g. for the gradient.
         """
         ratios = self.problem.stiffness_ratios(candidates)
         gain = np.zeros(len(candidates))
@@ -762,6 +828,8 @@ class VPPSectionOptimizer:
             b.append(w * self.derivatives[j])
         if total == 0.0:                                # no solved state: nothing to rank on
             return gain, np.zeros(len(candidates))
+        if not with_sigma:
+            return gain / total, np.zeros(len(candidates))
         variance = gain_variance(self.surrogate.models[:6], candidates, np.array(attitudes),
                                  np.array(b))
         return gain / total, np.sqrt(variance) / total
@@ -791,16 +859,28 @@ class VPPSectionOptimizer:
             self.new_region = False
         top = self.screen()
         sections = [self.incumbent] + list(top)
+        sources = ["incumbent"] + ["gradient" if g else "screen" for g in self.top_gradient]
+        reevaluation_start = time.perf_counter()
+        revisits = self.revisits(sections)
+        reevaluation_s = time.perf_counter() - reevaluation_start
         guesses = [s["unknowns"] for s in self.incumbent_states]
         all_states = self.solve_sections(sections, guesses)
+        if revisits:
+            solve_start = time.perf_counter()
+            all_states += self.solve_sections([e["scores"] for e in revisits], guesses)
+            reevaluation_s += time.perf_counter() - solve_start
+            sections += [e["scores"] for e in revisits]
+            sources += ["archive"] * len(revisits)
         # the speed of a section: probability-weighted mean over the conditions solved for ALL
         # the sections of the update, so that they are compared on the same conditions
         solved = np.array([[s["success"] for s in states] for states in all_states])
         weights = self.condition_weights * solved.all(axis=0)
+        common = weights > 0.0                       # 0 * nan = nan: an unsolved speed must not enter the sum
         results = []
         for scores, states in zip(sections, all_states):
             speeds = np.array([s["speed"] for s in states])
-            mean = float(np.sum(weights * speeds) / weights.sum()) if weights.sum() > 0 else np.nan
+            mean = float(np.sum(weights[common] * speeds[common]) / weights.sum()) if weights.sum() > 0 \
+                else np.nan
             results.append((mean, scores, states,
                             [s["speed"] if s["success"] else np.nan for s in states]))
         n_checks = len(self.checks)
@@ -834,6 +914,24 @@ class VPPSectionOptimizer:
         self.incumbent_section = next(i for i, r in enumerate(results) if r is best)
         self.x_int, self.int_owner = self.problem.cloud(
             self.states, self.n_per_state, self.seed + self.iteration, self.section_radius())
+        winner = sources[self.incumbent_section]
+        extra = {}                                   # records of the opt-in additions (absent when off)
+        if self.reevaluate_every:
+            n_main = len(sections) - len(revisits)
+            extra["reevaluated"] = [{"scores": np.asarray(e["scores"]).tolist(),
+                                     "previous_update": e["update"], "previous_speed": e["speed"],
+                                     "previous_sizes": e["sizes"], "new_speed": results[n_main + i][0]}
+                                    for i, e in enumerate(revisits)]
+            extra["reevaluated_became_incumbent"] = winner == "archive"
+            extra["reevaluation_s"] = reevaluation_s
+        if self.n_gradient:
+            extra["gradient_became_incumbent"] = winner == "gradient"
+        if self.reevaluate_every:                    # the archive is feature 1's: kept only when it is on
+            for r, source in zip(results, sources):  # after the records: they read the previous entries
+                self.remember(r[1], r[0], source)
+            extra["archive_size"] = len(self.archive)
+        if self.recheck_last:
+            extra["recheck"] = self.recheck(results)
         record = {"update": self.n_updates, "iteration": self.iteration,
                   "elapsed_min": self.run.elapsed() / 60, "cost": self.surrogate.cost,
                   **self.size_columns(),
@@ -845,14 +943,92 @@ class VPPSectionOptimizer:
                   "incumbent": self.incumbent.tolist(), **self.last_screen,
                   "incumbent_feasible": self.incumbent_feasible,
                   "checks": [{k: v for k, v in c.items() if k != "scores"} for c in self.checks[n_checks:]],
-                  "time_s": time.perf_counter() - start}
+                  **extra, "time_s": time.perf_counter() - start}
         self.updates.append(record)
         self.run.log(f"update {self.n_updates}: incumbent speed {best[0]:.4f} kt "
                      f"({'new' if changed else 'kept'}, gain {gain:.4f} kt), candidates "
                      f"{np.round(record['candidate_speeds'], 3)}, on "
                      f"{100 * weights.sum():.0f} % of the probability, radius {self.radius:.2f}, "
                      f"region {self.region}, {record['time_s']:.0f} s")
+        if revisits:
+            self.run.log(f"update {self.n_updates}: re-evaluation of {len(revisits)} of {len(self.archive)} "
+                         "archived sections, speeds " + ", ".join(
+                             f"{e['previous_speed']:.4f} (update {e['previous_update']}) -> "
+                             f"{e['new_speed']:.4f}" for e in extra["reevaluated"])
+                         + f" kt, {'one became the incumbent' if winner == 'archive' else 'none won'}, "
+                         f"{reevaluation_s:.1f} s")
+        if self.n_gradient:
+            info = self.last_screen["gradient"]
+            self.run.log(f"update {self.n_updates}: gradient step |g| {info['norm']:.3g} kt/score, "
+                         f"{info['proposed']} proposed, {info['in_family']} in the family, {info['in_top']} "
+                         f"in the top {self.n_top}"
+                         f"{', one became the incumbent' if winner == 'gradient' else ''}")
+        if extra.get("recheck"):
+            pairs = extra["recheck"]["pairs"]
+            self.run.log(f"update {self.n_updates}: sections of update {self.n_updates - 1} on this model, "
+                         "gain over its incumbent then -> now [kt]: " + ", ".join(
+                             f"{p['gain_then']:+.4f} -> {p['gain_now']:+.4f}" for p in pairs))
         self.n_updates += 1
+
+    def recheck(self, results) -> dict:
+        """Record only (recheck_last): the sections solved by the previous update (its incumbent first),
+        solved again with this update's model; for each, its gain over that incumbent as the previous update
+        saw it and as seen now, weighted speeds on the conditions solved by both sections, at both times.
+        Then keeps this update's sections for the next one. No decision reads it (with the old, path-dependent
+        VPP the extra solves can still shift later solves of a worker; the exact VPP starts cold)."""
+        out = None
+        if self.last_solved is not None:
+            then = self.last_solved
+            reference = then["sections"][0]
+            states = self.solve_sections([s["scores"] for s in then["sections"]])
+            now = [np.array([s["speed"] if s["success"] else np.nan for s in st]) for st in states]
+            pairs = [{"scores": s["scores"].tolist(), "gain_then": self._gap(s["speeds"], reference["speeds"]),
+                      "gain_now": self._gap(v, now[0])} for s, v in zip(then["sections"][1:], now[1:])]
+            out = {"previous_update": then["update"], "reference_scores": reference["scores"].tolist(),
+                   "sizes_then": then["sizes"], "sizes_now": list(self.surrogate.sizes), "pairs": pairs}
+        self.last_solved = {"update": self.n_updates, "sizes": list(self.surrogate.sizes),
+                            "sections": [{"scores": np.array(r[1], dtype=float),
+                                          "speeds": np.array(r[3], dtype=float)} for r in results]}
+        return out
+
+    def _gap(self, speeds, reference) -> float:
+        """Weighted speed of `speeds` minus `reference` on the conditions solved by both (NaN if none)."""
+        both = np.isfinite(speeds) & np.isfinite(reference)
+        if not both.any():
+            return float("nan")
+        w = self.condition_weights[both]
+        return float(np.sum(w * (speeds - reference)[both]) / w.sum())
+
+    # --- archive and re-evaluation (opt-in, 2026-12-18) ---
+    def remember(self, scores, speed, source="") -> None:
+        """Archive of the sections solved in an update: scores, update and model sizes of their last solve,
+        their weighted speed then (comparable within that update only: other model, other conditions solved
+        for all), the source of their first solve. "Same section": np.allclose, as update()'s `changed`."""
+        entry = next((e for e in self.archive if np.allclose(e["scores"], scores)), None)
+        if entry is None:
+            entry = {"scores": np.array(scores, dtype=float), "first_update": self.n_updates, "source": source,
+                     "n_solved": 0, "region": self.region}
+            self.archive.append(entry)
+        entry.update(update=self.n_updates, speed=float(speed), sizes=list(self.surrogate.sizes))
+        entry["n_solved"] += 1
+
+    def revisits(self, solved) -> list:
+        """Archive entries to solve again in this update (every reevaluate_every updates): the whole archive
+        ranked by the screening score mu + kappa sigma with the current model (first_order_scores, no VPP),
+        the n_reevaluated best that are neither a section of `solved` (incumbent and trio, np.allclose) nor
+        near a section the cavitation check rejected (as screen)."""
+        if not self.reevaluate_every or self.n_updates % self.reevaluate_every or not self.archive:
+            return []
+        entries = [e for e in self.archive if not any(np.allclose(e["scores"], s) for s in solved)]
+        if entries:
+            near = self.near_rejected(np.array([e["scores"] for e in entries]))
+            entries = [e for e, n in zip(entries, near) if not n]
+        if not entries:
+            return []
+        gain, sigma = self.first_order_scores(np.vstack([self.incumbent[None]]
+                                                        + [e["scores"][None] for e in entries]))
+        order = np.argsort(-(gain + self.kappa * sigma)[1:])[:self.n_reevaluated]
+        return [entries[i] for i in order]
 
     def section_radius(self) -> float:
         """How far the clouds of the criterion move the section: the trust-region radius with
@@ -945,8 +1121,9 @@ class VPPSectionOptimizer:
                                          extra_guesses=[known] * len(entries))
         solved = np.array([[s["success"] for s in states] for states in all_states])
         weights = self.condition_weights * solved.all(axis=0)
-        speeds = [float(np.sum(weights * np.array([s["speed"] for s in states])) / weights.sum())
-                  if weights.sum() > 0 else np.nan for states in all_states]
+        common = weights > 0.0                       # 0 * nan = nan (update)
+        speeds = [float(np.sum(weights[common] * np.array([s["speed"] for s in states])[common])
+                        / weights.sum()) if weights.sum() > 0 else np.nan for states in all_states]
         if not np.isfinite(speeds).any():
             self.run.log("local optima: no condition solved for all of them, incumbent kept")
             return

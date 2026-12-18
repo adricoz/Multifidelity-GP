@@ -1,0 +1,229 @@
+{
+ "note": "default loop of VPPSectionOptimizer before the additions of 2026-12-18 (code of 2026-12-18 morning), two-basin problem c_shift 1.0 seed 0, 4 batches: tests/test_loop_archive_gradient.make_optimizer",
+ "updates": [
+  {
+   "update": 0,
+   "iteration": 0,
+   "cost": 150.0,
+   "n_lf": 60,
+   "n_hf": 15,
+   "n_l1": 60,
+   "n_l2": 15,
+   "incumbent_speed": 11.07473300708244,
+   "incumbent_speeds": [
+    11.154900070406976,
+    10.994565943757902
+   ],
+   "probability_compared": 1.0,
+   "radius": 1.5,
+   "changed": true,
+   "update_gain": 0.039995057472006934,
+   "region": 0,
+   "candidate_speeds": [
+    11.034737949610433,
+    11.057511880007452,
+    11.07473300708244,
+    11.07075973912984
+   ],
+   "incumbent": [
+    -0.8728817085873026,
+    -1.8104022873025358
+   ],
+   "gain": [
+    0.011702138778209975,
+    0.012495223351800401,
+    0.024781086796521204
+   ],
+   "sigma": [
+    0.04899542128957867,
+    0.047161198327592864,
+    0.034764065176685295
+   ],
+   "incumbent_sigma": 0.0,
+   "n_local": 128,
+   "local_in_top": 1,
+   "incumbent_feasible": null,
+   "checks": []
+  },
+  {
+   "update": 1,
+   "iteration": 16,
+   "cost": 188.0,
+   "n_lf": 74,
+   "n_hf": 19,
+   "n_l1": 74,
+   "n_l2": 19,
+   "incumbent_speed": 10.975796037083198,
+   "incumbent_speeds": [
+    11.044830287216596,
+    10.906761786949799
+   ],
+   "probability_compared": 1.0,
+   "radius": 2.25,
+   "changed": true,
+   "update_gain": 0.06957584491353863,
+   "region": 0,
+   "candidate_speeds": [
+    10.906220192169659,
+    10.974250166629826,
+    10.973728743840226,
+    10.975796037083198
+   ],
+   "incumbent": [
+    -1.4653650062773236,
+    2.3731347279773747
+   ],
+   "gain": [
+    0.07979712529097344,
+    0.07963333728221358,
+    0.07793923098901054
+   ],
+   "sigma": [
+    0.03024287798104011,
+    0.029792422597002315,
+    0.030115840580264275
+   ],
+   "incumbent_sigma": 0.0,
+   "n_local": 128,
+   "local_in_top": 0,
+   "incumbent_feasible": null,
+   "checks": []
+  },
+  {
+   "update": 2,
+   "iteration": 32,
+   "cost": 215.0,
+   "n_lf": 89,
+   "n_hf": 21,
+   "n_l1": 89,
+   "n_l2": 21,
+   "incumbent_speed": 11.022645605061953,
+   "incumbent_speeds": [
+    11.092051547716963,
+    10.953239662406943
+   ],
+   "probability_compared": 1.0,
+   "radius": 3.0,
+   "changed": true,
+   "update_gain": 0.1448334575716359,
+   "region": 0,
+   "candidate_speeds": [
+    10.877812147490317,
+    11.022645605061953,
+    11.010731850330757,
+    11.014732122205128
+   ],
+   "incumbent": [
+    -1.3541575973766518,
+    -0.15488364191987314
+   ],
+   "gain": [
+    0.14186172683662823,
+    0.13608769520364492,
+    0.13770507692900752
+   ],
+   "sigma": [
+    0.017650869826973822,
+    0.021483904221385266,
+    0.019832362378982116
+   ],
+   "incumbent_sigma": 0.0,
+   "n_local": 128,
+   "local_in_top": 2,
+   "incumbent_feasible": null,
+   "checks": []
+  },
+  {
+   "update": 3,
+   "iteration": 48,
+   "cost": 231.0,
+   "n_lf": 105,
+   "n_hf": 21,
+   "n_l1": 105,
+   "n_l2": 21,
+   "incumbent_speed": 11.051131165191352,
+   "incumbent_speeds": [
+    11.128526144725559,
+    10.973736185657145
+   ],
+   "probability_compared": 1.0,
+   "radius": 2.0999999999999996,
+   "changed": true,
+   "update_gain": 0.0018602829306324509,
+   "region": 0,
+   "candidate_speeds": [
+    11.04927088226072,
+    11.051131165191352,
+    11.051008762729097,
+    11.042723540620402
+   ],
+   "incumbent": [
+    -1.2808224393123664,
+    -0.18935098506424533
+   ],
+   "gain": [
+    0.00018264680637496578,
+    -0.012188341083673202,
+    -0.011429418514557012
+   ],
+   "sigma": [
+    0.0009325006664724691,
+    0.0057463426952022905,
+    0.004676475108611379
+   ],
+   "incumbent_sigma": 4.214680754177237e-08,
+   "n_local": 128,
+   "local_in_top": 1,
+   "incumbent_feasible": null,
+   "checks": []
+  },
+  {
+   "update": 4,
+   "iteration": 64,
+   "cost": 247.0,
+   "n_lf": 121,
+   "n_hf": 21,
+   "n_l1": 121,
+   "n_l2": 21,
+   "incumbent_speed": 11.064570181312204,
+   "incumbent_speeds": [
+    11.14095616183065,
+    10.988184200793759
+   ],
+   "probability_compared": 1.0,
+   "radius": 3.0,
+   "changed": true,
+   "update_gain": 0.007873719724926787,
+   "region": 0,
+   "candidate_speeds": [
+    11.056696461587277,
+    11.064570181312204,
+    11.061073868184478,
+    11.056430943215366
+   ],
+   "incumbent": [
+    -1.1618720022152904,
+    0.1800717415697415
+   ],
+   "gain": [
+    0.004820157726792786,
+    0.003046678220217182,
+    -0.0008006502906027008
+   ],
+   "sigma": [
+    0.0025785945239793734,
+    0.0004256029722900661,
+    0.0028132736374152883
+   ],
+   "incumbent_sigma": 0.0,
+   "n_local": 128,
+   "local_in_top": 1,
+   "incumbent_feasible": null,
+   "checks": []
+  }
+ ],
+ "sizes": [
+  121,
+  21
+ ]
+}

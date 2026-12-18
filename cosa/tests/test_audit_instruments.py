@@ -53,7 +53,10 @@ def fake_update_optimizer():
         n_per_state=1, seed=0, iteration=10, section_radius=lambda: 0.0,
         run=SimpleNamespace(elapsed=lambda: 60.0, log=lambda message: None),
         surrogate=SimpleNamespace(cost=1.0), size_columns=dict, radius=1.0, region=0,
-        incumbent_feasible=None, updates=[])
+        incumbent_feasible=None, updates=[],
+        # the opt-in additions of 2026-12-18, off (tests/test_loop_archive_gradient.py)
+        top_gradient=np.zeros(2, dtype=bool), revisits=lambda sections: [], reevaluate_every=0, n_gradient=0,
+        recheck_last=False)
     return fake
 
 
