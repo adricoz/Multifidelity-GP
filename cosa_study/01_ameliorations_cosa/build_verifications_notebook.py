@@ -50,6 +50,15 @@ PROMISES = [
                                                   "biais est mesuré et borné."),
     ("G3", "G. Validation élargie du point fixe", "Là où il n'existe pas d'équilibre, le point fixe ne rend jamais une "
                                                   "valeur fausse en silence."),
+    ("H1", "H. Point fixe : consolidation", "Là où G1 échoue, l'écart restant est celui de la référence (polynôme de "
+                                            "degré 6), pas celui du point fixe : contre une référence convergée, le "
+                                            "point fixe passe."),
+    ("H2", "H. Point fixe : consolidation", "Un point fixe avec des calculs de niveau 1 seulement (ce que fait la "
+                                            "boucle) suffit pour classer les sections, jugé contre la vérité de "
+                                            "niveau 2."),
+    ("H3", "H. Point fixe : consolidation", "Un modèle de coût simple, tiré des comptes mesurés, prédit le nombre de "
+                                            "calculs du point fixe à une autre taille de grille de vent, et donne le "
+                                            "nombre de conditions où point fixe et surface complète coûtent autant."),
 ]
 
 
@@ -236,6 +245,8 @@ print("final model of the run, points per level:", run.surrogate.sizes, "| VPP f
 """))
     cells.append(code(r"""
 N_CODE_WORKERS, N_VPP_WORKERS = 8, 4      # + this kernel + nbconvert = 14 processes (at most 16 on this machine)
+# COSA_NB_WORKERS caps the processes at re-execution from the caches (1 = everything in this kernel; same results)
+N_CODE_WORKERS, N_VPP_WORKERS = (min(n, int(os.environ.get("COSA_NB_WORKERS", n))) for n in (N_CODE_WORKERS, N_VPP_WORKERS))
 (WORK / "results").mkdir(parents=True, exist_ok=True)
 LOG = RunDir(WORK / "codes")              # the runner's folder: data/evaluations.csv, run.log (progress)
 log = LOG.log
@@ -1180,7 +1191,7 @@ def cached_b(name, compute):
     return value
 
 
-N_VPP_WORKERS = 4                                    # shared machine
+N_VPP_WORKERS = min(4, int(os.environ.get("COSA_NB_WORKERS", 4)))   # shared machine (cap: see part A)
 LOG_B = RunDir(WORK_B / "vpp")                       # the optimizer's log (progress: work_lot_B/vpp/run.log)
 vpp = ExactVPP(None, WORK_B / "vpp" / "data" / "main", *config["vpp_degree"])          # rigid: fsi None
 vpp_pool = VPPPool(LOG_B, N_VPP_WORKERS, {"vpp": "exact", "work_dir": str(WORK_B / "vpp" / "data" / "workers"),
@@ -2377,7 +2388,8 @@ assert np.allclose(carte.loc[carte.id == "best_ref_1cond", ZC].to_numpy(float)[0
 LO, HI = np.array(run_d.surrogate.bounds, dtype=float).T
 x_check = run_d.surrogate.x_lists[0][:5]
 assert np.allclose(to_unit(models_d[0], x_check), (x_check - LO) / (HI - LO))   # the model's unit cube = its bounds
-vpp_d = pf.VPPSolver(WORK_D / "vpp", conds, n_workers=4, degree=run_d.config["vpp_degree"][0])
+vpp_d = pf.VPPSolver(WORK_D / "vpp", conds, n_workers=min(4, int(os.environ.get("COSA_NB_WORKERS", 4))),
+                     degree=run_d.config["vpp_degree"][0])     # cap: see part A
 BOX_D = vpp_d.box
 print(f"model: {run_d.surrogate.sizes} points per level | truth map: {len(carte)} sections in the copy "
       f"({int((carte.L2_status == 'ok').sum())} with level 2 ok) | weights {np.round(w9, 4)}")
@@ -4572,8 +4584,983 @@ LOG_G.log("part G: end")
     return cells
 
 
+# -------------------------------------------------------------------------------------------------------------------
+def part_consolidation():
+    cells = []
+    cells.append(md(r"""
+## Partie H — Le point fixe, consolidé : la référence, le niveau 1 seul, le coût
+
+**Pourquoi cette partie.** Trois questions restent ouvertes après les parties A et G.
+
+1. **H1.** En partie G, 32 cas de niveau 1 sur 2414 dépassent le critère de G1 (jusqu'à 0,0041 nd pour un seuil
+   d'environ 0,0028 nd). Le diagnostic de G laissait penser que c'est la **référence** (le polynôme de degré 6 qui
+   interpole les codes) qui se trompe, pas le point fixe. On le tranche ici en montant le degré de la référence
+   jusqu'à ce qu'elle-même ne bouge plus.
+2. **H2.** Dans la boucle (`loop_v2`), la règle du niveau a jusqu'ici **toujours** choisi le niveau 1 : une section
+   est alors jugée par la prédiction de **haut niveau** du modèle, après des calculs de **niveau 1 seulement** à son
+   équilibre. La partie A n'a validé que le point fixe avec les deux niveaux. On mesure ce que vaut le niveau 1 seul,
+   contre la vérité de niveau 2 de la carte de vérité.
+3. **H3.** Le point fixe coûte des calculs à chaque condition de vent ; la surface complète coûte une grille fixe,
+   valable pour toutes les conditions. On écrit le modèle de coût le plus simple des deux, à partir des comptes
+   mesurés, et on en tire le nombre de conditions où ils coûtent autant. **Aucun choix n'est fait ici** : un tableau
+   d'options chiffrées.
+
+En annexe : pourquoi 12 des 1878 points fixes du banc analytique (partie E) ont atteint le plafond de 10 tours.
+
+**Foil rigide**, comme tout ce notebook. Le point fixe est celui des parties A et G (`point_fixe.FixedPoint`,
+tolérances $10^{-3}$° et $10^{-4}$ nd, 10 tours au plus, conditionnement sans réajustement).
+"""))
+    cells.append(md(r"""
+### Vocabulaire nouveau (le reste est défini en parties A, D et G)
+
+- **Degré d'une référence** $n$ : le polynôme de degré $n$ par angle qui passe par le code aux $(n+1)^3$ nœuds de
+  Chebyshev de la boîte d'attitudes. Monter le degré resserre les nœuds ; si les efforts sont des fonctions lisses de
+  l'attitude, l'écart entre deux degrés successifs décroît vite (convergence de l'interpolation de Chebyshev).
+- **Pas de degré** $\Delta_n = |V_n - V_{n-2}|$ : de combien la vitesse d'équilibre bouge quand on passe du degré
+  $n - 2$ au degré $n$ (de même $\Delta_{A,n}$ pour l'attitude, le plus grand des trois angles).
+- **Référence convergée** (pour un cas) : le dernier pas de degré est petit et ne grandit plus (critère chiffré
+  ci-dessous). Son erreur est alors bornée par ce dernier pas.
+- **Erreur de la référence au point** $\delta_n$ : au dernier calcul du point fixe on connaît le code $F_\text{code}(a^*)$
+  à l'attitude d'équilibre $a^*$ ; la surface de degré $n$ y vaut $F_n(a^*)$. Traduit en vitesse avec les
+  sensibilités exactes du VPP $\partial V / \partial C$ à l'équilibre de cette surface :
+  $\delta_n = \partial V/\partial C \cdot (F_\text{code}(a^*) - F_n(a^*))$. Si le point fixe donne la vitesse des codes,
+  son écart à la référence vaut $\delta_n$ (partie A, section 2 bis).
+- **Vérité de niveau 2** (H2) : pour une section de la carte de vérité, le VPP résolu sur la surface de degré 4 du code
+  de niveau 2 (AVL × XFOIL), aux 9 conditions de `profile_v5`. Ce n'est pas un point fixe : la carte calcule des
+  surfaces complètes. Son erreur propre est celle d'une surface de degré 4 (mesurée en partie G).
+- **Trois façons de juger une section** (H2) : **(a)** le modèle seul (VPP sur la prédiction de haut niveau, aucun
+  calcul) ; **(b)** le point fixe avec des calculs de **niveau 1 seulement**, le VPP lisant toujours la prédiction de
+  haut niveau (ce que fait la boucle quand la règle choisit le niveau 1) ; **(c)** le point fixe avec les calculs des
+  **deux niveaux** à chaque équilibre.
+- **Gain** : vitesse de la section moins vitesse de la **titulaire** du run (sa meilleure section), toutes deux jugées
+  de la même façon ; en (b) et (c) la titulaire est résolue sur le modèle mis à jour, comme à l'étape 7 de la boucle.
+- **Paire résolue** : deux sections dont les gains vrais diffèrent de plus de 0,005 nd ; **paire serrée** : entre
+  0,005 et 0,05 nd.
+"""))
+    cells.append(md(r"""
+### Les promesses et leurs critères, écrits avant la mesure
+
+**H1** : *là où G1 échoue, l'écart restant est celui de la référence, pas du point fixe.* Cas jugés : les **32 cas
+en échec de G1** (niveau 1), et **tous les cas de niveau 1 de la classe « autre borne »** (safran en butée) sur les
+mêmes sections, où les degrés 6 et 8 ne s'accordaient pas. Sur les 6 sections qui ont une référence de degré 8 en
+partie G (dont les 4 sections de ces cas), la référence de niveau 1 est calculée aux degrés 10 et 12, et 14 sur les 4
+sections en échec (un calcul de niveau 1 coûte 0,27 s). Pour un cas, $n^*$ est le plus haut degré où le VPP trouve un
+équilibre.
+
+- La **référence est convergée** pour ce cas si $\Delta_{n^*} \le 5 \times 10^{-4}$ nd (un quart du gain minimal de
+  COSA), $\Delta_{n^*} \le \Delta_{n^*-2} + 2 \times 10^{-5}$ nd (le pas ne grandit plus, à l'arrondi du solveur près)
+  et $\Delta_{A,n^*} \le 5 \times 10^{-3}$° ; son erreur est bornée par $\Delta_{n^*}$ (borne prudente : pour une
+  convergence géométrique, l'erreur du degré $n^*$ est plus petite que son dernier pas).
+- Le **cas passe** si $|V_\text{point fixe} - V_{n^*}| \le \Delta_{n^*} + 2 \times 10^{-4}$ nd et l'écart d'attitude
+  $\le \Delta_{A,n^*} + 2 \times 10^{-3}$° (erreur de la référence + deux fois la tolérance d'arrêt, la règle de G).
+- *Tenue* si tous les cas jugés ont une référence convergée et passent ; *partielle* si tous les cas à référence
+  convergée passent mais que la référence ne converge pas pour certains (la raison est donnée) ; *non tenue* si un cas
+  à référence convergée ne passe pas. Le verdict de G1 n'est pas modifié : H1 est une ligne nouvelle.
+
+**H2** : *un point fixe de niveau 1 seul suffit pour classer les sections.* Mesure principale : la condition du run
+(80°, 10,5 nd), modèle riche M1, cas (b). On compare les gains prédits aux gains vrais (vérité de niveau 2) sur toutes
+les **paires serrées** de sections : une paire est bien classée si le signe de la différence des gains prédits est
+celui de la différence des gains vrais.
+
+- Pourquoi les paires serrées : sous 0,005 nd la vérité elle-même ne sait pas classer la paire (son erreur propre,
+  une surface de degré 4, va jusqu'à 0,0036 nd par condition, partie G) ; au-dessus de 0,05 nd (25 fois le gain
+  minimal de COSA) n'importe quelle méthode classe juste (l'erreur du modèle seul est d'environ 0,02 nd, partie D).
+  C'est entre les deux que le classement décide.
+- *Tenue* si au moins 90 % des paires serrées sont bien classées ; *partielle* si au moins 75 % ; *non tenue* sinon.
+  Il faut au moins 30 paires serrées, sinon « non mesurée ».
+- Ce critère a été écrit **après un essai de la chaîne sur 2 sections** (contrôle, qui a montré qu'en (b) l'erreur de
+  vitesse peut être bien plus grande qu'en (a)) et **avant** le calcul de toutes les sections ; il n'a pas été
+  changé ensuite.
+
+Mesures à côté du verdict (sans critère) : l'erreur de vitesse et de gain en (a), (b), (c), avec M1 et avec M2 (le
+modèle du plan de départ seul) ; en fonction de la distance aux données de niveau 2 ; la couverture de l'erreur de
+(b) par l'écart-type annoncé ; la corrélation de rang (Spearman) des gains ; le contrôle que (c) redonne la vérité à
+l'erreur de la surface de degré 4 près ; et les 9 conditions sur un sous-ensemble.
+
+**H3** : *un modèle de coût simple prédit le nombre de calculs du point fixe.* Modèle, par niveau : calculs d'un point
+fixe $= \rho(C) \times C_s$, où $C_s$ est le nombre de conditions résolues et $\rho(C) = a + b \log_{10} C$ le nombre
+moyen de calculs par condition (en pratique, le nombre de tours : chaque tour relance toutes les conditions résolues,
+jusqu'à ce que la dernière ne bouge plus ; plus il y a de conditions, plus la dernière tarde). $a$ et $b$ sont ajustés
+sur les médianes mesurées à $C = 1$ (H2) et $C = 99$ (partie G), puis le modèle **prédit** la médiane à $C = 9$
+(partie A et H2), qu'il n'a pas vue. *Tenue* si l'erreur de prédiction est sous 20 % pour les deux sortes de point
+fixe (niveau 1 seul, et niveaux 1 + 2) ; *partielle* pour une seule ; *non tenue* sinon. Le point d'équilibre des coûts
+est ensuite donné avec son incertitude, sans recommandation.
+"""))
+    cells.append(code(r"""
+import pickle
+import re
+from functools import lru_cache
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
+from scipy.stats import spearmanr
+from src.operating_profile import OperatingProfile
+from src.section_speed import effort_lengthscales, nearest_data_distance, section_lengthscales
+import point_fixe as pf
+
+for name in ("G_C", "REF_G", "EXP_G", "COND_G", "COND_NAMES_G", "SECTION_G", "BOX_G", "FR_G", "G1_CLASSES",
+             "LEVEL_GAP_G", "RUN_G"):
+    assert name in globals(), f"part H reads part G's {name}: execute part G first"
+HERE_H = Path(r"__HERE__")
+COSA_H = HERE_H.parents[1] / "cosa"
+WORK_H = Path(r"__WORK__") / "work_lot_H"
+RES_H = WORK_H / "results"
+TOL_SPEED_H, TOL_ATT_H, MIN_GAIN_H = 1e-4, 1e-3, 0.002
+
+
+def read_h(name):
+    # a result of work_lot_H/compute_lot_H.py (launched by work_lot_H/launch_lot_H.ps1), read back
+    return pickle.loads((RES_H / f"{name}.pkl").read_bytes())
+
+
+status_h = (WORK_H / "status.txt").read_text(encoding="utf-8-sig") if (WORK_H / "status.txt").exists() else ""
+print("computation log (work_lot_H/status.txt):\n" + status_h)
+"""))
+    # ---------------------------------------------------------------------------------------------------------------
+    cells.append(md(r"""
+### H1. La référence de niveau 1 aux degrés 10, 12 et 14
+
+Pour chaque section et chaque condition de la grille de G (99 conditions) : la vitesse d'équilibre de la référence à
+chaque degré, puis les pas de degré $\Delta_n$. Les degrés 6 et 8 sont ceux de la partie G (relus) ; les degrés 10,
+12 et 14 sont calculés par `work_lot_H/compute_lot_H.py h1` (mêmes nœuds, même interpolation, même VPP, avec les
+sensibilités exactes $\partial V/\partial C$ en plus). Première vérification : le VPP refait ici sur la surface de
+degré 6 redonne exactement les équilibres de la partie G.
+"""))
+    cells.append(code(r"""
+H1_NAMES = ["convexe:current", "convexe:incumbent", "convexe:local1_0", "libre:current", "libre:best_ref_1cond",
+            "libre:sobol_0000697"]
+DEG_H = [6, 8, 10, 12, 14]
+
+
+def h1_states(name, degree):
+    # VPP states (99 conditions) with sensitivities on the level-1 surface of that degree; None if not computed
+    src, i = name.split(":")
+    path = RES_H / f"h1_{src}_{i}_L1_d{degree}_states.pkl"
+    if not path.exists():
+        return None
+    return [{k: (v if k == "unknowns" else v[0]) for k, v in s.items()} for s in pickle.loads(path.read_bytes())]
+
+
+@lru_cache(maxsize=None)
+def h1_coefficients(name, degree):
+    if degree in (6, 8):
+        return REF_G[(name, 1, degree)]["coefficients"]
+    src, i = name.split(":")
+    path = RES_H / f"h1_{src}_{i}_L1_d{degree}.pkl"
+    return pickle.loads(path.read_bytes())["coefficients"] if path.exists() else None
+
+
+ST_H1 = {(n, d): h1_states(n, d) for n in H1_NAMES for d in DEG_H}
+for n in H1_NAMES:
+    for d in (6, 8):
+        ref, again = REF_G[(n, 1, d)]["states"], ST_H1[(n, d)]
+        assert [s["success"] for s in ref] == [bool(s["success"]) for s in again]
+        assert max(abs(a["speed"] - b["speed"]) for a, b in zip(ref, again) if a["success"]) < 1e-9
+surfaces_h1 = {}
+for n in H1_NAMES:
+    for d in (10, 12, 14):
+        src, i = n.split(":")
+        path = RES_H / f"h1_{src}_{i}_L1_d{d}.pkl"
+        if path.exists():
+            s = pickle.loads(path.read_bytes())
+            assert np.allclose(s["x"][0, :10], SECTION_G[n]["scores"], rtol=0, atol=1e-12)
+            surfaces_h1[(n, d)] = {"runs": len(s["x"]), "failed": s["n_failed"], "code s": float(np.sum(s["seconds"]))}
+print("degree 6 and 8 re-solved here: same equilibria as part G (max |dV| < 1e-9 kt)")
+display(pd.DataFrame(surfaces_h1).T.rename_axis(["section", "degree"]))
+
+rows, ATT_H1 = [], {}
+for n in H1_NAMES:
+    ref6 = REF_G[(n, 1, 6)]["states"]
+    for d in DEG_H:
+        st = ST_H1[(n, d)]
+        ATT_H1[(n, d)] = (np.array([s["attitude"] if s["success"] else np.full(3, np.nan) for s in st])
+                          if st is not None else np.full((len(COND_G), 3), np.nan))
+    for c in range(len(COND_G)):
+        row = {"section": n, "c": c, "condition": COND_NAMES_G[c], "twa": COND_G[c][0], "tws": COND_G[c][1],
+               "class": pf.classify(ref6[c])}
+        for d in DEG_H:
+            st = ST_H1[(n, d)]
+            row[f"V{d}"] = st[c]["speed"] if st is not None and st[c]["success"] else np.nan
+        rows.append(row)
+H1R = pd.DataFrame(rows)
+for d in DEG_H[1:]:
+    H1R[f"D{d}"] = (H1R[f"V{d}"] - H1R[f"V{d - 2}"]).abs()
+    H1R[f"DA{d}"] = [float(np.max(np.abs(ATT_H1[(r.section, d)][r.c] - ATT_H1[(r.section, d - 2)][r.c])))
+                     for r in H1R.itertuples()]
+
+
+def converged_ref(r):
+    # highest degree with an equilibrium, its last two steps, and the convergence test written above
+    ds = [d for d in DEG_H if np.isfinite(r[f"V{d}"])]
+    top = max(ds) if ds else None
+    if top is None or top - 2 not in ds or top - 4 not in ds:
+        return pd.Series({"n_star": top, "D_last": np.nan, "D_prev": np.nan, "DA_last": np.nan, "ref_converged": False})
+    last, prev, last_a = r[f"D{top}"], r[f"D{top - 2}"], r[f"DA{top}"]
+    ok = last <= 5e-4 and last <= prev + 2e-5 and last_a <= 5e-3
+    return pd.Series({"n_star": top, "D_last": last, "D_prev": prev, "DA_last": last_a, "ref_converged": bool(ok)})
+
+
+H1R = H1R.join(H1R.apply(converged_ref, axis=1))
+steps = H1R.groupby("class")[[f"D{d}" for d in DEG_H[1:]]].max().rename(index=FR_G)
+print("largest step of degree per class (kt), over the cases solved at both degrees (degree 14: 4 sections only):")
+display(steps.round(5))
+print("cases with a converged reference:", int(H1R.ref_converged.sum()), "of", len(H1R),
+      "| highest degree per case:", H1R.n_star.value_counts().to_dict())
+"""))
+    cells.append(md(r"""
+**Le point fixe contre la référence convergée.** Pour chaque cas des 6 sections (expérience E1 de la partie G :
+niveau 1, modèles M1 et M2), l'écart du point fixe à la référence du plus haut degré, $e^* = V_\text{point fixe} -
+V_{n^*}$, et le test écrit plus haut. À côté, l'erreur de la référence au point, $\delta_6$ et $\delta_{n^*}$, calculée
+avec le **dernier calcul de code du point fixe** (son attitude, ses 6 efforts).
+"""))
+    cells.append(code(r"""
+def last_code_round(name, model, c):
+    # attitude and level-1 efforts of the last code run of condition c in the E1 fixed point of part G
+    src = name.split(":")[0]
+    rec = next(r for r in EXP_G[("E1", src, model)]["records"] if r["name"] == f"{name}|{model}")
+    entry = rec["history"][-2]
+    if not entry["success"][c]:
+        return None, None
+    row = int(entry["success"][:c].sum())
+    return entry["x"][row, -3:], entry["y"][1][row, :6]
+
+
+def delta_ref(name, degree, a_star, f_code, c):
+    st = ST_H1[(name, degree)]
+    if st is None or not st[c]["success"]:
+        return np.nan
+    coef = h1_coefficients(name, degree)
+    return float(st[c]["gradient"] @ (f_code - pf.surface_values(coef, BOX_G, a_star)[0]))
+
+
+cases_h1 = G_C[(G_C.exp == "E1") & G_C.section.isin(H1_NAMES)].merge(
+    H1R[["section", "c", "n_star", "D_last", "D_prev", "DA_last", "ref_converged"] + [f"V{d}" for d in DEG_H]],
+    on=["section", "c"], how="left")
+v_star = np.array([r[f"V{int(r.n_star)}"] if np.isfinite(r.n_star) else np.nan for _, r in cases_h1.iterrows()])
+a_star_ref = np.array([ATT_H1[(r.section, int(r.n_star))][r.c] if np.isfinite(r.n_star) else np.full(3, np.nan)
+                       for r in cases_h1.itertuples()])
+cases_h1["e_star"] = cases_h1.V - v_star
+cases_h1["att_star"] = np.nanmax(np.abs(cases_h1[["cant_fp", "rake_fp", "yaw_fp"]].to_numpy(float) - a_star_ref), axis=1)
+cases_h1["passes_H1"] = (cases_h1.ref_converged & cases_h1.solved_fp & cases_h1.converged_c
+                         & (cases_h1.e_star.abs() <= cases_h1.D_last + 2 * TOL_SPEED_H)
+                         & (cases_h1.att_star <= cases_h1.DA_last + 2 * TOL_ATT_H))
+cases_h1["failed_G1"] = cases_h1["class"].isin(G1_CLASSES) & ~cases_h1.passes
+cases_h1["judged"] = cases_h1.failed_G1 | (cases_h1["class"] == "other bound")
+d6, dstar = [], []
+for r in cases_h1.itertuples():
+    a_k, f_k = last_code_round(r.section, r.model, r.c) if r.solved_fp else (None, None)
+    d6.append(delta_ref(r.section, 6, a_k, f_k, r.c) if a_k is not None else np.nan)
+    dstar.append(delta_ref(r.section, int(r.n_star), a_k, f_k, r.c) if a_k is not None and np.isfinite(r.n_star)
+                 else np.nan)
+cases_h1["delta_6"], cases_h1["delta_star"] = d6, dstar
+# e_n = V_fp - V_n = delta_n - own, own = V_code - V_fp the fixed point's own error (first order): two estimates
+cases_h1["own_6"], cases_h1["own_star"] = cases_h1.delta_6 - cases_h1.e, cases_h1.delta_star - cases_h1.e_star
+assert int(cases_h1.failed_G1.sum()) == int((~G_C[G_C["class"].isin(G1_CLASSES) & (G_C.level == 1)].passes).sum()), \
+    "the 32 failed G1 cases must all be on the 6 sections"
+judged_h1 = cases_h1[cases_h1.judged]
+print(f"judged cases: {len(judged_h1)} ({int(judged_h1.failed_G1.sum())} failed G1, "
+      f"{int((judged_h1['class'] == 'other bound').sum())} of the class 'other bound')")
+show = ["section", "model", "condition", "class", "e", "n_star", "e_star", "D_last", "D_prev", "att_star", "DA_last",
+        "ref_converged", "passes_H1", "delta_6", "delta_star", "own_6", "own_star"]
+display(judged_h1[show].sort_values(["section", "condition", "model"]).round(5))
+"""))
+    cells.append(code(r"""
+fig = make_subplots(rows=1, cols=2, subplot_titles=["Pas de degré Δn des cas jugés (nd)",
+                                                    "Écart du point fixe contre erreur de la référence au point"])
+for (name, cond), g in judged_h1.groupby(["section", "condition"]):
+    r = H1R[(H1R.section == name) & (H1R.condition == cond)].iloc[0]
+    ds = [d for d in DEG_H[1:] if np.isfinite(r[f"D{d}"])]
+    color = "#8c564b" if r["class"] == "other bound" else "#1f77b4"
+    fig.add_trace(go.Scatter(x=ds, y=[max(r[f"D{d}"], 1e-7) for d in ds], mode="lines+markers",
+                             line=dict(color=color, width=1), showlegend=False,
+                             hovertext=f"{name} {cond} ({FR_G[r['class']]})"), row=1, col=1)
+fig.add_hline(y=5e-4, line_dash="dash", line_color="grey", row=1, col=1)
+for col_d, symbol, label in (("delta_6", "circle-open", "degré 6"), ("delta_star", "circle", "plus haut degré")):
+    e_col = "e" if col_d == "delta_6" else "e_star"
+    fig.add_trace(go.Scatter(x=judged_h1[col_d], y=judged_h1[e_col], mode="markers", name=f"référence de {label}",
+                             marker=dict(symbol=symbol, size=7),
+                             hovertext=judged_h1.section + " " + judged_h1.condition + " " + judged_h1.model),
+                  row=1, col=2)
+span = float(np.nanmax(np.abs(judged_h1[["e", "delta_6"]].to_numpy(float))))
+fig.add_trace(go.Scatter(x=[-span, span], y=[-span, span], mode="lines", line=dict(color="grey", dash="dot"),
+                         name="écart = δ"), row=1, col=2)
+fig.update_yaxes(type="log", title_text="Δn (nd)", row=1, col=1)
+fig.update_xaxes(title_text="degré n", row=1, col=1)
+fig.update_xaxes(title_text="δ : erreur de la référence au point, en vitesse (nd)", row=1, col=2)
+fig.update_yaxes(title_text="point fixe − référence (nd)", row=1, col=2)
+fig.update_layout(template="plotly_white", height=430, width=1100,
+                  title="H1 : la référence converge-t-elle, et l'écart est-il le sien ?")
+fig.show()
+"""))
+    cells.append(code(r"""
+conv_j = judged_h1[judged_h1.ref_converged]
+not_conv = judged_h1[~judged_h1.ref_converged]
+if len(judged_h1) and not_conv.empty and conv_j.passes_H1.all():
+    v_h1 = "tenue"
+elif len(conv_j) and conv_j.passes_H1.all():
+    v_h1 = "partielle"
+else:
+    v_h1 = "non tenue"
+worst = conv_j.assign(a=conv_j.e_star.abs()).sort_values("a").iloc[-1] if len(conv_j) else None
+n_h1 = (f"{len(judged_h1)} cas jugés ({int(judged_h1.failed_G1.sum())} en échec de G1, "
+        f"{int((judged_h1['class'] == 'other bound').sum())} « autre borne ») ; référence convergée pour {len(conv_j)}, "
+        f"dont {int(conv_j.passes_H1.sum())} passent ; plus grand |e*| {conv_j.e_star.abs().max():.5f} nd "
+        f"(contre {judged_h1.e.abs().max():.5f} nd au degré 6)"
+        + (f", au degré {int(worst.n_star)} ({worst.section} {worst.condition}, pas {worst.D_last:.5f} nd)"
+           if worst is not None else "")
+        + f" ; référence non convergée : {len(not_conv)} cas"
+        + (f" ({', '.join(sorted(set(not_conv.section + ' ' + not_conv.condition)))})" if len(not_conv) else ""))
+set_verdict("H1", v_h1, "référence convergée (Δ ≤ 5e-4 nd, ne grandit plus) et |e*| ≤ Δ + 2e-4 nd pour tous les cas "
+                        f"jugés (tenue) : {n_h1}")
+print("H1 ->", v_h1, "|", n_h1)
+display(judged_h1.groupby("class").agg(cases=("passes_H1", "size"), reference_converged=("ref_converged", "sum"),
+                                       pass_H1=("passes_H1", "sum")).rename(index=FR_G))
+"""))
+    cells.append(md(r"""
+**Diagnostic, hors critère : l'erreur propre du point fixe.** Le tableau montre que $\delta_n - e_n$ ne dépend presque
+pas du degré : c'est l'écart entre la vitesse des codes et celle du point fixe, $V_\text{code} - V_\text{point fixe}$,
+au premier ordre (la « propre erreur » du point fixe). D'où vient-il ? Deux suspects, à l'attitude d'équilibre $a^*$
+où le dernier calcul de code a été injecté :
+
+1. le **co-krigeage** lui-même ne passerait pas exactement par ce calcul (variance de bruit, « nugget ») ;
+2. le VPP ne lit pas le co-krigeage mais **sa surface de Chebyshev de degré 10** (comme toute la boucle de COSA,
+   `ExactVPP(degree=10)`) : si les efforts varient trop vite pour un polynôme de degré 10, cette surface ne passe pas
+   par le modèle en $a^*$, exactement comme la référence ne passe pas par le code.
+
+Pour trancher, le modèle final de chaque point fixe de E1 (partie G) est **reconstruit** (`compute_lot_H.py h1fp` : le
+modèle de départ, plus les calculs enregistrés dans le point fixe, même conditionnement sans réajustement), on vérifie
+qu'il redonne exactement les vitesses finales enregistrées, puis on mesure en $a^*$ les deux résidus (co-krigeage −
+code, surface de degré 10 − code) et leur traduction en vitesse, $\partial V/\partial C \cdot (F_\text{code} - F)$.
+Le second, ajouté à la vitesse du point fixe, donne une vitesse **corrigée au premier ordre** (une idée d'amélioration,
+mesurée ici, pas une partie du point fixe actuel).
+"""))
+    cells.append(code(r"""
+FM_H = read_h("h1_final_models")
+print("rebuilt final models: max |V rebuilt - V recorded| per fixed point (kt):",
+      {f"{n} {m}": float(f"{d['rebuild_gap']:.1e}") for (n, m), d in FM_H.items()})
+rebuilt_ok = {key for key, d in FM_H.items() if d["rebuild_gap"] < 1e-5}
+rows = []
+for (name, model), d in FM_H.items():
+    if (name, model) not in rebuilt_ok:
+        continue
+    for c in range(len(COND_G)):
+        st = d["states"][c]
+        if not (d["success_last_round"][c] and st["success"][0]):
+            continue
+        row = int(d["success_last_round"][:c].sum())
+        rows.append({"section": name, "model": model, "c": c,
+                     "own_kriging": float(st["gradient"][0] @ (-d["residual"][row])),
+                     "own_rebuilt": float(st["gradient"][0] @ (-d["residual_surface"][row]))})
+OWN_H = pd.DataFrame(rows)
+diag_h1 = cases_h1.merge(OWN_H, on=["section", "model", "c"], how="inner")
+diag_h1["V_corrected"] = diag_h1.V + diag_h1.own_rebuilt
+diag_h1["e_corrected"] = diag_h1.V_corrected - [r[f"V{int(r.n_star)}"] for _, r in diag_h1.iterrows()]
+diag_h1["passes_corrected"] = (diag_h1.ref_converged & (diag_h1.e_corrected.abs() <= diag_h1.D_last + 2 * TOL_SPEED_H))
+jd = diag_h1[diag_h1.judged]
+print(f"{len(rebuilt_ok)}/{len(FM_H)} fixed points rebuilt exactly; {len(diag_h1)} cases, {len(jd)} judged")
+print(f"in speed, at the last code run: co-kriging residual at most {jd.own_kriging.abs().max():.5f} kt; degree-10 "
+      f"surface residual at most {jd.own_rebuilt.abs().max():.5f} kt (all cases of these sections: "
+      f"{diag_h1.own_rebuilt.abs().max():.5f} kt, median {diag_h1.own_rebuilt.abs().median():.6f})")
+print(f"degree-10 surface residual vs the estimate delta* - e*: max |difference| "
+      f"{(jd.own_rebuilt - jd.own_star).abs().max():.5f} kt, vs delta_6 - e_6: {(jd.own_rebuilt - jd.own_6).abs().max():.5f} kt")
+print(f"judged cases with a converged reference: the fixed point passes {int(jd[jd.ref_converged].passes_H1.sum())}"
+      f"/{int(jd.ref_converged.sum())}, the corrected fixed point {int(jd[jd.ref_converged].passes_corrected.sum())}"
+      f"/{int(jd.ref_converged.sum())}; largest |e*| {jd.e_star.abs().max():.5f} -> corrected "
+      f"{jd.e_corrected.abs().max():.5f} kt")
+noise = {f"{n} {m}": np.round(np.array(d["noise"]).max(axis=1), 8).tolist() for (n, m), d in FM_H.items()}
+print("largest noise variance of the 6 efforts' co-krigings, per level:", noise)
+display(jd[["section", "model", "condition", "class", "e_star", "own_star", "own_kriging", "own_rebuilt",
+            "e_corrected", "D_last", "ref_converged", "passes_H1", "passes_corrected"]].round(5))
+"""))
+    cells.append(md(r"""
+### Lecture de H1
+
+(exécution du 19-20/12 ; à une ré-exécution, les tableaux font foi)
+
+- **La référence de niveau 1 converge lentement par endroits.** Les pas de degré décroissent (le plus grand pas des
+  cas normaux : 2,6 mnd de 6 à 8, 1,6 de 8 à 10, 1,0 de 10 à 12, 0,7 de 12 à 14), mais lentement : c'est une
+  convergence « algébrique », pas la convergence géométrique qu'on attend d'efforts très lisses. Les efforts du code de
+  niveau 1 ont donc des variations rapides en attitude que les polynômes suivent mal (à 120° de TWA sur la section
+  `convexe:local1_0`, à 105° / 16 nd, à 50° / 14 nd sur la titulaire). On n'a pas cherché de quel calcul elles viennent.
+  Au degré 14, la référence est « convergée » au sens du critère pour 45 des 53 cas jugés, pas pour 8 (sur
+  `convexe:local1_0`).
+- **H1, non tenue au critère écrit** : contre la référence convergée, 29 cas sur 45 passent ; le plus grand écart tombe
+  de 4,1 mnd (degré 6) à 1,1 mnd (degré 14), mais il reste au-dessus du dernier pas de degré pour 16 cas. Par classe :
+  les cas du safran en butée (« autre borne », 150 à 155°) passent presque tous (23 sur les 24 à référence convergée,
+  26 cas) : leur désaccord de la partie G venait de la référence ; les cas « normaux » échouent presque tous (3 sur 18
+  passent), ainsi que les 2 cas « rapides » (référence non convergée).
+- **D'où vient le reste (diagnostic, hors critère).** La quantité $\delta_n - e_n$ ne dépend pas du degré (à 1e-5 nd
+  près entre les degrés 6 et 14) : c'est l'erreur propre du point fixe, $V_\text{code} - V_\text{point fixe}$. Le modèle
+  reconstruit dit d'où elle vient : le co-krigeage passe bien par le dernier calcul (au plus 0,1 mnd en vitesse ; sa
+  variance de bruit est nulle ou presque), mais la **surface de degré 10** que lit le VPP ne passe pas par lui : son
+  résidu, traduit en vitesse, vaut jusqu'à 1,3 mnd sur les cas jugés (1,5 mnd sur toutes les conditions de ces
+  sections) et redonne $\delta_n - e_n$ à 1e-5 nd près. C'est la même limite que celle de la référence (un polynôme
+  qui suit mal des efforts qui varient vite), dans le point fixe cette fois.
+- **Énoncé final sur G1.** Le plus grand écart de G1 (4,1 mnd, `convexe:local1_0`, 120° / 20 nd) se partage en environ
+  2,9 mnd d'erreur de la référence de degré 6 et 1,2 mnd d'erreur propre du point fixe (sa surface de degré 10). Une
+  **correction au premier ordre** avec le dernier calcul de code, $V + \partial V/\partial C \cdot (F_\text{code} -
+  F_{10})(a^*)$, ramène le point fixe sur la vitesse des codes : les 39 cas jugés à référence convergée (sections
+  reconstruites) passent alors tous, avec au plus 0,4 mnd d'écart. La « bonne » référence n'est donc pas un degré plus
+  haut mais **la référence corrigée de la même façon**, $V_n + \delta_n$, qui ne dépend plus du degré (à 1e-5 nd près
+  de 6 à 14). Ces écarts restent tous sous le gain minimal de COSA (2 mnd).
+"""))
+    # ---------------------------------------------------------------------------------------------------------------
+    cells.append(md(r"""
+### H2. Ce que fait vraiment la boucle : le point fixe de niveau 1 seul, jugé contre la vérité de niveau 2
+
+**Mise en place** (`work_lot_H/compute_lot_H.py h2`). Les sections sont celles d'une **copie figée** de la carte de
+vérité (`work_lot_H/carte_copy_frozen.csv`, prise une fois, la carte grandit encore), dont les deux niveaux ont réussi,
+dans l'ordre de la carte (une suite de Sobol : tout début de liste couvre le domaine uniformément) ; le calcul a été
+arrêté à la main juste après l'enregistrement d'une section, pour finir avant l'heure prévue (noté dans
+`work_lot_H/status.txt`) : les sections calculées sont un début de liste, le tableau ci-dessous dit jusqu'où. Les modèles : **M1**, le modèle final du run
+`2026-12-18_1313_ref_1cond_free_nf100` (entraîné sur **une seule** condition, 80° / 10,5 nd), et **M2**, la même classe
+reconstruite sur son plan de départ seul. Chaque section est jugée seule, sur une copie du modèle.
+
+Ce que reçoit chaque section, dans l'ordre de la liste : (a) et (b) avec M1 et M2 sur la condition du run (et (a) sur
+les 9 conditions, même résolution) ; (b) sur les 9 conditions une section sur 3 ; (c) avec M1 sur la condition du run
+une section sur 2, sur les 9 conditions une section sur 6. Les polaires XFOIL du niveau 2 sont celles déjà payées par
+la carte (copiées : seul le coût change).
+"""))
+    cells.append(code(r"""
+nodes_h = OperatingProfile.from_json(COSA_H / "profiles" / "profile_v5.json").nodes()
+COND9_H = [(float(n["twa"]), float(n["tws"])) for n in nodes_h]
+W9_H = np.array([n["weight"] for n in nodes_h])
+ONE_H = COND9_H.index((80.0, 10.5))
+frozen_h = pd.read_csv(WORK_H / "carte_copy_frozen.csv")
+H2 = sorted((pickle.loads(p.read_bytes()) for p in (RES_H / "h2").glob("*.pkl")), key=lambda d: d["rank"])
+inc_truth_h = read_h("h2_incumbent_truth")
+inc_base_h = read_h("h2_incumbent_base")
+assert all(d["id"] in set(frozen_h.id) for d in H2)
+assert [d["order"] for d in H2] == list(range(len(H2))), "the sections done must be a prefix of the list"
+for d in H2:
+    assert d["truth"]["conditions"] == COND9_H or np.allclose(np.array(d["truth"]["conditions"]), np.array(COND9_H))
+ok_frozen = frozen_h[(frozen_h.L1_status == "ok") & (frozen_h.L2_status == "ok") & (frozen_h.kind == "sobol")]
+print(f"frozen copy of the truth map: ranks {frozen_h['rank'].min()}-{frozen_h['rank'].max()} ({len(frozen_h)} sections, "
+      f"{len(ok_frozen)} Sobol sections with both levels ok); used here: the first {len(H2)} of them "
+      f"(ranks {H2[0]['rank']}-{H2[-1]['rank']})")
+
+run_h = RUN_G["libre"]
+LO_H, HI_H = np.array(run_h.surrogate.bounds, dtype=float).T
+L_H = section_lengthscales(effort_lengthscales(run_h.surrogate.models[:6], range(10)))   # part D's choice
+n_start2 = int(re.search(r"level 2 (\d+) ok", (run_h.root / "run.log").read_text(encoding="utf-8")).group(1))
+DATA2_H = {"M1": np.unique(run_h.surrogate.x_lists[1][:, :10], axis=0),
+           "M2": np.unique(run_h.surrogate.x_lists[1][:n_start2, :10], axis=0)}
+
+rows = []
+for d in H2:
+    t = d["truth"]
+    dist = {m: float(nearest_data_distance(d["z"][None], DATA2_H[m], L_H, LO_H[:10], HI_H[:10])[0]) for m in DATA2_H}
+    for (case, m, s), e in d["cases"].items():
+        for s_out in (["S1", "S9"] if case == "a" else [s]):
+            idx = [ONE_H] if s_out == "S1" else list(range(9))
+            pos = idx if (case == "a" or s == "S9") else [0]
+            st, inc = e["states"], e["inc"]
+            vp, vi = st["speed"][pos], inc["speed"][pos]
+            v2, v1 = t["L2"]["speed"][idx], t["L1"]["speed"][idx]
+            v2i = inc_truth_h["L2"]["speed"][idx]
+            w = W9_H[idx] / W9_H[idx].sum()
+            ok = bool(np.all(np.isfinite(np.r_[vp, vi, v2, v1, v2i])))
+            rec = e.get("record")
+            runs = ({l: sum(len(h["x"]) for h in rec["history"] if "x" in h) for l in rec["inject_levels"]}
+                    if rec else {})
+            rows.append({"id": d["id"], "rank": d["rank"], "model": m, "case": case, "set": s_out, "ok": ok,
+                         "V": float(w @ vp) if ok else np.nan, "V_true": float(w @ v2) if ok else np.nan,
+                         "L1_minus_L2": float(w @ (v1 - v2)) if ok else np.nan,
+                         "gain": float(w @ (vp - vi)) if ok else np.nan,
+                         "gain_true": float(w @ (v2 - v2i)) if ok else np.nan,
+                         "sigma": e["sigma"].get(s_out, np.nan), "distance": dist[m],
+                         "status": rec["status"] if rec else "", "rounds": rec["n_rounds"] if rec else 0,
+                         "runs L1": runs.get(1, 0), "runs L2": runs.get(2, 0), "wall s": e["wall_s"]})
+HT = pd.DataFrame(rows)
+HT["e"] = HT.V - HT.V_true
+HT["e_gain"] = HT.gain - HT.gain_true
+HT["z"] = (HT.gain_true - HT.gain) / HT.sigma
+print("cases (section x model x way x conditions):")
+display(HT.groupby(["set", "model", "case"]).agg(n=("id", "size"), solved=("ok", "sum")))
+fps_h = HT[HT.case != "a"]
+print("fixed points:", fps_h.groupby(["case", "set"]).status.value_counts().to_dict(),
+      "| rounds:", fps_h.groupby(["case", "set"]).rounds.describe()[["50%", "max"]].to_dict("index"))
+"""))
+    cells.append(md(r"""
+**Erreur de vitesse et de gain.** Par condition(s), modèle et façon de juger : le biais (moyenne de $e = V - V_\text{vrai}$),
+l'erreur médiane et quadratique moyenne de la vitesse et du gain, et la corrélation de rang des gains. Le contrôle de
+(c) : à la convergence le modèle passe par le code de niveau 2 à l'équilibre, donc (c) doit redonner la vitesse des
+codes ; contre la vérité (une surface de degré 4), l'écart doit rester sous l'erreur propre d'une surface de degré 4
+au niveau 2, mesurée en partie G ($\varepsilon_4$ ci-dessous, le plus grand écart degré 4 / degré 6, par condition).
+"""))
+    cells.append(code(r"""
+def err_summary(g):
+    ok = g[g.ok]
+    rho = spearmanr(ok.gain, ok.gain_true)[0] if len(ok) > 2 else np.nan
+    return pd.Series({"n": len(ok), "bias e [mkt]": 1e3 * ok.e.mean(), "median |e| [mkt]": 1e3 * ok.e.abs().median(),
+                      "rms e [mkt]": 1e3 * np.sqrt(np.mean(ok.e ** 2)), "max |e| [mkt]": 1e3 * ok.e.abs().max(),
+                      "rms gain error [mkt]": 1e3 * np.sqrt(np.mean(ok.e_gain ** 2)), "Spearman gains": rho})
+
+
+ERR_H = HT.groupby(["set", "model", "case"]).apply(err_summary, include_groups=False)
+display(ERR_H.round(3))
+EPS4_H = float(LEVEL_GAP_G[LEVEL_GAP_G.level == 2]["dV d4-d6"].max())
+cc = HT[(HT.case == "c") & HT.ok]
+within = float(np.mean(cc.e.abs() <= EPS4_H + 2 * TOL_SPEED_H)) if len(cc) else np.nan
+print(f"(c) against the truth: max |e| {1e3 * cc.e.abs().max():.2f} mkt over {len(cc)} cases; eps_4 (level 2, "
+      f"part G) {1e3 * EPS4_H:.2f} mkt; share of (c) cases within eps_4 + 2 x tolerance: {100 * within:.0f} %")
+assert len(cc) > 0
+"""))
+    cells.append(md(r"""
+**D'où vient l'erreur de (b) ?** Le haut niveau du co-krigeage s'écrit $Z_2 = \rho Z_1 + \delta_2$. Un calcul de
+niveau 1 à l'équilibre corrige $Z_1$ là où le bateau navigue, mais ne dit rien de la correction $\delta_2$ : elle reste
+celle que le modèle a apprise ailleurs, avec ses données de niveau 2. Si, à cet endroit, le modèle compensait une
+erreur de $Z_1$ par une erreur de $\delta_2$ en sens inverse, corriger $Z_1$ seul **découvre** l'erreur de $\delta_2$.
+La figure met l'erreur de (b) en face de l'écart des deux codes à la vérité, $V_\text{niveau 1} - V_\text{niveau 2}$
+(les deux surfaces de la carte), et en face de la distance aux données de niveau 2.
+"""))
+    cells.append(code(r"""
+one = HT[(HT.set == "S1") & HT.ok]
+fig = make_subplots(rows=1, cols=2, subplot_titles=["|erreur de vitesse| selon la distance aux données de niveau 2",
+                                                    "erreur de (b) contre l'écart des codes niveau 1 − niveau 2"])
+colors_h = {"a": "#7f7f7f", "b": "#d62728", "c": "#2ca02c"}
+names_h = {"a": "(a) modèle seul", "b": "(b) niveau 1 seul", "c": "(c) niveaux 1 + 2"}
+for case in ("a", "b", "c"):
+    part = one[(one.model == "M1") & (one.case == case)]
+    fig.add_trace(go.Scatter(x=part.distance, y=np.maximum(part.e.abs(), 1e-6), mode="markers", name=names_h[case],
+                             marker=dict(color=colors_h[case], size=5, opacity=0.7), hovertext=part.id), row=1, col=1)
+b1 = one[(one.model == "M1") & (one.case == "b")]
+fig.add_trace(go.Scatter(x=b1.L1_minus_L2, y=b1.e, mode="markers", marker=dict(color=colors_h["b"], size=5),
+                         showlegend=False, hovertext=b1.id), row=1, col=2)
+lim = [float(min(b1.L1_minus_L2.min(), b1.e.min())), float(max(b1.L1_minus_L2.max(), b1.e.max()))]
+fig.add_trace(go.Scatter(x=lim, y=lim, mode="lines", line=dict(color="grey", dash="dot"), name="erreur = écart des codes"),
+              row=1, col=2)
+fig.add_hline(y=MIN_GAIN_H, line_dash="dash", line_color="grey", row=1, col=1)
+fig.update_yaxes(type="log", title_text="|V − V vrai| (nd)", row=1, col=1)
+fig.update_xaxes(title_text="distance de corrélation aux données de niveau 2 de M1", row=1, col=1)
+fig.update_xaxes(title_text="V niveau 1 − V niveau 2, vérité (nd)", row=1, col=2)
+fig.update_yaxes(title_text="erreur de (b) (nd)", row=1, col=2)
+fig.update_layout(template="plotly_white", height=440, width=1100, title="Condition du run (80° / 10,5 nd), modèle M1")
+fig.show()
+for m in ("M1", "M2"):
+    for case in ("a", "b"):
+        part = one[(one.model == m) & (one.case == case)]
+        slope, icpt = np.polyfit(part.L1_minus_L2, part.e, 1)
+        r2 = np.corrcoef(part.L1_minus_L2, part.e)[0, 1] ** 2
+        terc = part.groupby(pd.qcut(part.distance, 3, labels=["proche", "milieu", "loin"]), observed=True).e.apply(
+            lambda v: 1e3 * v.abs().median()).round(2).to_dict()
+        print(f"{m} {names_h[case]}: e = {slope:.2f} x (L1 - L2) {icpt * 1e3:+.2f} mkt, R2 {r2:.2f}; "
+              f"median |e| by distance third [mkt] {terc}")
+"""))
+    cells.append(md(r"""
+**Classer les sections.** Sur la condition du run, pour chaque modèle et façon de juger : la part des paires serrées
+(gains vrais séparés de 0,005 à 0,05 nd) et des paires résolues (plus de 0,005 nd) bien classées, et la couverture
+de l'erreur de gain par l'écart-type annoncé $\sigma$ (`gain_covariance`, sur le modèle mis à jour en (b) et (c)) :
+part des $|z| = |\text{gain vrai} - \text{gain prédit}| / \sigma$ sous 1 et sous 2 (gaussienne : 68 % et 95 %). (c)
+n'est calculé que sur une section sur deux : ses chiffres sont sur ce sous-ensemble, avec (a) et (b) sur le même
+sous-ensemble à côté.
+"""))
+    cells.append(code(r"""
+def pairs(g, lo=0.005, hi=0.05):
+    g = g[g.ok]
+    true, pred = g.gain_true.to_numpy(), g.gain.to_numpy()
+    i, j = np.triu_indices(len(g), 1)
+    dt, dp = true[i] - true[j], pred[i] - pred[j]
+    tight, resolved = (np.abs(dt) > lo) & (np.abs(dt) <= hi), np.abs(dt) > lo
+    good = np.sign(dp) == np.sign(dt)
+    z = g.z.to_numpy()
+    return pd.Series({"sections": len(g), "tight pairs": int(tight.sum()),
+                      "tight well ranked [%]": 100 * good[tight].mean() if tight.any() else np.nan,
+                      "resolved pairs": int(resolved.sum()), "resolved well ranked [%]": 100 * good[resolved].mean(),
+                      "Spearman": spearmanr(pred, true)[0], "|z|<=1 [%]": 100 * np.mean(np.abs(z) <= 1),
+                      "|z|<=2 [%]": 100 * np.mean(np.abs(z) <= 2), "median sigma [mkt]": 1e3 * np.median(g.sigma)})
+
+
+RANK_H = one.groupby(["model", "case"]).apply(pairs, include_groups=False)
+display(RANK_H.round(2))
+with_c = set(one[(one.case == "c")].id)
+RANK_C = one[one.id.isin(with_c) & (one.model == "M1")].groupby("case").apply(pairs, include_groups=False)
+print(f"same measures on the {len(with_c)} sections that also have (c), model M1:")
+display(RANK_C.round(2))
+top_b = one[(one.model == "M1") & (one.case == "b")].sort_values("gain", ascending=False).head(5)
+print("the 5 best sections by (b), M1: predicted and true gains [mkt]",
+      list(zip(top_b.id, (1e3 * top_b.gain).round(1), (1e3 * top_b.gain_true).round(1))))
+"""))
+    cells.append(code(r"""
+main = RANK_H.loc[("M1", "b")]
+if main["tight pairs"] < 30:
+    v_h2 = "non mesurée"
+elif main["tight well ranked [%]"] >= 90:
+    v_h2 = "tenue"
+elif main["tight well ranked [%]"] >= 75:
+    v_h2 = "partielle"
+else:
+    v_h2 = "non tenue"
+r_a, r_b = RANK_H.loc[("M1", "a")], main
+e_a, e_b = ERR_H.loc[("S1", "M1", "a")], ERR_H.loc[("S1", "M1", "b")]
+n_h2 = (f"M1, 80°/10,5 nd, {int(main['sections'])} sections : paires serrées bien classées (b) "
+        f"{main['tight well ranked [%]']:.0f} % sur {int(main['tight pairs'])} [modèle seul (a) "
+        f"{r_a['tight well ranked [%]']:.0f} %] ; Spearman des gains (b) {main['Spearman']:.3f} [(a) {r_a['Spearman']:.3f}] ; "
+        f"erreur de vitesse (b) biais {e_b['bias e [mkt]']:+.1f} mnd, rms {e_b['rms e [mkt]']:.1f} mnd [(a) biais "
+        f"{e_a['bias e [mkt]']:+.1f}, rms {e_a['rms e [mkt]']:.1f}] ; |z|≤2 en (b) {main['|z|<=2 [%]']:.0f} % ; "
+        f"contrôle (c) : {100 * within:.0f} % des cas sous ε4 + 2 tolérances")
+set_verdict("H2", v_h2, f"≥ 90 % des paires serrées (0,005-0,05 nd) bien classées par (b) (tenue), ≥ 75 % "
+                        f"(partielle) : {n_h2}")
+print("H2 ->", v_h2, "|", n_h2)
+"""))
+    cells.append(md(r"""
+**Les 8 autres conditions.** Le modèle M1 n'a été entraîné que sur une condition : aux autres, les attitudes
+d'équilibre sont loin de ses données. Sur le sous-ensemble qui a (b) et (c) sur les 9 conditions : l'erreur de vitesse
+par condition. Ce qu'on peut en dire est limité par la taille du sous-ensemble (une section sur 3 pour (b), une sur 6
+pour (c)).
+"""))
+    cells.append(code(r"""
+rows = []
+for d in H2:
+    t = d["truth"]
+    for (case, m, s), e in d["cases"].items():
+        if s != "S9":
+            continue
+        for c in range(9):
+            v = e["states"]["speed"][c]
+            rows.append({"id": d["id"], "model": m, "case": case, "condition": f"{COND9_H[c][0]:.0f}°/{COND9_H[c][1]:.2f}",
+                         "e": v - t["L2"]["speed"][c], "L1_minus_L2": t["L1"]["speed"][c] - t["L2"]["speed"][c]})
+H9 = pd.DataFrame(rows).dropna()
+ids_b9 = set(H9[(H9.case == "b")].id)
+per_cond = H9[H9.id.isin(ids_b9)].groupby(["condition", "model", "case"]).e.apply(
+    lambda v: 1e3 * np.sqrt(np.mean(v ** 2))).unstack(["model", "case"])
+print(f"rms speed error per condition [mkt], on the {len(ids_b9)} sections with (b) on 9 conditions "
+      f"((c): {H9[H9.case == 'c'].id.nunique()} sections):")
+display(per_cond.round(2))
+display(ERR_H.loc["S9"].round(3))
+"""))
+    cells.append(md(r"""
+### Lecture de H2
+
+(exécution du 19-20/12, 182 sections de la carte, rangs 2 à 184 de la copie figée ; à une ré-exécution, les tableaux
+font foi)
+
+- **Le contrôle (c) tient** : avec les deux niveaux, le point fixe redonne la vérité de niveau 2 à 1,1 mnd près en
+  moyenne quadratique sur la condition du run (0,3 mnd sur les 9 conditions), 99 % des cas sous l'erreur propre d'une
+  surface de degré 4 ; il classe 100 % des paires serrées. C'est la référence de ce que la boucle obtiendrait avec le
+  niveau 2.
+- **Le niveau 1 seul corrige peu.** Sur la condition du run, avec le modèle riche M1, l'erreur de vitesse passe de
+  20,2 mnd (modèle seul) à 17,4 mnd en moyenne quadratique (biais +1,4 → +3,5 mnd, plus grande erreur 88 → 66 mnd) ;
+  l'erreur de gain reste de 17 mnd, huit fois le gain minimal de COSA. Avec M2 (plan de départ seul) : 25,4 → 22,4 mnd.
+  Sur les 9 conditions (les 61 sections qui ont (b) sur les 9), le gain relatif est du même ordre : (b) est 25 à
+  30 % sous (a) à chaque condition.
+- **Pourquoi** : l'erreur de (b) suit en partie l'écart entre les deux codes (pente 0,37 sur $V_\text{niveau 1} -
+  V_\text{niveau 2}$, $R^2$ = 0,36 avec M1) : corriger $Z_1$ là où le bateau navigue laisse intacte la correction
+  $\delta_2$ apprise ailleurs, et l'erreur restante est celle de $\delta_2$. Elle ne dépend presque plus de la distance
+  aux données de niveau 2 (médiane 9,2 → 11,5 mnd du tiers proche au tiers lointain, contre 9,9 → 14,5 pour le modèle
+  seul) : c'est une erreur de **modèle de l'écart entre niveaux**, pas d'extrapolation.
+- **H2, partielle** : (b) classe bien 87 % des 1471 paires serrées (le modèle seul 85 %, (c) 100 %) et 98,8 % des
+  paires résolues ; corrélation de rang 0,998 (0,997 pour le modèle seul). Le classement grossier est bon (les gains
+  vrais s'étalent sur plus d'un nœud), le classement fin (quelques centièmes de nœud) se trompe une fois sur huit. Sur
+  les 91 sections qui ont aussi (c), (b) ne fait pas mieux que le modèle seul (85 % contre 85 %).
+- **L'incertitude annoncée couvre l'erreur** de (b) : 86 % des $|z| \le 1$ et 99 % $\le 2$ (gaussienne 68 / 95 %),
+  écart-type médian 24 mnd pour une erreur quadratique de 17 mnd : $\sigma$ est un peu trop grand, donc prudent. La
+  boucle « sait » donc que ces sections ne sont pas jugées au niveau 2 ; c'est la règle de l'équité (étape 7 de
+  `loop_v2`, un point fixe à tous les niveaux pour la gagnante ou la titulaire qui en manque) qui protège le choix de
+  la titulaire, pas le point fixe de niveau 1.
+- **Les 8 autres conditions** : sur le sous-ensemble mesuré, l'ordre est le même partout ((c) ≪ (b) < (a)) ; les
+  erreurs sont les plus grandes à 45° / 14,2 nd et 80° / 12,1 nd (vent fort, 25 à 35 mnd pour (a) et (b)) et les plus
+  petites à 130° (4 à 7 mnd). Avec une section sur 3, on ne peut pas juger le classement sur les 9 conditions.
+"""))
+    # ---------------------------------------------------------------------------------------------------------------
+    cells.append(md(r"""
+### H3. Le coût : point fixe ou surface complète
+
+**Les comptes mesurés.** Pour chaque point fixe déjà calculé : le nombre de conditions $C$ de sa grille, le nombre de
+conditions résolues à la fin $C_s$, les calculs par niveau, les secondes de codes, de VPP (avec la construction de la
+surface du modèle) et de conditionnement. Sources : partie A (9 conditions), partie G (99), H2 (1 et 9). Le temps d'un
+calcul et celui d'une polaire viennent de la carte de vérité (des centaines de sections, aux deux niveaux).
+"""))
+    cells.append(code(r"""
+def fp_counts(rec, source, kind):
+    hist = rec["history"]
+    runs = {l: sum(len(h["x"]) for h in hist if "x" in h) for l in (1, 2)}
+    secs = {l: sum(float(np.sum(h["code_s"][l])) for h in hist if "code_s" in h and l in h["code_s"]) for l in (1, 2)}
+    return {"source": source, "kind": kind, "C": len(hist[0]["success"]), "C_s": int(np.sum(hist[-1]["success"])),
+            "rounds": rec["n_rounds"], "status": rec["status"], "runs L1": runs[1], "runs L2": runs[2],
+            "code s L1": secs[1], "code s L2": secs[2], "solves": len(hist),
+            "VPP s": sum(h["solve_s"] for h in hist), "fit s": sum(h.get("fit_s", 0.0) for h in hist)}
+
+
+KIND = {(1,): "niveau 1 seul", (1, 2): "niveaux 1 + 2"}
+rows = []
+for key, kinds in (("E1_conditioning", (1,)), ("E2_two_levels", (1, 2))):
+    for rec in pickle.loads((HERE_H / "work_point_fixe" / "results" / f"{key}.pkl").read_bytes())["records"]:
+        rows.append(fp_counts(rec, "A", KIND[tuple(rec["inject_levels"])]))
+for (exp, src, which), result in EXP_G.items():
+    for rec in result["records"]:
+        rows.append(fp_counts(rec, "G", KIND[tuple(rec["inject_levels"])]))
+for d in H2:
+    for (case, m, s), e in d["cases"].items():
+        if case != "a":
+            rows.append(fp_counts(e["record"], "H2", KIND[tuple(e["record"]["inject_levels"])]))
+CT = pd.DataFrame(rows)
+CT = CT[(CT.status == "converged") & (CT.C_s > 0)].copy()
+CT["rho"] = CT["runs L1"] / CT.C_s                       # runs per solved condition (= per level, nested)
+assert (CT[CT.kind == "niveaux 1 + 2"]["runs L2"] <= CT[CT.kind == "niveaux 1 + 2"]["runs L1"]).all()
+display(CT.groupby(["kind", "C", "source"]).agg(fixed_points=("rho", "size"), rho_median=("rho", "median"),
+                                                 rho_q1=("rho", lambda v: v.quantile(0.25)),
+                                                 rho_q3=("rho", lambda v: v.quantile(0.75)), rho_max=("rho", "max"),
+                                                 rounds_median=("rounds", "median"), C_s_median=("C_s", "median"),
+                                                 VPP_s_median=("VPP s", "median"), fit_s_median=("fit s", "median")).round(2))
+
+tm = frozen_h[(frozen_h.L1_status == "ok") & (frozen_h.L2_status == "ok")]
+T1_H = float((tm.L1_code_s / tm.L1_runs).median())
+T2_H = float(((tm.L2_code_s - tm.L2_polar_s) / (tm.L2_runs - 1)).median())
+POLAR_H = float((tm.L2_polar_s - T2_H).median())
+probe = frozen_h[frozen_h.L2_status.isin(["ok", "probe failed"])]
+FAIL_H = float(np.mean(probe.L2_status == "probe failed"))
+# VPP time of one solve = s0 (building the surface of the model: 11^3 predictions) + s1 x C (one solve per condition);
+# least squares on parts G and H2 (part A solved in a pool of 4 processes)
+own_proc = CT[CT.source != "A"]
+S1V_H, S0V_H = np.polyfit(own_proc.C.to_numpy(float), (own_proc["VPP s"] / own_proc.solves).to_numpy(), 1)
+print(f"truth map ({len(tm)} sections): level-1 run {T1_H:.3f} s, level-2 run {T2_H:.2f} s, level-2 polar "
+      f"{POLAR_H:.0f} s (median), polar failure {100 * FAIL_H:.1f} % of {len(probe)} sections; VPP per solve "
+      f"{S0V_H:.2f} s + {S1V_H:.3f} s per condition (parts G and H2)")
+"""))
+    cells.append(md(r"""
+**Le modèle et sa vérification (H3).** $\rho(C) = a + b \log_{10} C$, par sorte de point fixe, ajusté sur les médianes
+mesurées à $C = 1$ et $C = 99$, puis comparé à la médiane mesurée à $C = 9$.
+"""))
+    cells.append(code(r"""
+def rho_fit(kind, q=0.5, use=(1, 99)):
+    g = CT[CT.kind == kind]
+    pts = g[g.C.isin(use)].groupby("C").rho.quantile(q)
+    b, a = np.polyfit(np.log10(pts.index.to_numpy(float)), pts.to_numpy(), 1)
+    return a, b
+
+
+rows = []
+for kind in KIND.values():
+    a, b = rho_fit(kind)
+    measured = float(CT[(CT.kind == kind) & (CT.C == 9)].rho.median())
+    predicted = a + b * np.log10(9)
+    rows.append({"kind": kind, "a": a, "b": b, "rho(9) predicted": predicted, "rho(9) measured": measured,
+                 "error [%]": 100 * (predicted - measured) / measured,
+                 "fixed points at C = 9": int(((CT.kind == kind) & (CT.C == 9)).sum())})
+CHECK_H3 = pd.DataFrame(rows).set_index("kind")
+display(CHECK_H3.round(3))
+"""))
+    cells.append(md(r"""
+**Le point d'équilibre des coûts.** Une section, $C$ conditions, au niveau $\ell$. La polaire (niveau 2) est payée une
+fois par section dans les deux cas et s'annule ; son échec (≈ 1 % des sections) aussi. Codes seuls :
+
+- point fixe : $t_\ell \, \rho(C) \, C$ ; surface complète de degré $n$ : $t_\ell \, (n+1)^3$, quel que soit $C$ ;
+- équilibre : $\rho(C^*) \, C^* = (n+1)^3$ (avec $C_s \approx C$ ; les conditions sans équilibre ne coûtent rien au
+  point fixe, ce qui le favorise un peu).
+
+Au niveau 1, le VPP et le conditionnement coûtent autant que les codes (partie G) : une résolution du VPP sur le
+modèle coûte $s_0 + s_1 C$ ($s_0$ : construire la surface du modèle, $11^3$ prédictions ; $s_1$ : une condition),
+ajusté sur les points fixes mesurés. La colonne « avec VPP » ajoute au point fixe $(\rho + 1)(s_0 + s_1 C)$ et ses
+$\rho$ conditionnements, à la surface $s_1 C$ (une seule résolution, sur la surface des codes). Incertitude : $\rho$ pris à son premier et troisième quartile à chaque $C$ (ajusté
+sur les trois tailles mesurées), et le degré $n$ que demande la précision voulue. Le degré se lit dans la mesure de
+l'erreur propre de la surface selon son degré (niveau 1, pas de degré de H1 et de G, cas où les équations fixent
+l'équilibre) ; au niveau 2, seule la paire de degrés 4 / 6 a été mesurée (partie G).
+"""))
+    cells.append(code(r"""
+g46 = LEVEL_GAP_G[(LEVEL_GAP_G.level == 1) & LEVEL_GAP_G["class"].isin(G1_CLASSES)]["dV d4-d6"].dropna()
+acc = [{"degree n": 4, "runs (n+1)^3": 125, "error bound: max |V_n - V_n+2| L1 [mkt]": 1e3 * g46.max(),
+        "95th percentile [mkt]": 1e3 * g46.quantile(0.95), "cases": len(g46)}]     # part G, level-2 sections
+for d in (8, 10, 12, 14):
+    col = f"D{d}"
+    part = H1R[H1R["class"].isin(G1_CLASSES) & np.isfinite(H1R[col])]
+    acc.append({"degree n": d - 2, "runs (n+1)^3": (d - 1) ** 3, "error bound: max |V_n - V_n+2| L1 [mkt]": 1e3 * part[col].max(),
+                "95th percentile [mkt]": 1e3 * part[col].quantile(0.95), "cases": len(part)})
+ACC_H = pd.DataFrame(acc).set_index("degree n")
+eps46_l2 = LEVEL_GAP_G[(LEVEL_GAP_G.level == 2) & LEVEL_GAP_G["class"].isin(G1_CLASSES)]["dV d4-d6"]
+print(f"level 2, degree 4 vs 6 (part G, {len(eps46_l2.dropna())} cases): max {1e3 * eps46_l2.max():.2f} mkt, "
+      f"95th percentile {1e3 * eps46_l2.quantile(0.95):.2f} mkt")
+display(ACC_H.round(3))
+
+fit_per_round = float((CT[CT.source != "A"]["fit s"] / CT[CT.source != "A"].rounds.clip(lower=1)).median())
+
+
+def break_even(kind, degree, q, level, with_vpp=False):
+    # smallest C where the fixed point costs as much as the full surface of this degree (bisection on log C)
+    g = CT[CT.kind == kind]
+    pts = g.groupby("C").rho.quantile(q)
+    b, a = np.polyfit(np.log10(pts.index.to_numpy(float)), pts.to_numpy(), 1)
+    t = T1_H if level == 1 else T2_H
+    def gap(c):
+        rho = a + b * np.log10(c)
+        # fixed point: rho + 1 solves on the model (surface built each time) and rho conditionings; full surface: one
+        # solve on the code surface (no model surface to build)
+        fp = t * rho * c + (((rho + 1) * (S0V_H + S1V_H * c) + rho * fit_per_round) if with_vpp else 0.0)
+        surface = t * (degree + 1) ** 3 + (S1V_H * c if with_vpp else 0.0)
+        return fp - surface
+    lo, hi = 1.0, 1e5
+    if gap(lo) >= 0:
+        return 1.0
+    if gap(hi) < 0:
+        return np.inf
+    for _ in range(100):
+        mid = np.sqrt(lo * hi)
+        lo, hi = (mid, hi) if gap(mid) < 0 else (lo, mid)
+    return hi
+
+
+rows = []
+for level, kind in ((1, "niveau 1 seul"), (2, "niveaux 1 + 2")):
+    for degree in (4, 6, 8, 10, 12):
+        row = {"level": level, "fixed point": kind, "surface degree": degree, "surface runs": (degree + 1) ** 3,
+               "surface error [mkt]": (ACC_H.loc[degree, "error bound: max |V_n - V_n+2| L1 [mkt]"]
+                                       if level == 1 and degree in ACC_H.index else
+                                       (1e3 * eps46_l2.max() if level == 2 and degree == 4 else np.nan))}
+        for q, name in ((0.25, "C* (rho Q1)"), (0.5, "C* (median)"), (0.75, "C* (rho Q3)")):
+            row[name] = break_even(kind, degree, q, level)
+        if level == 1:
+            row["C* with VPP (median)"] = break_even(kind, degree, 0.5, level, with_vpp=True)
+        rows.append(row)
+BE_H = pd.DataFrame(rows)
+display(BE_H.round(1))
+fig = go.Figure()
+cs = np.logspace(0, np.log10(300), 60)
+for kind, color in (("niveau 1 seul", "#d62728"), ("niveaux 1 + 2", "#1f77b4")):
+    for q, dash in ((0.25, "dot"), (0.5, "solid"), (0.75, "dot")):
+        pts = CT[CT.kind == kind].groupby("C").rho.quantile(q)
+        b, a = np.polyfit(np.log10(pts.index.to_numpy(float)), pts.to_numpy(), 1)
+        fig.add_trace(go.Scatter(x=cs, y=(a + b * np.log10(cs)) * cs, mode="lines", line=dict(color=color, dash=dash),
+                                 name=f"point fixe, {kind}" if q == 0.5 else None, showlegend=q == 0.5))
+    meas = CT[CT.kind == kind]
+    fig.add_trace(go.Scatter(x=meas.C * np.exp(np.random.default_rng(0).normal(0, 0.03, len(meas))),
+                             y=meas["runs L1"], mode="markers", marker=dict(color=color, size=4, opacity=0.4),
+                             name=f"mesuré, {kind}"))
+for degree in (4, 6, 8, 10):
+    fig.add_hline(y=(degree + 1) ** 3, line_dash="dash", line_color="grey",
+                  annotation_text=f"surface de degré {degree} : {(degree + 1) ** 3} calculs")
+fig.update_xaxes(type="log", title_text="nombre de conditions de vent C")
+fig.update_yaxes(type="log", title_text="calculs par section et par niveau")
+fig.update_layout(template="plotly_white", height=480, width=900,
+                  title="Calculs d'un point fixe selon le nombre de conditions, contre une surface complète")
+fig.show()
+"""))
+    cells.append(code(r"""
+good = (CHECK_H3["error [%]"].abs() <= 20).sum()
+v_h3 = "tenue" if good == len(CHECK_H3) else "partielle" if good else "non tenue"
+be = BE_H.set_index(["level", "surface degree"])
+n_h3 = ("; ".join(f"{k} : ρ(9) prédit {r['rho(9) predicted']:.2f}, mesuré {r['rho(9) measured']:.2f} "
+                  f"({r['error [%]']:+.0f} %)" for k, r in CHECK_H3.iterrows())
+        + f" ; équilibre des coûts (codes seuls, médiane [Q1-Q3]) : niveau 2, degré 4 {be.loc[(2, 4), 'C* (median)']:.0f} "
+        f"[{be.loc[(2, 4), 'C* (rho Q3)']:.0f}-{be.loc[(2, 4), 'C* (rho Q1)']:.0f}], degré 6 "
+        f"{be.loc[(2, 6), 'C* (median)']:.0f} [{be.loc[(2, 6), 'C* (rho Q3)']:.0f}-{be.loc[(2, 6), 'C* (rho Q1)']:.0f}], "
+        f"degré 8 {be.loc[(2, 8), 'C* (median)']:.0f} conditions ; niveau 1 avec VPP, degré 6 "
+        f"{be.loc[(1, 6), 'C* with VPP (median)']:.0f}")
+set_verdict("H3", v_h3, f"erreur de prédiction de ρ à 9 conditions ≤ 20 % pour les deux sortes (tenue) : {n_h3}")
+print("H3 ->", v_h3, "|", n_h3)
+"""))
+    cells.append(md(r"""
+### Lecture de H3
+
+(exécution du 19-20/12 ; à une ré-exécution, les tableaux font foi)
+
+- **Les comptes.** Un point fixe fait en médiane 2 calculs par condition et par niveau à 1 condition, 2 à 3 à 9
+  conditions, 3 (niveau 1 seul) à 3,5 (deux niveaux) à 99 conditions. Un calcul coûte 0,22 s au niveau 1 et 6,1 s au
+  niveau 2 ; la polaire XFOIL, 28 s en médiane sur la carte, échoue pour 1 % des sections (elle est payée une fois par
+  section dans les deux façons de juger). Au niveau 1, une résolution du VPP sur le modèle coûte 3 s (construire la
+  surface du modèle) + 0,12 s par condition : plus que les calculs de code eux-mêmes.
+- **H3, partielle** : ajusté sur 1 et 99 conditions, le modèle $\rho = a + b \log_{10} C$ prédit 2,72 calculs par
+  condition à 9 conditions pour les deux niveaux (mesuré 3,0, −9 %), mais 2,48 pour le niveau 1 seul (mesuré 2,0,
+  +24 %, au-dessus des 20 %). Le nombre de tours est un entier qui saute de 2 à 3 entre 1 et 99 conditions ; une loi
+  continue ne le suit qu'à un tour près.
+- **Le point d'équilibre des coûts** (codes seuls, médiane [quartiles]) : au niveau 2, contre une surface de degré 4
+  (125 calculs), 38 conditions [31-47] ; de degré 6, 96 [78-119] ; de degré 8, 191 [156-240]. Au niveau 1, en comptant
+  aussi le VPP et le conditionnement du point fixe, 18 conditions contre un degré 4, 67 contre un degré 6, 148 contre
+  un degré 8.
+- **La précision n'est pas la même.** L'erreur propre d'une surface de niveau 1 (plus grand pas de degré, cas fixés par
+  les équations) vaut 6,0 mnd au degré 4, 2,6 au degré 6, 1,6 au degré 8, 1,0 au degré 10 : il faut au moins le degré
+  8 (729 calculs par section) pour rester sous le gain minimal de COSA partout. Le point fixe, lui, a l'erreur de sa
+  surface de degré 10 (jusqu'à 1,5 mnd, H1), qu'une correction au premier ordre enlève.
+- **Options chiffrées** (aucun choix ici) : pour une condition (le run actuel de la boucle), le point fixe coûte 2 à 3
+  calculs par niveau contre 125 à 729 : 50 à 300 fois moins ; pour les 9 conditions de `profile_v5`, environ 20 à 30
+  contre 343 à 729 ; vers 100 conditions et plus, la surface de degré 6 devient moins chère, mais elle est moins
+  précise que le point fixe corrigé ; une surface de degré 8 reste plus chère que le point fixe jusqu'à environ 190
+  conditions au niveau 2.
+"""))
+    # ---------------------------------------------------------------------------------------------------------------
+    cells.append(md(r"""
+### Annexe : les 12 points fixes du banc analytique qui ont atteint le plafond de 10 tours (partie E)
+
+On relit les enregistrements de la boucle v2 sur le banc (`work_lot_E/results/e1_v2_*.pkl`, `e2_v2_*.pkl`) : pour
+chaque point fixe d'une section évaluée, l'itération de la boucle, la famille (proche / lointaine), le niveau, le
+nombre de tours et de calculs, et l'écart entre le gain prédit à la sélection et le gain vu après les codes. Les tours
+eux-mêmes (déplacements d'un tour à l'autre) ne sont **pas** enregistrés par la boucle.
+"""))
+    cells.append(code(r"""
+rows = []
+for path in sorted((HERE_H / "work_lot_E" / "results").glob("e[12]_v2_*.pkl")):
+    r = pickle.loads(path.read_bytes())
+    for u in r["updates"]:
+        if "final" in u:
+            continue
+        for s in u["selected"]:
+            if "fixed_point" in s:
+                fp = s["fixed_point"]
+                rows.append({"run": path.stem, "iteration": u["iteration"], "family": s["family"],
+                             "status": fp["status"], "rounds": fp["rounds"], "levels": tuple(fp["levels"]),
+                             "code runs": fp["code_runs"], "model size at start": tuple(fp["sizes_start"]),
+                             "predicted - seen [kt]": s["predicted_minus_seen"], "sigma [kt]": s["sigma"],
+                             "scores": tuple(np.round(s["scores"], 12))})
+EFP = pd.DataFrame(rows)
+capped = EFP[EFP.status != "converged"]
+print(f"{len(EFP)} fixed points of evaluated sections; not converged: {len(capped)}; distinct sections among them: "
+      f"{capped.scores.nunique()}")
+display(capped.drop(columns="scores").round(4))
+EFP["first iteration"] = EFP.iteration == 0
+display(EFP.groupby(["first iteration", "status"]).agg(n=("rounds", "size"), rounds_median=("rounds", "median"),
+                                                       rounds_max=("rounds", "max"),
+                                                       abs_gap_median=("predicted - seen [kt]",
+                                                                       lambda v: v.abs().median())).round(4))
+print("runs whose first iteration has a capped fixed point:", sorted(capped.run.unique()))
+assert set(capped.iteration) == {0}
+"""))
+    cells.append(md(r"""
+**Lecture.** Les 12 points fixes plafonnés ne sont que **6 sections distinctes**, comptées deux fois : les exécutions
+`e2_v2_s0` / `e2_v2_s1` (E2) partent du même plan et de la même graine que `e1_v2_c1.0_s0` / `s1` (E1), leur première
+itération est identique. Ils ont tous la même nature :
+
+- tous à la **première itération** de la boucle, sur le **plan de départ seul** (60 points de niveau 1, 15 de niveau 2,
+  hyperparamètres ajustés sur ces 75 points), au niveau 1, et les deux conditions du banc encore en mouvement au
+  10e tour (20 calculs = 2 conditions × 10 tours) ;
+- à cette itération le modèle est loin des codes : l'écart entre gain prédit et gain vu après les codes vaut 0,10 nd
+  en médiane pour les plafonnés et 0,04 nd pour les autres de la même itération, contre 0,0000 aux itérations
+  suivantes ; même ceux qui convergent à la première itération demandent 4 tours en médiane (jusqu'à 10), contre 1
+  ensuite (2 au plus) ;
+- dès l'itération suivante (réajustement sur 237 points), tous les points fixes convergent en 1 ou 2 tours.
+
+Ce sont donc des points fixes **du tout début, sur un modèle grossier très faux**, et non des cycles ou des cas de
+bornes. Une cause probable, **non vérifiée** faute d'enregistrement des tours : dans la boucle, les 9 points fixes d'une
+itération partagent le même modèle (un seul conditionnement par tour), si bien que les calculs injectés pour une
+section déplacent aussi l'équilibre des autres tant que le modèle est grossier.
+"""))
+    cells.append(md(r"""
+### Limites de la partie H
+
+- **Foil rigide** partout.
+- **H1** : 6 sections, niveau 1 seulement (une référence de niveau 2 au-delà du degré 6 coûterait 8 s par calcul) ;
+  le critère de convergence de la référence suppose que l'erreur est bornée par le dernier pas de degré, ce qui n'est
+  pas prudent quand la convergence est lente (cas observé) ; la correction au premier ordre est vérifiée sur les
+  sections reconstruites (4 sections, 2 modèles), elle n'est pas dans le point fixe de COSA. On n'a pas identifié
+  quelle partie du code de niveau 1 donne des efforts peu lisses en attitude.
+- **H2** : la vérité est une surface de degré 4 du niveau 2 (erreur propre jusqu'à 4 mnd par condition, partie G) ;
+  M1 n'a vu qu'une condition ; chaque section est jugée seule, sur une copie du modèle (dans la boucle, les points
+  fixes d'une itération partagent le modèle, et la titulaire est résolue sur le modèle qui contient les calculs de
+  toute l'itération) ; la titulaire elle-même n'est pas réévaluée par un point fixe (avec M1 elle a déjà des données de
+  niveau 2, avec M2 non) ; (c) et les 9 conditions ne portent que sur un sous-ensemble ; les sections sont un début de
+  suite de Sobol du domaine, pas des candidates choisies par l'EI (les sections que la boucle évalue sont en général
+  plus proches de ses données).
+- **H3** : les comptes ne sont mesurés qu'à trois tailles de grille (1, 9 et 99 conditions) ; les temps viennent d'une
+  machine partagée (charge variable) ; le modèle de coût ne compte ni ce que le point fixe apporte au modèle de COSA
+  (des données là où le bateau navigue), ni ce que la surface apporte (des efforts sur toute la boîte, réutilisables).
+- **Annexe E** : la boucle n'enregistre pas les déplacements tour par tour ; la cause avancée n'est pas vérifiée.
+"""))
+    return cells
+
+
 PARTS = [part_introduction, part_head_table, part_point_fixe, part_reevaluation, part_gradient, part_hf_by_section,
-         part_section_speed, part_loop_v2, part_wide_validation]
+         part_section_speed, part_loop_v2, part_wide_validation, part_consolidation]
 
 
 def build(out=OUT, quick=False, parts=PARTS):
@@ -4595,7 +5582,9 @@ if __name__ == "__main__":
     parser.add_argument("--out", default=str(OUT))
     parser.add_argument("--quick", action="store_true")
     parser.add_argument("--only-g", action="store_true", help="head table + part G only (its heavy computation)")
+    parser.add_argument("--only-gh", action="store_true", help="head table + parts G and H (H reads part G)")
     args = parser.parse_args()
-    if (args.quick or args.only_g) and Path(args.out).resolve() == OUT:
-        parser.error("--quick / --only-g write a working notebook elsewhere (--out), never the delivered one")
-    build(args.out, args.quick, [part_head_table, part_wide_validation] if args.only_g else PARTS)
+    if (args.quick or args.only_g or args.only_gh) and Path(args.out).resolve() == OUT:
+        parser.error("--quick / --only-g / --only-gh write a working notebook elsewhere (--out), never the delivered one")
+    build(args.out, args.quick, [part_head_table, part_wide_validation] if args.only_g else
+          [part_head_table, part_wide_validation, part_consolidation] if args.only_gh else PARTS)
