@@ -14,9 +14,10 @@ Terms
   dof = free unknowns - (6 equations + active inequalities): 0 = the equations alone fix the state; > 0 = the
   speed is a true optimum over dof free directions (it depends on the model's slopes, not only on its values).
 
-Generic part (no cosa import, tested on an analytic case in test_point_fixe.py): FixedPoint, run_fixed_points.
-cosa part (cosa imports inside the functions): attitude_grid, code_surface, surface_values, solve_surface,
-VPPSolver.
+Generic part (no cosa import, tested on an analytic case in test_point_fixe.py): FixedPoint, run_fixed_points,
+condition_rounds, classify (lot G).
+cosa part (cosa imports inside the functions): attitude_grid, code_surface, surface_values, solve_surface (with a
+warm start for lot G), VPPSolver.
 """
 import time
 
@@ -124,6 +125,38 @@ class FixedPoint:
                 "tol_speed": self.tol_speed, "max_iter": self.max_iter}
 
 
+def condition_rounds(record) -> dict:
+    """Per condition of a fixed-point record (lot G): "rounds" = the code rounds after which the condition no longer
+    changes (from that solve on: same success as the solve before and, when solved, moves below the tolerances),
+    None if it still changes at the last solve; "set_changes" = solves whose success or active set (bounds +
+    inequalities) differs from the solve before; "success_flips" = solves whose success differs."""
+    history = record["history"]
+    n = len(history[0]["states"])
+    still = np.ones((len(history), n), dtype=bool)          # still[j, c]: solve j did not change condition c
+    changes, flips = np.zeros(n, dtype=int), np.zeros(n, dtype=int)
+    for j in range(1, len(history)):
+        before, after = history[j - 1], history[j]
+        flip = before["success"] != after["success"]
+        moved = after["success"] & ~flip & ((np.nan_to_num(after["move_attitude"], nan=np.inf) >= record["tol_attitude"])
+                                             | (np.nan_to_num(after["move_speed"], nan=np.inf) >= record["tol_speed"]))
+        still[j] = ~flip & ~moved
+        flips += flip
+        for c in range(n):
+            sets = [tuple(h["states"][c].get("active_bounds", [])) + tuple(h["states"][c].get("active_inequalities", []))
+                    for h in (before, after)]
+            changes[c] += bool(flip[c] or sets[0] != sets[1])
+    rounds = []
+    for c in range(n):
+        if len(history) < 2 or not still[-1, c]:
+            rounds.append(None)
+            continue
+        k = len(history) - 1
+        while k > 1 and still[k - 1, c]:
+            k -= 1
+        rounds.append(k)
+    return {"rounds": rounds, "set_changes": changes, "success_flips": flips}
+
+
 def run_fixed_points(fixed_points, solve_many, run_codes, log=print) -> list:
     """
     Runs fixed points side by side: at each round, one solve per running fixed point, then the code runs of all
@@ -209,20 +242,55 @@ def active_set(row, x, lb, ub, names) -> dict:
     return {"active_bounds": bounds, "active_inequalities": inequalities, "dof": dof}
 
 
-def solve_surface(vpp, coefficients, conditions, with_gradient=False) -> list:
+# what fixes a VPP state (lot G), first match wins: "no equilibrium" (not solved), "free unknown" (dof > 0),
+# "attitude bound" (cant, rake or yaw on the box: heel, trim, leeway of the solver, vpp_v3.SectionVPP.attitude),
+# "speed bound", "other bound" (any bound but Flat high: rudder, displacement, flat low), "heel cap" (active
+# inequality), "fast" (speed above `fast` kt, nothing bounded but the flat), "normal" (Flat high only)
+CLASSES = ("no equilibrium", "free unknown", "attitude bound", "speed bound", "other bound", "heel cap", "fast",
+           "normal")
+ATTITUDE_UNKNOWNS = ("Heel", "Trim", "Leeway")
+
+
+def classify(state, fast=20.0) -> str:
+    """The class (CLASSES) of a state of solve_surface."""
+    if not state["success"]:
+        return "no equilibrium"
+    if (state["dof"] or 0) > 0:
+        return "free unknown"
+    bounds = state["active_bounds"]
+    names = [b.rsplit(" ", 1)[0] for b in bounds]
+    if any(n in ATTITUDE_UNKNOWNS for n in names):
+        return "attitude bound"
+    if "Speed" in names:
+        return "speed bound"
+    if any(b != "Flat high" for b in bounds):
+        return "other bound"
+    if state["active_inequalities"]:
+        return "heel cap"
+    return "fast" if state["speed"] > fast else "normal"
+
+
+def solve_surface(vpp, coefficients, conditions, with_gradient=False, warm=None) -> list:
     """The states of ExactVPP.solve_section (same build, same solve, same state dict) for a coefficient tensor,
     plus "attitude" (cant, rake, yaw) and the active set of each solution; with_gradient: "gradient" dV/dC (6,)
-    [kt per unit coefficient], as ExactVPP.solve_section(with_gradient=True)."""
+    [kt per unit coefficient], as ExactVPP.solve_section(with_gradient=True).
+    warm: None, or one start per condition (the 7 unknowns of a state, or None = the cold start): a solve from
+    that start only, without MDS's second chance from the construction state (lot G: is a given state an
+    equilibrium of this surface?)."""
     from src.vpp_exact import SOLVE_VARS, ExactVPP  # noqa: PLC0415
     section = vpp.build(coefficients)
     lb, ub = np.asarray(section.sv.lb, dtype=float), np.asarray(section.sv.ub, dtype=float)
     upper = float(ub[0])
     tolerance = 1e-6 * max(1.0, upper - float(lb[0]))                  # as ExactVPP.solve_section
     states = []
-    for twa, tws in conditions:
+    for i, (twa, tws) in enumerate(conditions):
         start = time.perf_counter()
         try:
-            row, error = section.solve(twa, tws), None
+            if warm is not None and warm[i] is not None:
+                section.sv.reset_state()
+                row, error = section.sv.solve(float(twa), float(tws), np.asarray(warm[i], dtype=float), retry=False), None
+            else:
+                row, error = section.solve(twa, tws), None
         except Exception as exc:  # pylint: disable=broad-except
             row, error = None, repr(exc)
         state = ExactVPP._state(section, row, twa, tws, upper, tolerance)  # pylint: disable=protected-access

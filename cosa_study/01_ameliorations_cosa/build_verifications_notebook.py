@@ -43,6 +43,13 @@ PROMISES = [
     ("E2", "E. La nouvelle boucle", "Si on la laissait tourner indéfiniment, elle explorerait tout le domaine."),
     ("E3", "E. La nouvelle boucle", "Elle le fait à un coût borné."),
     ("E4", "E. La nouvelle boucle", "La chaîne fonctionne de bout en bout sur les vrais codes (contrôle)."),
+    ("G1", "G. Validation élargie du point fixe", "Là où les équations fixent l'équilibre, le point fixe redonne la "
+                                                  "vitesse et l'attitude de la référence sur toute une grille large "
+                                                  "de conditions de vent."),
+    ("G2", "G. Validation élargie du point fixe", "Là où une attitude est sur une borne ou une inconnue est libre, le "
+                                                  "biais est mesuré et borné."),
+    ("G3", "G. Validation élargie du point fixe", "Là où il n'existe pas d'équilibre, le point fixe ne rend jamais une "
+                                                  "valeur fausse en silence."),
 ]
 
 
@@ -2281,8 +2288,9 @@ Cette partie ne change pas la boucle de COSA (c'est le lot suivant) : elle prouv
 - **Modèle** : le modèle final du run `cosa/runs/2026-12-18_1313_ref_1cond_free_nf100` (domaine à courbure libre,
   règle Ixx/v à la fibre neutre à 1,0 ; codes NPLLT × NeuralFoil puis AVL × XFOIL, transition 3 %). Ce run a cherché
   sur **une seule** condition (TWA 80°, TWS 10,5 nd) : ses données sont autour des attitudes de cette condition.
-- **Vérité** : la carte de vérité `carte_verite/` (en cours de calcul par une autre tâche : on en lit une **copie** de
-  `carte.csv`, avec les sections disponibles au moment de l'exécution ; rien n'y est écrit). Même domaine, mêmes codes,
+- **Vérité** : la carte de vérité `carte_verite/` (en cours de calcul par une autre tâche : on en lit une **copie
+  figée** de `carte.csv`, ses 67 premières sections, l'état sur lequel la lecture ci-dessous a été écrite ; rien n'y
+  est écrit). Même domaine, mêmes codes,
   9 conditions de `profile_v5`, surfaces des codes de degré 4 (erreur d'interpolation ≈ 0,0005 nd sur la vitesse
   pondérée, jusqu'à 0,003 nd par condition).
 - **VPP** : le nouveau VPP exact (rigide, degré 10), 4 processus. Tout résultat long est gardé dans
@@ -2355,8 +2363,14 @@ assert setup["box"] == run_d.config["search_box_name"] and setup["ixx_v_rule"] =
 assert setup["ixx_v_factor"] == run_d.config["ixx_v_factor"] and setup["levels"] == run_d.config["levels"]
 assert Path(setup["codes_of"]).name == RUN_D.name and setup["foil"] == "RIGID" and setup["degree"] == 4
 assert np.allclose(np.array(setup["conditions"]), np.array(conds))
-shutil.copy(MAP / "carte.csv", WORK_D / "carte_copy.csv")     # the map is being written: read a copy
-carte = pd.read_csv(WORK_D / "carte_copy.csv")
+# the map is still being written: part D reads a copy FROZEN at the state its reading was written on, the first 67
+# sections of the map (ranks 0 to 66: the incumbent and 66 other sections, all with level 2 ok)
+FROZEN_D = WORK_D / "carte_copy_frozen.csv"
+if not FROZEN_D.exists():
+    full_map = pd.read_csv(MAP / "carte.csv")
+    full_map[full_map["rank"] <= 66].to_csv(FROZEN_D, index=False)
+carte = pd.read_csv(FROZEN_D)
+assert len(carte) == 67 and (carte.L2_status == "ok").all() and sorted(carte["rank"]) == list(range(67))
 ZC = [f"z{i}" for i in range(K)]
 z0 = run_d.best                                      # the run's incumbent, in the map as best_ref_1cond
 assert np.allclose(carte.loc[carte.id == "best_ref_1cond", ZC].to_numpy(float)[0], z0, rtol=0, atol=1e-12)
@@ -3489,8 +3503,1077 @@ ses 4 calculs (269 s de codes). Rien de cela n'est un résultat sur la vitesse.
     return cells
 
 
+# -------------------------------------------------------------------------------------------------------------------
+def part_wide_validation():
+    cells = []
+    cells.append(md(r"""
+## Partie G — Validation élargie du point fixe : beaucoup plus de conditions de vent
+
+**Pourquoi cette partie.** La partie A a montré que le point fixe VPP ↔ codes converge en 2 à 3 tours et redonne la
+vitesse des codes. Mais elle n'a testé que les 9 conditions de `profile_v5` (45, 80 et 130° de TWA, vents de 8,9 à
+14,2 nd), où l'équilibre est partout fixé par les équations : P2 et P3 n'y ont été jugées que « partielles ». Avant de
+s'appuyer sur le point fixe, on refait la même étude sur une grille de vent beaucoup plus large, qui contient exprès
+les cas difficiles : petit temps où le VPP peut ne pas trouver d'équilibre, vent fort où la vitesse atteint sa borne
+de 24 nd, vent arrière où une inconnue du VPP devient libre ou une attitude touche le bord de sa boîte.
+
+**Ce qui change par rapport à la partie A, une chose à la fois.**
+
+1. **99 conditions** au lieu de 9.
+2. Chaque cas (section, niveau de code, condition) est rangé dans une **classe**, selon ce qui fixe l'équilibre **de
+   référence** ; toutes les mesures sont données classe par classe.
+3. La **référence** est au degré 6 par angle ($7^3 = 343$ calculs de code par section et par niveau), et son erreur
+   propre est bornée par une surface de degré 8 ($9^3 = 729$ calculs) au niveau 1 sur 3 sections.
+4. On mesure la vitesse **et** l'attitude, et ce que fait le point fixe là où la référence n'a **pas d'équilibre**.
+
+Le point fixe lui-même est **exactement celui de la partie A** (`point_fixe.FixedPoint`, mêmes tolérances, 10 tours au
+plus, conditionnement sans réajustement, toutes les conditions d'une section dans un seul point fixe). **Foil rigide**,
+comme tout ce notebook.
+"""))
+    cells.append(md(r"""
+### Vocabulaire nouveau (le reste est défini en partie A)
+
+- **Condition de vent** : un couple (TWA, TWS), angle et force du vent réel. La **grille** est l'ensemble des 99
+  conditions étudiées.
+- **Cas** : une section, un niveau de code (1 ou 2), une condition.
+- **Classe d'un cas** : ce qui fixe l'équilibre du VPP résolu sur la **référence** de la section (fonction
+  `point_fixe.classify`, la première qui s'applique dans cet ordre) :
+  1. *sans équilibre* : le VPP ne trouve pas d'équilibre ;
+  2. *inconnue libre* : $d > 0$, une inconnue n'est retenue par rien (en pratique le *flat* de la voile, ni à pleine
+     puissance ni bloqué par le plafond de gîte) : la vitesse est alors un vrai **maximum** sur cette direction, qui
+     dépend de la **pente** des efforts et pas seulement de leur valeur ;
+  3. *borne d'attitude* : cant, rake ou yaw sur le bord de la boîte de la surface (cant 0 à 8°, rake ±1,5°, yaw ±6° ;
+     les bornes du solveur sont exactement cette boîte) ;
+  4. *borne de vitesse* : la vitesse sur la borne du VPP (24 nd, bord de la surface de coque) ;
+  5. *autre borne* : une autre inconnue sur sa borne (par exemple le safran à −10°) ;
+  6. *plafond de gîte* : vent fort, l'inégalité du plafond de gîte est active (la coque au vent reste juste dans
+     l'eau), la voile est réduite ;
+  7. *rapide* : rien d'autre que la pleine puissance, mais une vitesse de plus de 20 nd ;
+  8. *normale* : la voile à pleine puissance (*flat* sur sa borne haute) et rien d'autre.
+
+  Dans les classes 3 à 8, les équations et les contraintes actives fixent l'état ($d \le 0$).
+- **Écarts** au point fixe convergé : $e_V = V_\text{point fixe} - V_\text{réf}$ (nd) et $e_A$ = le plus grand écart des
+  trois angles d'attitude (°), contre la référence de degré 6 du même niveau.
+- **Convergence d'une condition** : le tour à partir duquel elle ne bouge plus (même succès qu'au tour d'avant et,
+  si elle est résolue, déplacements sous $10^{-3}$° et $10^{-4}$ nd) ; `point_fixe.condition_rounds`. Le point fixe
+  d'une section, lui, ne s'arrête que quand **toutes** ses conditions sont immobiles (règle de la partie A).
+"""))
+    cells.append(md(r"""
+### Les promesses et leurs critères, écrits avant la mesure
+
+**L'erreur propre de la référence, par classe.** Sur les 3 sections calculées aussi au degré 8 (niveau 1), pour
+chaque classe $c$ : $\varepsilon_V(c)$ = le plus grand $|V_{d8} - V_{d6}|$ et $\varepsilon_A(c)$ = le plus grand écart
+d'attitude entre degrés 6 et 8, sur les conditions de cette classe (classe de la référence de degré 6). Une classe qui
+a moins de 3 cas mesurés prend la plus grande valeur de toutes les classes avec équilibre (« borne empruntée »). Le
+seuil d'un cas ajoute la tolérance d'arrêt du point fixe, doublée comme sur le banc analytique de la partie A :
+$\tau_V(c) = \varepsilon_V(c) + 2 \times 10^{-4}$ nd, $\tau_A(c) = \varepsilon_A(c) + 2 \times 10^{-3}$°. **Au niveau 2**
+(pas de degré 8, trop cher), $\varepsilon$ est celui du niveau 1 multiplié par $R(c) = \max(1,\ \max|V_{d4}-V_{d6}|_{niv.2}
+/ \max|V_{d4}-V_{d6}|_{niv.1})$, rapport mesuré sur les mêmes sections et la même classe (de même pour l'attitude) :
+si la surface du niveau 2 est plus rugueuse, sa référence se trompe plus.
+
+**Un cas passe** si le point fixe le résout au dernier tour, si la condition a convergé, et si $|e_V| \le \tau_V$ et
+$e_A \le \tau_A$. Tous les cas comptent : 2 niveaux, 2 modèles de départ (M1 riche, M2 grossier), toutes les sections.
+
+- **G1** : *là où les équations fixent l'équilibre (classes normale, rapide, plafond de gîte, borne de vitesse,
+  autre borne), le point fixe redonne la vitesse et l'attitude de la référence sur toute la grille.*
+  *Tenue* si tous les cas passent ; *partielle* si au moins 95 % passent et que tous les cas résolus des deux côtés
+  ont $|e_V| \le 0{,}002$ nd (gain minimal de COSA) ; *non tenue* sinon.
+- **G2** : *là où une attitude est sur une borne ou une inconnue est libre, le biais est mesuré et borné.* Par
+  classe : *tenue* si tous les cas passent (pas de biais au-delà de l'erreur de la référence) ; *partielle* si tous
+  sont résolus et convergés avec $|e_V| \le 0{,}002$ nd et $e_A \le 0{,}01$° (dix fois la tolérance d'arrêt) : le
+  biais existe mais il est borné sous les repères de COSA ; *non tenue* sinon (le biais mesuré est alors écrit). Le
+  verdict de G2 est le moins bon des deux classes ; si une classe n'a aucun cas, elle est « non mesurée » et G2 est au
+  mieux *partielle*.
+- **G3** : *là où il n'existe pas d'équilibre (la référence échoue), le point fixe ne rend jamais une valeur fausse
+  en silence.* Pour chaque tel cas, le point fixe peut : (a) signaler l'échec (pas d'équilibre au dernier tour) ;
+  (b) ne pas converger sur cette condition (signalé aussi) ; (c) rendre un état convergé. Dans le cas (c), on vérifie
+  si cet état est un équilibre de la référence : le VPP est relancé **sur la surface de référence en partant de cet
+  état** (`solve_surface(..., warm=...)`, sans second essai à froid). S'il y converge au même endroit ($|\Delta V|
+  \le \tau_V$, $\Delta A \le \tau_A$, le plus grand seuil du niveau), l'équilibre existe et c'est le départ à froid de
+  la référence qui l'a manqué : la valeur n'est pas fausse. Sinon, c'est une **valeur fausse rendue en silence**.
+  *Tenue* s'il n'y en a aucune ; *non tenue* sinon.
+"""))
+    cells.append(md(r"""
+### Mise en place : deux familles de sections, deux modèles chacune
+
+Les sections viennent de **deux domaines de profils**, chacun avec son run terminé qui fournit les modèles de départ.
+Les deux runs ont les mêmes codes (niveau 1 NPLLT × NeuralFoil, niveau 2 AVL × XFOIL, transition 3 %, sans repli) :
+
+| Famille | Run (modèles) | Sections | Données du modèle riche M1 |
+|---|---|---|---|
+| *convexe* (partie A) | `2026-12-17_1837_vpp_exact_rigid_profile_v3_k10` | 6 sections de la partie A : actuelle, titulaire, une proche à 0,3, une à 1, deux lointaines ; leurs surfaces de degré 6 déjà calculées en partie A sont relues | entraîné sur 32 conditions (TWA 34 à 92°, TWS 8,6 à 15 nd) |
+| *libre* (carte de vérité) | `2026-12-18_1313_ref_1cond_free_nf100` | 5 sections de la carte de vérité dont la polaire XFOIL a réussi : actuelle, titulaire du run, la plus proche et les deux plus loin des données | entraîné sur **une seule** condition (80°, 10,5 nd) |
+
+M2 est, comme en partie A, la même classe de modèle reconstruite sur le **plan de départ seul** du run.
+
+**Niveau 2** sur 5 sections (2 convexes, 3 libres), avec la règle de la partie C : un calcul d'essai d'abord, qui
+paie la polaire ; une section dont la polaire échoue est signalée et écartée. Les polaires déjà calculées par la
+partie A et par la carte de vérité sont copiées dans le cache de cette partie (même section, mêmes réglages : seul le
+coût change).
+
+**Calculs** : 4 processus de codes, le VPP dans ce noyau (6 processus au plus avec nbconvert, machine partagée).
+Tout résultat long est gardé dans `work_lot_G/results/` et relu à la ré-exécution ; les mesures et les verdicts sont
+calculés dans les cellules à partir de ces données brutes.
+"""))
+    cells.append(code(r"""
+import copy
+import os
+import pickle
+import re
+import shutil
+import sys
+import time
+import warnings
+from pathlib import Path
+
+warnings.filterwarnings("ignore", message=r".*np\.dot\(\) is faster")     # numba, inside MDS: performance only
+for variable in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+    os.environ[variable] = "2"                       # shared machine: 2 BLAS threads
+os.environ["VPP_FOIL_XTR"] = "0.03,0.03"             # the codes of both runs (checked below), read at the import of
+os.environ["VPP_FOIL_XTR_FALLBACK"] = "off"          # src.foil_codes, here and in the worker processes
+
+HERE_G = Path(r"__HERE__")
+COSA = HERE_G.parents[1] / "cosa"
+for path in (COSA.parent / "mfego", COSA, COSA / "validation_experiments", HERE_G):
+    if str(path) not in sys.path:
+        sys.path.insert(0, str(path))
+import numpy as np                                   # noqa: E402
+import pandas as pd                                  # noqa: E402
+import plotly.graph_objects as go                    # noqa: E402
+from plotly.subplots import make_subplots            # noqa: E402
+from experiments import FinishedRun                  # noqa: E402
+from src import foil_codes                           # noqa: E402
+from src.foil_codes import CODE_LEVELS               # noqa: E402
+from src.run_dir import RunDir                       # noqa: E402
+from src.vpp_optimize import CodeRunner, RealFoilProblem   # noqa: E402
+from src.vpp_targeted import TorsorCoKriging         # noqa: E402
+import point_fixe as pf                              # noqa: E402
+
+WORK_G = Path(r"__WORK__") / "work_lot_G"
+(WORK_G / "results").mkdir(parents=True, exist_ok=True)
+QUICK_G = __QUICK__                                  # False = the full study
+LOT_A = HERE_G / "work_point_fixe" / "results"       # lot A's code surfaces (read only)
+MAP_G = HERE_G / "carte_verite"                      # the truth map (read only: another task writes it)
+RUNS_G = {"convexe": COSA / "runs" / "2026-12-17_1837_vpp_exact_rigid_profile_v3_k10",
+          "libre": COSA / "runs" / "2026-12-18_1313_ref_1cond_free_nf100"}
+RUN_G = {src: FinishedRun(path) for src, path in RUNS_G.items()}
+for src, r in RUN_G.items():
+    assert r.config["levels"] == ["nf_llt", "avl"] and r.config["xtr"] == [0.03, 0.03] and r.config["no_xtr_fallback"]
+    assert r.config["fsi"] is False and r.config["vpp"] == "exact" and r.config["vpp_degree"][0] == 10
+assert foil_codes.FLOW["xtr"] == [0.03, 0.03] and foil_codes.XTR_FALLBACK is None
+K_G = 10
+assert all(r.k == K_G for r in RUN_G.values())
+pd.set_option("display.width", 200)
+pd.set_option("display.max_columns", 40)
+
+
+def cached_g(name, compute):
+    # a result written by THIS part is read back, not recomputed (delete work_lot_G/results to recompute)
+    path = WORK_G / "results" / f"{name}.pkl"
+    if path.exists():
+        return pickle.loads(path.read_bytes())
+    value = compute()
+    path.write_bytes(pickle.dumps(value))
+    return value
+
+
+# the grid: TWA x TWS, chosen to contain every class (see the text)
+TWA_G = [45, 90, 150] if QUICK_G else [40, 50, 60, 75, 90, 105, 120, 135, 145, 150, 155]
+TWS_G = [6, 12, 18] if QUICK_G else [6, 7, 8, 10, 12, 14, 16, 18, 20]
+COND_G = [(float(a), float(s)) for a in TWA_G for s in TWS_G]
+COND_NAMES_G = [f"{a:.0f}°/{s:.0f} nd" for a, s in COND_G]
+DEG_REF, DEG_CHECK = (2, 3) if QUICK_G else (6, 8)  # reference degree, degree of the check of its own error
+TOL_ATT, TOL_SPEED, MAX_ITER = 1e-3, 1e-4, 10        # the fixed point of part A
+N_CODE_WORKERS_G = 4                                 # + this kernel + nbconvert = 6 processes; the VPP runs here
+
+LOG_G = RunDir(WORK_G / "codes")                     # data/evaluations.csv (every code run), run.log (progress)
+VPP_G = pf.VPPSolver(WORK_G / "vpp", COND_G, n_workers=0, degree=10)
+BOX_G = VPP_G.box
+PROBLEM_G = {src: RealFoilProblem(r.pca, r.family) for src, r in RUN_G.items()}   # rigid: no Ixx reference
+for problem in PROBLEM_G.values():
+    assert np.allclose(BOX_G[:3], np.array(problem.attitude_bounds))
+
+
+def copy_polars(source):
+    # XFOIL polars already paid by part A or by the truth map: same section, same settings, only the cost changes
+    # (a folder is copied once its two files exist and have not changed for a minute: the map is being written)
+    target, copied = LOG_G.path("data", "codes", "polar_cache"), 0
+    target.mkdir(parents=True, exist_ok=True)
+    for entry in (source.iterdir() if source.exists() else []):
+        files = [entry / "polar.csv", entry / "meta.json"]
+        if (entry.is_dir() and not (target / entry.name).exists() and all(f.exists() for f in files)
+                and time.time() - max(f.stat().st_mtime for f in files) > 60):
+            shutil.copytree(entry, target / entry.name)
+            copied += 1
+    return copied
+
+
+polar_sources = {"part A": HERE_G / "work_point_fixe" / "codes" / "data" / "codes" / "polar_cache",
+                 "truth map": next(MAP_G.glob("codes/**/polar_cache"), MAP_G / "missing")}
+print("polars copied into work_lot_G:", {k: copy_polars(v) for k, v in polar_sources.items()})
+
+RUNNER_G = {}
+
+
+def run_codes_g(src, tag):
+    # run_codes(x, level) of the section family src, every run recorded with this tag; ONE pool of code processes
+    # at a time (the other family's pool is closed first)
+    def run(x, level):
+        for other, runner in RUNNER_G.items():
+            if other != src:
+                runner.close()
+        if src not in RUNNER_G:
+            RUNNER_G[src] = CodeRunner(PROBLEM_G[src], LOG_G, n_workers=N_CODE_WORKERS_G,
+                                       levels=[CODE_LEVELS[name][0] for name in ("nf_llt", "avl")])
+        y, infos = RUNNER_G[src].run_tasks(x, level, tag=tag)
+        return y, np.array([info["time_s"] for info in infos])
+    return run
+
+
+print(f"{len(COND_G)} conditions: TWA {TWA_G} x TWS {TWS_G} | reference degree {DEG_REF}, check degree {DEG_CHECK} "
+      f"| QUICK {QUICK_G}")
+"""))
+    cells.append(md(r"""
+### Pourquoi cette grille
+
+TWA de 40 à 155° (pas de 10 à 15°, plus serré au vent arrière), TWS 6, 7, 8, 10, 12, 14, 16, 18 et 20 nd. Le choix a été
+fait **avant** l'étude, par un essai du VPP sur quelques surfaces de degré 4 de la carte de vérité, pour que la grille
+contienne toutes les classes : la vitesse atteint sa borne de 24 nd par vent fort de travers ; le plafond de gîte est
+actif au près par vent fort ; à 6 nd et au-delà de 130° le VPP ne trouve souvent pas d'équilibre ; les inconnues
+libres apparaissent entre 140 et 155° ; le yaw touche sa borne et le safran la sienne vers 155°. Les mesures ci-dessous
+disent quelles classes ont vraiment été rencontrées.
+"""))
+    cells.append(md(r"""
+### Les sections
+
+Le tableau donne, pour chaque section, la distance (scores blanchis) à la **section calculée la plus proche** dans les
+données de chaque modèle de départ, au niveau 2 et à tous niveaux : c'est la mesure de « loin des données » de la
+partie A. Les sections libres sont choisies dans une **copie figée** de `carte.csv` (prise une fois, la carte grandit
+encore) parmi celles dont les deux niveaux ont réussi : la plus proche des données de niveau 2 du run, et les deux
+plus lointaines.
+"""))
+    cells.append(code(r"""
+def lot_a_surface(name, level, degree):
+    path = LOT_A / f"ref_{name}_L{level}_d{degree}.pkl"
+    return pickle.loads(path.read_bytes()) if path.exists() else None
+
+
+def nearest_g(z, points):
+    return float(np.min(np.linalg.norm(points - z, axis=1)))
+
+
+def start_sizes(r):
+    # the start design of a run = its first points: sizes from run.log, checked against data/evaluations.csv
+    logged = [int(v) for v in re.search(r"start design: level 1 (\d+) ok / (\d+), level 2 (\d+) ok / (\d+)",
+                                        (r.root / "run.log").read_text(encoding="utf-8")).groups()]
+    ev = pd.read_csv(r.root / "data" / "evaluations.csv")
+    start = ev[ev["tag"] == "start"]
+    counts = [int(((start.level == l) & start.ok).sum()) if i == 0 else int((start.level == l).sum())
+              for l in (1, 2) for i in (0, 1)]
+    assert counts == logged, (counts, logged)
+    inputs = [f"x{i}" for i in range(r.k + 3)]
+    for level in (1, 2):
+        rows = start[(start.level == level) & start.ok]
+        assert np.allclose(r.surrogate.x_lists[level - 1][:len(rows)], rows[inputs].to_numpy(float), rtol=0, atol=1e-12)
+    return {1: logged[0], 2: logged[2]}
+
+
+N_START_G = {src: start_sizes(r) for src, r in RUN_G.items()}
+DATA_G = {(src, "M1"): [x[:, :K_G] for x in r.surrogate.x_lists] for src, r in RUN_G.items()}
+DATA_G.update({(src, "M2"): [x[:N_START_G[src][l + 1], :K_G] for l, x in enumerate(r.surrogate.x_lists)]
+               for src, r in RUN_G.items()})
+
+# family "convexe": the sections of part A (their degree-4 code surface keeps their scores)
+conv = RUN_G["convexe"]
+CONVEX_IDS = {"current": "actuelle", "incumbent": "titulaire", "local0.3_0": "proche 0,3", "local1_0": "proche 1",
+              "far_0": "lointaine", "far_1": "lointaine"}
+SECTIONS_G = [{"name": f"convexe:{i}", "source": "convexe", "id": i, "group": g,
+               "scores": lot_a_surface(i, 1, 4)["x"][0, :K_G]} for i, g in CONVEX_IDS.items()]
+assert np.allclose(SECTIONS_G[0]["scores"], conv.sections["current_section"], rtol=0, atol=1e-12)
+assert np.allclose(SECTIONS_G[1]["scores"], conv.best, rtol=0, atol=1e-12)
+
+# family "libre": sections of the truth map whose two levels succeeded, from a frozen copy of carte.csv
+carte_g_path = WORK_G / "carte_copy.csv"
+if not carte_g_path.exists():
+    shutil.copy(MAP_G / "carte.csv", carte_g_path)
+carte_g = pd.read_csv(carte_g_path)
+ZC_G = [f"z{i}" for i in range(K_G)]
+both_ok = carte_g[(carte_g.L1_status == "ok") & (carte_g.L2_status == "ok")].copy()
+both_ok["d_top"] = [nearest_g(z, DATA_G[("libre", "M1")][1]) for z in both_ok[ZC_G].to_numpy(float)]
+sobol_g = both_ok[both_ok.kind == "sobol"].sort_values("d_top")
+FREE_IDS = {"current": "actuelle", "best_ref_1cond": "titulaire", sobol_g.id.iloc[0]: "proche des données",
+            sobol_g.id.iloc[-1]: "loin des données", sobol_g.id.iloc[-2]: "loin des données"}
+for i, g in FREE_IDS.items():
+    SECTIONS_G.append({"name": f"libre:{i}", "source": "libre", "id": i, "group": g,
+                       "scores": both_ok.loc[both_ok.id == i, ZC_G].to_numpy(float)[0]})
+FAR_FREE = sobol_g.id.iloc[-1]
+L2_NAMES = ["convexe:incumbent", "convexe:far_0", "libre:best_ref_1cond", f"libre:{sobol_g.id.iloc[0]}",
+            f"libre:{FAR_FREE}"]
+D8_NAMES = ["convexe:incumbent", "libre:best_ref_1cond", f"libre:{FAR_FREE}"]
+if QUICK_G:
+    SECTIONS_G = [s for s in SECTIONS_G if s["name"] in ("convexe:incumbent", "libre:best_ref_1cond")]
+    L2_NAMES, D8_NAMES = ["libre:best_ref_1cond"], ["convexe:incumbent"]
+SECTION_G = {s["name"]: s for s in SECTIONS_G}
+for src in RUNS_G:
+    z = np.array([s["scores"] for s in SECTIONS_G if s["source"] == src])
+    assert RUN_G[src].admissible(z).all()
+
+section_table = pd.DataFrame([{
+    "section": s["name"], "group": s["group"], "level 2": s["name"] in L2_NAMES, "degree 8": s["name"] in D8_NAMES,
+    **{f"{m} nearest {lab}": nearest_g(s["scores"], np.vstack(DATA_G[(s["source"], m)]) if lab == "any" else
+                                       DATA_G[(s["source"], m)][1]) for m in ("M1", "M2") for lab in ("L2", "any")}}
+    for s in SECTIONS_G])
+print(f"{len(SECTIONS_G)} sections; start designs {N_START_G}; truth map copy: {len(carte_g)} sections, "
+      f"{len(both_ok)} with both levels ok")
+section_table.round(3)
+"""))
+    cells.append(md(r"""
+### La référence par les codes, au degré 6
+
+Pour chaque section : le code de niveau 1 aux $7^3 = 343$ nœuds de Chebyshev de la boîte d'attitudes, le polynôme de
+degré 6 par angle qui passe par ces valeurs, puis le VPP résolu dessus pour les 99 conditions (même construction et
+même résolution que COSA). Au niveau 2, d'abord le calcul d'essai (règle de la partie C), puis les 343 calculs. Au
+niveau 1, le **degré 8** sur 3 sections sert à borner l'erreur propre de la référence. Les surfaces de **degré 4**
+déjà calculées (partie A, carte de vérité) sont relues sur les sections du niveau 2 pour mesurer le rapport $R(c)$.
+Les surfaces sont indépendantes du vent (foil rigide) : une seule surface par section et par niveau sert aux 99
+conditions.
+"""))
+    cells.append(code(r"""
+def solved_states(key, coefficients):
+    return cached_g(f"{key}_states", lambda: pf.solve_surface(VPP_G.vpp, coefficients, COND_G))
+
+
+def reference_g(s, level, degree):
+    # the code surface of section s at a level and degree (part A's when it exists, else computed and cached),
+    # and the VPP on it for the whole grid
+    key = f"ref_{s['source']}_{s['id']}_L{level}_d{degree}"
+    surface = lot_a_surface(s["id"], level, degree) if s["source"] == "convexe" else None
+    if surface is not None:
+        assert np.allclose(surface["x"][:, :K_G], s["scores"], rtol=0, atol=1e-12)
+        surface = dict(surface, origin="part A")
+    else:
+        def compute():
+            started = time.perf_counter()
+            out = pf.code_surface(run_codes_g(s["source"], key), s["scores"], level, BOX_G, degree)
+            out["wall_s"] = time.perf_counter() - started
+            return out
+        surface = dict(cached_g(key, compute), origin="part G")
+    if surface["coefficients"] is not None:
+        surface["states"] = solved_states(key, surface["coefficients"])
+    return surface
+
+
+def probe_level2():
+    # one level-2 run first per section (it pays the XFOIL polar); a failed section is dropped (part C's rule)
+    out = []
+    for src in RUNS_G:
+        group = [SECTION_G[n] for n in L2_NAMES if SECTION_G[n]["source"] == src
+                 and not (src == "convexe" and lot_a_surface(SECTION_G[n]["id"], 2, DEG_REF) is not None)]
+        if group:
+            x = np.vstack([np.concatenate([s["scores"], pf.attitude_grid(BOX_G, DEG_REF)[0]]) for s in group])
+            y, seconds = run_codes_g(src, "probe_L2")(x, 2)
+            out += [{"section": s["name"], "ok": bool(np.all(np.isfinite(y_i))), "seconds": float(t)}
+                    for s, y_i, t in zip(group, y, seconds)]
+    return out
+
+
+REF_G = {}
+for s in SECTIONS_G:
+    REF_G[(s["name"], 1, DEG_REF)] = reference_g(s, 1, DEG_REF)
+LOG_G.log("part G: level-1 references done")
+PROBES_G = cached_g("probe_level2", probe_level2)
+print("level-2 probes:", PROBES_G or "none needed (part A surfaces)")
+L2_DROPPED = [p["section"] for p in PROBES_G if not p["ok"]]
+L2_G = [SECTION_G[n] for n in L2_NAMES if n not in L2_DROPPED]
+print("level-2 sections:", [s["name"] for s in L2_G], "| dropped (polar failed):", L2_DROPPED or "none")
+for s in L2_G:
+    REF_G[(s["name"], 2, DEG_REF)] = reference_g(s, 2, DEG_REF)
+LOG_G.log("part G: level-2 references done")
+for name in D8_NAMES:
+    REF_G[(name, 1, DEG_CHECK)] = reference_g(SECTION_G[name], 1, DEG_CHECK)
+LOG_G.log("part G: degree-8 checks done")
+
+
+def d4_surface(s, level):
+    # the degree-4 code surface already computed: part A (convexe) or the truth map (libre)
+    if s["source"] == "convexe":
+        return lot_a_surface(s["id"], level, 4)
+    d = pickle.loads((MAP_G / "sections" / f"{s['id']}.pkl").read_bytes())
+    assert d["degree"] == 4 and np.allclose(d["scores"], s["scores"], rtol=0, atol=1e-12)
+    return d["levels"][level]["surface"]
+
+
+REF4_G = {}
+for s, level in [(s, l) for s in L2_G for l in (1, 2)] + [(SECTION_G[n], 1) for n in D8_NAMES]:
+    surface = d4_surface(s, level)
+    if surface is not None and surface.get("coefficients") is not None and (s["name"], level) not in REF4_G:
+        REF4_G[(s["name"], level)] = {"states": solved_states(f"ref_{s['source']}_{s['id']}_L{level}_d4",
+                                                              surface["coefficients"])}
+
+ref_table = pd.DataFrame([{"section": n, "level": l, "degree": d, "origin": r["origin"], "runs": len(r["x"]),
+                           "failed runs": r["n_failed"], "code s (sum)": float(np.sum(r["seconds"])),
+                           "VPP solved": sum(st["success"] for st in r.get("states", []))}
+                          for (n, l, d), r in REF_G.items()])
+print(f"degree-4 surfaces re-solved on the grid: {len(REF4_G)}")
+ref_table.round(1)
+"""))
+    cells.append(md(r"""
+### Les classes rencontrées
+
+Chaque cas de référence (degré 6) est classé par `point_fixe.classify`. Le tableau compte les cas par classe, niveau
+et famille ; la figure montre la carte des classes sur la grille pour deux sections (niveau 1). La marge à la boîte
+est la plus petite distance de l'attitude d'équilibre au bord de la boîte (°).
+"""))
+    cells.append(code(r"""
+FR_G = {"normal": "normale", "fast": "rapide (V > 20 nd)", "heel cap": "plafond de gîte",
+        "speed bound": "borne de vitesse", "other bound": "autre borne", "attitude bound": "borne d'attitude",
+        "free unknown": "inconnue libre", "no equilibrium": "sans équilibre"}
+G1_CLASSES = ["normal", "fast", "heel cap", "speed bound", "other bound"]
+G2_CLASSES = ["attitude bound", "free unknown"]
+G3_CLASSES = ["no equilibrium"]
+assert sorted(G1_CLASSES + G2_CLASSES + G3_CLASSES) == sorted(pf.CLASSES)
+
+
+def box_margin(attitude):
+    return float(np.min(np.minimum(attitude - BOX_G[:3, 0], BOX_G[:3, 1] - attitude)))
+
+
+ref_rows = []
+for (name, level, degree), r in REF_G.items():
+    for c, st in enumerate(r.get("states", [])):
+        ref_rows.append({"section": name, "source": SECTION_G[name]["source"], "level": level, "degree": degree,
+                         "c": c, "condition": COND_NAMES_G[c], "twa": COND_G[c][0], "tws": COND_G[c][1],
+                         "class": pf.classify(st), "solved": st["success"],
+                         "V": st["speed"] if st["success"] else np.nan,
+                         "margin box deg": box_margin(st["attitude"]) if st["success"] else np.nan,
+                         "active": ", ".join(st["active_bounds"] + st["active_inequalities"]), "dof": st["dof"]})
+REFC_G = pd.DataFrame(ref_rows)
+REF6C = REFC_G[REFC_G.degree == DEG_REF]
+counts = REF6C.groupby(["class", "level", "source"]).size().unstack(["level", "source"]).fillna(0).astype(int)
+counts.index = [FR_G[c] for c in counts.index]
+display(counts)
+missing = [FR_G[c] for c in pf.CLASSES if c not in set(REF6C["class"])]
+print("classes never met on the grid (degree-6 references):", missing or "none")
+print("active sets met:", REF6C[REF6C.solved].active.value_counts().to_dict())
+print("smallest margin to the attitude box of a solved reference state, per class (deg):",
+      REF6C[REF6C.solved].groupby("class")["margin box deg"].min().round(4).rename(index=FR_G).to_dict())
+
+colors_g = {"normal": "#1f77b4", "fast": "#17becf", "heel cap": "#9467bd", "speed bound": "#2ca02c",
+            "other bound": "#8c564b", "attitude bound": "#ff7f0e", "free unknown": "#d62728",
+            "no equilibrium": "#7f7f7f"}
+shown = [n for n in ("convexe:incumbent", "libre:best_ref_1cond") if n in SECTION_G]
+fig = make_subplots(rows=1, cols=len(shown), subplot_titles=shown, shared_yaxes=True)
+for col, name in enumerate(shown, start=1):
+    part = REF6C[(REF6C.section == name) & (REF6C.level == 1)]
+    for cls in pf.CLASSES:
+        sub = part[part["class"] == cls]
+        if len(sub):
+            fig.add_trace(go.Scatter(x=sub.tws, y=sub.twa, mode="markers", name=FR_G[cls], legendgroup=cls,
+                                     showlegend=col == 1, marker=dict(symbol="square", size=17, color=colors_g[cls]),
+                                     hovertext=sub.active), row=1, col=col)
+fig.update_xaxes(title_text="TWS (nd)")
+fig.update_yaxes(title_text="TWA (°)", row=1, col=1)
+fig.update_layout(template="plotly_white", height=460, title="Ce qui fixe l'équilibre de référence (niveau 1, degré 6)")
+fig.show()
+"""))
+    cells.append(md(r"""
+### L'erreur propre de la référence : degré 6 contre degré 8 (niveau 1)
+
+Sur les 3 sections calculées au degré 8 : par condition, l'écart de vitesse et d'attitude entre les équilibres des
+degrés 6 et 8, rangé par classe (de la référence de degré 6). On en tire $\varepsilon(c)$ et les seuils $\tau(c)$
+(règle écrite plus haut). Pour voir si les surfaces convergent, la même mesure entre les degrés 4 et 6 est donnée à
+côté. Puis le rapport $R(c)$ entre niveaux, mesuré entre degrés 4 et 6 sur les sections du niveau 2.
+"""))
+    cells.append(code(r"""
+def pair_gap(states_a, states_b):
+    # per condition: |V_b - V_a|, largest attitude difference (both solved, NaN otherwise), solved a, solved b
+    out = []
+    for a, b in zip(states_a, states_b):
+        both = a["success"] and b["success"]
+        out.append((abs(b["speed"] - a["speed"]) if both else np.nan,
+                    float(np.abs(b["attitude"] - a["attitude"]).max()) if both else np.nan, a["success"], b["success"]))
+    return out
+
+
+rows = []
+for name in D8_NAMES:
+    r6, r8 = REF_G[(name, 1, DEG_REF)], REF_G[(name, 1, DEG_CHECK)]
+    r4 = REF4_G.get((name, 1))
+    g68 = pair_gap(r6["states"], r8["states"])
+    g46 = pair_gap(r4["states"], r6["states"]) if r4 else [(np.nan, np.nan, False, False)] * len(COND_G)
+    for c in range(len(COND_G)):
+        rows.append({"section": name, "condition": COND_NAMES_G[c], "class": pf.classify(r6["states"][c]),
+                     "dV d6-d8": g68[c][0], "dA d6-d8": g68[c][1], "solved d6": g68[c][2], "solved d8": g68[c][3],
+                     "dV d4-d6": g46[c][0], "dA d4-d6": g46[c][1]})
+EPS_ROWS_G = pd.DataFrame(rows)
+solved68 = EPS_ROWS_G[np.isfinite(EPS_ROWS_G["dV d6-d8"])]
+EPS_ALL = (float(solved68["dV d6-d8"].max()), float(solved68["dA d6-d8"].max()))
+EPS_G = {}
+for cls in G1_CLASSES + G2_CLASSES:
+    part = solved68[solved68["class"] == cls]
+    borrowed = len(part) < 3
+    EPS_G[cls] = {"n": len(part), "eps_V": EPS_ALL[0] if borrowed else float(part["dV d6-d8"].max()),
+                  "eps_A": EPS_ALL[1] if borrowed else float(part["dA d6-d8"].max()), "borrowed": borrowed,
+                  "max dV d4-d6": float(part["dV d4-d6"].max()) if len(part) else np.nan}
+
+# the ratio R(c) between levels, from the degree-4 / degree-6 gaps on the level-2 sections
+rows = []
+for s in L2_G:
+    for level in (1, 2):
+        r4, r6 = REF4_G.get((s["name"], level)), REF_G.get((s["name"], level, DEG_REF))
+        if r4 and r6 and "states" in r6:
+            for c, g in enumerate(pair_gap(r4["states"], r6["states"])):
+                rows.append({"section": s["name"], "level": level, "c": c, "class": pf.classify(r6["states"][c]),
+                             "dV d4-d6": g[0], "dA d4-d6": g[1]})
+LEVEL_GAP_G = pd.DataFrame(rows)
+for cls in EPS_G:
+    rv = ra = np.nan
+    if len(LEVEL_GAP_G):
+        part = LEVEL_GAP_G[LEVEL_GAP_G["class"] == cls]
+        m = part.groupby("level")[["dV d4-d6", "dA d4-d6"]].max()
+        if {1, 2} <= set(m.index) and np.all(np.isfinite(m.to_numpy())) and (m.loc[1] > 0).all():
+            rv, ra = float(m.loc[2, "dV d4-d6"] / m.loc[1, "dV d4-d6"]), float(m.loc[2, "dA d4-d6"] / m.loc[1, "dA d4-d6"])
+    EPS_G[cls].update(R_V=rv, R_A=ra)
+
+
+def tau(cls, level):
+    # thresholds of a case: the reference's own error (level 2: times R(c) when R(c) > 1) + twice the stop tolerance
+    e = EPS_G[cls]
+    scale_v = max(1.0, e["R_V"]) if level == 2 and np.isfinite(e["R_V"]) else 1.0
+    scale_a = max(1.0, e["R_A"]) if level == 2 and np.isfinite(e["R_A"]) else 1.0
+    return e["eps_V"] * scale_v + 2 * TOL_SPEED, e["eps_A"] * scale_a + 2 * TOL_ATT
+
+
+eps_table = pd.DataFrame([{"class": FR_G[c], "cases d6/d8": e["n"], "eps_V kt": e["eps_V"], "eps_A deg": e["eps_A"],
+                           "borrowed": e["borrowed"], "max dV d4-d6 kt": e["max dV d4-d6"], "R_V": e["R_V"],
+                           "R_A": e["R_A"], "tau_V L1": tau(c, 1)[0], "tau_A L1": tau(c, 1)[1], "tau_V L2": tau(c, 2)[0],
+                           "tau_A L2": tau(c, 2)[1]} for c, e in EPS_G.items()])
+mismatch = EPS_ROWS_G[EPS_ROWS_G["solved d6"] != EPS_ROWS_G["solved d8"]]
+print(f"degree 6 vs 8, level 1, {len(D8_NAMES)} sections: {len(solved68)} conditions solved by both; largest "
+      f"|dV| {EPS_ALL[0]:.5f} kt, attitude {EPS_ALL[1]:.5f} deg; solved by only one of the two: {len(mismatch)}")
+if len(mismatch):
+    display(mismatch[["section", "condition", "class", "solved d6", "solved d8"]])
+eps_table.round(5)
+"""))
+    cells.append(md(r"""
+### Le point fixe sur la grille
+
+Comme en partie A, deux expériences, chacune avec les deux modèles de départ :
+
+- **E1** : le VPP lit la prédiction de **niveau 1** du modèle, seuls des calculs de niveau 1 sont injectés ; toutes
+  les sections ; comparée à la référence de niveau 1 ;
+- **E2** : le VPP lit la prédiction de **haut niveau** (celle de COSA), les deux codes sont lancés à chaque
+  équilibre ; les sections du niveau 2 ; comparée à la référence de niveau 2.
+
+Toutes les conditions d'une section sont dans **un seul** point fixe (99 calculs par tour au plus, aux équilibres
+résolus). Un groupe = une famille × un modèle × une expérience ; chaque groupe est gardé dès qu'il est fini.
+"""))
+    cells.append(code(r"""
+MODEL_CACHE_G = {}
+
+
+def model_g(src, which):
+    # M1: the run's final model, its 6 effort co-krigings; M2: the same class on the start design, refitted
+    if (src, which) not in MODEL_CACHE_G:
+        r = RUN_G[src]
+        if which == "M1":
+            m = copy.copy(r.surrogate)
+            m.models = [copy.deepcopy(x) for x in r.surrogate.models[:6]]
+            m.x_lists = [x.copy() for x in r.surrogate.x_lists]
+            m.y_lists = [y.copy() for y in r.surrogate.y_lists]
+            m.n_models, m.n_threads = 6, 2
+        else:
+            m = TorsorCoKriging(r.surrogate.bounds, costs=r.surrogate.costs, seed=r.surrogate.seed, n_models=6,
+                                n_threads=2, share_lengthscales=r.surrogate.share_lengthscales,
+                                n_outputs=r.surrogate.n_outputs)
+            for level in (1, 2):
+                n = N_START_G[src][level]
+                m.add(level, r.surrogate.x_lists[level - 1][:n], r.surrogate.y_lists[level - 1][:n])
+            m.fit(refit=True)
+        MODEL_CACHE_G[(src, which)] = m
+    return MODEL_CACHE_G[(src, which)]
+
+
+def experiment_g(exp, src, which, group):
+    key = f"{exp}_{src}_{which}"
+
+    def compute():
+        started = time.perf_counter()
+        base = model_g(src, which)
+        fps = []
+        for s in group:
+            model = copy.deepcopy(base)
+            model.n_threads = 2
+            fps.append(pf.FixedPoint(f"{s['name']}|{which}", model, s["scores"], 1 if exp == "E1" else None,
+                                     (1,) if exp == "E1" else (1, 2), refit=False, max_iter=MAX_ITER,
+                                     tol_attitude=TOL_ATT, tol_speed=TOL_SPEED))
+        LOG_G.log(f"{key}: {len(fps)} fixed points of {len(COND_G)} conditions")
+        records = pf.run_fixed_points(fps, VPP_G.solve_many, run_codes_g(src, key), lambda m: LOG_G.log(f"{key}: {m}"))
+        return {"records": records, "wall_s": time.perf_counter() - started}
+    result = cached_g(key, compute)
+    LOG_G.log(f"{key}: {result['wall_s'] / 60:.1f} min, statuses "
+              f"{pd.Series([r['status'] for r in result['records']]).value_counts().to_dict()}")
+    return result
+
+
+EXP_G = {}
+for src in RUNS_G:
+    for which in ("M1", "M2"):
+        group = [s for s in SECTIONS_G if s["source"] == src]
+        if group:
+            EXP_G[("E1", src, which)] = experiment_g("E1", src, which, group)
+for src in RUNS_G:
+    for which in ("M1", "M2"):
+        group = [s for s in L2_G if s["source"] == src]
+        if group:
+            EXP_G[("E2", src, which)] = experiment_g("E2", src, which, group)
+"""))
+    cells.append(md(r"""
+### Le cas où la référence n'a pas d'équilibre : relance depuis l'état du point fixe (pour G3)
+
+Pour chaque cas où la référence échoue mais où le point fixe rend un état au dernier tour, le VPP est relancé sur la
+surface de référence **en partant de cet état**.
+"""))
+    cells.append(code(r"""
+EXP_LEVEL_G = {"E1": 1, "E2": 2}
+
+
+def warm_checks():
+    out = []
+    for (exp, src, which), result in EXP_G.items():
+        level = EXP_LEVEL_G[exp]
+        for rec in result["records"]:
+            name = rec["name"].split("|")[0]
+            ref = REF_G[(name, level, DEG_REF)]
+            last = rec["history"][-1]
+            idx = [c for c in range(len(COND_G)) if not ref["states"][c]["success"] and last["states"][c]["success"]]
+            if not idx:
+                continue
+            states = pf.solve_surface(VPP_G.vpp, ref["coefficients"], [COND_G[c] for c in idx],
+                                      warm=[last["states"][c]["unknowns"] for c in idx])
+            out += [{"exp": exp, "section": name, "model": which, "c": c, "warm_success": st["success"],
+                     "warm_speed": st["speed"], "warm_attitude": st["attitude"],
+                     "fp_speed": last["states"][c]["speed"], "fp_attitude": last["states"][c]["attitude"]}
+                    for c, st in zip(idx, states)]
+    return out
+
+
+WARM_G = pd.DataFrame(cached_g("g3_warm_checks", warm_checks),
+                      columns=["exp", "section", "model", "c", "warm_success", "warm_speed", "warm_attitude",
+                               "fp_speed", "fp_attitude"])
+LOG_G.log(f"part G: warm checks done ({len(WARM_G)} cases)")
+for runner in RUNNER_G.values():
+    runner.close()
+print(f"{len(WARM_G)} cases where the reference has no equilibrium but the fixed point returns a state")
+"""))
+    cells.append(md(r"""
+### Mesures : une ligne par cas
+
+Pour chaque expérience, section, modèle et condition : classe de la référence et classe de l'état du point fixe au
+dernier tour, écarts au tour 0 (le modèle seul) et au dernier tour, convergence de la condition, nombre de
+changements d'ensemble actif d'un tour à l'autre, et la **distance aux données** du modèle de départ : distance du
+point (section, attitude de référence), entrées ramenées à $[0, 1]$ par les bornes du modèle, au plus proche point de
+ses données (tous niveaux). C'est la réponse à « à quelle distance de ses données le modèle riche travaille-t-il sur
+cette grille ? ».
+"""))
+    cells.append(code(r"""
+def unit_g(src, x):
+    lo, hi = np.array(RUN_G[src].surrogate.bounds, dtype=float).T
+    return (x - lo) / (hi - lo)
+
+
+DATA_UNIT_G = {(src, m): unit_g(src, np.vstack([x[:N_START_G[src][l + 1]] if m == "M2" else x
+                                               for l, x in enumerate(r.surrogate.x_lists)]))
+               for src, r in RUN_G.items() for m in ("M1", "M2")}
+
+rows = []
+for (exp, src, which), result in EXP_G.items():
+    level = EXP_LEVEL_G[exp]
+    for rec in result["records"]:
+        name = rec["name"].split("|")[0]
+        ref = REF_G[(name, level, DEG_REF)]
+        per = pf.condition_rounds(rec)
+        first, last = rec["history"][0], rec["history"][-1]
+        tv, ta = {}, {}
+        for c in range(len(COND_G)):
+            sr, s0, s1 = ref["states"][c], first["states"][c], last["states"][c]
+            ok, ok0 = s1["success"] and sr["success"], s0["success"] and sr["success"]
+            cls = pf.classify(sr)
+            point = np.concatenate([SECTION_G[name]["scores"], sr["attitude"]]) if sr["success"] else None
+            rows.append({
+                "exp": exp, "level": level, "source": src, "section": name, "group": SECTION_G[name]["group"],
+                "model": which, "c": c, "condition": COND_NAMES_G[c], "twa": COND_G[c][0], "tws": COND_G[c][1],
+                "class": cls, "class_fp": pf.classify(s1), "solved_ref": sr["success"], "solved_fp": s1["success"],
+                "solved_fp0": s0["success"], "V": s1["speed"] if s1["success"] else np.nan,
+                **{f"{angle}_fp": s1["attitude"][k] if s1["success"] else np.nan
+                   for k, angle in enumerate(("cant", "rake", "yaw"))},
+                "Vref": sr["speed"] if sr["success"] else np.nan,
+                "e0": s0["speed"] - sr["speed"] if ok0 else np.nan, "e": s1["speed"] - sr["speed"] if ok else np.nan,
+                "att0": float(np.abs(s0["attitude"] - sr["attitude"]).max()) if ok0 else np.nan,
+                "att": float(np.abs(s1["attitude"] - sr["attitude"]).max()) if ok else np.nan,
+                "rounds_c": np.nan if per["rounds"][c] is None else per["rounds"][c],
+                "set_changes": int(per["set_changes"][c]), "flips": int(per["success_flips"][c]),
+                "fp_status": rec["status"], "fp_rounds": rec["n_rounds"],
+                "dist_data": (float(np.min(np.linalg.norm(DATA_UNIT_G[(src, which)] - unit_g(src, point), axis=1)))
+                              if point is not None else np.nan),
+                "tau_V": tau(cls, level)[0] if cls in EPS_G else np.nan,
+                "tau_A": tau(cls, level)[1] if cls in EPS_G else np.nan})
+G_C = pd.DataFrame(rows)
+G_C["converged_c"] = np.isfinite(G_C.rounds_c)
+G_C["passes"] = (G_C.solved_fp & G_C.solved_ref & G_C.converged_c & (G_C.e.abs() <= G_C.tau_V)
+                 & (G_C.att <= G_C.tau_A))
+assert len(G_C) == len(COND_G) * sum(len(r["records"]) for r in EXP_G.values())
+print(f"{len(G_C)} cases ({G_C.groupby(['exp', 'model']).size().to_dict()})")
+
+train = {src: np.array(r.config["conditions"], dtype=float) for src, r in RUN_G.items()}
+for src, t in train.items():
+    inside = [(t[:, 0].min() <= a <= t[:, 0].max()) and (t[:, 1].min() <= s <= t[:, 1].max()) for a, s in COND_G]
+    print(f"{src}: the run searched {len(t)} condition(s), TWA {t[:, 0].min():.0f}-{t[:, 0].max():.0f}, "
+          f"TWS {t[:, 1].min():.1f}-{t[:, 1].max():.1f}: {sum(inside)}/{len(COND_G)} grid conditions inside that box")
+dist = G_C[G_C.solved_ref].groupby(["source", "model"]).dist_data.describe()[["50%", "max"]]
+print("distance of the reference equilibria to the data of the start model (unit box of the model):")
+display(dist.round(3))
+"""))
+    cells.append(md(r"""
+### 1. Convergence, par classe
+
+Pour chaque classe, niveau et modèle : combien de cas ont convergé (la condition ne bouge plus), en combien de tours
+(médiane, maximum), et combien de cas ont changé d'ensemble actif ou de succès d'un tour à l'autre. Puis les points
+fixes de section qui n'ont pas convergé en 10 tours, avec la raison : quelles conditions bougeaient encore au dernier
+tour, et de quelle classe elles sont.
+"""))
+    cells.append(code(r"""
+def conv_summary(group):
+    c = group[group.converged_c]
+    return pd.Series({"cases": len(group), "converged": int(group.converged_c.sum()),
+                      "rounds median": float(c.rounds_c.median()) if len(c) else np.nan,
+                      "rounds max": float(c.rounds_c.max()) if len(c) else np.nan,
+                      "active set changed": int((group.set_changes > 0).sum()), "success flipped": int((group.flips > 0).sum())})
+
+
+conv_table = G_C.groupby(["class", "level", "model"]).apply(conv_summary, include_groups=False)
+conv_table = conv_table.rename(index=FR_G, level=0)
+display(conv_table)
+fps_g = G_C.drop_duplicates(["exp", "section", "model"])[["exp", "section", "model", "fp_status", "fp_rounds"]]
+print("fixed points of a section:", fps_g.groupby(["exp", "model"]).fp_status.value_counts().to_dict())
+print("rounds of the converged ones:", fps_g[fps_g.fp_status == "converged"].groupby("exp").fp_rounds.value_counts()
+      .sort_index().to_dict())
+for r in fps_g[fps_g.fp_status != "converged"].itertuples():
+    moving = G_C[(G_C.exp == r.exp) & (G_C.section == r.section) & (G_C.model == r.model) & ~G_C.converged_c]
+    print(f"  {r.exp} {r.section} {r.model}: {r.fp_status} after {r.fp_rounds} rounds; still moving at the end: "
+          f"{len(moving)} conditions, classes {moving['class'].map(FR_G).value_counts().to_dict()}, "
+          f"success flips {int(moving.flips.sum())}, e.g. {moving.condition.head(4).tolist()}")
+fig = go.Figure()
+for cls in pf.CLASSES:
+    part = G_C[(G_C["class"] == cls) & G_C.converged_c]
+    if len(part):
+        fig.add_trace(go.Histogram(x=part.rounds_c, name=FR_G[cls], marker_color=colors_g[cls], xbins=dict(size=1)))
+fig.update_layout(template="plotly_white", barmode="stack", height=360, xaxis_title="tours jusqu'à la convergence de la condition",
+                  yaxis_title="cas", title="Convergence par condition, toutes expériences")
+fig.show()
+"""))
+    cells.append(md(r"""
+### 2. Écarts de vitesse et d'attitude à la référence, par classe
+
+Pour les cas résolus des deux côtés : le plus grand $|e_V|$ et $e_A$ au tour 0 (le modèle seul) et au dernier tour,
+par classe, niveau et modèle, en face du seuil $\tau$ de la classe. La figure montre chaque cas (dernier tour, couleur
+de sa classe ; gris : tour 0) ; l'échelle est logarithmique, les écarts nuls sont posés à $10^{-7}$.
+"""))
+    cells.append(code(r"""
+def gap_summary(group):
+    both = group[np.isfinite(group.e)]
+    return pd.Series({"compared": len(both), "max |e0| kt": both.e0.abs().max(), "max |e| kt": both.e.abs().max(),
+                      "mean e kt": both.e.mean(), "max att0 deg": both.att0.max(), "max att deg": both.att.max(),
+                      "tau_V": group.tau_V.max(), "tau_A": group.tau_A.max(), "passes": int(group.passes.sum()),
+                      "cases": len(group)})
+
+
+gap_table = G_C.groupby(["class", "level", "model"]).apply(gap_summary, include_groups=False).rename(index=FR_G, level=0)
+display(gap_table.round(5))
+fig = make_subplots(rows=1, cols=2, subplot_titles=["|e_V| (nd)", "e_A (°)"])
+order = [FR_G[c] for c in pf.CLASSES if c != "no equilibrium"]
+for col, (now, before) in enumerate((("e", "e0"), ("att", "att0")), start=1):
+    both = G_C[np.isfinite(G_C[now])]
+    fig.add_trace(go.Box(x=both["class"].map(FR_G), y=np.maximum(both[before].abs(), 1e-7), name="tour 0 (modèle seul)",
+                         marker_color="#bbbbbb", boxpoints="all", jitter=0.4, pointpos=0, line_width=0,
+                         fillcolor="rgba(0,0,0,0)", showlegend=col == 1), row=1, col=col)
+    fig.add_trace(go.Box(x=both["class"].map(FR_G), y=np.maximum(both[now].abs(), 1e-7), name="dernier tour",
+                         marker_color="#1f77b4", boxpoints="all", jitter=0.4, pointpos=0, line_width=0,
+                         fillcolor="rgba(0,0,0,0)", showlegend=col == 1), row=1, col=col)
+    fig.update_yaxes(type="log", row=1, col=col)
+    fig.update_xaxes(categoryorder="array", categoryarray=order, row=1, col=col)
+fig.update_layout(template="plotly_white", height=460, boxmode="group",
+                  title="Écart à la référence de degré 6 : le modèle seul, puis le point fixe")
+fig.show()
+by_dist = G_C[np.isfinite(G_C.e)].assign(far=lambda d: d.dist_data > d.dist_data.median())
+print("median |e0| / |e| (kt) near and far from the start model's data (split at the median distance):",
+      by_dist.groupby("far")[["e0", "e"]].agg(lambda v: v.abs().median()).round(5).to_dict())
+"""))
+    cells.append(md(r"""
+### 3. Quand l'ensemble actif du point fixe n'est pas celui de la référence
+
+Un écart de classe entre l'état final du point fixe et la référence veut dire que le point fixe a convergé vers un
+équilibre d'une autre nature (par exemple une borne touchée d'un côté seulement). On compte ces cas par classe, et on
+liste ceux qui ne passent pas le critère.
+"""))
+    cells.append(code(r"""
+diff = G_C[G_C.solved_ref & G_C.solved_fp & (G_C["class"] != G_C.class_fp)]
+print(f"{len(diff)} cases solved on both sides whose class differs from the reference's:")
+if len(diff):
+    display(pd.crosstab(diff["class"].map(FR_G), diff.class_fp.map(FR_G)))
+fails = G_C[G_C["class"].isin(G1_CLASSES + G2_CLASSES) & ~G_C.passes]
+print(f"{len(fails)} cases with an equilibrium that do not pass:")
+fails[["exp", "section", "model", "condition", "class", "class_fp", "solved_fp", "converged_c", "e", "tau_V", "att",
+       "tau_A", "set_changes", "flips"]].round(5).head(40)
+"""))
+    cells.append(md(r"""
+### 3 bis. D'où viennent les cas qui ne passent pas ? (diagnostic, hors critère)
+
+Un cas peut échouer parce que le point fixe se trompe, ou parce que la **référence de degré 6** se trompe plus, sur
+cette section, que la borne $\varepsilon$ mesurée sur les 3 sections du degré 8. Deux mesures, qui ne changent pas le
+verdict :
+
+1. **les deux modèles de départ** : à la convergence, le modèle est égal au code à l'attitude d'équilibre, quel que soit
+   le modèle de départ ; si M1 et M2 donnent la même limite (à la tolérance d'arrêt près) alors que les deux s'écartent
+   de la référence, l'écart vient de la référence ou des codes, pas du modèle ;
+2. **une référence de degré 8** ($9^3 = 729$ calculs de niveau 1) sur chaque section qui porte un cas en échec, en plus
+   des 3 sections du contrôle : l'écart du point fixe à cette référence plus fine.
+"""))
+    cells.append(code(r"""
+extra_d8 = sorted(set(fails[fails.level == 1].section) - set(D8_NAMES))
+if (fails.level == 2).any():
+    print("level-2 cases fail too: no degree-8 reference at level 2 here (too costly)")
+for name in extra_d8:
+    REF_G[(name, 1, DEG_CHECK)] = reference_g(SECTION_G[name], 1, DEG_CHECK)
+for runner in RUNNER_G.values():
+    runner.close()
+print("degree-8 references at level 1:", sorted(n for (n, l, d) in REF_G if l == 1 and d == DEG_CHECK),
+      f"(added for this diagnostic: {extra_d8 or 'none'})")
+
+ANG = ["cant_fp", "rake_fp", "yaw_fp"]
+lim = G_C[G_C.solved_fp & G_C.converged_c].set_index(["exp", "section", "c", "model"])[["V"] + ANG].unstack("model")
+lim = lim.dropna()
+agree_v = (lim[("V", "M1")] - lim[("V", "M2")]).abs()
+agree_a = pd.concat([(lim[(a, "M1")] - lim[(a, "M2")]).abs() for a in ANG], axis=1).max(axis=1)
+
+
+def vs_d8(r):
+    ref8 = REF_G.get((r.section, r.level, DEG_CHECK))
+    if ref8 is None or not (r.solved_fp and ref8["states"][r.c]["success"]):
+        return pd.Series({"e vs d8": np.nan, "att vs d8": np.nan})
+    s8 = ref8["states"][r.c]
+    return pd.Series({"e vs d8": r.V - s8["speed"],
+                      "att vs d8": float(np.abs(np.array([r.cant_fp, r.rake_fp, r.yaw_fp]) - s8["attitude"]).max())})
+
+
+diag_g = fails.join(fails.apply(vs_d8, axis=1).reindex(columns=["e vs d8", "att vs d8"]))
+diag_g["|V M1 - V M2|"] = [agree_v.get((r.exp, r.section, r.c), np.nan) for r in diag_g.itertuples()]
+diag_g["att M1 - M2"] = [agree_a.get((r.exp, r.section, r.c), np.nan) for r in diag_g.itertuples()]
+print(f"all converged cases solved from both models ({len(lim)}): largest |V(M1) - V(M2)| {agree_v.max():.5f} kt, "
+      f"median {agree_v.median():.6f} kt; largest attitude difference {agree_a.max():.5f} deg")
+print(f"failing cases ({len(diag_g)}): largest |e| vs degree 6 {diag_g.e.abs().max():.5f} kt, vs degree 8 "
+      f"{diag_g['e vs d8'].abs().max():.5f} kt; largest attitude gap vs degree 6 {diag_g.att.max():.5f} deg, vs degree 8 "
+      f"{diag_g['att vs d8'].max():.5f} deg")
+with8 = G_C[G_C.level == 1].copy()
+with8 = with8[with8.section.isin([n for (n, l, d) in REF_G if l == 1 and d == DEG_CHECK])]
+with8 = with8.join(with8.apply(vs_d8, axis=1).reindex(columns=["e vs d8", "att vs d8"]))
+by8 = with8[np.isfinite(with8["e vs d8"])].groupby("class").agg(
+    cases=("e", "size"), max_e_d6=("e", lambda v: v.abs().max()), max_e_d8=("e vs d8", lambda v: v.abs().max()),
+    max_att_d6=("att", "max"), max_att_d8=("att vs d8", "max")).rename(index=FR_G)
+print("level 1, every section with a degree-8 reference: largest gaps of the fixed point to degree 6 and to degree 8")
+display(by8.round(5))
+diag_g[["exp", "section", "model", "condition", "class", "e", "e vs d8", "att", "att vs d8", "|V M1 - V M2|",
+        "att M1 - M2"]].round(5)
+"""))
+    cells.append(md(r"""
+### 4. Les cas sans équilibre de référence (G3)
+
+Ce que rend le point fixe là où la référence n'a pas d'équilibre : un échec signalé, une condition non convergée, ou
+un état convergé — vérifié par la relance depuis cet état sur la surface de référence.
+"""))
+    cells.append(code(r"""
+none = G_C[G_C["class"] == "no equilibrium"].copy()
+none = none.merge(WARM_G, how="left", on=["exp", "section", "model", "c"])
+tau_max = {level: max(tau(c, level)[0] for c in EPS_G) for level in (1, 2)}
+taua_max = {level: max(tau(c, level)[1] for c in EPS_G) for level in (1, 2)}
+
+
+def g3_kind(r):
+    if not r.solved_fp:
+        return "(a) failure reported"
+    if not r.converged_c:
+        return "(b) not converged (reported)"
+    same = (r.warm_success == True and abs(r.warm_speed - r.fp_speed) <= tau_max[r.level]  # noqa: E712 (NaN: False)
+            and float(np.abs(np.asarray(r.warm_attitude) - np.asarray(r.fp_attitude)).max()) <= taua_max[r.level])
+    return "(c) equilibrium exists, missed by the reference" if same else "(c) SILENT WRONG VALUE"
+
+
+none["kind"] = [g3_kind(r) for r in none.itertuples()] if len(none) else []
+print(f"{len(none)} cases without a reference equilibrium")
+if len(none):
+    display(none.groupby(["level", "model", "kind"]).size().unstack("kind").fillna(0).astype(int))
+    print("where they are (TWA x TWS, all sections):", none.groupby(["twa", "tws"]).size().to_dict())
+    shown_none = none[none.kind.str.startswith("(c)")]
+    if len(shown_none):
+        display(shown_none[["exp", "section", "model", "condition", "kind", "V", "warm_success", "warm_speed"]].round(4))
+"""))
+    cells.append(md(r"""
+### 5. Coût : point fixe contre surface complète
+
+Par point fixe de section : calculs de codes et secondes de calcul (somme des temps des calculs) pour ses 99
+conditions, contre la surface complète de degré 6 (343 calculs par niveau, valable pour toutes les conditions). Le
+temps du VPP (dans ce noyau) est donné à part.
+"""))
+    cells.append(code(r"""
+rows = []
+for (exp, src, which), result in EXP_G.items():
+    for rec in result["records"]:
+        runs = {l: sum(len(h["x"]) for h in rec["history"] if "x" in h) for l in rec["inject_levels"]}
+        sec = {l: sum(float(h["code_s"][l].sum()) for h in rec["history"] if "code_s" in h) for l in rec["inject_levels"]}
+        rows.append({"exp": exp, "model": which, "section": rec["name"].split("|")[0], "status": rec["status"],
+                     "rounds": rec["n_rounds"], "runs L1": runs.get(1, 0), "runs L2": runs.get(2, 0),
+                     "code s L1": sec.get(1, 0.0), "code s L2": sec.get(2, 0.0),
+                     "VPP s": sum(h["solve_s"] for h in rec["history"]), "size end": rec["sizes_end"]})
+COST_G = pd.DataFrame(rows)
+full = pd.DataFrame([{"level": l, "runs": len(r["x"]), "code s": float(np.sum(r["seconds"]))}
+                     for (n, l, d), r in REF_G.items() if d == DEG_REF])
+display(COST_G.groupby(["exp", "model"])[["rounds", "runs L1", "runs L2", "code s L1", "code s L2", "VPP s"]].mean().round(1))
+print("full surface, degree", DEG_REF, ":", full.groupby("level")[["runs", "code s"]].mean().round(1).to_dict("index"))
+print("wall time of the groups:", {"_".join(k): f"{v['wall_s'] / 60:.1f} min" for k, v in EXP_G.items()})
+"""))
+    cells.append(md(r"""
+### Verdicts
+
+Les critères sont ceux écrits en tête de cette partie, appliqués à tous les cas.
+"""))
+    cells.append(code(r"""
+ORDER_G = {"tenue": 0, "partielle": 1, "non tenue": 2}
+
+g1 = G_C[G_C["class"].isin(G1_CLASSES)]
+g1_both = g1[np.isfinite(g1.e)]
+g1_share = float(g1.passes.mean()) if len(g1) else np.nan
+if len(g1) and g1.passes.all():
+    v_g1 = "tenue"
+elif len(g1) and g1_share >= 0.95 and (g1_both.e.abs() <= 0.002).all():
+    v_g1 = "partielle"
+else:
+    v_g1 = "non tenue"
+per_class = "; ".join(f"{FR_G[c]} {int(p.passes.sum())}/{len(p)}, max |e_V| {p.e.abs().max():.4f} nd, max e_A "
+                      f"{p.att.max():.4f}°" for c, p in g1.groupby("class"))
+n_g1 = (f"{int(g1.passes.sum())}/{len(g1)} cas passent ({100 * g1_share:.1f} %), max |e_V| {g1_both.e.abs().max():.4f} nd "
+        f"sur {len(g1_both)} cas résolus des deux côtés ; par classe : {per_class}")
+
+g2_verdicts, g2_numbers = {}, []
+for cls in G2_CLASSES:
+    p = G_C[G_C["class"] == cls]
+    if not len(p):
+        g2_verdicts[cls] = "non mesurée"
+        g2_numbers.append(f"{FR_G[cls]} : aucun cas")
+        continue
+    both = p[np.isfinite(p.e)]
+    if p.passes.all():
+        g2_verdicts[cls] = "tenue"
+    elif (p.solved_fp & p.converged_c).all() and len(both) == len(p) and (both.e.abs() <= 0.002).all() \
+            and (both.att <= 0.01).all():
+        g2_verdicts[cls] = "partielle"
+    else:
+        g2_verdicts[cls] = "non tenue"
+    g2_numbers.append(f"{FR_G[cls]} : {g2_verdicts[cls]}, {int(p.passes.sum())}/{len(p)} passent, biais moyen "
+                      f"{both.e.mean():+.4f} nd, max |e_V| {both.e.abs().max():.4f} nd, max e_A {both.att.max():.4f}°, "
+                      f"{int((~p.solved_fp).sum())} non résolus, {int((~p.converged_c).sum())} non convergés")
+measured = [v for v in g2_verdicts.values() if v != "non mesurée"]
+if not measured:
+    v_g2 = "non tenue"
+else:
+    v_g2 = max(measured, key=ORDER_G.get)
+    if len(measured) < len(G2_CLASSES) and v_g2 == "tenue":
+        v_g2 = "partielle"                           # a class never met: the promise is only partly checked
+
+silent = int((none.kind == "(c) SILENT WRONG VALUE").sum()) if len(none) else 0
+v_g3 = "tenue" if len(none) and silent == 0 else "non tenue"
+n_g3 = (f"{len(none)} cas sans équilibre de référence : " + (", ".join(f"{k} {v}" for k, v in none.kind.value_counts().items())
+                                                           if len(none) else "aucun (non mesurée)"))
+set_verdict("G1", v_g1, f"tous les cas passent (tenue), ≥ 95 % et |e_V| ≤ 0,002 nd partout (partielle) : {n_g1}")
+set_verdict("G2", v_g2, "par classe : pas de biais au-delà de τ (tenue), biais ≤ 0,002 nd et ≤ 0,01° (partielle) : "
+                        + " ; ".join(g2_numbers))
+set_verdict("G3", v_g3, f"aucune valeur fausse rendue en silence (tenue) : {n_g3}")
+for key in ("G1", "G2", "G3"):
+    print(key, "->", VERDICTS[key][0], "|", VERDICTS[key][1])
+"""))
+    cells.append(md(r"""
+### Lecture
+
+(exécution du 19/12 ; à une ré-exécution, les tableaux font foi)
+
+- **La grille contient toutes les classes.** Sur les références de degré 6 (11 sections au niveau 1, 5 au niveau 2,
+  99 conditions) : 823 cas *normaux*, 24 *rapides*, 216 au *plafond de gîte*, 110 sur la *borne de vitesse*, 34 avec
+  le safran sur sa borne (*autre borne*), 186 avec une *inconnue libre*, 188 *sans équilibre*, mais seulement 3 avec une
+  *attitude sur sa borne* (le yaw à +6°, sur deux sections du domaine libre, vers 155°). Cette dernière classe est donc
+  mesurée sur très peu de cas.
+- **L'erreur propre de la référence** (degré 6 contre 8, 276 conditions sur 3 sections) : au plus 0,0026 nd et 0,008°.
+  Les rapports $R(c)$ entre niveaux sont sous 1 sauf pour la borne de vitesse (où l'écart de vitesse est nul) : les
+  seuils du niveau 2 sont ceux du niveau 1.
+- **Convergence (P1 de la partie A, rejugée)** : les 32 points fixes de section convergent, en 2 à 4 tours au niveau 1
+  et 2 à 6 tours au niveau 2 ; chaque condition converge en 2 tours en médiane, y compris les inconnues libres et les
+  bornes. Les changements d'ensemble actif d'un tour à l'autre sont rares (quelques cas) et n'empêchent pas la
+  convergence ; les conditions sans équilibre restent en échec dès le premier tour (au plus 2 cas de bascule de succès
+  par classe, niveau et modèle). Avec la règle de la partie A (tous en 5 tours au plus), P1 serait *partielle* (un point fixe de
+  niveau 2 en 6 tours).
+- **G1, non tenue au critère écrit** : 2382 cas sur 2414 passent (98,7 %) ; tous les cas du niveau 2 passent (au plus
+  0,0018 nd) ; les 32 cas en échec sont au niveau 1, sur 4 sections, et l'écart le plus grand est 0,0041 nd (au-dessus
+  du repère de 0,002 nd, d'où *non tenue* et pas *partielle*). Le modèle seul se trompait jusqu'à 0,73 nd en conditions
+  normales et 1,56 nd au plafond de gîte (un autre équilibre) ; le point fixe ramène tout sous 0,0041 nd.
+- **D'où viennent les échecs (diagnostic 3 bis, hors critère)** : les limites partant de M1 et de M2 sont les mêmes
+  (écart médian 0,00002 nd) : le modèle de départ n'y est pour rien. Contre une référence de degré 8 sur les sections
+  en cause, les écarts de la section `convexe:local1_0` à 120° tombent de 0,0041 à 0,0017 nd : sa référence de degré 6
+  se trompe plus que la borne $\varepsilon$ mesurée sur 3 autres sections. Pour les cas du safran en butée
+  (150°/18 nd), les degrés 6 et 8 ne sont pas d'accord entre eux et l'écart grandit (0,0013 nd, 0,010°) : ces cas
+  restent indécis. Le critère est laissé tel quel ; la limite à retenir est que $\varepsilon$, mesuré sur 3 sections,
+  ne borne pas l'erreur de la référence partout.
+- **G2, tenue** : les 372 cas à inconnue libre passent tous (biais moyen nul à $10^{-5}$ nd près, au plus 0,0002 nd et
+  0,0065°) ; le biais du second ordre attendu n'est pas visible à cette précision. Les 6 cas à attitude en butée
+  passent aussi, mais c'est un échantillon très mince (3 situations de référence).
+- **G3, tenue** : dans les 376 cas sans équilibre de référence (petit temps sous le vent, vent arrière fort au-delà de
+  135°), le point fixe signale toujours l'échec ; il ne rend aucune valeur. La relance depuis son état n'a donc jamais
+  servi.
+- **Loin des données** : le modèle riche du domaine libre n'a vu qu'une condition (aucune condition de la grille n'est
+  dans sa boîte d'entraînement), celui du domaine convexe 15 conditions sur 99. L'erreur du modèle seul croît avec la
+  distance aux données (médiane 0,0014 contre 0,0043 nd), celle du point fixe non (0,00009 contre 0,00008 nd).
+- **Coût** : pour 99 conditions, le point fixe fait 206 à 268 calculs de niveau 1 et 283 à 384 de niveau 2 par section,
+  contre 343 pour la surface complète de degré 6 ; au niveau 2 il coûte donc à peu près autant que la surface complète
+  (1586 à 2221 s de codes contre 1996 s), alors que la surface sert à toutes les conditions. Avec 9 conditions (partie
+  A) le point fixe était bien moins cher ; ce rapport dépend du nombre de conditions.
+"""))
+    cells.append(md(r"""
+### Limites
+
+- **Foil rigide** partout.
+- **La référence n'est pas la vérité des codes** : un polynôme de degré 6 par angle. Son erreur est bornée par le
+  degré 8 seulement sur 3 sections au niveau 1 ; au niveau 2 elle est transportée par le rapport $R(c)$ des écarts
+  degrés 4 / 6, une hypothèse (la décroissance de l'erreur avec le degré est supposée la même aux deux niveaux).
+- **Classes rares** : une classe avec moins de 3 cas sur les sections du degré 8 prend une borne empruntée (ici la
+  borne d'attitude, 3 situations de référence en tout : G2 n'y est vérifiée que sur 6 cas).
+- **La borne $\varepsilon$ ne vaut pas partout** : mesurée sur 3 sections, elle est dépassée par l'erreur de la
+  référence sur au moins une autre (diagnostic 3 bis) ; le degré 8 lui-même n'est pas la vérité des codes, et sur les
+  cas du safran en butée les degrés 6 et 8 ne s'accordent pas.
+- **Niveau 2** : aucun cas en échec, mais sa référence n'a pas de contrôle de degré 8.
+- **Échantillon** : 11 sections de deux domaines, 99 conditions, 2 modèles de départ ; 5 sections au niveau 2.
+- **Modèles riches** : celui du domaine libre n'a été entraîné que sur une condition ; celui du domaine convexe sur 32
+  conditions de près et de travers. La distance aux données est mesurée, pas contrôlée.
+- **VPP** : départ à froid, un équilibre par vent ; un équilibre manqué par la référence n'est vu que s'il est trouvé
+  par le point fixe (relance depuis son état).
+- **Tolérance d'arrêt** : le critère porte sur le dernier déplacement (facteur $|f|/(1-|f|)$ de la partie A).
+"""))
+    cells.append(code(r"""
+for runner in RUNNER_G.values():
+    runner.close()
+VPP_G.close()
+LOG_G.log("part G: end")
+"""))
+    return cells
+
+
 PARTS = [part_introduction, part_head_table, part_point_fixe, part_reevaluation, part_gradient, part_hf_by_section,
-         part_section_speed, part_loop_v2]
+         part_section_speed, part_loop_v2, part_wide_validation]
 
 
 def build(out=OUT, quick=False, parts=PARTS):
@@ -3511,7 +4594,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default=str(OUT))
     parser.add_argument("--quick", action="store_true")
+    parser.add_argument("--only-g", action="store_true", help="head table + part G only (its heavy computation)")
     args = parser.parse_args()
-    if args.quick and Path(args.out).resolve() == OUT:
-        parser.error("--quick writes a check notebook elsewhere (--out), never the delivered one")
-    build(args.out, args.quick)
+    if (args.quick or args.only_g) and Path(args.out).resolve() == OUT:
+        parser.error("--quick / --only-g write a working notebook elsewhere (--out), never the delivered one")
+    build(args.out, args.quick, [part_head_table, part_wide_validation] if args.only_g else PARTS)

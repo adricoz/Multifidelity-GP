@@ -21,8 +21,8 @@ COSA = HERE.parents[1] / "cosa"
 for path in (HERE, COSA):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
-from point_fixe import (FixedPoint, attitude_grid, code_surface, run_fixed_points,  # noqa: E402
-                        surface_values)
+from point_fixe import (FixedPoint, attitude_grid, classify, code_surface, condition_rounds,  # noqa: E402
+                        run_fixed_points, solve_surface, surface_values)
 
 A_STAR = 1.2
 
@@ -154,6 +154,108 @@ def test_code_surface_reproduces_a_degree_4_polynomial_exactly():
     assert np.allclose(ref10["coefficients"], padded, atol=1e-9)
     attitudes = attitude_grid(box, 3)
     assert attitudes.min(0).tolist() > box[:3, 0].tolist() and attitudes.max(0).tolist() < box[:3, 1].tolist()
+
+
+def test_condition_rounds_match_the_fixed_point():
+    """One condition: its convergence round is the fixed point's; nothing changes set, nothing flips."""
+    rec = run_one(1.0)
+    per = condition_rounds(rec)
+    assert per["rounds"] == [rec["n_rounds"]]
+    assert per["set_changes"].tolist() == [0] and per["success_flips"].tolist() == [0]
+    assert condition_rounds(run_one(0.4, quadratic=0.0))["rounds"] == [None]       # diverging: never still
+
+
+def test_condition_rounds_per_condition():
+    """A hand-made history of 3 conditions: c0 still from solve 1, c1 still from solve 2 (bound changes at 1),
+    c2 flips success at the last solve."""
+    def state(ok, bounds=()):
+        return {"success": ok, "active_bounds": list(bounds), "active_inequalities": []}
+    history = [
+        {"states": [state(True), state(True), state(True)], "success": np.array([True, True, True])},
+        {"states": [state(True), state(True, ["Speed high"]), state(True)], "success": np.array([True, True, True]),
+         "move_attitude": np.array([1e-4, 0.5, 0.2]), "move_speed": np.array([1e-5, 0.1, 0.1])},
+        {"states": [state(True), state(True, ["Speed high"]), state(True)], "success": np.array([True, True, True]),
+         "move_attitude": np.array([1e-4, 1e-4, 1e-4]), "move_speed": np.array([1e-5, 1e-5, 1e-5])},
+        {"states": [state(True), state(True, ["Speed high"]), state(False)], "success": np.array([True, True, False]),
+         "move_attitude": np.array([1e-4, 1e-4, np.nan]), "move_speed": np.array([1e-5, 1e-5, np.nan])},
+    ]
+    per = condition_rounds({"history": history, "tol_attitude": 1e-3, "tol_speed": 1e-4})
+    assert per["rounds"] == [1, 2, None]
+    assert per["set_changes"].tolist() == [0, 1, 1] and per["success_flips"].tolist() == [0, 0, 1]
+
+
+@pytest.mark.parametrize("state, expected", [
+    ({"success": False}, "no equilibrium"),
+    ({"success": True, "dof": 1, "active_bounds": [], "active_inequalities": [], "speed": 12.0}, "free unknown"),
+    ({"success": True, "dof": 0, "active_bounds": ["Leeway high"], "active_inequalities": [], "speed": 12.0},
+     "attitude bound"),
+    ({"success": True, "dof": 0, "active_bounds": ["Speed high"], "active_inequalities": [], "speed": 24.0},
+     "speed bound"),
+    ({"success": True, "dof": 0, "active_bounds": ["Rudder_Angle low"], "active_inequalities": [], "speed": 9.0},
+     "other bound"),
+    ({"success": True, "dof": 0, "active_bounds": [], "active_inequalities": ["heel_cap"], "speed": 18.0}, "heel cap"),
+    ({"success": True, "dof": 0, "active_bounds": ["Flat high"], "active_inequalities": [], "speed": 21.0}, "fast"),
+    ({"success": True, "dof": 0, "active_bounds": ["Flat high"], "active_inequalities": [], "speed": 12.0}, "normal"),
+])
+def test_classify(state, expected):
+    assert classify(state) == expected
+
+
+def test_warm_start_from_a_solution_gives_it_back():
+    """solve_surface(warm=...): from the unknowns of a cold-start solution the solver returns the same state (a lot A
+    degree-4 code surface; skipped when MDS or the cache is missing)."""
+    pytest.importorskip("mds")
+    import pickle  # noqa: PLC0415
+    cache = HERE / "work_point_fixe" / "results" / "ref_incumbent_L1_d4.pkl"
+    if not cache.exists():
+        pytest.skip("lot A cache missing")
+    from src.vpp_exact import ExactVPP  # noqa: PLC0415
+    import tempfile  # noqa: PLC0415
+    coefficients = pickle.loads(cache.read_bytes())["coefficients"]
+    with tempfile.TemporaryDirectory() as work:
+        vpp = ExactVPP(None, work, degree=10)
+        conditions = [(80.0, 10.5), (45.0, 14.0)]
+        cold = solve_surface(vpp, coefficients, conditions)
+        warm = solve_surface(vpp, coefficients, conditions, warm=[s["unknowns"] for s in cold])
+    for a, b in zip(cold, warm):
+        assert a["success"] and b["success"]
+        assert abs(a["speed"] - b["speed"]) < 1e-6 and np.abs(a["attitude"] - b["attitude"]).max() < 1e-5
+
+
+def test_warm_start_calls_the_solver_from_the_start_without_second_chance():
+    """The warm path: reset, then sv.solve(twa, tws, start, retry=False); None in the list = the cold start."""
+    calls = []
+
+    class FakeSolver:
+        lb, ub = np.array([6.0, -6, 0, -1.5, 0, -10, 0]), np.array([24.0, 6, 8, 1.5, 1e4, 10, 1])
+
+        def reset_state(self):
+            calls.append("reset")
+
+        def solve(self, twa, tws, warm, retry):
+            calls.append(("warm", np.asarray(warm).tolist(), retry))
+            return {"converged": True, "state": np.asarray(warm, dtype=float), "scaled_rms": 0.0, "hvol_m": 0.0}
+
+    class FakeSection:
+        sv = FakeSolver()
+
+        def solve(self, twa, tws):
+            calls.append("cold")
+            return {"converged": True, "state": np.array([10.0, 1, 2, 0.5, 500, 0, 1]), "scaled_rms": 0.0, "hvol_m": 0.0}
+
+        @staticmethod
+        def attitude(x):
+            return np.array([x[2], x[3], x[1]])
+
+    class FakeVPP:
+        @staticmethod
+        def build(coefficients):
+            return FakeSection()
+
+    start = [12.0, 1.0, 3.0, 0.2, 500.0, 0.0, 1.0]
+    states = solve_surface(FakeVPP(), None, [(80.0, 10.0), (45.0, 12.0)], warm=[start, None])
+    assert calls == ["reset", ("warm", start, False), "cold"]
+    assert states[0]["speed"] == 12.0 and states[1]["speed"] == 10.0
 
 
 def test_a_failed_run_gives_no_surface():
