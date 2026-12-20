@@ -1,0 +1,25 @@
+run 2026-12-20_0721_v2_1cond_free_nf100: 36 steps in 125.3 min -- VPP: RIGID foil (no FSI correction)
+section constraint: Ixx/v >= 9.8812e-04 = 1 x the current section's (v rule neutral_fibre)
+code runs: level 1 945 (332 s), level 2 107 (8531 s); final design per level (943, 104)
+speed of the validated sections (final surrogate corrected against HF, weighted mean over the 1 conditions solved for all, 100 % of the probability): best 14.2159 kt, current_section 13.7362 kt
+speeds of the incumbent: 80/10: 14.216
+re-evaluation every 5 updates: 21 archived sections re-solved, 0 became the incumbent, 0 s, final archive 324 sections
+high level by section: 20 probes, 0 failed sections, 0 high-level tasks skipped; every returned section has a successful high-level run of its own
+validation best: first-order speed error of the surrogate against AVL x XFOIL RMS 0.0000 kt, max 0.0000 kt; predicted sigma RMS 0.0000 kt; |z| <= 2 on 100 %
+   against the lf code: speed error mean -0.0183 kt, RMS 0.0183 kt
+   Fx     |surrogate - HF| / |HF| median 0.00 %
+   Fy     |surrogate - HF| / |HF| median 0.00 %
+   Fz     |surrogate - HF| / |HF| median 0.00 %
+   Mx     |surrogate - HF| / |HF| median 0.01 %
+   My     |surrogate - HF| / |HF| median 0.01 %
+   Mz     |surrogate - HF| / |HF| median 0.01 %
+   Cpmin  |surrogate - HF| / |HF| median 0.00 %
+validation current_section: first-order speed error of the surrogate against AVL x XFOIL RMS 0.0096 kt, max 0.0096 kt; predicted sigma RMS 0.0122 kt; |z| <= 2 on 100 %
+   against the lf code: speed error mean -0.0278 kt, RMS 0.0278 kt
+   Fx     |surrogate - HF| / |HF| median 0.72 %
+   Fy     |surrogate - HF| / |HF| median 0.60 %
+   Fz     |surrogate - HF| / |HF| median 0.42 %
+   Mx     |surrogate - HF| / |HF| median 0.43 %
+   My     |surrogate - HF| / |HF| median 0.05 %
+   Mz     |surrogate - HF| / |HF| median 0.13 %
+   Cpmin  |surrogate - HF| / |HF| median 46.09 %

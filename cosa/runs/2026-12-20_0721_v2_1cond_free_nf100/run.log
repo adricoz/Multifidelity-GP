@@ -1,0 +1,162 @@
+07:21:30 [  0.0 min] run folder C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\cosa\runs\2026-12-20_0721_v2_1cond_free_nf100
+07:21:30 [  0.0 min] search space: runs/2026-11-26_1221_section_pca_free_ixxv095, box C_envelope, k = 10 through the current section, Ixx/v >= 9.8812e-04 = 1 x 9.8812e-04 (v rule neutral_fibre), Ixx >= 0.0000e+00 (0 = no Ixx limit)
+07:21:30 [  0.0 min] PCA: rank 16, k = 10 modes carry 99.86 % of the geometric variance
+07:21:30 [  0.0 min] start of the search: current_section
+07:32:27 [ 10.9 min] start design: level 1 256 ok / 256, level 2 63 ok / 64
+07:32:27 [ 10.9 min] VPP of this run (exact): RIGID foil, no FSI correction (rigid-foil speeds)
+07:32:36 [ 11.1 min] iteration 0: hyperparameters refitted on 319 points
+07:37:08 [ 15.6 min] batch0_fp: round done: 9 fixed points were running, 0/9 finished
+07:37:18 [ 15.8 min] batch0_fp: round done: 9 fixed points were running, 0/9 finished
+07:37:28 [ 16.0 min] batch0_fp: round done: 9 fixed points were running, 6/9 finished
+07:37:30 [ 16.0 min] batch0_fp: round done: 3 fixed points were running, 9/9 finished
+07:37:37 [ 16.1 min] iteration 0: incumbent 14.1281 kt (new, far, gain +0.3959 kt), 9 sections evaluated (levels [2, 1, 2, 2, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.11334029680282998 far 0.3017533664387508, holes {'far_level': 0.7745752347165298, 'any_level': 0.595010704354413}, design (286, 72), radius 1.500, 310 s
+07:38:32 [ 17.0 min] batch1_fp: round done: 9 fixed points were running, 0/9 finished
+07:38:37 [ 17.1 min] batch1_fp: round done: 9 fixed points were running, 8/9 finished
+07:38:40 [ 17.2 min] batch1_fp: round done: 1 fixed points were running, 8/9 finished
+07:38:41 [ 17.2 min] batch1_fp: round done: 1 fixed points were running, 9/9 finished
+07:38:46 [ 17.3 min] iteration 1: incumbent 14.1870 kt (new, near, gain +0.0588 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.04773523489293109 far 0.0006563098896902784, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (306, 72), radius 2.250, 69 s
+07:39:36 [ 18.1 min] batch2_fp: round done: 9 fixed points were running, 0/9 finished
+07:39:42 [ 18.2 min] batch2_fp: round done: 9 fixed points were running, 6/9 finished
+07:39:44 [ 18.2 min] batch2_fp: round done: 3 fixed points were running, 9/9 finished
+07:39:49 [ 18.3 min] iteration 2: incumbent 14.2185 kt (new, near, gain +0.0320 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.02463714601023454 far 7.73799645165926e-06, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (327, 72), radius 3.000, 63 s
+07:40:03 [ 18.5 min] iteration 3: hyperparameters refitted on 399 points
+07:40:53 [ 19.4 min] batch3_fp: round done: 9 fixed points were running, 0/9 finished
+07:40:59 [ 19.5 min] batch3_fp: round done: 9 fixed points were running, 7/9 finished
+07:41:01 [ 19.5 min] batch3_fp: round done: 2 fixed points were running, 9/9 finished
+07:41:06 [ 19.6 min] iteration 3: incumbent 14.2230 kt (kept, gain +0.0000 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.007137363704237004 far 3.0176771178163596e-08, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (347, 72), radius 2.100, 77 s
+07:42:02 [ 20.5 min] batch4_fp: round done: 9 fixed points were running, 0/9 finished
+07:42:08 [ 20.6 min] batch4_fp: round done: 9 fixed points were running, 7/9 finished
+07:42:10 [ 20.7 min] batch4_fp: round done: 2 fixed points were running, 9/9 finished
+07:42:16 [ 20.8 min] iteration 4: incumbent 14.2433 kt (new, near, gain +0.0198 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.010040141419951066 far 2.0302672376499707e-09, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (367, 72), radius 3.000, 70 s
+07:43:09 [ 21.6 min] batch5_fp: round done: 9 fixed points were running, 0/9 finished
+07:43:15 [ 21.7 min] batch5_fp: round done: 9 fixed points were running, 4/9 finished
+07:43:18 [ 21.8 min] batch5_fp: round done: 5 fixed points were running, 9/9 finished
+07:43:26 [ 21.9 min] iteration 5: incumbent 14.2446 kt (new, near, gain +0.0015 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.0009864153614419398 far 2.1882994577234944e-08, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (390, 72), radius 2.100, 70 s
+07:44:24 [ 22.9 min] batch6_fp: round done: 9 fixed points were running, 0/9 finished
+07:44:30 [ 23.0 min] batch6_fp: round done: 9 fixed points were running, 9/9 finished
+07:44:36 [ 23.1 min] iteration 6: incumbent 14.2530 kt (new, near, gain +0.0084 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.004162905528393101 far 8.448922883771129e-09, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (408, 72), radius 3.000, 70 s
+07:45:32 [ 24.0 min] batch7_fp: round done: 9 fixed points were running, 0/9 finished
+07:45:39 [ 24.1 min] batch7_fp: round done: 9 fixed points were running, 0/9 finished
+07:45:45 [ 24.3 min] batch7_fp: round done: 9 fixed points were running, 9/9 finished
+07:45:52 [ 24.4 min] iteration 7: incumbent 14.2534 kt (kept, gain +0.0000 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.0004086191958409559 far 1.5300432052537976e-08, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (435, 72), radius 2.100, 76 s
+07:46:23 [ 24.9 min] iteration 8: hyperparameters refitted on 507 points
+07:47:25 [ 25.9 min] batch8_fp: round done: 9 fixed points were running, 0/9 finished
+07:47:31 [ 26.0 min] batch8_fp: round done: 9 fixed points were running, 6/9 finished
+07:47:34 [ 26.1 min] batch8_fp: round done: 3 fixed points were running, 9/9 finished
+07:47:41 [ 26.2 min] iteration 8: incumbent 14.2539 kt (kept, gain +0.0000 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.002341863191040597 far 1.0526497373410492e-09, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (456, 72), radius 1.470, 109 s
+07:48:50 [ 27.3 min] batch9_fp: round done: 9 fixed points were running, 0/9 finished
+07:48:57 [ 27.5 min] batch9_fp: round done: 9 fixed points were running, 7/9 finished
+07:49:00 [ 27.5 min] batch9_fp: round done: 2 fixed points were running, 9/9 finished
+07:49:06 [ 27.6 min] iteration 9: incumbent 14.2619 kt (new, near, gain +0.0089 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.003110009412295168 far 7.879693616340779e-12, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (476, 72), radius 2.205, 86 s
+07:50:13 [ 28.7 min] batch10_fp: round done: 9 fixed points were running, 0/9 finished
+07:50:20 [ 28.8 min] batch10_fp: round done: 9 fixed points were running, 9/9 finished
+07:50:29 [ 29.0 min] iteration 10: incumbent 14.2613 kt (kept, gain +0.0000 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.0010947313105993048 far 6.504609717078958e-10, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (494, 72), radius 1.543, 82 s
+07:51:38 [ 30.1 min] batch11_fp: round done: 9 fixed points were running, 0/9 finished
+07:51:46 [ 30.3 min] batch11_fp: round done: 9 fixed points were running, 9/9 finished
+07:51:53 [ 30.4 min] iteration 11: incumbent 14.2628 kt (new, near, gain +0.0017 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.002932506335311882 far 3.2273865713859967e-09, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (512, 72), radius 1.080, 84 s
+07:53:05 [ 31.6 min] batch12_fp: round done: 9 fixed points were running, 0/9 finished
+07:53:12 [ 31.7 min] batch12_fp: round done: 9 fixed points were running, 9/9 finished
+07:53:20 [ 31.8 min] iteration 12: incumbent 14.2618 kt (kept, gain +0.0000 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.003641635333442657 far 1.9398935542630988e-08, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (530, 72), radius 0.756, 87 s
+07:54:36 [ 33.1 min] batch13_fp: round done: 9 fixed points were running, 0/9 finished
+07:54:44 [ 33.2 min] batch13_fp: round done: 9 fixed points were running, 7/9 finished
+07:54:47 [ 33.3 min] batch13_fp: round done: 2 fixed points were running, 9/9 finished
+07:54:54 [ 33.4 min] iteration 13: incumbent 14.2650 kt (new, near, gain +0.0031 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.004663507999840956 far 5.8867329764426426e-08, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (550, 72), radius 1.134, 94 s
+07:56:08 [ 34.6 min] batch14_fp: round done: 9 fixed points were running, 0/9 finished
+07:56:16 [ 34.8 min] batch14_fp: round done: 9 fixed points were running, 6/9 finished
+07:56:20 [ 34.8 min] batch14_fp: round done: 3 fixed points were running, 9/9 finished
+07:56:27 [ 35.0 min] iteration 14: incumbent 14.2642 kt (kept, gain +0.0000 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.002800948211845249 far 2.70714878183159e-10, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (571, 72), radius 0.794, 93 s
+07:57:39 [ 36.1 min] iteration 15: hyperparameters refitted on 643 points
+07:58:56 [ 37.4 min] batch15_fp: round done: 9 fixed points were running, 0/9 finished
+07:59:05 [ 37.6 min] batch15_fp: round done: 9 fixed points were running, 9/9 finished
+07:59:15 [ 37.8 min] iteration 15: incumbent 14.2658 kt (kept, gain +0.0000 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.0028469721752679743 far 3.037683874291373e-10, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (589, 72), radius 0.556, 168 s
+08:00:37 [ 39.1 min] batch16_fp: round done: 9 fixed points were running, 1/9 finished
+08:00:44 [ 39.2 min] batch16_fp: round done: 8 fixed points were running, 9/9 finished
+08:00:52 [ 39.4 min] iteration 16: incumbent 14.2726 kt (new, near, gain +0.0072 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.0032323304498760156 far 8.821982495450287e-11, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (606, 72), radius 0.834, 97 s
+08:02:16 [ 40.8 min] batch17_fp: round done: 9 fixed points were running, 1/9 finished
+08:02:24 [ 40.9 min] batch17_fp: round done: 8 fixed points were running, 9/9 finished
+08:02:33 [ 41.0 min] iteration 17: incumbent 14.2723 kt (kept, gain +0.0000 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.0016758682303996818 far 1.3568013883930841e-08, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (623, 72), radius 0.584, 100 s
+08:03:58 [ 42.5 min] batch18_fp: round done: 9 fixed points were running, 0/9 finished
+08:04:07 [ 42.6 min] batch18_fp: round done: 9 fixed points were running, 9/9 finished
+08:04:15 [ 42.8 min] iteration 18: incumbent 14.2728 kt (kept, gain +0.0000 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.0013552327089953978 far 3.7883713867190816e-11, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (641, 72), radius 0.409, 103 s
+08:05:42 [ 44.2 min] batch19_fp: round done: 9 fixed points were running, 1/9 finished
+08:05:50 [ 44.3 min] batch19_fp: round done: 8 fixed points were running, 9/9 finished
+08:05:59 [ 44.5 min] iteration 19: incumbent 14.2740 kt (new, near, gain +0.0015 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.0017432989037186215 far 7.94567671082007e-09, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (658, 72), radius 0.286, 103 s
+08:07:30 [ 46.0 min] batch20_fp: round done: 9 fixed points were running, 0/9 finished
+08:07:39 [ 46.2 min] batch20_fp: round done: 9 fixed points were running, 6/9 finished
+08:07:43 [ 46.2 min] batch20_fp: round done: 3 fixed points were running, 9/9 finished
+08:07:56 [ 46.4 min] iteration 20: incumbent 14.2747 kt (new, near, gain +0.0013 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.0019226925161328885 far 6.710886863322416e-11, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (679, 72), radius 0.200, 117 s
+08:09:28 [ 48.0 min] batch21_fp: round done: 9 fixed points were running, 0/9 finished
+08:09:37 [ 48.1 min] batch21_fp: round done: 9 fixed points were running, 8/9 finished
+08:09:40 [ 48.2 min] batch21_fp: round done: 1 fixed points were running, 9/9 finished
+08:09:49 [ 48.3 min] iteration 21: incumbent 14.2759 kt (new, near, gain +0.0010 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.001225475311220679 far 7.490641623605712e-09, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (698, 72), radius 0.140, 114 s
+08:11:23 [ 49.9 min] batch22_fp: round done: 9 fixed points were running, 3/9 finished
+08:11:30 [ 50.0 min] batch22_fp: round done: 6 fixed points were running, 9/9 finished
+08:11:39 [ 50.1 min] iteration 22: incumbent 14.2769 kt (new, near, gain +0.0008 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.001090406296757714 far 1.4474032388951003e-09, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (713, 72), radius 0.100, 110 s
+08:13:20 [ 51.8 min] batch23_fp: round done: 9 fixed points were running, 0/9 finished
+08:13:30 [ 52.0 min] batch23_fp: round done: 9 fixed points were running, 6/9 finished
+08:13:34 [ 52.1 min] batch23_fp: round done: 3 fixed points were running, 9/9 finished
+08:13:43 [ 52.2 min] iteration 23: incumbent 14.2771 kt (new, near, gain +0.0006 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.0007224098652177555 far 3.040526685287991e-09, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (734, 72), radius 0.100, 125 s
+08:15:36 [ 54.1 min] iteration 24: hyperparameters refitted on 806 points
+08:17:13 [ 55.7 min] batch24_fp: round done: 9 fixed points were running, 6/9 finished
+08:17:18 [ 55.8 min] batch24_fp: round done: 3 fixed points were running, 9/9 finished
+08:17:27 [ 56.0 min] iteration 24: incumbent 14.2789 kt (new, near, gain +0.0005 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.0007648067824105822 far 2.189941905160089e-08, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (746, 72), radius 0.100, 224 s
+08:19:05 [ 57.6 min] batch25_fp: round done: 9 fixed points were running, 0/9 finished
+08:19:15 [ 57.8 min] batch25_fp: round done: 9 fixed points were running, 7/9 finished
+08:19:19 [ 57.8 min] batch25_fp: round done: 2 fixed points were running, 9/9 finished
+08:19:33 [ 58.0 min] iteration 25: incumbent 14.2799 kt (new, near, gain +0.0011 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.0008770877699247417 far 3.441898714156893e-10, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (766, 72), radius 0.100, 126 s
+08:21:18 [ 59.8 min] batch26_fp: round done: 9 fixed points were running, 6/9 finished
+08:21:22 [ 59.9 min] batch26_fp: round done: 3 fixed points were running, 9/9 finished
+08:21:32 [ 60.0 min] iteration 26: incumbent 14.2802 kt (new, near, gain +0.0003 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.0004320707882399247 far 1.3340651311340776e-12, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (778, 72), radius 0.100, 119 s
+08:23:15 [ 61.7 min] batch27_fp: round done: 9 fixed points were running, 0/9 finished
+08:23:25 [ 61.9 min] batch27_fp: round done: 9 fixed points were running, 9/9 finished
+08:23:35 [ 62.1 min] iteration 27: incumbent 14.2800 kt (kept, gain +0.0000 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.0005003613349667034 far 1.2235982535971238e-05, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (796, 72), radius 0.100, 123 s
+08:25:21 [ 63.9 min] batch28_fp: round done: 9 fixed points were running, 6/9 finished
+08:25:26 [ 63.9 min] batch28_fp: round done: 3 fixed points were running, 8/9 finished
+08:25:30 [ 64.0 min] batch28_fp: round done: 1 fixed points were running, 9/9 finished
+08:25:40 [ 64.2 min] iteration 28: incumbent 14.2800 kt (new, near, gain +0.0000 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.0005187459868832307 far 4.15315993309772e-09, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (809, 72), radius 0.100, 125 s
+08:27:28 [ 66.0 min] batch29_fp: round done: 9 fixed points were running, 6/9 finished
+08:27:33 [ 66.1 min] batch29_fp: round done: 3 fixed points were running, 9/9 finished
+08:27:44 [ 66.2 min] iteration 29: incumbent 14.2805 kt (new, near, gain +0.0005 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.000609278012663579 far 6.125754137132357e-10, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (821, 72), radius 0.100, 124 s
+08:29:34 [ 68.1 min] batch30_fp: round done: 9 fixed points were running, 6/9 finished
+08:29:38 [ 68.1 min] batch30_fp: round done: 3 fixed points were running, 8/9 finished
+08:29:42 [ 68.2 min] batch30_fp: round done: 1 fixed points were running, 9/9 finished
+08:29:57 [ 68.5 min] iteration 30: incumbent 14.2805 kt (kept, gain +0.0000 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.0005460594523722133 far 1.0836778310026182e-07, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (834, 72), radius 0.100, 134 s
+08:33:43 [ 72.2 min] batch31_fp: round done: 9 fixed points were running, 0/9 finished
+08:33:57 [ 72.5 min] batch31_fp: round done: 9 fixed points were running, 4/9 finished
+08:34:04 [ 72.6 min] batch31_fp: round done: 5 fixed points were running, 9/9 finished
+08:36:24 [ 74.9 min] batch31_fair: round done: 1 fixed points were running, 0/1 finished
+08:36:31 [ 75.0 min] batch31_fair: round done: 1 fixed points were running, 1/1 finished
+08:39:38 [ 78.1 min] batch31_fair: round done: 1 fixed points were running, 0/1 finished
+08:39:45 [ 78.3 min] batch31_fair: round done: 1 fixed points were running, 1/1 finished
+08:43:25 [ 81.9 min] batch31_fair: round done: 1 fixed points were running, 0/1 finished
+08:43:31 [ 82.0 min] batch31_fair: round done: 1 fixed points were running, 1/1 finished
+08:43:42 [ 82.2 min] iteration 31: incumbent 14.2137 kt (new, near, gain +0.0003 kt), 9 sections evaluated (levels [1, 1, 2, 1, 1, 1, 1, 1, 1]), 3 fairness evaluations, far scale 1, largest remaining EI near 0.0005296896120101603 far 5.4845144011468715e-12, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (863, 80), radius 0.100, 825 s
+08:49:35 [ 88.1 min] batch32_fp: round done: 9 fixed points were running, 0/9 finished
+08:49:53 [ 88.4 min] batch32_fp: round done: 9 fixed points were running, 6/9 finished
+08:49:58 [ 88.5 min] batch32_fp: round done: 3 fixed points were running, 9/9 finished
+08:50:09 [ 88.6 min] iteration 32: incumbent 14.2145 kt (new, near, gain +0.0007 kt), 9 sections evaluated (levels [2, 2, 2, 2, 2, 2, 1, 1, 1]), 0 fairness evaluations, far scale 1, largest remaining EI near 0.00047015261112788153 far 1.5749350101490793e-10, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (884, 92), radius 0.100, 387 s
+08:55:38 [ 94.1 min] batch33_fp: round done: 9 fixed points were running, 0/9 finished
+08:55:55 [ 94.4 min] batch33_fp: round done: 9 fixed points were running, 6/9 finished
+08:56:00 [ 94.5 min] batch33_fp: round done: 3 fixed points were running, 9/9 finished
+08:59:35 [ 98.1 min] batch33_fair: round done: 1 fixed points were running, 0/1 finished
+08:59:42 [ 98.2 min] batch33_fair: round done: 1 fixed points were running, 1/1 finished
+08:59:53 [ 98.4 min] iteration 33: incumbent 14.2150 kt (new, near, gain +0.0005 kt), 9 sections evaluated (levels [2, 1, 1, 1, 2, 1, 1, 1, 1]), 1 fairness evaluations, far scale 1, largest remaining EI near 0.00041528437276428805 far 5.7580643940486895e-12, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (907, 98), radius 0.100, 585 s
+09:01:49 [100.3 min] batch34_fp: round done: 9 fixed points were running, 3/9 finished
+09:01:58 [100.5 min] batch34_fp: round done: 6 fixed points were running, 7/9 finished
+09:02:02 [100.5 min] batch34_fp: round done: 2 fixed points were running, 9/9 finished
+09:03:47 [102.3 min] batch34_fair: round done: 1 fixed points were running, 0/1 finished
+09:03:54 [102.4 min] batch34_fair: round done: 1 fixed points were running, 1/1 finished
+09:07:15 [105.8 min] batch34_fair: round done: 1 fixed points were running, 1/1 finished
+09:07:27 [105.9 min] iteration 34: incumbent 14.2149 kt (new, near, gain +0.0001 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 2 fairness evaluations, far scale 1, largest remaining EI near 5.76673716178166e-05 far 3.0835629235286508e-12, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (927, 101), radius 0.100, 453 s
+09:10:49 [109.3 min] iteration 35: hyperparameters refitted on 1028 points
+09:12:46 [111.3 min] batch35_fp: round done: 9 fixed points were running, 5/9 finished
+09:12:52 [111.4 min] batch35_fp: round done: 4 fixed points were running, 9/9 finished
+09:19:07 [117.6 min] batch35_fair: round done: 1 fixed points were running, 0/1 finished
+09:19:15 [117.8 min] batch35_fair: round done: 1 fixed points were running, 1/1 finished
+09:22:55 [121.4 min] batch35_fair: round done: 1 fixed points were running, 1/1 finished
+09:23:11 [121.7 min] iteration 35: incumbent 14.2159 kt (new, near, gain +0.0007 kt), 9 sections evaluated (levels [1, 1, 1, 1, 1, 1, 1, 1, 1]), 2 fairness evaluations, far scale 1, largest remaining EI near 0.0002590066396792151 far 4.158989886124597e-06, holes {'far_level': 0.7745752347165298, 'any_level': 0.582789902383864}, design (943, 104), radius 0.100, 944 s
+09:23:14 [121.7 min] loop v2 done: 36 iterations, design (943, 104), final incumbent 14.2159 kt; high level by section: 20 probes, 0 failed sections, 0 high-level tasks skipped; every returned section has a successful high-level run of its own
+09:23:14 [121.7 min] loop done: 36 choices in 36 batches, design per level (943, 104), runs {1: 943, 2: 105}, code time {1: 331.37249700012035, 2: 8320.556726399664}
+09:26:48 [125.3 min] validation done
+09:27:03 [125.6 min] operating profile profile_1cond: results/profile_profile_1cond.json
+09:27:04 [125.6 min] done
