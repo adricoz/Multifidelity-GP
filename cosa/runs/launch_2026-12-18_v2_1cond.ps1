@@ -30,8 +30,13 @@ schtasks /Run /TN 'Adri keep-awake' | Out-Null
 Add-Type -Namespace OptimV2 -Name Power -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint esFlags);'
 [void][OptimV2.Power]::SetThreadExecutionState([uint32]2147483649)
 $full = $common + @('--n-design', '256', '64', '--workers', '10', '--vpp-workers', '6')
+# the benchmark (cosa_study/01_ameliorations_cosa/benchmark) starts no new job meanwhile, and its running jobs end first
+$cap = '..\cosa_study\01_ameliorations_cosa\benchmark\max_workers.txt'
+'0' | Out-File $cap -Encoding ascii
+for ($i = 0; $i -lt 90 -and @(Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object CommandLine -match 'harness\.py').Count -gt 0; $i++) { Start-Sleep -Seconds 60 }
 "$(Get-Date -Format s) smoke start" | Out-File -Append $status -Encoding utf8
-& $python scripts\run_real_vpp.py @full --smoke --name smoke_v2_1cond *> runs\smoke_v2_1cond.out
+# small start design: the smoke (4 min limit) must reach the loop (20/12: with the full design it had no iteration)
+& $python scripts\run_real_vpp.py @common --n-design 30 8 --workers 10 --vpp-workers 6 --smoke --name smoke_v2_1cond *> runs\smoke_v2_1cond.out
 if ($LASTEXITCODE -eq 0) {
     "$(Get-Date -Format s) smoke ok, long run start" | Out-File -Append $status -Encoding utf8
     & $python scripts\run_real_vpp.py @full --time-limit-min 120 --name v2_1cond_free_nf100 *> runs\optim_v2_1cond.out
@@ -39,4 +44,5 @@ if ($LASTEXITCODE -eq 0) {
 } else {
     "$(Get-Date -Format s) smoke failed (exit $LASTEXITCODE): long run NOT started" | Out-File -Append $status -Encoding utf8
 }
+Remove-Item $cap -ErrorAction SilentlyContinue
 [void][OptimV2.Power]::SetThreadExecutionState([uint32]2147483648)

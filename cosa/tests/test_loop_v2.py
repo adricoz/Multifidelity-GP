@@ -208,6 +208,13 @@ def test_only_the_budget_stops_the_loop():
     assert loop.updates[-1].get("final") and len(loop.updates) == 2
 
 
+def test_a_run_with_no_iteration_still_ends_with_its_final_record():
+    """A start design longer than the time limit (smoke of 20/12, real codes): no iteration, the final record alone."""
+    loop = make_loop(max_iterations=0)
+    loop.run_loop()
+    assert loop.n_updates == 0 and len(loop.updates) == 1 and loop.updates[-1].get("final")
+
+
 @pytest.mark.slow
 def test_v2_finds_the_global_optimum_where_the_old_loop_does_not():
     """Notebook part E1, one case: c_shift 1.0, seed 0, where the old loop stays in the local basin (xfail of

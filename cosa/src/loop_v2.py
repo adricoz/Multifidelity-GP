@@ -599,8 +599,8 @@ class LoopV2(VPPSectionOptimizer):
         while self.run.elapsed() < self.time_limit_s and (self.max_iterations is None
                                                           or self.n_updates < self.max_iterations):
             self.iterate()
-        if self.pending_fit:
-            self.fit_now()
+        if self.pending_fit or self.n_updates == 0:   # no iteration (limit already reached): the workers have no model yet
+            self.fit_now(refit=self.n_updates == 0)
         states, speeds, weights = self.compare([self.incumbent])
         self.incumbent_states = states[0]
         self.derivatives = self.arrays(states)[3][0]
