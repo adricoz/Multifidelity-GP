@@ -73,7 +73,7 @@ ou **mesure sans promesse** (une mesure faite pour savoir, sans critère écrit 
 | 30 | 19/12 | H2 : un point fixe au niveau 1 seul suffit-il pour classer les sections ? | partielle | 87 % des paires serrées bien classées (modèle seul 85 %, deux niveaux 100 %) | partie H |
 | 31 | 19/12 | H3 : un modèle de coût simple prédit-il les calculs du point fixe ? | partielle | erreur +24 % (niveau 1) et −9 % (deux niveaux) ; équilibre à 38 conditions contre une surface de degré 4 | partie H |
 | 32 | 18-20/12 | Carte de vérité : que disent les codes sur 1 187 sections, et COSA fait-il mieux qu'un tirage uniforme ? | mesure sans promesse | à 80° / 10,5 kt : meilleure des 1 185 sections 14,1606 kt contre 14,2169 kt pour la section de COSA | `carte_verite/carte.csv` |
-| 33 | 20/12 | Run de la nouvelle boucle sur une condition | à compléter | | partie 8 |
+| 33 | 20/12 | Sur une condition, la nouvelle boucle atteint-elle la vitesse de l'ancienne, et à quel coût ? | mesure sans promesse | 14,2159 kt contre 14,2150 kt, temps de codes divisé par 3,1 ; mais 30 itérations de suite au niveau 1 seul et 0,067 kt d'illusion avant le retour du niveau 2 | `cosa/runs/2026-12-20_0721_v2_1cond_free_nf100`, partie 8 |
 | 34 | 20/12 | Banc de comparaison | à compléter | | partie 9 |
 
 ---
@@ -1059,9 +1059,50 @@ degré 4 (erreur ≈ 0,5 mkt pondérée, jusqu'à 3 mkt par condition, partie G 
 
 ---
 
-## 8. Run v2 sur une condition (à compléter)
+## 8. Vérification 33 — Run de la nouvelle boucle sur une condition (20/12)
 
-*Section volontairement vide : le run de la nouvelle boucle sur la condition 80° / 10,5 kt est en cours de calcul.*
+**Question.** Sur le même problème que le run de référence du 18/12 (vérification 10), la nouvelle boucle (v2)
+atteint-elle la même vitesse, et à quel coût ? Aucune promesse chiffrée n'avait été écrite : c'est une mesure.
+
+**Conditions.** Identiques au run de référence : une condition de vent (80° / 10,5 kt), foil RIGIDE, domaine libre du
+26/11 avec 10 modes, contrainte Ixx/v ≥ 1,0 fois l'actuelle (v à la fibre neutre), plan de départ 256 calculs au
+niveau 1 et 64 au niveau 2, mêmes graines, 10 processus de codes et 6 de VPP, limite de 2 h. Seule la boucle change
+(`--loop v2` : 6 sections proches et 3 lointaines par itération). Run : `cosa/runs/2026-12-20_0721_v2_1cond_free_nf100`
+(`results/summary.txt`, `results/updates.json`, `run.log`).
+
+**Résultats.**
+
+| | Ancienne boucle (18/12) | Nouvelle boucle (20/12) |
+|---|---|---|
+| Vitesse de la meilleure section, validée par un calcul de niveau 2 à son équilibre | 14,2150 kt | 14,2159 kt |
+| Section actuelle (même validation) | 13,7389 kt | 13,7362 kt |
+| Calculs de niveau 1 / niveau 2 | 528 / 189 | 945 / 107 |
+| Temps de codes cumulé, niveau 1 / niveau 2 | 217 s / 27 142 s | 332 s / 8 531 s |
+| Durée du run | 127 min | 125 min |
+
+1. **Même vitesse, trois fois moins de temps de codes.** L'écart de 0,0009 kt est sous le seuil de 0,002 kt. Le temps
+   de codes cumulé passe de 27 359 s à 8 863 s (divisé par 3,1).
+2. **Les deux sections finales sont différentes.** Distance de 2,15 dans l'espace des scores, écart maximal de 0,154
+   sur un poids de Kulfan, pour la même vitesse. Rien ne dit aujourd'hui s'il s'agit de deux bassins ou d'une crête
+   plate.
+3. **Des itérations 1 à 30, la boucle n'a calculé qu'au niveau 1** (le niveau 2 n'apparaît qu'à l'itération 0, puis à partir de la 31). La vitesse de la titulaire lue sur le
+   modèle est montée de 14,128 à 14,2805 kt (itérations 0 à 30, 68 min). Au retour du niveau 2
+   (itération 31), elle est retombée à 14,2137 kt : 0,067 kt de la montée étaient une illusion du niveau 1.
+   C'est le résultat de H2 (vérification 30) sur le vrai problème. La règle d'équité ne dit rien quand ni la titulaire
+   ni sa concurrente n'ont de calcul de niveau 2 (`loop_v2.py`, étape 7).
+4. **La partie lointaine est inactive.** Après l'itération 0, la plus grande amélioration espérée d'une section
+   lointaine reste entre 10⁻¹² et 10⁻⁵ kt ; le plus grand trou du domaine (tous niveaux) passe de 0,595 à 0,583. La
+   seule section lointaine devenue titulaire l'est à l'itération 0. C'est le résultat de E2 (vérification 22) sur le
+   vrai problème.
+5. **Le temps de la boucle (111 min) n'est pas celui des codes.** VPP 51 min, codes 40 min, critères 12 min, ajustement
+   du modèle 8,5 min. Une itération au niveau 1 dure 80 à 130 s, dont 1 s de codes et 50 à 100 s de VPP (une surface de
+   Chebyshev construite par section candidate). Les 40 min de codes sont presque toutes dans les 5 dernières
+   itérations (calculs de niveau 2, polaires XFOIL de sections nouvelles).
+
+**Limites.** Une graine, une condition, foil rigide. La meilleure section de la référence a aussi été jugée par sa
+surface complète de niveau 2 (14,2169 kt, vérification 32) ; celle de la nouvelle boucle ne l'a pas été. L'erreur du
+criblage (`scripts/screening_error.py`) n'est pas mesurée : le script ne lit pas les enregistrements de la nouvelle
+boucle.
 
 ## 9. Benchmark (à compléter)
 
