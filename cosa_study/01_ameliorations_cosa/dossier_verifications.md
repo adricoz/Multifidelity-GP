@@ -74,7 +74,7 @@ ou **mesure sans promesse** (une mesure faite pour savoir, sans critère écrit 
 | 31 | 19/12 | H3 : un modèle de coût simple prédit-il les calculs du point fixe ? | partielle | erreur +24 % (niveau 1) et −9 % (deux niveaux) ; équilibre à 38 conditions contre une surface de degré 4 | partie H |
 | 32 | 18-20/12 | Carte de vérité : que disent les codes sur 1 187 sections, et COSA fait-il mieux qu'un tirage uniforme ? | mesure sans promesse | à 80° / 10,5 kt : meilleure des 1 185 sections 14,1606 kt contre 14,2169 kt pour la section de COSA | `carte_verite/carte.csv` |
 | 33 | 20/12 | Sur une condition, la nouvelle boucle atteint-elle la vitesse de l'ancienne, et à quel coût ? | mesure sans promesse | 14,2159 kt contre 14,2150 kt, temps de codes divisé par 3,1 ; mais 30 itérations de suite au niveau 1 seul et 0,067 kt d'illusion avant le retour du niveau 2 | `cosa/runs/2026-12-20_0721_v2_1cond_free_nf100`, partie 8 |
-| 34 | 20/12 | Banc de comparaison | à compléter | | partie 9 |
+| 34 | 19-20/12 | Benchmark : à temps de codes égal, sur un banc analytique (7 cas, 10 graines), qui trouve le bon bassin ? | mesure sans promesse | nouvelle boucle ≥ ancienne sur les 7 cas ; EGO sur la vitesse ≥ nouvelle boucle sur les 7 cas ; à 5 scores la nouvelle boucle trouve le bon bassin 3 fois sur 10 | `benchmark/benchmark_cosa.ipynb`, partie 9 |
 
 ---
 
@@ -1110,10 +1110,94 @@ surface complète de niveau 2 (14,2169 kt, vérification 32) ; celle de la nouve
 criblage (`scripts/screening_error.py`) n'est pas mesurée : le script ne lit pas les enregistrements de la nouvelle
 boucle.
 
-## 9. Benchmark (à compléter)
+## 9. Vérification 34 — Benchmark à coût de codes égal (19-20/12)
 
-*Section volontairement vide : le banc de comparaison est en cours de calcul par une autre personne ; il n'a pas été
-lu.*
+**Question.** Sur des problèmes dont la réponse exacte est connue, à temps de codes égal, la nouvelle boucle fait-elle
+mieux que l'ancienne, qu'une montée de gradient et qu'un EGO directement sur la vitesse ? Aucune promesse chiffrée
+n'avait été écrite : c'est une mesure.
+
+**Où.** `benchmark/benchmark_cosa.ipynb` (49 cellules, 0 erreur, toutes les formules, lois et graines y sont écrites),
+construit par `benchmark/build_benchmark_notebook.py` à partir de `benchmark/results/` (552 runs, 126,6 heures de
+processus). Code : `problems.py`, `harness.py`, `variants.py` ; tests `test_benchmark.py` (14 réussis). Le tableau
+ci-dessous a été recalculé le 20/12 à partir des enregistrements, indépendamment du notebook : mêmes chiffres.
+
+**Le problème modèle.** Celui de la vérification 21, généralisé (`problems.py`). Deux niveaux de code. La traînée de
+profil est une somme de bassins gaussiens dans l'espace des scores ; l'équilibre en lacet se déplace de 1° par unité
+du premier score. Le niveau 1 est biaisé (portance × 1,05, traînée induite × 0,9, pente de traînée 0,0005 z₂). La
+vitesse d'une section a une forme fermée : l'optimum et les bassins sont exacts.
+
+**Les cas.** Dispositions tirées par `default_rng(20000 + graine)`, retirées tant que le départ est dans le bassin
+global ou que le niveau 1 est trompeur (sauf `deceptive`).
+
+| Cas | Scores | Ce qu'il teste |
+|---|---|---|
+| `two_basins` | 2 | disposition de la vérification 21 : global (2 ; 1) 0,3 kt, local (−1 ; 0) 0,2 kt |
+| `five_basins` | 2 | 5 bassins tirés par graine |
+| `narrow` | 2 | bassin global de largeur 0,3 au lieu de 0,8 |
+| `deceptive` | 2 | le niveau 1 inverse les profondeurs du bassin global et du bassin local |
+| `fail_region` | 2 | le niveau 2 échoue dans un disque de rayon 0,7 entre le départ et l'optimum |
+| `four_conditions` | 2 | 4 conditions, la traînée induite dépend de z₁ : l'optimum est un compromis |
+| `k5` | 5 | 3 bassins, largeur 0,8·√(5/2) |
+| `k5_small_domain`, `k10` | 5, 10 | **non calculés** (temps), sauf la montée de gradient |
+
+**Les méthodes.**
+
+| Nom | Méthode |
+|---|---|
+| `v1` | ancienne boucle, réglages des vrais runs ; elle s'arrête seule |
+| `v1r` | la même, autorisée à redémarrer jusqu'au bout du budget |
+| `v2` | nouvelle boucle, réglages par défaut |
+| `ego` | `mfego` (`EGOOptimizer.run`, inchangé) directement sur la vitesse ; une vitesse = un point fixe sur le lacet (3 calculs par condition) ; plan de départ 60 vitesses de niveau 1 et 12 de niveau 2 (3 350 s, contre 3 444 s pour les boucles) |
+| `ascent` | montée de gradient au niveau 1 seulement (copie de `exact_ascent.py`), 50 s par pas ; redémarrages ajoutés, tirés uniformément dans le domaine (`rng(50000 + graine)`) |
+| `v2_mix` | v2 où 1 section lointaine par itération est le point suivant d'une suite de Sobol fixe (option X3 des propositions) |
+| `v2_anylevel` | v2 où « loin » est mesuré par rapport aux données de tout niveau (option X1) |
+| `v2_mixany` | les deux à la fois (partiel) |
+
+**Coût.** Temps de codes modélisé : 0,4 s par calcul de niveau 1 ; 8 s par calcul de niveau 2 plus 220 s de polaire
+par section. Budget B = 4 000 s après le plan de départ. Lecture (a) : la section rendue quand le temps de codes
+atteint B. Lecture (b) : quand temps de codes + temps hors codes mesuré atteint B.
+
+**Résultats, lecture (a), 10 graines : nombre de runs finis dans le bassin global (perte médiane en kt).**
+
+| Cas | `v2` | `ego` | `v1` | `v1r` | `ascent` | `v2_mix` | `v2_anylevel` |
+|---|---|---|---|---|---|---|---|
+| `two_basins` | 9 (0,000) | 10 (0,000) | 1 (0,100) | 5 (0,050) | 10 (0,003) | 10 (0,000) | 10 (0,000) |
+| `five_basins` | 8 (0,000) | 10 (0,000) | 7 (0,000) | 9 (0,000) | 10 (0,003) | 8 (0,000) | 10 (0,000) |
+| `narrow` | 7 (0,000) | 8 (0,000) | 0 (0,100) | 1 (0,100) | 9 (0,000) | 6 (0,049) | 4 (0,100) |
+| `deceptive` | 5 (0,051) | 10 (0,000) | 0 (0,101) | 0 (0,101) | 0 (0,102) | 7 (0,001) | 9 (0,000) |
+| `fail_region` | 10 (0,000) | 10 (0,000) | 1 (0,100) | 6 (0,000) | 10 (0,003) | 10 (0,000) | 10 (0,000) |
+| `four_conditions` | 8 (0,000) | 10 (0,000) | 0 (0,058) | 0 (0,058) | 9 (0,003) | 9 (0,000) | 10 (0,000) |
+| `k5` | 3 (0,061) | 8 sur 8 (0,001) | 3 (0,070) | 3 (0,070) | 8 (0,007) | 3 (0,061) | 1 (0,087) |
+
+La lecture (b) donne le même classement ; `v1r` y retombe à 3 sur 10 sur `two_basins` et `fail_region`.
+`v2_mixany` : 9 sur 9, 10, 7, 8 et 5 sur 5 sur les cinq premiers cas ; non calculé ailleurs.
+
+**Temps hors codes, médiane par run.** `v2` : 400 à 900 s à 2 scores et 2 conditions, 2 200 à 2 300 s avec 4
+conditions ou 5 scores. `ego` : 10 s à 2 scores (112 s sur `narrow`), 7 800 s à 5 scores. `ascent` : 1 s au plus.
+
+**Ce qu'on lit.**
+
+1. **La nouvelle boucle fait au moins aussi bien que l'ancienne (`v1`) partout**, et nettement mieux sur 5 cas sur 7.
+   Seule exception avec redémarrages : `v1r` fait 9 contre 8 sur `five_basins`.
+2. **L'EGO sur la vitesse fait au moins aussi bien que la nouvelle boucle partout.** L'écart est net sur `deceptive`
+   (10 contre 5) et sur `k5` (8 sur 8 contre 3 sur 10) ; ailleurs il est d'une ou deux graines sur 10, ce qui ne
+   départage pas.
+3. **À 5 scores, la nouvelle boucle ne trouve le bon bassin que 3 fois sur 10**, comme l'ancienne. La montée avec
+   redémarrages y arrive 8 fois sur 10.
+4. **La montée de gradient** trouve le bon bassin quand le niveau 1 n'est pas trompeur, mais sa perte ne descend pas
+   sous le biais du niveau 1 (0,003 kt à 2 scores, 0,007 kt à 5). Sur `deceptive` elle échoue 10 fois sur 10.
+5. **Les variantes d'exploration ne sont pas neutres.** « Loin à tout niveau » gagne sur 4 cas et perd sur `narrow`
+   (4 contre 7) et `k5` (1 contre 3). La suite de Sobol change le résultat d'une ou deux graines, dans les deux sens.
+   Aucune ne règle le cas à 5 scores. Les causes de ces pertes ne sont pas identifiées.
+
+**Limites.**
+- Problème analytique, lisse et sans bruit ; l'attitude n'a qu'une inconnue (le lacet), contre trois sur le vrai VPP.
+- 2 à 5 scores, contre 10 à 12 sur le vrai problème. Les cas à 10 scores et à petit domaine n'ont pas été calculés.
+- Temps de codes modélisés, un seul budget, un seul jeu de réglages par méthode.
+- `ego` sur `k5` : 8 graines sur 10. `v2_mixany` partiel.
+- La montée est simplifiée (pas de garde NeuralFoil, pas de cavitation) et ses redémarrages sont tirés au hasard.
+- L'option X2 (centre du plus grand trou) n'est pas dans ce banc.
+- Aucune comparaison avec l'EGO ou la montée sur le vrai problème.
 
 ---
 

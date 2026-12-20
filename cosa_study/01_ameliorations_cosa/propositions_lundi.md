@@ -28,7 +28,8 @@ l'attitude d'équilibre trouvée, réinjection, jusqu'à ce que l'attitude ne bo
 | Défaut | Chiffre | Proposition |
 |---|---|---|
 | Le niveau 2 n'est presque jamais demandé ; la boucle grimpe sur une illusion du niveau 1 | 30 itérations de suite au niveau 1, 67 mkt d'illusion | §3, F2 et F3 |
-| L'exploration lointaine s'éteint après la première itération | amélioration espérée lointaine ≤ 10⁻⁵ kt ; trou 0,595 → 0,583 | §2, X1 et X2 |
+| L'exploration lointaine s'éteint après la première itération | amélioration espérée lointaine ≤ 10⁻⁵ kt ; trou 0,595 → 0,583 | §2, X2 |
+| Sur le banc analytique, un EGO directement sur la vitesse fait au moins aussi bien que la nouvelle boucle | 7 cas sur 7 ; à 5 scores la nouvelle boucle trouve le bon bassin 3 fois sur 10, l'EGO 8 sur 8 | §6, puis §5 |
 | Le temps n'est plus dans les codes | 100 s par itération pour 1 s de codes | §4, C1 |
 | Le point fixe a une erreur propre | 1,2 mkt, due à la surface de Chebyshev | §3, F1 |
 
@@ -68,7 +69,7 @@ Le critère voulu : *si on laissait tourner l'algorithme indéfiniment, toute r�
 
 | # | Option | Source | Garantie | Ce qui change | Coût |
 |---|---|---|---|---|---|
-| X1 | Mesurer « loin » par rapport aux données de **tout niveau** | correction de cohérence | aucune à elle seule | une ligne dans la règle | nul |
+| X1 | Mesurer « loin » par rapport aux données de **tout niveau** | correction de cohérence | aucune à elle seule | une ligne dans la règle | nul en calculs ; **mesurée au §6 : gagne sur 4 cas, perd sur 2** |
 | X2 | Une section lointaine par itération = **le point admissible le plus éloigné de toutes les sections déjà calculées** (le centre du plus grand trou) | Gonzalez 1985, parcours « du plus éloigné d'abord » | le plus grand trou tend vers zéro, et vaut au plus 2 fois le meilleur possible pour ce nombre de sections | remplace 1 des 3 sections lointaines ; les 2 autres restent choisies par l'amélioration espérée | 1 section sur 9 |
 | X3 | Une section lointaine par itération = le point suivant d'une suite de Sobol sur le domaine admissible | Bull 2011 (mélange ε) | les sections calculées remplissent le domaine, par construction | idem X2 | 1 section sur 9 |
 | X4 | Bornes sur les longueurs de corrélation, resserrées quand l'incertitude au point choisi reste faible | Wang et de Freitas 2014 | aucune pour COSA (la vitesse n'est pas observée directement) | change l'ajustement du modèle | nul en calculs, risque sur la justesse du modèle |
@@ -94,8 +95,8 @@ sinon la garantie dépend à nouveau du modèle.
 
 ### 2.3 Preuves
 
-- **Déjà calculé dans le benchmark** (§6) : variantes « loin à tout niveau » (X1) et « suite de Sobol » (X3), sur la
-  famille de problèmes à plusieurs bassins, 10 graines.
+- **Calculé dans le benchmark** (§6) : X1 et X3 sur 7 cas, 10 graines. X1 gagne sur 4 cas et perd sur 2 (bassin
+  étroit, 5 scores) ; X3 ne change presque rien. Aucune des deux ne règle le cas à 5 scores.
 - **À faire pour X2** : le même benchmark, plus la courbe « plus grand trou en fonction du nombre de sections »
   comparée à la borne de Gonzalez. Critère écrit d'avance : le trou décroît sans plateau sur 10 graines, et la perte
   finale n'est pas plus grande qu'avec la boucle actuelle au même temps de codes.
@@ -239,8 +240,45 @@ composé (Astudillo et Frazier 2019), et que personne n'a faite pour ce problèm
 
 ## 6. Benchmark sur le banc analytique
 
-*À compléter : calcul en cours (ancienne boucle, nouvelle boucle, variantes X1 et X3, montée de gradient, EGO sur la
-vitesse ; famille de problèmes à plusieurs bassins ; 10 graines).*
+Détail, méthodes et lois : V34 (`dossier_verifications.md`, partie 9) et `benchmark/benchmark_cosa.ipynb`. Budget de
+4 000 s de temps de codes modélisé après le plan de départ, 10 graines, 552 runs.
+
+**Nombre de runs finis dans le bon bassin, sur 10 (perte médiane en kt).**
+
+| Cas | Nouvelle boucle | EGO sur la vitesse | Ancienne boucle | Montée de gradient | X3 (Sobol) | X1 (tout niveau) |
+|---|---|---|---|---|---|---|
+| 2 bassins | 9 (0,000) | 10 (0,000) | 1 (0,100) | 10 (0,003) | 10 | 10 |
+| 5 bassins | 8 (0,000) | 10 (0,000) | 7 (0,000) | 10 (0,003) | 8 | 10 |
+| bassin étroit | 7 (0,000) | 8 (0,000) | 0 (0,100) | 9 (0,000) | 6 | 4 |
+| niveau 1 trompeur | 5 (0,051) | 10 (0,000) | 0 (0,101) | 0 (0,102) | 7 | 9 |
+| zone d'échec du niveau 2 | 10 (0,000) | 10 (0,000) | 1 (0,100) | 10 (0,003) | 10 | 10 |
+| 4 conditions | 8 (0,000) | 10 (0,000) | 0 (0,058) | 9 (0,003) | 9 | 10 |
+| 5 scores | 3 (0,061) | 8 sur 8 (0,001) | 3 (0,070) | 8 (0,007) | 3 | 1 |
+
+**Ce que le benchmark établit.**
+
+1. La nouvelle boucle fait au moins aussi bien que l'ancienne sur les 7 cas, nettement mieux sur 5.
+2. **Un EGO directement sur la vitesse fait au moins aussi bien que la nouvelle boucle sur les 7 cas.** L'écart est
+   net quand le niveau 1 est trompeur (10 contre 5) et à 5 scores (8 sur 8 contre 3 sur 10). Ailleurs il est d'une
+   ou deux graines sur 10, ce qui ne départage pas.
+3. **À 5 scores la nouvelle boucle échoue 7 fois sur 10.** Le vrai problème en a 10 à 12. Les cas à 10 scores n'ont
+   pas été calculés.
+4. La montée de gradient avec redémarrages trouve le bon bassin tant que le niveau 1 ne trompe pas, mais elle garde
+   le biais du niveau 1 (0,003 à 0,007 kt).
+5. **X1 n'est pas une correction neutre** : elle gagne sur 4 cas et perd sur le bassin étroit (4 contre 7) et à 5
+   scores (1 contre 3). X3 déplace le résultat d'une ou deux graines, dans les deux sens. Aucune ne règle le cas à 5
+   scores. X2 n'est pas dans ce banc.
+
+**Temps hors codes, médiane par run.** Nouvelle boucle : 400 à 900 s à 2 scores, 2 200 à 2 300 s avec 4 conditions ou
+5 scores (pour 4 000 s de codes). EGO : 10 s à 2 scores, 7 800 s à 5 scores. Montée : 1 s.
+
+**Ce que le benchmark ne dit pas.** Le banc est analytique. L'attitude n'y a qu'une inconnue (le lacet), contre
+trois sur le vrai VPP. Il a 2 à 5 scores. Le temps hors codes de l'EGO est multiplié par 800 entre 2 et 5 scores :
+personne ne l'a mesuré à 10 ou 12. Aucune de ces méthodes n'a été comparée à COSA sur le vrai problème.
+
+**Conséquence pour les propositions.** X1 ne peut plus être proposée comme une correction sans risque (§2.2). Le
+résultat à 5 scores doit être compris avant de coder X2 : rien ne dit que X2 le règle. La comparaison avec un EGO
+sur la vitesse sur le vrai problème devient une priorité (§5 et §9).
 
 ---
 
@@ -270,7 +308,8 @@ Résumé de `etat_de_l_art_cosa.md`, à lire pour le détail et les 73 référen
   sous-systèmes d'un VPP avec l'équilibre, sans optimisation de forme.
 - **Ce qu'on peut dire avec des chiffres** : §4.3.
 - **Ce qu'on ne peut pas dire aujourd'hui** : que COSA explore tout le domaine (faux tant que X2 ou X3 n'est pas en
-  place) ; qu'il est meilleur qu'un EGO sur la vitesse (jamais comparé, §5) ; qu'il trouve l'optimum global (aucune
+  place) ; qu'il est meilleur qu'un EGO sur la vitesse (sur le banc
+  analytique c'est l'inverse, §6 ; jamais comparé sur le vrai problème, §5) ; qu'il trouve l'optimum global (aucune
   méthode ne le garantit à budget fini) ; que sa règle de niveau fonctionne (faux, §3).
 
 ---
@@ -286,9 +325,12 @@ Résumé de `etat_de_l_art_cosa.md`, à lire pour le détail et les 73 référen
 7. Retour de la FSI par le modèle CasADi : avant ou après ces chantiers. Tous les chiffres de ce document sont
    rigides.
 
-Ordre de travail proposé si tout est accepté : F1 et C2 (une demi-journée), F2 et X1-X2 avec leurs preuves sur le
-banc analytique (un jour), banc rejoué avec les règles de niveau (un à deux jours), puis un run réel sur une
-condition et un sur neuf.
+8. Résultat du benchmark (§6) : comprendre d'abord l'échec à 5 scores, et comparer COSA à un EGO sur la vitesse
+   sur le vrai problème (banc rejoué du §5, ou un run réel d'EGO), avant d'ajouter des options d'exploration ?
+
+Ordre de travail proposé si tout est accepté : F1 et C2 (une demi-journée) ; diagnostic du cas à 5 scores sur le banc
+analytique (une demi-journée) ; F2 et X2 avec leurs preuves sur le banc analytique (un jour) ; banc rejoué avec les
+règles de niveau et l'EGO sur la vitesse (un à deux jours) ; puis un run réel sur une condition et un sur neuf.
 
 ---
 
