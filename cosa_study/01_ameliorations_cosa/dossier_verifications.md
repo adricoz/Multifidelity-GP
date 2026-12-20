@@ -1083,8 +1083,14 @@ niveau 1 et 64 au niveau 2, mêmes graines, 10 processus de codes et 6 de VPP, l
 1. **Même vitesse, trois fois moins de temps de codes.** L'écart de 0,0009 kt est sous le seuil de 0,002 kt. Le temps
    de codes cumulé passe de 27 359 s à 8 863 s (divisé par 3,1).
 2. **Les deux sections finales sont différentes.** Distance de 2,15 dans l'espace des scores, écart maximal de 0,154
-   sur un poids de Kulfan, pour la même vitesse. Rien ne dit aujourd'hui s'il s'agit de deux bassins ou d'une crête
-   plate.
+   sur un poids de Kulfan, pour la même vitesse. Mesure du 20/12 (`carte_lot_F/carte.csv`, surfaces complètes de degré 4 aux
+   deux niveaux, comme la carte de vérité) : au niveau 2, 14,2169 kt pour la section de la référence et 14,2174 kt pour
+   celle de la nouvelle boucle. Trois points sur la droite qui les joint (à 25, 50 et 75 % du chemin) donnent au
+   niveau 1 14,2356, 14,2334 et 14,2323 kt (extrémités 14,2315 et 14,2351 kt) : la vitesse est plate le long de la
+   droite, à 0,004 kt près. Ces trois points sont **hors du domaine admissible** (contrainte), et XFOIL échoue sur
+   deux d'entre eux ; le troisième vaut 14,2209 kt au niveau 2. Ce sont donc deux optima sous contrainte distincts,
+   de même vitesse, sur une crête plate que la contrainte coupe. Les écarts de 0,004 kt sont de l'ordre de l'erreur
+   d'une surface de degré 4 (0,005 kt, vérification 8) : on ne peut pas les départager.
 3. **Des itérations 1 à 30, la boucle n'a calculé qu'au niveau 1** (le niveau 2 n'apparaît qu'à l'itération 0, puis à partir de la 31). La vitesse de la titulaire lue sur le
    modèle est montée de 14,128 à 14,2805 kt (itérations 0 à 30, 68 min). Au retour du niveau 2
    (itération 31), elle est retombée à 14,2137 kt : 0,067 kt de la montée étaient une illusion du niveau 1.
@@ -1100,7 +1106,7 @@ niveau 1 et 64 au niveau 2, mêmes graines, 10 processus de codes et 6 de VPP, l
    itérations (calculs de niveau 2, polaires XFOIL de sections nouvelles).
 
 **Limites.** Une graine, une condition, foil rigide. La meilleure section de la référence a aussi été jugée par sa
-surface complète de niveau 2 (14,2169 kt, vérification 32) ; celle de la nouvelle boucle ne l'a pas été. L'erreur du
+surface complète de niveau 2 (14,2169 kt, vérification 32) ; celle de la nouvelle boucle aussi le 20/12 (14,2174 kt, point 2). L'erreur du
 criblage (`scripts/screening_error.py`) n'est pas mesurée : le script ne lit pas les enregistrements de la nouvelle
 boucle.
 
@@ -1192,8 +1198,16 @@ de chaque source (premier calcul réussi de niveau 2 d'une section, qui calcule 
 **Ce qui n'est pas établi.** Deux causes restent possibles et ne se séparent pas avec ces données : (1) la durée de la
 polaire dépend des **sections** calculées (domaine convexe le 17/12, libre ensuite ; et sections de plus en plus proches
 de l'optimum au fil d'un run), (2) la **charge** de la machine partagée (non enregistrée ; elle a pu changer d'un soir à
-l'autre et au cours d'une nuit). L'écart n'est donc **pas expliqué**. Une mesure qui trancherait : relancer seules, sur
-une machine peu chargée, les sondes d'une dizaine de sections du run du 17/12 et d'autant de sections de la carte.
+l'autre et au cours d'une nuit). Avec les données du 19/12, l'écart n'était donc pas expliqué.
+
+**Mesure ajoutée le 20/12, qui tranche en grande partie.** Les deux mêmes sections ont été calculées deux fois, sous
+deux charges différentes : dans la carte de vérité (8 processus de codes) et le 20/12 (`carte_lot_F/carte.csv`,
+4 processus de codes à côté des 11 du banc de comparaison). Durée de la polaire : section actuelle 275 s puis 327 s ;
+meilleure section de la référence 263 s puis 269 s. Pour les 1 187 sections de la carte, la médiane est de 38 s
+(quartiles 12 et 83 s, de 7 à 369 s). La durée de la polaire est donc d'abord une **propriété de la section** : la
+section actuelle et la région de l'optimum ont des polaires lentes (environ 270 s), les sections tirées au hasard des
+polaires rapides. C'est ce qui explique la montée au fil d'un run d'optimisation, absente dans la carte. La charge
+compte pour 2 à 19 % sur ces deux sections. Deux sections seulement : à confirmer sur davantage.
 Conséquence pratique : les temps de 220 s du banc analytique (partie E) et les coûts du plan surestiment
 probablement la polaire pour le domaine libre ; inversement, les 28 s de H3 la sous-estiment pour les sections que
 visite un run.
@@ -1236,7 +1250,7 @@ visite un run.
 - Un échec est en partie un dépassement de temps (dépend de la charge) ; la règle par section perd environ 1 % des
   calculs réussis ; relancer une fois les dépassements n'est pas testé ; le niveau 2 reste sans données là où XFOIL
   échoue.
-- La durée d'une polaire (partie 10.3) n'est pas expliquée.
+- La durée d'une polaire (partie 10.3) : expliquée d'abord par la section (mesure du 20/12 sur deux sections), à confirmer sur davantage.
 
 **Comparaisons.**
 - Aucune comparaison publiée ni mesurée de COSA contre EGO sur la vitesse à coût égal (état de l'art, partie 5.3) ; le

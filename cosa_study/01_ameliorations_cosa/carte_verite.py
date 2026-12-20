@@ -302,6 +302,8 @@ def main(argv=None):
     parser.add_argument("--max-sections", type=int, default=None, help="size of the map (the list's prefix)")
     parser.add_argument("--degree", type=int, default=4)
     parser.add_argument("--per-round", type=int, default=16, help="new sections per batch of runs")
+    parser.add_argument("--named-json", type=Path, default=None,
+                        help="extra named sections {name: scores}, after the standard ones (admissible or not)")
     args = parser.parse_args(argv)
     deadline = time.time() + 3600 * args.hours
 
@@ -330,6 +332,11 @@ def main(argv=None):
                   for i, o in enumerate(json.loads(optima.read_text(encoding="utf-8")))]
     inside = family.contains(pca.decode(np.array([z for _, z in named])))
     assert inside.all(), f"named sections outside the family: {[n for (n, _), i in zip(named, inside) if not i]}"
+
+    if args.named_json:
+        for name, z in json.loads(args.named_json.read_text(encoding="utf-8")).items():
+            named.append((name, np.array(z, dtype=float)))
+            log(f"extra named section {name}: admissible {bool(family.contains(pca.decode(np.array([z])))[0])}")
 
     nodes = OperatingProfile.from_json(PROFILE).nodes()
     conditions, weights = [(n["twa"], n["tws"]) for n in nodes], np.array([n["weight"] for n in nodes])
