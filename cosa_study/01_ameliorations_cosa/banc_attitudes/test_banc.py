@@ -130,6 +130,12 @@ def test_loop_start_design_three_levels():
     assert h.Runner is not bc.AttRunner                             # harness restored
 
 
+def test_wall_cap_stops_an_ego_arm(tmp_path):
+    rec = bc.run_job("ego", "two_basins", 0, n_att=2, nl=0.5, budget_s=4000.0, results=tmp_path, max_wall_s=1e-3)
+    assert rec["stopped_by_wall"] and rec["final"]["code_s"] < 4000.0 and rec["start"]["code_s"] > 0
+    assert bc.WALL["hit"] and rec["max_wall_s"] == 1e-3
+
+
 def test_surface_speed():
     p = pa.make_att_problem("two_basins", 0)                       # linear: Fx quadratic in yaw, degree 4 is exact
     run_batch = lambda x, level: p.truth(x, level)                 # noqa: E731

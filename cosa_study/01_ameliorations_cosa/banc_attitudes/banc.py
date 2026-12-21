@@ -26,10 +26,12 @@ stops at the first evaluation asked once the code clock reached the budget or EG
 
 usage: python banc.py <arm> <case> <seed> [--n-att 1] [--n-cond N] [--levels 2] [--cfd-s T] [--nl 0.5]
                       [--budget 4000] [--results DIR] [--max-evals 300] [--max-iterations N]
-                      [--max-refit-size N]
+                      [--max-refit-size N] [--max-wall-s S]
+                      [--base-arm v2 --options '{"name": value}']
 """
 import argparse
 import contextlib
+import json
 import os
 import pickle
 import sys
@@ -175,12 +177,21 @@ class AttExactVpp(h.ExactVpp):
 
 
 _TRACED, CAPTURED = h.traced, {}
+WALL = {"t0": 0.0, "max_s": None, "hit": False}     # wall-time cap of a job (start design included), every arm
+
+
+def wall_exceeded():
+    if WALL["max_s"] and time.perf_counter() - WALL["t0"] >= WALL["max_s"]:
+        WALL["hit"] = True
+    return WALL["hit"]
 
 
 def _capturing_traced(cls, on_step):
     def step(loop):
         CAPTURED["loop"] = loop
         on_step(loop)
+        if wall_exceeded():                 # the loop's own test (run.elapsed() < time_limit_s) then stops it
+            loop.time_limit_s = min(loop.time_limit_s, loop.run.elapsed())
     return _TRACED(cls, step)
 
 
@@ -413,7 +424,7 @@ def run_ego_arm(arm, problem, seed, budget_s, n_threads=1, max_evals=EGO_MAX_EVA
                 best = data_x[int(np.argmin(data_y))] if len(data_y) else np.zeros(k)
                 code_s, outside_s = h._clock(run_log, runner, state["t_loop"], state["inside0"])
                 trace.append({"code_s": code_s, "outside_s": outside_s, "z": np.array(best, dtype=float)})
-                if code_s >= budget_s or state["n_evals"] >= max_evals:
+                if code_s >= budget_s or state["n_evals"] >= max_evals or wall_exceeded():
                     raise _Stop
             state["n_evals"] += 1
             v = speed(np.asarray(design_point, dtype=float), int(level))
@@ -460,34 +471,42 @@ def fixed_point_rounds(loop):
 
 def run_job(arm, case, seed, n_att=1, n_cond=None, n_levels=2, cfd_s=None, nl=0.0, budget_s=h.BUDGET_S,
             n_threads=1, results=RESULTS, max_evals=EGO_MAX_EVALS, max_iterations=None,
-            max_refit_size=None):
+            max_refit_size=None, max_wall_s=None, base_arm=None, options=None):
     """One job (resumable). max_evals: EGO arms' cap on evaluations; max_iterations: v2's cap; max_refit_size:
-    the loops' existing option (hyperparameters frozen above that design size)."""
+    the loops' existing option (hyperparameters frozen above that design size); max_wall_s: wall-time cap of the job
+    (start design included), the same for every arm: a loop stops after the iteration that crosses it, an EGO arm at
+    its next evaluation (ascent has no hook: its jobs last seconds); recorded as stopped_by_wall.
+    base_arm, options: a named variant `arm` of a loop arm (v1, v1r, v2) with extra keyword arguments of the loop."""
+    base = base_arm or arm
+    if options and base not in ("v1", "v1r", "v2"):
+        raise ValueError("options exist for the loop arms only")
     cid = pa.case_id(case, n_att, n_cond, n_levels, cfd_s, nl)
     path = Path(results) / arm / cid / f"seed{seed}.pkl"
     if path.exists():
         return pickle.loads(path.read_bytes())
     problem = pa.make_att_problem(case, seed, n_att, n_cond, n_levels, cfd_s, nl)
     t0 = time.perf_counter()
+    WALL.update(t0=t0, max_s=max_wall_s, hit=False)
     with warnings.catch_warnings(), on_problem(problem):
         warnings.simplefilter("ignore")
         CAPTURED.clear()
-        if arm == "ascent":
+        if base == "ascent":
             out = h.run_ascent(problem, seed, 3 * budget_s)
-        elif arm in ("v1", "v1r", "v2"):
-            options = {}
-            if arm == "v2" and n_levels > 2:
+        elif base in ("v1", "v1r", "v2"):
+            options = dict(options or {})
+            if base == "v2" and n_levels > 2:
                 options["polar_levels"] = [l + 1 for l, c in enumerate(problem.costs) if c["per_section_s"] > 0]
-            if arm == "v2" and max_iterations:
+            if base == "v2" and max_iterations:
                 options["max_iterations"] = max_iterations
             if max_refit_size:              # existing option: hyperparameters frozen above this design size
                 options["max_refit_size"] = max_refit_size
-            out = h.run_loop_arm(arm, problem, seed, budget_s, None, options, n_threads)
+            out = h.run_loop_arm(base, problem, seed, budget_s, None, options, n_threads)
             out["fp_rounds"] = fixed_point_rounds(CAPTURED.get("loop"))
         else:
-            out = run_ego_arm(arm, problem, seed, budget_s, n_threads, max_evals)
-    rec = {"arm": arm, "case": case, "case_id": cid, "seed": seed, "n_att": n_att, "n_cond": len(problem.targets),
+            out = run_ego_arm(base, problem, seed, budget_s, n_threads, max_evals)
+    rec = {"arm": arm, "base_arm": base, "options": options or {}, "case": case, "case_id": cid, "seed": seed, "n_att": n_att, "n_cond": len(problem.targets),
            "max_evals": max_evals, "max_iterations": max_iterations, "max_refit_size": max_refit_size,
+           "max_wall_s": max_wall_s, "stopped_by_wall": WALL["hit"],
            "n_levels": n_levels, "cfd_s": cfd_s, "nl": nl, "budget_s": budget_s, "fingerprint": problem.fingerprint(),
            "costs": problem.costs, "wall_total_s": time.perf_counter() - t0, "omp": os.environ.get("OMP_NUM_THREADS"),
            "loss": problem.loss(out["final"]["z"]), "finished": time.strftime("%Y-%m-%dT%H:%M:%S"), **out}
@@ -500,7 +519,7 @@ def run_job(arm, case, seed, n_att=1, n_cond=None, n_levels=2, cfd_s=None, nl=0.
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("arm", choices=ARMS)
+    ap.add_argument("arm", help=f"one of {ARMS}, or any name with --base-arm")
     ap.add_argument("case")
     ap.add_argument("seed", type=int)
     ap.add_argument("--n-att", type=int, default=1)
@@ -513,9 +532,24 @@ def main():
     ap.add_argument("--max-evals", type=int, default=EGO_MAX_EVALS)
     ap.add_argument("--max-iterations", type=int, default=None)
     ap.add_argument("--max-refit-size", type=int, default=None)
+    ap.add_argument("--max-wall-s", type=float, default=None)
+    ap.add_argument("--base-arm", choices=ARMS, default=None)
+    ap.add_argument("--options", default="{}", help="json of extra keyword arguments of a loop arm")
+    ap.add_argument("--option", action="append", default=[], help="name=value (json value), repeatable: same as "
+                    "--options without quoting")
     a = ap.parse_args()
+    if a.arm not in ARMS and not a.base_arm:
+        ap.error(f"unknown arm {a.arm}: give --base-arm")
+    options = json.loads(a.options)
+    for item in a.option:
+        name, value = item.split("=", 1)
+        try:
+            options[name] = json.loads(value)
+        except json.JSONDecodeError:
+            options[name] = value
     rec = run_job(a.arm, a.case, a.seed, a.n_att, a.n_cond, a.levels, a.cfd_s, a.nl, a.budget, results=a.results,
-                  max_evals=a.max_evals, max_iterations=a.max_iterations, max_refit_size=a.max_refit_size)
+                  max_evals=a.max_evals, max_iterations=a.max_iterations, max_refit_size=a.max_refit_size,
+                  max_wall_s=a.max_wall_s, base_arm=a.base_arm, options=options)
     print(f"{a.arm} {rec['case_id']} seed {a.seed}: loss {rec['loss']:.4f} kt, code {rec['final']['code_s']:.0f} s, "
           f"start {rec['start']['code_s']:.0f} s, outside {rec['final']['outside_s']:.0f} s, "
           f"wall {rec['wall_total_s']:.0f} s")

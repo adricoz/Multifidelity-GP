@@ -21,7 +21,8 @@ One iteration (LoopV2.iterate):
      is halved when no far section is left in the scanned window of far_scan admissible points); mu = V(z) - V(z0),
      both solved on the model, on the conditions solved for both; sigma = gain_covariance; EI;
   4. ARCHIVE (lot B): every reevaluate_every iterations the n_reevaluated best archived sections by the screening
-     score are re-solved and compete at step 7; every section evaluated by the codes enters the archive;
+     score are re-solved and compete at step 7; every section evaluated by the codes enters the archive (with
+     archive_start_design, the start design's sections too, from the start);
   5. SELECTION: the n_near_eval near and n_far_eval far candidates of largest EI (a family short of candidates
      gives what it has, recorded; never filled from the other family);
   6. EVALUATION: for each selected section, the level l maximising (reduction of the variance of its gain by runs
@@ -141,7 +142,7 @@ class LoopV2(VPPSectionOptimizer):
                  n_far_pool=64, n_near_eval=6, n_far_eval=3, reevaluate_every=5, n_reevaluated=3,
                  max_iterations=None, far_source="correction", far_method="min", far_level=None, far_scale=1.0,
                  far_scan=4096, sobol_seed=0, n_hole=1024, fp_max_iter=10, fp_tol_attitude=1e-3,
-                 fp_tol_speed=1e-4, polar_levels=None, **options):
+                 fp_tol_speed=1e-4, polar_levels=None, archive_start_design=False, **options):
         """
         v2 parameters (module docstring); options: those of VPPSectionOptimizer that v2 reads (condition_weights,
         start_scores, seed, vpp_pool, kappa, radius, radius_bounds, radius_factors, min_gain, refit_every,
@@ -150,6 +151,8 @@ class LoopV2(VPPSectionOptimizer):
           section_lengthscales); far_level: the level whose data sections count (None = the top level).
         - polar_levels: the levels whose code computes a polar per section (None = every level above 1).
         - n_hole: size of the fixed Sobol set of admissible sections on which the largest hole is measured.
+        - archive_start_design: the sections with code data at any level when the loop is built (the start design)
+          enter the archive (source "start", speed NaN: not solved yet), then follow the archive's rules (step 4).
         """
         if options.get("convergence") is not None or options.get("max_restarts", 0):
             raise ValueError("loop v2: no convergence test and no restart (only the budget stops it)")
@@ -175,6 +178,10 @@ class LoopV2(VPPSectionOptimizer):
         self.level_ok = {level: [] for level in range(1, surrogate.n_levels + 1)}
         self.pending_fit, self.hole_set, self.scale_history = False, None, []
         self.times, self.tag = {}, ""
+        self.archive_start_design = bool(archive_start_design)
+        if self.archive_start_design:
+            for z in np.unique(np.vstack([self.data_sections(level) for level in self.level_ok]), axis=0):
+                self.remember(z, np.nan, "start")
 
     # --- pieces -----------------------------------------------------------------------------------------------------
     def admissible(self, scores) -> np.ndarray:

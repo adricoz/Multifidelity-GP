@@ -107,6 +107,18 @@ def test_fairness_evaluates_the_incumbent_at_the_top_level():
     assert record["fairness"][0]["levels"] == [1, 2] and loop.has_run(z0, 2)
 
 
+def test_start_design_sections_enter_the_archive_only_with_the_option():
+    off, on = make_loop(), make_loop(archive_start_design=True)
+    assert off.archive == []
+    start = np.unique(np.vstack([np.asarray(x)[:, :tb.K] for x in on.surrogate.x_lists]), axis=0)
+    assert len(on.archive) == len(start) and all(e["source"] == "start" for e in on.archive)
+    assert np.allclose(np.array([e["scores"] for e in on.archive]), start)
+    record = on.iterate()                             # iteration 0: a re-evaluation iteration (0 % 5 == 0)
+    assert len(record["reevaluated"]) == on.n_reevaluated
+    assert record["sources"].count("archive") == on.n_reevaluated   # they compete at step 7 like any archived section
+    assert off.iterate()["reevaluated"] == []
+
+
 def test_level_rule_hand_case_and_costs():
     assert level_choice([1.0, 3.0], [1.0, 10.0])[0] == 1
     assert level_choice([1.0, 3.0], [1.0, 2.0])[0] == 2
