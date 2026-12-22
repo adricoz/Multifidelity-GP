@@ -1,0 +1,296 @@
+"""
+Reference methods of the section search on the REAL codes, in the conditions of the loops (scripts/run_real_ego.py):
+the speed of a section at a code level as a black box, and mfego's EGO on it. Nothing of COSA, mfego or the VPP is
+changed: this module only calls them.
+
+Speed of section z at level l (SpeedOracle.speeds, several sections side by side):
+  - "fixed": the fixed point VPP <-> codes of point_fixe.py on the run's effort model (one co-kriging per effort, the
+    loops' TorsorCoKriging, fed by every code run of the run): VPP solved on the model's level-l mean, codes of levels
+    1..l at the equilibrium attitudes, injection (conditioning), again until no attitude / speed moves (loop v2's
+    tolerances and max rounds). Speed = condition-weighted mean of the last solve (NaN if a condition is unsolved).
+  - "corrected" (top level L only): the level L-1 fixed point, then ONE level-L run per condition at its equilibrium
+    a*, and the first-order correction of correction_niveau.py: V = V_{L-1} + g . (F_L(a*) - M_{L-1}(a*)), g = exact
+    dV/dC of the VPP at a* (the gradient of the solve), M_{L-1} = the model surface the VPP was solved on.
+    These level-L runs do not enter the model.
+Failures: at a polar level the first run of a section is its probe (LoopV2.run_codes); a failed probe closes that
+level and the levels above for the section. Its speed at the failed level is NaN, and the oracle returns as
+"fallback" the speed at the highest level below (already computed for "corrected", one more fixed point for "fixed").
+
+EGO (run_ego): mfego's EGOOptimizer.run with its own AcquisitionFunction and MultifidelityModel, unchanged (as
+cosa_study/01_ameliorations_cosa/banc_attitudes/banc.run_ego_arm): inputs = the k scores in the score box, known
+constraint = the admissible domain (LoopV2.admissible), output = - speed (mfego minimises). A NaN output is stored by
+mfego as a failed point (excluded from its GPs, never asked again); a level-l failure adds the fallback speed as an
+observation of its level through ExperimentData.add_observation (public API), when the point is new at that level.
+Returned section: the best observation at the top EGO level.
+"""
+import functools
+import time
+
+import numpy as np
+
+from src.loop_v2 import _DeferredFit, FixedPoint, run_fixed_points
+from src.vpp_optimize import _worker_model
+
+N_EFFORTS = 6
+
+
+def _exact_task_level(task):
+    """VPP worker (vpp_optimize.VPPPool): the states of a section solved on the published model's level `level`."""
+    path, version, scores, ratio, conditions, with_gradient, level = task
+    vpp, predict = _worker_model(path, version)
+    return vpp.solve_section(functools.partial(predict, level=level), scores, ratio, conditions,
+                             with_gradient=with_gradient)
+
+
+class _ClosableFixedPoint(FixedPoint):
+    """A fixed point that stops as soon as its section's level is closed by a failed probe."""
+    closed = staticmethod(lambda: False)
+
+    @property
+    def running(self) -> bool:
+        return self.status == "running" and not self.closed()
+
+
+class SpeedOracle:
+    """Speeds of sections at code levels (module docstring) on a LoopV2 (its model, codes with the probe rule,
+    VPP pool, records). top_mode: "fixed" or "corrected" for the top level."""
+
+    def __init__(self, loop, top_mode="fixed", log=print):
+        if top_mode not in ("fixed", "corrected"):
+            raise ValueError(f"top_mode {top_mode!r}")
+        self.loop, self.top_mode, self.log = loop, top_mode, log
+        self.n_levels = loop.surrogate.n_levels
+        self.weights = np.asarray(loop.condition_weights, dtype=float)
+        self.n_batches = 0
+
+    # --- pieces -------------------------------------------------------------------------------------------------------
+    def solve(self, sections, level) -> list:
+        """States [section][condition] on the model's level-`level` mean, with "gradient" and "attitude"."""
+        loop = self.loop
+        if loop.pending_fit:
+            loop.fit_now()
+        start = time.perf_counter()
+        sections = [np.asarray(z, dtype=float) for z in sections]
+        ratios = loop.problem.stiffness_ratios(np.array(sections))
+        if loop.vpp_pool is not None:
+            tasks = [(loop.vpp_pool.path, loop.vpp_pool.version, z, float(r), list(loop.conditions), True, int(level))
+                     for z, r in zip(sections, ratios)]
+            out = list(loop.vpp_pool.pool.map(_exact_task_level, tasks))
+        else:
+            predict = functools.partial(loop.surrogate.predict, level=int(level))
+            out = [loop.vpp.solve_section(predict, z, float(r), loop.conditions, with_gradient=True)
+                   for z, r in zip(sections, ratios)]
+        for states in out:
+            for s in states:
+                s["attitude"] = np.array([s["Cant_Eff"], s["Rake_Eff"], s["Yaw_Eff"]], dtype=float)
+        loop._clock("vpp", start)                                   # pylint: disable=protected-access
+        return out
+
+    def weighted(self, speeds) -> float:
+        """Condition-weighted mean; NaN if any condition has no speed."""
+        speeds = np.asarray(speeds, dtype=float)
+        return float(self.weights @ speeds) if np.all(np.isfinite(speeds)) else np.nan
+
+    def closed(self, z, level) -> bool:
+        return self.loop.failed_from(z) <= level
+
+    def fixed_points(self, sections, level) -> list:
+        """Fixed points of the sections at `level` side by side; one result dict per section."""
+        loop = self.loop
+        self.n_batches += 1
+        loop.tag = f"b{self.n_batches}_fp{level}"
+        fps = []
+        for i, z in enumerate(sections):
+            fp = _ClosableFixedPoint(f"fp{level}_{i}", _DeferredFit(loop), z, level, range(1, level + 1),
+                                     refit=False, **loop.fp_options)
+            fp.closed = functools.partial(self.closed, np.asarray(z, dtype=float), level)
+            fps.append(fp)
+        records = run_fixed_points(fps, lambda pairs: self.solve([s for _, s in pairs], level), loop.run_codes,
+                                   log=lambda m: loop.run.log(f"{loop.tag}: {m}"))
+        if loop.pending_fit:
+            loop.fit_now()
+        out = []
+        for z, r in zip(sections, records):
+            last = r["history"][-1]
+            failed = self.closed(z, level)
+            out.append({"level": level, "speed": np.nan if failed else self.weighted(last["speed"]),
+                        "status": "level failed" if failed else r["status"], "rounds": r["n_rounds"],
+                        "states": last["states"], "failed_level": loop.failed_from(z) if failed else None,
+                        "fallback": None})
+        return out
+
+    def corrections(self, sections, base) -> list:
+        """The top-level corrected speeds (module docstring) from the base-level results of the sections."""
+        loop, top = self.loop, self.n_levels
+        rows, owner = [], []
+        for i, (z, b) in enumerate(zip(sections, base)):
+            if np.isfinite(b["speed"]):
+                for s in b["states"]:
+                    rows.append(np.concatenate([z, s["attitude"]]))
+                    owner.append(i)
+        out = [{"level": top, "speed": np.nan, "status": "base failed", "rounds": b["rounds"], "failed_level": None,
+                "fallback": None, "base_speed": b["speed"]} for b in base]
+        if not rows:
+            return out
+        x, owner = np.array(rows), np.array(owner)
+        loop.tag = f"b{self.n_batches}_corr{top}"
+        y, _ = loop.run_codes(x, top)
+        m = loop.surrogate.predict(x, level=top - 1)[:, :N_EFFORTS]
+        for i in np.unique(owner):
+            rows_i = owner == i
+            states = base[i]["states"]
+            g = np.array([s["gradient"] for s in states], dtype=float)
+            d = y[rows_i, :N_EFFORTS] - m[rows_i]
+            speeds = np.array([s["speed"] for s in states], dtype=float) + np.einsum("ck,ck->c", g, d)
+            failed = self.closed(sections[i], top)
+            out[i].update(speed=np.nan if failed else self.weighted(speeds),
+                          status="level failed" if failed else base[i]["status"],
+                          failed_level=loop.failed_from(sections[i]) if failed else None)
+        return out
+
+    # --- the oracle ---------------------------------------------------------------------------------------------------
+    def speeds(self, sections, level) -> list:
+        """Speeds of the sections at `level` (1..L), with the fallback of a failed level."""
+        sections = [np.asarray(z, dtype=float) for z in sections]
+        if level == self.n_levels and self.top_mode == "corrected" and level > 1:
+            base = self.fixed_points(sections, level - 1)
+            out = self.corrections(sections, base)
+            for o, b in zip(out, base):
+                if o["failed_level"] is not None and np.isfinite(b["speed"]):
+                    o["fallback"] = (level - 1, b["speed"])
+            return out
+        out = self.fixed_points(sections, level)
+        lower = {}                                                  # fallback level -> indices
+        for i, o in enumerate(out):
+            if o["failed_level"] is not None and o["failed_level"] > 1:
+                lower.setdefault(o["failed_level"] - 1, []).append(i)
+        for fb_level, indices in sorted(lower.items()):
+            for i, r in zip(indices, self.fixed_points([sections[i] for i in indices], fb_level)):
+                if np.isfinite(r["speed"]):
+                    out[i]["fallback"] = (fb_level, r["speed"])
+        return out
+
+
+# --- EGO ---------------------------------------------------------------------------------------------------------------
+class Stop(Exception):
+    """Raised by the simulator when the budget, the wall limit or the evaluation cap is reached."""
+
+
+class Clock:
+    """Code time per level (the runner's recorded run times), wall time, wall time inside the code calls."""
+
+    def __init__(self, runner, run, codes_wall):
+        self.runner, self.run, self.codes_wall = runner, run, codes_wall     # codes_wall() -> s inside code calls
+
+    def code(self) -> dict:
+        return {int(level): float(s) for level, s in self.runner.time.items()}
+
+    def row(self) -> dict:
+        code = self.code()
+        wall = self.run.elapsed()
+        return {**{f"code_s_l{level}": s for level, s in code.items()}, "code_s": sum(code.values()),
+                "wall_s": wall, "outside_s": wall - self.codes_wall()}
+
+
+def run_ego(oracle, bounds, feasibility, start_scores, sizes, speed_costs, clock, budget_s, wall_limit_s,
+            seed=0, max_evals=10 ** 6, state_path=None, refit=None, log=print, on_trace=None):
+    """
+    mfego's EGO on the oracle's speeds (module docstring). sizes: start design per EGO level (mfego's
+    generate_initial_design, known constraint, oversampling 300; its first point replaced by start_scores at every
+    level); each level of the design is computed side by side. speed_costs: mfego's cost of one speed per level.
+    Stops at the first evaluation asked once clock code time >= budget_s, wall >= wall_limit_s or max_evals reached.
+    refit(): called before every evaluation (the effort model's refit schedule). on_trace(row): every record.
+    Returns {"best": scores, "best_speed", "trace", "ego": EGOOptimizer, "results": per evaluation}.
+    """
+    from src.acquisition import AcquisitionFunction                  # noqa: PLC0415  (mfego)
+    from src.data_management import ExperimentData                   # noqa: PLC0415
+    from src.kernels import SquaredExponentialKernel                 # noqa: PLC0415
+    from src.optimizer import EGOOptimizer                           # noqa: PLC0415
+    from src.simulator import BaseSimulator                          # noqa: PLC0415
+    from src.surrogate_models import MultifidelityModel              # noqa: PLC0415
+    n_levels = len(sizes)
+    start_scores = np.asarray(start_scores, dtype=float)
+    trace, results = [], []
+    state = {"n": 0}
+
+    def best_so_far():
+        x, y = data.get_training_data(n_levels) if len(data.y_dict.get(n_levels, [])) else (np.zeros((0, 1)), [])
+        if len(y):
+            i = int(np.argmin(y))
+            return np.array(x[i], dtype=float), -float(y[i])
+        return start_scores.copy(), np.nan
+
+    def record(phase, level, result=None, n_sections=1):
+        best, best_speed = best_so_far()
+        row = {"evaluation": state["n"], "phase": phase, "level": level, "n_sections": n_sections, **clock.row(),
+               "ego_fit_s": ego.timings["model_fit"], "ego_acquisition_s": ego.timings["acquisition"],
+               "best_speed": best_speed, **{f"best_z{j}": v for j, v in enumerate(best)}}
+        if result is not None:
+            row.update(speed=result["speed"], status=result["status"], rounds=result["rounds"],
+                       failed_level=result["failed_level"],
+                       fallback_level=result["fallback"][0] if result["fallback"] else None,
+                       fallback_speed=result["fallback"][1] if result["fallback"] else None)
+        trace.append(row)
+        if on_trace is not None:
+            on_trace(row)
+
+    def keep_fallback(z, result):
+        if result["fallback"] is not None:
+            level, v = result["fallback"]
+            if not data.is_already_evaluated(level, z):
+                data.add_observation(level, np.asarray(z, dtype=float), -v, {"speed": v, "fallback_of": result["level"]})
+
+    def stop_due() -> bool:
+        c = clock.row()
+        return c["code_s"] >= budget_s or c["wall_s"] >= wall_limit_s or state["n"] >= max_evals
+
+    class Sim(BaseSimulator):
+        def evaluate(self, design_point, level):
+            if stop_due():
+                raise Stop
+            if refit is not None:
+                refit()
+            z = np.asarray(design_point, dtype=float)
+            result = oracle.speeds([z], int(level))[0]
+            state["n"] += 1
+            keep_fallback(z, result)
+            results.append({"z": z, **{key: result[key] for key in ("level", "speed", "status", "rounds",
+                                                                   "failed_level", "fallback")}})
+            record("search", int(level), result)
+            return -result["speed"], {"speed": result["speed"], "status": result["status"]}
+
+    data = ExperimentData(bounds=[tuple(b) for b in bounds], costs=list(speed_costs))
+    model = MultifidelityModel(l=n_levels, kernel_class=SquaredExponentialKernel, seed=seed, use_map=True)
+    acq = AcquisitionFunction(model=model, data=data, feasibility=feasibility)
+    sim = Sim(num_levels=n_levels)
+    ego = EGOOptimizer(data=data, model=model, simulator=sim, acquisition=acq, save_state_path=str(state_path),
+                       seed=seed)
+    data.generate_initial_design(list(sizes), seed=seed, feasibility=feasibility, oversampling=300)
+    for level in range(1, n_levels + 1):              # the levels in order: a fallback lands on a finished level
+        data.x_dict[level][0] = start_scores
+        if refit is not None:
+            refit()
+        out = oracle.speeds(list(data.x_dict[level]), level)
+        state["n"] += len(out)
+        data.y_dict[level] = np.array([-o["speed"] for o in out])
+        data.metrics_dict[level] = [{"speed": o["speed"], "status": o["status"]} for o in out]
+        for z, o in zip(list(data.x_dict[level]), out):
+            keep_fallback(z, o)
+            results.append({"z": np.asarray(z, dtype=float), **{key: o[key] for key in
+                                                               ("level", "speed", "status", "rounds", "failed_level",
+                                                                "fallback")}})
+        record(f"design_l{level}", level, n_sections=len(out))
+        log(f"EGO start design level {level}: {len(out)} sections, {int(np.isfinite(data.y_dict[level]).sum())} "
+            f"speeds, {sum(o['failed_level'] is not None for o in out)} level failures")
+        if clock.row()["wall_s"] >= wall_limit_s:
+            break
+    if all(np.isfinite(data.y_dict.get(level, [np.nan])).any() for level in range(1, n_levels + 1)):
+        try:
+            ego.run(10 ** 6)
+        except Stop:
+            pass
+    else:
+        log("EGO: a level has no valid observation after the start design: no search")
+    best, best_speed = best_so_far()
+    record("final", None)
+    return {"best": best, "best_speed": best_speed, "trace": trace, "ego": ego, "results": results}

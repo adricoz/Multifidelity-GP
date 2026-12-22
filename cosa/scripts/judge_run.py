@@ -1,0 +1,75 @@
+"""
+Judge of a run's final section, as for the reference runs: its full degree-4 force surfaces at levels 1 and 2 (code
+runs at the 125 Chebyshev attitudes, no model) and the VPP on them, by
+cosa_study/01_ameliorations_cosa/carte_verite.py --named-json, in the map folder carte_juge (created on first use
+with copies of the records of the current section and of the reference's best from carte_lot_F, the folder of the
+reference runs' judging, left untouched: the sections already in the folder are not computed again).
+
+Writes <run>/results/judge_named.json and <run>/results/judge.txt (speeds at every condition of the map, the run's
+conditions marked).
+Usage (from cosa/): ..\\.venv-mds\\Scripts\\python scripts\\judge_run.py runs\\<run folder> [--workers 6]
+"""
+import argparse
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+VPP_DIR = Path(__file__).resolve().parents[1]
+STUDY = VPP_DIR.parent / "cosa_study" / "01_ameliorations_cosa"
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("run", type=Path)
+    parser.add_argument("--map", type=Path, default=STUDY / "carte_juge",
+                        help="map folder; created on first use with copies of the standard named sections' records "
+                             "of --seed-from (carte_verite rewrites setup.json there: never the reference folder)")
+    parser.add_argument("--seed-from", type=Path, default=STUDY / "carte_lot_F")
+    parser.add_argument("--workers", type=int, default=6)
+    parser.add_argument("--hours", type=float, default=3.0)
+    args = parser.parse_args(argv)
+    run = args.run.resolve()
+    best = json.loads((run / "results" / "best_section.json").read_text(encoding="utf-8"))
+    if best.get("subspace_residual", 0.0) > 1e-9:
+        print(f"WARNING: the section is {best['subspace_residual']:.2e} away from the 10-mode subspace: the judge "
+              "computes its projection (the scores), not the section itself", flush=True)
+    name = f"{run.name}_best"
+    named = run / "results" / "judge_named.json"
+    named.write_text(json.dumps({name: best["scores"]}, indent=1), encoding="utf-8")
+    sys.path.insert(0, str(STUDY))
+    import carte_verite as cv  # noqa: PLC0415  (puts cosa and mfego on sys.path)
+    optima = cv.REF_RUN / "results" / "optima.json"
+    n_standard = 2 + (len(json.loads(optima.read_text(encoding="utf-8"))) if optima.exists() else 0)
+    if not (args.map / "sections").exists():           # the standard named sections are not computed again
+        (args.map / "sections").mkdir(parents=True)
+        standard = ["current", "best_ref_1cond"] + [f"optimum_ref_1cond_{i}" for i in range(n_standard - 2)]
+        for sid in standard:
+            if (args.seed_from / "sections" / f"{sid}.pkl").exists():
+                shutil.copy2(args.seed_from / "sections" / f"{sid}.pkl", args.map / "sections" / f"{sid}.pkl")
+    cv.main([str(args.map), "--named-json", str(named), "--max-sections", str(n_standard + 1),
+             "--workers", str(args.workers), "--hours", str(args.hours)])
+    table = pd.read_csv(args.map / "carte.csv")
+    row = table[table["id"] == name]
+    if row.empty:
+        raise SystemExit(f"{name} not in {args.map / 'carte.csv'}")
+    row = row.iloc[0]
+    config = json.loads((run / "config.json").read_text(encoding="utf-8"))
+    own = {f"{a:.0f}_{s:.2f}" for a, s in config["conditions"]} if "conditions" in config else \
+        {f"{config['condition'][0]:.0f}_{config['condition'][1]:.2f}"}
+    lines = [f"judge of {run.name} (carte_verite.py, degree-4 surfaces, map {args.map.name}): "
+             f"L1 {row['L1_status']}, L2 {row['L2_status']}; weighted over the map's conditions: L1 "
+             f"{row['L1_V_weighted']:.4f} kt, L2 {row['L2_V_weighted']:.4f} kt"]
+    for col in [c for c in table.columns if c.startswith("L2_") and c.endswith("_V") and c != "L2_V_weighted"]:
+        key = col[3:-2]
+        lines.append(f"  {key}{' (run condition)' if key in own else ''}: L1 {row.get('L1_' + key + '_V', np.nan):.4f}"
+                     f" kt, L2 {row[col]:.4f} kt")
+    (run / "results" / "judge.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
+
+
+if __name__ == "__main__":
+    main()
