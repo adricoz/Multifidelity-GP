@@ -393,52 +393,99 @@ def arrow(fig, x0, y0, x1, y1, col="#555"):
                        showarrow=True, arrowhead=3, arrowsize=1.3, arrowwidth=1.8, arrowcolor=col)
 
 
-def schema_boucle():
+def schema_hybride():
     fig = go.Figure()
-    boxes = [(1.25, "<b>Modèle des efforts</b><br>(section, attitude)<br><i>brique 1</i>", False),
-             (3.75, "<b>Vitesse lue par le VPP</b><br>+ incertitude en deux parts :<br>écart + modèle des efforts"
-                    "<br><i>brique 4</i>", True),
-             (6.25, "<b>Choix de la section</b><br>amélioration espérée maximisée<br>sur le domaine"
-                    "<br>+ point le plus éloigné<br><i>briques 5 et 6</i>", False),
-             (8.75, "<b>Évaluation par les codes</b><br>point fixe au niveau bas,<br>1 calcul du niveau haut,"
-                    "<br>correction<br><i>briques 2 et 3</i>", False)]
-    for x, txt, hot in boxes:
-        fig.add_shape(type="rect", x0=x - 1.1, x1=x + 1.1, y0=1.6, y1=3.6, line=dict(
-            color=C["nouvelle"] if hot else "#888", width=3 if hot else 1.2),
-            fillcolor="rgba(214,39,40,0.08)" if hot else "#fafafa")
-        fig.add_annotation(x=x, y=2.6, text=txt, showarrow=False, font=dict(size=13))
-    for a, b in ((2.35, 2.65), (4.85, 5.15), (7.35, 7.65)):
-        arrow(fig, a, 2.6, b, 2.6)
-    fig.add_shape(type="path", path="M 8.75 1.6 L 8.75 0.8 L 1.25 0.8", line=dict(color="#555", width=1.8))
-    arrow(fig, 1.25, 0.8, 1.25, 1.6)
-    fig.add_annotation(x=5, y=0.8, text="nouvelles données de codes", showarrow=False, yshift=12,
-                       font=dict(size=13, color="#555"))
-    return blank(fig, 300, [0, 10], [0.4, 3.8], b=10)
+    steps = [(1.1, 3.2, "<b>1. Vitesse prédite</b><br>VPP sur le modèle des efforts<br>+ incertitude du gain<br>"
+                        "→ amélioration espérée", False),
+             (3.7, 3.2, "<b>2. UNE section</b><br>celle qui maximise<br>l'amélioration espérée<br>sur tout le domaine",
+              True),
+             (6.3, 3.2, "<b>3. Évaluation</b><br>point fixe VPP ↔ codes,<br>niveau choisi par<br>la règle actuelle",
+              False),
+             (6.3, 0.9, "<b>4. Comparaison</b><br>avec la meilleure section<br>(règle d'équité actuelle)", False),
+             (1.1, 0.9, "<b>5. Mise à jour</b><br>du modèle des efforts", False)]
+    for x, y, txt, hot in steps:
+        fig.add_shape(type="rect", x0=x - 1.1, x1=x + 1.1, y0=y - 0.8, y1=y + 0.8,
+                      line=dict(color=C["nouvelle"] if hot else "#888", width=3 if hot else 1.2),
+                      fillcolor="rgba(214,39,40,0.08)" if hot else "#fafafa")
+        fig.add_annotation(x=x, y=y, text=txt, showarrow=False, font=dict(size=13))
+    arrow(fig, 2.2, 3.2, 2.6, 3.2)
+    arrow(fig, 4.8, 3.2, 5.2, 3.2)
+    arrow(fig, 6.3, 2.4, 6.3, 1.7)
+    arrow(fig, 5.2, 0.9, 2.2, 0.9)
+    arrow(fig, 1.1, 1.7, 1.1, 2.4)
+    fig.add_annotation(x=3.7, y=0.9, yshift=12, text="tant que le budget de codes n'est pas épuisé",
+                       showarrow=False, font=dict(size=12, color="#555"))
+    # the current batch, in grey
+    fig.add_shape(type="rect", x0=8.1, x1=10.4, y0=1.6, y1=3.9, line=dict(color="#bbb", width=1, dash="dot"),
+                  fillcolor="#f4f4f4", layer="below")
+    fig.add_annotation(x=9.25, y=3.6, text="<b>aujourd'hui, étape 2 :</b><br>9 sections à la fois", showarrow=False,
+                       font=dict(size=12, color="#777"))
+    rng = np.random.default_rng(3)
+    near = np.c_[8.75 + 0.22 * rng.standard_normal(6), 2.5 + 0.22 * rng.standard_normal(6)]
+    far = np.array([[9.9, 3.0], [9.7, 1.9], [8.4, 1.85]])
+    fig.add_trace(go.Scatter(x=near[:, 0], y=near[:, 1], mode="markers", marker=dict(color="#999", size=8),
+                             showlegend=False, hoverinfo="skip"))
+    fig.add_trace(go.Scatter(x=far[:, 0], y=far[:, 1], mode="markers", showlegend=False, hoverinfo="skip",
+                             marker=dict(color="white", size=8, line=dict(color="#999", width=1.5))))
+    fig.add_annotation(x=9.25, y=1.35, text="6 proches de la meilleure (●)<br>+ 3 lointaines (○)", showarrow=False,
+                       font=dict(size=12, color="#777"))
+    return blank(fig, 330, [0, 10.5], [0, 4.1], b=10)
 
 
-def schema_bande():
-    x = np.linspace(0, 1, 400)
-    vraie = 0.6 * np.exp(-((x - 0.25) / 0.11) ** 2) + np.exp(-((x - 0.8) / 0.06) ** 2)
-    xd = np.array([0.06, 0.15, 0.22, 0.29, 0.38, 0.5])
-    yd = 0.6 * np.exp(-((xd - 0.25) / 0.11) ** 2) + np.exp(-((xd - 0.8) / 0.06) ** 2)
-    w = np.exp(-(np.min(np.abs(x[:, None] - xd[None]), axis=1) / 0.07) ** 2)   # 1 at the data, 0 far away
-    moyenne = w * vraie + (1 - w) * 0.05
-    sd_auj = 0.015 + 0.06 * (1 - w)
-    sd_cible = np.sqrt(sd_auj ** 2 + (0.55 * (1 - w)) ** 2)
-    fig = go.Figure()
-    for sd, name, col in ((sd_cible, "incertitude avec le terme d'écart (cible)", "rgba(214,39,40,0.15)"),
-                          (sd_auj, "incertitude annoncée aujourd'hui", "rgba(120,120,120,0.35)")):
-        fig.add_trace(go.Scatter(x=np.r_[x, x[::-1]], y=np.r_[moyenne + 2 * sd, (moyenne - 2 * sd)[::-1]],
-                                 fill="toself", fillcolor=col, line=dict(width=0), name=name, hoverinfo="skip"))
-    fig.add_trace(go.Scatter(x=x, y=moyenne, mode="lines", name="prédiction du modèle",
-                             line=dict(color="#555", width=2)))
-    fig.add_trace(go.Scatter(x=x, y=vraie, mode="lines", name="vitesse vraie (inconnue)",
-                             line=dict(color="black", width=1.8, dash="dash")))
-    fig.add_trace(go.Scatter(x=xd, y=yd, mode="markers", name="sections calculées",
-                             marker=dict(color="black", size=10)))
-    fig.add_annotation(x=0.8, y=1.0, text="sommet jamais visité", showarrow=True, ax=40, ay=-30,
-                       font=dict(size=13))
-    return blank(fig, 420, [0, 1], [-0.75, 1.3], "une coordonnée de forme", "vitesse")
+SOMMET = {"M_A": ("modèle des efforts de l'algorithme", C["nouvelle"]),
+          "M_B": ("modèle des efforts, écart à une section de référence", K["b"]),
+          "M_C": ("modèle de la vitesse de l'EGO", C["ego"])}
+
+
+def fig_sommet():
+    # per-state table printed in cell 2 of mesure_modele_sommet.ipynb (dimension 5 = case k5)
+    with open(HERE / "benchmark/mesure_modele_sommet.ipynb", encoding="utf-8") as f:
+        text = "".join("".join(o["text"]) for o in json.load(f)["cells"][2]["outputs"] if "text" in o)
+    rows = [l.split() for l in text.splitlines()[1:] if l.split() and l.split()[0] == "k5"]
+    d = pd.DataFrame([(r[1], r[2], r[3], float(r[4]), float(r[5]), float(r[12])) for r in rows],
+                     columns=["seed", "it", "model", "err", "sigma", "rank_ei"])
+    d["etat"] = "graine " + d.seed + "<br>itér. " + d.it
+    fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.15,
+                        subplot_titles=("erreur au sommet ± 2 incertitudes annoncées",
+                                        "rang du sommet par amélioration espérée"))
+    for k, (m, (name, col)) in enumerate(SOMMET.items()):
+        g = d[d.model == m]
+        x = np.arange(len(g)) + (k - 1) * 0.22
+        fig.add_trace(go.Scatter(x=x, y=g.err, mode="markers", name=name, legendgroup=m,
+                                 marker=dict(color=col, size=9),
+                                 error_y=dict(type="data", array=2 * g.sigma, color=col, thickness=1.5)), 1, 1)
+        fig.add_trace(go.Scatter(x=x, y=np.maximum(g.rank_ei, 1e-3) * 100, mode="markers", showlegend=False,
+                                 legendgroup=m, marker=dict(color=col, size=9)), 1, 2)
+    labels = d[d.model == "M_A"].etat.tolist()
+    fig.add_hline(y=0, line=dict(color="#555", width=1), row=1, col=1)
+    fig.add_hline(y=5, line=dict(color="#555", width=1, dash="dash"), row=1, col=2)
+    fig.add_annotation(x=1, xref="x2 domain", y=np.log10(5), yref="y2", text="5 % de tête", showarrow=False,
+                       xanchor="right", yanchor="bottom", font=dict(size=12, color="#555"))
+    style(fig, "Au sommet non visité, le modèle de l'EGO ne fait pas mieux que celui des efforts", height=480,
+          legend_rows=2)
+    fig.update_xaxes(tickvals=list(range(len(labels))), ticktext=labels, tickangle=0, tickfont=dict(size=12))
+    fig.update_yaxes(title_text="gain prédit − gain vrai [nd]", row=1, col=1)
+    fig.update_yaxes(title_text="sections classées devant [%]", type="log", autorange="reversed",
+                     tickvals=[0.1, 1, 5, 10, 50], ticktext=["0,1 (en tête)", "1", "5", "10", "50"], row=1, col=2)
+    return fig
+
+
+def fig_decisions():
+    # weekend records, dimension 5, ranges over runs (numbers given by the coordinator from the run records)
+    rows = [("décisions successives<br>(modèle remis à jour entre deux)", (14, 35), (280, 570)),
+            ("sections calculées<br>par décision", (9, 9), (1, 1)),
+            ("sections calculées<br>au niveau haut", (15, 18), (10, 13))]
+    fig = make_subplots(rows=1, cols=3, horizontal_spacing=0.1, subplot_titles=[r[0] for r in rows])
+    for j, (_, loop, ego) in enumerate(rows, start=1):
+        for name, (lo, hi), col in (("nouvelle boucle", loop, C["nouvelle"]), ("EGO sur la vitesse", ego, C["ego"])):
+            txt = f"{lo}" if lo == hi else f"{lo} à {hi}"
+            fig.add_trace(go.Bar(x=[name], y=[hi], marker_color=col, text=[txt], textposition="outside",
+                                 cliponaxis=False, showlegend=False), 1, j)
+        fig.update_yaxes(range=[0, 1.18 * max(loop[1], ego[1])], row=1, col=j)
+    style(fig, "La différence la plus nette : le nombre de décisions successives", height=400)
+    fig.update_layout(margin=dict(b=50, t=115), height=430)
+    fig.update_annotations(font=dict(size=13))
+    return fig
 
 
 def schema_correction():
@@ -474,8 +521,7 @@ def schema_correction():
 
 INTRO_BRIQUES = (
     "<p>Idée directrice : garder ce qui fait la spécificité de l'algorithme, un modèle des <b>efforts</b> en (section, "
-    "attitude) construit pendant la recherche et lu par le VPP, et réparer la seule chose qu'un EGO classique fait "
-    "mieux : être honnête sur ce qu'on ignore de la <b>vitesse</b> loin des sections déjà calculées. La dernière "
+    "attitude) construit pendant la recherche et lu par le VPP, et corriger ce qu'un EGO fait mieux. La dernière "
     "colonne dit ce qui est <b>mesuré</b>, <b>décidé</b>, ou seulement <b>proposé / en test</b>.</p>")
 _ROWS = [
     ("1. Modèle des efforts", "co-krigeage en (section, attitude), plusieurs niveaux",
@@ -486,11 +532,11 @@ _ROWS = [
     ("3. Passer au niveau haut", "point fixe complet au niveau haut", "20 à 27 calculs pour 9 conditions de vent",
      "un calcul par condition à l'équilibre du niveau bas + correction au premier ordre (erreur médiane 22,5 → "
      "0,21 mkt, 302 sections)", "mesuré sur la carte de référence, à vérifier sur le code lui-même"),
-    ("<b>4. Incertitude sur la vitesse</b>", "déduite du seul modèle des efforts : d<sup>T</sup>Σd (d = sensibilités "
+    ("4. Incertitude sur la vitesse", "déduite du seul modèle des efforts : d<sup>T</sup>Σd (d = sensibilités "
      "exactes du VPP)", "3 à 11 fois trop petite au sommet non visité",
      "terme d'écart sur la vitesse, nul aux sections calculées, croissant loin d'elles, taille estimée sur les erreurs "
      "passées de la boucle : Var(V) = Var(écart) + d<sup>T</sup>Σd",
-     "test en cours ; promesse écrite avant : bon bassin ≥ 8 graines sur 10 en dimension 5 (aujourd'hui 3)"),
+     "testé, non retenu sous cette forme : bon bassin 3 graines sur 9 finies en dimension 5 (promesse 8 sur 10) ; l'incertitude ajoutée reste trop petite au sommet non visité"),
     ("5. Critère de choix", "amélioration espérée lue sur des candidates tirées, deux familles (proches / lointaines), "
      "nombres réglés à la main", "le maximum exact seul ne suffit pas (4 sur 10) tant que la brique 4 n'est pas "
      "réparée", "un seul critère : l'amélioration espérée de la vitesse, maximisée sur tout le domaine ; aucun "
@@ -508,7 +554,11 @@ _ROWS = [
 TABLE_BRIQUES = ("<table class='briques'><tr><th>brique</th><th>aujourd'hui</th><th>défaut mesuré</th>"
                  "<th>amélioration</th><th>état</th></tr>"
                  + "".join(f"<tr{' class=hot' if r[0].startswith('<b>') else ''}>"
-                           + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in _ROWS) + "</table>")
+                           + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in _ROWS) + "</table>"
+                 "<p>Trois réparations de la boucle actuelle ont été testées et réfutées en dimension 5 : maximum "
+                 "exact du critère (4 graines sur 10), terme d'écart sur la vitesse (3 sur 9), modèle de l'écart des "
+                 "efforts à une section de référence (pas mieux). L'étape suivante change donc la façon dont la "
+                 "boucle <b>décide</b>, pas son modèle.</p>")
 INTRO_EGO = (
     "<p>La meilleure méthode mesurée jusqu'ici sur les problèmes tests. Elle n'a pas de modèle des efforts, seulement "
     "un modèle de la vitesse, mais elle est construite avec les briques de l'algorithme. Pour une section et une "
@@ -525,10 +575,37 @@ OUTRO_EGO = (
     "<b>Ses limites :</b> un calcul n'informe que la section calculée (rien n'est réutilisé entre attitudes ou "
     "conditions de vent voisines) ; le coût de son propre modèle explose avec le nombre de points (limite atteinte "
     "en dimension 5) ; si le profil de vent change, il repart de zéro, alors que le modèle des efforts reste "
-    "valable.</p><p><b>Les deux voies se rejoignent :</b> la boucle réparée est un EGO sur la vitesse dont le niveau "
-    "bas, gratuit, est la prédiction du modèle des efforts. Le test à venir est le même pour les deux : Forrester "
-    "pour voir à l'œil, Hartmann 6 pour juger la sortie des bassins, puis le vrai problème, avec un changement de "
-    "profil de vent.</p>")
+    "valable.</p>")
+INTRO_SOMMET = (
+    "<p>L'EGO trouve le bon bassin et pas la boucle : son modèle de la vitesse prédit-il mieux le sommet ? Mesure "
+    "hors ligne : mêmes données, trois modèles, au sommet non visité.</p>")
+ALGO_HYBRIDE = (
+    "<p>Un EGO dans sa façon de décider, avec le modèle des efforts et l'évaluation de l'algorithme. Test lancé ce "
+    "soir ; promesse écrite avant : bon bassin pour au moins 8 graines sur 10 en dimension 5, et au moins 5 fois plus "
+    "de décisions successives que la boucle actuelle.</p><div class='algo'>"
+    "<p><b>Données</b> : domaine admissible des sections ; codes à plusieurs niveaux de fidélité et leurs coûts ; VPP "
+    "exact et ses sensibilités ; conditions de vent ; budget de temps de codes.</p>"
+    "<p><b>Initialisation</b> (inchangée) : plan de départ de calculs de codes répartis en (section, attitude) ; modèle "
+    "des efforts (co-krigeage) ajusté ; meilleure section = la section de départ.</p>"
+    "<p><b>Répéter jusqu'à épuisement du budget :</b></p><ol>"
+    "<li>Pour toute section admissible z : vitesse prédite V(z) = VPP résolu sur la moyenne du modèle des efforts, à "
+    "l'attitude d'équilibre propre à z ; incertitude du gain sur la meilleure section = propagation au premier ordre de "
+    "la covariance du modèle des efforts par les sensibilités exactes du VPP, covariance avec la meilleure section "
+    "comprise ; amélioration espérée EI(z).</li>"
+    "<li class='chg'><b>Le changement</b> : la section de l'itération est l'<b>unique</b> section qui maximise EI sur "
+    "tout le domaine admissible (aujourd'hui : 9 sections à la fois, 6 tirées près de la meilleure et 3 loin).</li>"
+    "<li>L'évaluer : point fixe VPP ↔ codes (équilibre sur le modèle, codes à cette attitude, injection, jusqu'à ce "
+    "que l'attitude ne bouge plus), au niveau choisi par la règle de niveau actuelle.</li>"
+    "<li>La comparer à la meilleure section par la règle d'équité actuelle ; mettre à jour la meilleure.</li>"
+    "<li>Mettre à jour le modèle des efforts avec les nouveaux calculs (paramètres réestimés par la règle actuelle)."
+    "</li></ol><p>Aucun arrêt autre que le budget.</p></div>")
+APRES_HYBRIDE = (
+    "<p><b>Briques à ajouter ensuite, une à la fois, chacune avec sa mesure :</b></p><ul>"
+    "<li>un calcul du niveau haut par condition, avec correction au premier ordre, quand une section va devenir la "
+    "meilleure (mesuré : 22,5 → 0,21 mkt) ;</li>"
+    "<li>une section au point admissible le plus éloigné de tout calcul, part fixée par la mesure ;</li>"
+    "<li>un maximiseur déterministe, avec preuve à la limite ;</li><li>la règle de choix du niveau.</li></ul>")
+
 
 
 # ---------------------------------------------------------------- page
@@ -638,18 +715,7 @@ def main():
     ]
 
     groups += [
-        ("10. L'amélioration visée, brique par brique", INTRO_BRIQUES + TABLE_BRIQUES,
-         [(schema_boucle(), "<b>Schéma, pas un résultat.</b> La boucle visée : le modèle des efforts donne, à travers "
-                            "le VPP, la vitesse d'une section et son incertitude ; le critère choisit la section "
-                            "suivante sur tout le domaine, plus une section au point le plus éloigné de tout calcul ; "
-                            "les codes l'évaluent et renvoient leurs données au modèle. En rouge, la brique réparée en "
-                            "ce moment : l'incertitude sur la vitesse."),
-          (schema_bande(), "<b>Illustration, pas un résultat</b> : un problème à une seule coordonnée de forme. Points : "
-                           "sections calculées ; tirets : vitesse vraie, inconnue, dont le plus haut sommet n'a jamais "
-                           "été visité. Bande grise : l'incertitude que donne aujourd'hui le modèle des efforts, trop "
-                           "étroite loin des données ; elle exclut le sommet, que le critère ne va donc jamais voir. "
-                           "Bande rouge : avec le terme d'écart, nul aux sections calculées et croissant loin d'elles, "
-                           "le sommet redevient plausible et le critère peut aller le chercher.")]),
+        ("10. L'amélioration visée, brique par brique", INTRO_BRIQUES + TABLE_BRIQUES, []),
         ("11. L'EGO corrigé, pas à pas", INTRO_EGO,
          [(schema_correction(), "<b>Schéma, pas un résultat</b> : les étapes 1 à 4, pour une section et une condition "
                                 "de vent, sur un axe d'attitude. ① Le point fixe au niveau bas donne l'équilibre a* ; "
@@ -658,6 +724,24 @@ def main():
                                 "la sensibilité, corrige la vitesse. La courbe du niveau haut n'est calculée nulle part "
                                 "ailleurs.")],
          OUTRO_EGO),
+        ("12. Le modèle des efforts prédit aussi bien que celui d'un EGO", INTRO_SOMMET,
+         [(fig_sommet(), "Six états sauvegardés de la nouvelle boucle en dimension 5 (graine, itération). Avec les mêmes "
+                         "données, trois modèles sont comparés au sommet du bon bassin, jamais visité. À gauche : "
+                         "erreur du gain prédit, barre = ± 2 incertitudes annoncées (honnête si la barre touche zéro : "
+                         "3, 2 et 3 états sur 6). À droite : rang du sommet par amélioration espérée (dans les 5 % de "
+                         "tête : 3, 4 et 5 états sur 6). Les trois se trompent autant (−0,24 à +0,03 nd) : ce n'est pas "
+                         "le modèle des efforts qui fait échouer la boucle. Six états seulement : un ou deux d'écart ne "
+                         "départagent pas."),
+          (fig_decisions(), "Runs du week-end en dimension 5, plage sur les runs. Une décision = un choix de sections avec "
+                            "un modèle remis à jour depuis la précédente. La boucle prend 14 à 35 décisions de 9 "
+                            "sections (dont 6 proches de la meilleure), l'EGO 280 à 570 décisions d'une section. C'est "
+                            "un fait mesuré ; que cela explique l'écart de résultats est une hypothèse, en test "
+                            "(partie 13).")]),
+        ("13. L'algorithme hybride testé, décrit exactement", ALGO_HYBRIDE,
+         [(schema_hybride(), "<b>Schéma, pas un résultat.</b> Les cinq étapes de l'algorithme hybride ; en rouge, la "
+                             "seule qui change : une section par itération, celle qui maximise l'amélioration espérée "
+                             "sur tout le domaine. En gris, l'étape 2 d'aujourd'hui : 9 sections à la fois.")],
+         APRES_HYBRIDE),
     ]
 
     parts, n = [], 0
@@ -688,7 +772,9 @@ figcaption{{font-size:14.5px;color:#333;background:#f6f6f6;border-left:3px solid
 table.briques{{border-collapse:collapse;font-size:13.5px;line-height:1.35;margin:10px 0 6px}}
 table.briques th,table.briques td{{border:1px solid #ddd;padding:5px 7px;vertical-align:top;text-align:left}}
 table.briques th{{background:#f0f0f0}} table.briques td:last-child{{font-weight:600;width:16%}}
-table.briques td:first-child{{width:13%}} table.briques tr.hot td{{background:#fdf0f0}}
+table.briques td:first-child{{width:13%}}
+.algo{{border:1px solid #ccc;background:#fbfbfb;padding:4px 16px;font-size:14.5px;margin:10px 0}} .algo p{{margin:6px 0}} .algo li{{margin:4px 0}}
+.algo li.chg{{background:#fdf0f0;border-left:3px solid #d62728;padding:2px 6px}} table.briques tr.hot td{{background:#fdf0f0}}
 </style><script>{plotly}</script></head><body>
 <h1>Optimisation de la section d'un foil : avancement du 30/11 au 22/12</h1>
 <p>On cherche la <b>section</b> (le profil) d'un foil de voilier de course qui donne la plus grande vitesse. Le
@@ -706,7 +792,7 @@ millième de nœud (nd).</p>
 calcul.</li>
 <li>Problèmes tests, coût égal : nouvelle boucle ≥ ancienne, mais EGO ≥ nouvelle boucle ; en dimension 5, bon
 bassin 3 fois sur 10.</li>
-<li>Cause : loin des données, le modèle des efforts annonce une incertitude 3 à 11 fois trop petite.</li>
+<li>Au sommet non visité, le modèle des efforts se trompe, mais celui de l'EGO aussi, avec les mêmes données : l'écart viendrait de la façon de décider (hypothèse en test).</li>
 <li>Un calcul du code juste par condition enlève le biais entre niveaux (22,5 → 0,21 mkt).</li>
 </ul>
 {body}
@@ -714,8 +800,8 @@ bassin 3 fois sur 10.</li>
 <ul>
 <li><b>Solide :</b> VPP exact, point fixe VPP ↔ codes, correction de niveau par un calcul, carte de référence de
 1 187 sections.</li>
-<li><b>En cours :</b> la brique 4, incertitude sur la vitesse (partie 10).</li>
-<li><b>Ensuite :</b> le banc commun aux deux voies (partie 11).</li>
+<li><b>En cours :</b> l'algorithme hybride (partie 13), test ce soir.</li>
+<li><b>Ensuite :</b> ses briques une à une, puis le même banc pour toutes les méthodes : Forrester pour voir à l'œil, Hartmann 6 pour la sortie des bassins, le vrai problème avec un changement de profil de vent.</li>
 </ul>
 <p class="note">Page générée par <code>build_avancement_page.py</code> à partir des notebooks exécutés de l'étude ;
 aucun calcul refait.</p>
