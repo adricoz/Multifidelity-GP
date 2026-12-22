@@ -58,7 +58,9 @@ def test_v1_is_the_default_and_unchanged():
 
 
 def test_one_iteration_does_the_eight_steps():
-    loop = make_loop(n_far_pool=1, n_far_eval=3)      # far family short: 1 candidate for 3 asked
+    # far family short: 1 candidate for 3 asked; start design kept out of the archive (it has its own test) so that
+    # the comparison holds the incumbent and the selected sections only
+    loop = make_loop(n_far_pool=1, n_far_eval=3, archive_start_design=False)
     calls = spy(loop)
     size_before = sum(loop.surrogate.sizes)
     record = loop.iterate()
@@ -108,7 +110,7 @@ def test_fairness_evaluates_the_incumbent_at_the_top_level():
 
 
 def test_start_design_sections_enter_the_archive_only_with_the_option():
-    off, on = make_loop(), make_loop(archive_start_design=True)
+    off, on = make_loop(archive_start_design=False), make_loop()   # on by default since 22/12
     assert off.archive == []
     start = np.unique(np.vstack([np.asarray(x)[:, :tb.K] for x in on.surrogate.x_lists]), axis=0)
     assert len(on.archive) == len(start) and all(e["source"] == "start" for e in on.archive)

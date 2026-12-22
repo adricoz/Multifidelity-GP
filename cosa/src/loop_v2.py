@@ -142,7 +142,7 @@ class LoopV2(VPPSectionOptimizer):
                  n_far_pool=64, n_near_eval=6, n_far_eval=3, reevaluate_every=5, n_reevaluated=3,
                  max_iterations=None, far_source="correction", far_method="min", far_level=None, far_scale=1.0,
                  far_scan=4096, sobol_seed=0, n_hole=1024, fp_max_iter=10, fp_tol_attitude=1e-3,
-                 fp_tol_speed=1e-4, polar_levels=None, archive_start_design=False, **options):
+                 fp_tol_speed=1e-4, polar_levels=None, archive_start_design=True, **options):
         """
         v2 parameters (module docstring); options: those of VPPSectionOptimizer that v2 reads (condition_weights,
         start_scores, seed, vpp_pool, kappa, radius, radius_bounds, radius_factors, min_gain, refit_every,
