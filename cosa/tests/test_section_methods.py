@@ -179,3 +179,61 @@ def test_ego_on_the_stub_stops_on_the_code_budget(tmp_path, mode):
         if r["failed_level"] == 2:
             assert data.is_already_evaluated(1, r["z"])
     assert all(np.isfinite(data.y_dict[2]) | (data.x_dict[2][:, 0] < FAIL_BELOW))
+
+
+class WobblyModel(StubModel):
+    """Level 2 never settles: its bias flips sign at every injection (a model that does not learn the section)."""
+
+    def __init__(self):
+        super().__init__()
+        self.n_added = 0
+
+    def add(self, level, x, y):
+        super().add(level, x, y)
+        self.n_added += level == 2
+
+    def predict(self, x, level=None):
+        out = super().predict(x, level)
+        if (level or self.n_levels) == 2:
+            out[:, 0] += 0.05 * (-1) ** self.n_added
+        return out
+
+
+@pytest.mark.parametrize("mode", ["fixed", "corrected"])
+def test_unconverged_fixed_point_is_a_failure(mode):
+    """A fixed point that has not converged gives no speed at its level; the level below is the fallback."""
+    loop = StubLoop()
+    loop.surrogate = WobblyModel()
+    oracle = SpeedOracle(loop, mode)
+    out = oracle.speeds([np.array([0.3])], 2)[0]
+    if mode == "fixed":
+        assert out["status"] in ("not converged", "cycle") and out["rounds"] == loop.fp_options["max_iter"]
+        assert np.isnan(out["speed"]) and out["failed_level"] == 2
+        assert out["fallback"][0] == 1 and out["fallback"][1] == pytest.approx(10 + 1.1 * F[1](0.3), abs=1e-12)
+    else:                                   # the corrected speed rests on the level-1 fixed point only: it converges
+        assert out["speed"] == pytest.approx(10 + 0.1 * F[1](0.3) + F[2](0.3), abs=1e-12)
+    loop1 = StubLoop()
+    loop1.fp_options["max_iter"] = 1        # one round is never enough to see two equal solves
+    out1 = SpeedOracle(loop1, "fixed").speeds([np.array([0.3])], 1)[0]
+    assert np.isnan(out1["speed"]) and out1["failed_level"] == 1 and out1["fallback"] is None
+
+
+def test_ascent_pieces():
+    """scripts/run_real_ascent.py: the affine decode basis, and the trust-region step inside its constraints."""
+    import sys  # noqa: PLC0415
+    from pathlib import Path  # noqa: PLC0415
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from run_real_ascent import affine_basis, trust_step  # noqa: PLC0415
+
+    class Pca:
+        mean, comp = np.arange(16.0) / 10, np.random.default_rng(0).standard_normal((3, 16))
+
+        def decode(self, z):
+            return self.mean + np.atleast_2d(z) @ self.comp
+
+    w0, basis = affine_basis(Pca(), 3)
+    assert np.allclose(w0, Pca.mean) and np.allclose(basis, Pca.comp.T)
+    z = np.zeros(2)
+    cons = [(lambda d: 0.5 - (z + d)[:1], lambda d: -np.eye(2)[:1])]          # z0 + d0 <= 0.5
+    d = trust_step(np.array([1.0, 0.2]), 0.01 * np.eye(2), 1.0, z, cons)
+    assert np.linalg.norm(d) <= 1.0 + 1e-9 and d[0] <= 0.5 + 1e-9 and d[0] > 0.45 and d[1] > 0

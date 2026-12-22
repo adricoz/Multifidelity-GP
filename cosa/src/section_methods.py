@@ -13,8 +13,10 @@ Speed of section z at level l (SpeedOracle.speeds, several sections side by side
     dV/dC of the VPP at a* (the gradient of the solve), M_{L-1} = the model surface the VPP was solved on.
     These level-L runs do not enter the model.
 Failures: at a polar level the first run of a section is its probe (LoopV2.run_codes); a failed probe closes that
-level and the levels above for the section. Its speed at the failed level is NaN, and the oracle returns as
-"fallback" the speed at the highest level below (already computed for "corrected", one more fixed point for "fixed").
+level and the levels above for the section. A fixed point that has not converged within its rounds (status "not
+converged", "cycle", "vpp failed") is a failure at its level too (no speed kept, never a silent value). The speed at
+the failed level is NaN, and the oracle returns as "fallback" the speed at the highest level below (already computed
+for "corrected", one more fixed point for "fixed"), when that one converged.
 
 EGO (run_ego): mfego's EGOOptimizer.run with its own AcquisitionFunction and MultifidelityModel, unchanged (as
 cosa_study/01_ameliorations_cosa/banc_attitudes/banc.run_ego_arm): inputs = the k scores in the score box, known
@@ -112,10 +114,13 @@ class SpeedOracle:
         out = []
         for z, r in zip(sections, records):
             last = r["history"][-1]
-            failed = self.closed(z, level)
+            closed = self.closed(z, level)
+            # a fixed point that did not converge is a failure at its level, as a failed code (no speed kept)
+            failed = closed or r["status"] != "converged"
             out.append({"level": level, "speed": np.nan if failed else self.weighted(last["speed"]),
-                        "status": "level failed" if failed else r["status"], "rounds": r["n_rounds"],
-                        "states": last["states"], "failed_level": loop.failed_from(z) if failed else None,
+                        "status": "level failed" if closed else r["status"], "rounds": r["n_rounds"],
+                        "states": last["states"],
+                        "failed_level": loop.failed_from(z) if closed else (level if failed else None),
                         "fallback": None})
         return out
 
@@ -211,7 +216,7 @@ def run_ego(oracle, bounds, feasibility, start_scores, sizes, speed_costs, clock
     n_levels = len(sizes)
     start_scores = np.asarray(start_scores, dtype=float)
     trace, results = [], []
-    state = {"n": 0}
+    state = {"n": 0, "stop": "end of the search"}
 
     def best_so_far():
         x, y = data.get_training_data(n_levels) if len(data.y_dict.get(n_levels, [])) else (np.zeros((0, 1)), [])
@@ -242,7 +247,11 @@ def run_ego(oracle, bounds, feasibility, start_scores, sizes, speed_costs, clock
 
     def stop_due() -> bool:
         c = clock.row()
-        return c["code_s"] >= budget_s or c["wall_s"] >= wall_limit_s or state["n"] >= max_evals
+        reasons = [name for name, hit in (("budget", c["code_s"] >= budget_s), ("wall", c["wall_s"] >= wall_limit_s),
+                                          ("max_evals", state["n"] >= max_evals)) if hit]
+        if reasons:
+            state["stop"] = reasons[0]
+        return bool(reasons)
 
     class Sim(BaseSimulator):
         def evaluate(self, design_point, level):
@@ -283,6 +292,7 @@ def run_ego(oracle, bounds, feasibility, start_scores, sizes, speed_costs, clock
         log(f"EGO start design level {level}: {len(out)} sections, {int(np.isfinite(data.y_dict[level]).sum())} "
             f"speeds, {sum(o['failed_level'] is not None for o in out)} level failures")
         if clock.row()["wall_s"] >= wall_limit_s:
+            state["stop"] = "wall"
             break
     if all(np.isfinite(data.y_dict.get(level, [np.nan])).any() for level in range(1, n_levels + 1)):
         try:
@@ -293,4 +303,5 @@ def run_ego(oracle, bounds, feasibility, start_scores, sizes, speed_costs, clock
         log("EGO: a level has no valid observation after the start design: no search")
     best, best_speed = best_so_far()
     record("final", None)
-    return {"best": best, "best_speed": best_speed, "trace": trace, "ego": ego, "results": results}
+    return {"best": best, "best_speed": best_speed, "trace": trace, "ego": ego, "results": results,
+            "stopped_by": state["stop"]}

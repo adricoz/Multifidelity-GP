@@ -1,4 +1,4 @@
-﻿"""
+"""
 EGO reference methods on the REAL section problem, in the conditions of a reference run of run_real_vpp.py
 (src/section_methods.py for the methods):
   ego_classique  mfego's EGO on the speed; a speed at level l = fixed point VPP <-> codes at level l;
@@ -27,7 +27,7 @@ run), best_section.json, sections/best_section.dat, summary.txt; data/evaluation
 Usage (from cosa/, MDS environment):
   ..\\.venv-mds\\Scripts\\python scripts\\run_real_ego.py --method ego_corrige --seed 0
       --reference-run runs/2026-12-20_0721_v2_1cond_free_nf100 --name ego_corrige_1cond_s0
-  ... --smoke   (seed design 30 + 2, EGO design 4 + 2 speeds, budget = seed + 600 s of code, wall 15 min, 3 + 2 workers)
+  ... --smoke   (seed design 256 + 8, EGO design 4 + 2 speeds, budget = seed + 600 s of code, wall 15 min, 3 + 2 workers)
 """
 import argparse
 import json
@@ -55,6 +55,9 @@ from src.vpp_optimize import CodeRunner, RealFoilProblem, VPPPool, start_design 
 
 METHODS = ("ego_classique", "ego_corrige")
 ROUNDS = 3                      # fixed-point rounds assumed in the cost estimates (measured by the smoke)
+# --smoke effort-model seed = the run's: with 30 + 2 points the level-2 co-kriging is degenerate and the level-2 fixed
+# points never settle (10 rounds, moves 0.002-0.17 deg, 22/12); with 256 + 8 they converge in 3 rounds (3 sections)
+SMOKE_SEED = [256, 8]
 REFERENCE = "runs/2026-12-20_0721_v2_1cond_free_nf100"
 
 
@@ -119,13 +122,14 @@ def main(argv=None):
     conditions = [tuple(map(float, c)) for c in ref["conditions"]]
     condition_weights = list(map(float, ref["condition_weights"]))
     costs = reference_costs(ref_root, n_levels)
-    workers = args.workers or int(ref["workers"])
-    vpp_workers = args.vpp_workers or int(ref["vpp_workers"])
+    workers = int(ref["workers"]) if args.workers is None else args.workers
+    vpp_workers = int(ref["vpp_workers"]) if args.vpp_workers is None else args.vpp_workers
     wall_limit_s = 60.0 * (args.time_limit_min or float(ref["time_limit_min"]))
     budget_s = args.budget_s or costs["loop_code_s"]
     seed_sizes = args.seed_design or [256, 8] + [4] * (n_levels - 2)
-    if args.smoke:
-        seed_sizes, wall_limit_s = [30] + [2] * (n_levels - 1), 15 * 60.0
+    if args.smoke:                     # small by default; --seed-design, --time-limit-min, --budget-s still apply
+        seed_sizes = args.seed_design or SMOKE_SEED + [SMOKE_SEED[-1]] * (n_levels - 2)
+        wall_limit_s = 60.0 * (args.time_limit_min or 15.0)
         workers, vpp_workers = min(workers, 3), min(vpp_workers, 2)
     est = speed_costs(args.method, costs, n_levels, len(conditions))
 
@@ -202,7 +206,7 @@ def main(argv=None):
         sizes = [args.n_l1_speeds] + [max(2, int(round((costs["design_s"][level] - seed_code[level]) / est[level - 1])))
                                       for level in range(2, n_levels + 1)]
     if args.smoke:
-        budget_s = sum(seed_code.values()) + 600.0
+        budget_s = args.budget_s or sum(seed_code.values()) + 600.0
     run.log(f"effort-model seed: {seed_sizes} points, code {sum(seed_code.values()):.0f} s, wall {seed_wall:.0f} s; "
             f"EGO start design {sizes} speeds at estimated costs {np.round(est, 1).tolist()} s per speed "
             f"(reference start design {sum(costs['design_s'].values()):.0f} s of code)")
@@ -243,6 +247,8 @@ def main(argv=None):
     from real_run_figures import write_section_files  # noqa: PLC0415
     write_section_files(run.root, pca, best_json, [])
     run.write_json("results/ego_timings.json", result["ego"].timings)
+    args.budget_used, args.wall_used = budget_s, wall_limit_s
+    run.write_json("results/stop.json", {"stopped_by": result["stopped_by"], **result["trace"][-1]})
     summary = summarize(run, args, result, rows, runner, costs, sizes, seed_code, loop, time.perf_counter() - t_run)
     run.path("results", "summary.txt").write_text(summary + "\n", encoding="utf-8")
     print(summary)
@@ -256,7 +262,10 @@ def summarize(run, args, result, rows, runner, costs, sizes, seed_code, loop, wa
     trace = pd.DataFrame(result["trace"])
     ev = pd.DataFrame(rows)
     search = trace[trace.phase == "search"]
+    last = result["trace"][-1]
     lines = [f"run {run.root.name}: {args.method}, seed {args.seed}, {wall / 60:.1f} min wall -- VPP: RIGID foil",
+             f"stopped by: {result['stopped_by']} (code {last['code_s']:.0f} s of the {args.budget_used:.0f} s budget, "
+             f"wall {last['wall_s'] / 60:.1f} min of the {args.wall_used / 60:.0f} min limit)",
              f"returned section: speed {result['best_speed']:.4f} kt at the top level (best observation), scores "
              f"{np.round(result['best'], 4).tolist()}",
              f"code time per level {[round(s, 1) for s in runner.time.values()]} s (total {sum(runner.time.values()):.0f}"
