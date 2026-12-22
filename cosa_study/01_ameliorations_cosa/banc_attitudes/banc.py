@@ -27,7 +27,7 @@ stops at the first evaluation asked once the code clock reached the budget or EG
 usage: python banc.py <arm> <case> <seed> [--n-att 1] [--n-cond N] [--levels 2] [--cfd-s T] [--nl 0.5]
                       [--budget 4000] [--results DIR] [--max-evals 300] [--max-iterations N]
                       [--max-refit-size N] [--max-wall-s S]
-                      [--base-arm v2 --options '{"name": value}']
+                      [--base-arm v2 --options '{"name": value}'] [--loop module:Class]
 """
 import argparse
 import contextlib
@@ -60,6 +60,7 @@ FD_STEP = 1e-6                          # ego_corr: forward-difference step of t
 JAC_STEP = 1e-5                         # VPP stand-in: centred step on the model (= two_basins.ExactVpp)
 SURFACE_DEGREE = 4                      # ego1: 5 nodes per unknown (5^3 = the 125 attitudes of the real surface)
 EGO_MAX_EVALS = 300
+CURVE_Z = np.linspace(-pa.pb.BOX, pa.pb.BOX, 61)    # K = 1: grid of the arms' own speed models (model_curve)
 ARMS = ("v1", "v1r", "v2", "ascent", "ego", "ego3_l1", "ego1", "ego1_mf", "ego_corr")
 
 
@@ -455,11 +456,31 @@ def run_ego_arm(arm, problem, seed, budget_s, n_threads=1, max_evals=EGO_MAX_EVA
     x_top, y_top = data.get_training_data(n_ego)
     final_z = x_top[int(np.nanargmin(y_top))]
     code_s, outside_s = h._clock(run_log, runner, state["t_loop"], state["inside0"])
+    curve = None
+    if k == 1:                       # its GP at the top EGO level refitted on all its data, after the clocks
+        model.fit(data)
+        mean, var, _ = model.predict_batch(CURVE_Z[:, None])
+        curve = {"z": CURVE_Z, "speed": -mean, "sigma": np.sqrt(np.maximum(var, 0.0))}
     return {"start": start, "trace": trace, "final": {"code_s": code_s, "outside_s": outside_s, "z": final_z.copy()},
             "n_updates": len(trace), "evaluations": {lv: len(data.y_dict[lv]) for lv in data.y_dict},
             "code_levels": code_levels, "point_costs": est, "fp_runs": fp_runs, "timings": dict(ego.timings),
             "stopped_by_itself": False, "points_z": np.array([q[:k] for q, _ in runner.points]),
-            "points_level": np.array([l_ for _, l_ in runner.points]), "points_s": np.array(runner.seconds)}
+            "points_level": np.array([l_ for _, l_ in runner.points]), "points_s": np.array(runner.seconds),
+            "model_curve": curve}
+
+
+def v2_model_curve(loop):
+    """K = 1, after the clocks: the speed read on the force model on CURVE_Z (VPP on the model, weighted over the
+    conditions) and the loop's announced sigma of the gain over its incumbent (LoopV2.gain_sigmas; 0 at the
+    incumbent). No code call."""
+    z0 = np.asarray(loop.incumbent, dtype=float)
+    _, speed0, att0, grad0 = (a[0] for a in loop.arrays([loop.solve_states([z0])[0]]))
+    grid = CURVE_Z[:, None]
+    _, speed, att, grad = loop.arrays(loop.solve_states(list(grid)))
+    gain, both = loop.gains(speed, speed0)
+    sigma = loop.gain_sigmas(grid, np.nan_to_num(att), np.nan_to_num(grad), both, (z0, np.nan_to_num(att0), grad0))
+    w = loop.condition_weights * np.isfinite(speed0)
+    return {"z": CURVE_Z, "speed": np.nansum(w * speed0) / w.sum() + gain, "sigma": sigma}
 
 
 # --- one job ------------------------------------------------------------------------------------------------------
@@ -471,7 +492,7 @@ def fixed_point_rounds(loop):
 
 def run_job(arm, case, seed, n_att=1, n_cond=None, n_levels=2, cfd_s=None, nl=0.0, budget_s=h.BUDGET_S,
             n_threads=1, results=RESULTS, max_evals=EGO_MAX_EVALS, max_iterations=None,
-            max_refit_size=None, max_wall_s=None, base_arm=None, options=None):
+            max_refit_size=None, max_wall_s=None, base_arm=None, options=None, loop=None):
     """One job (resumable). max_evals: EGO arms' cap on evaluations; max_iterations: v2's cap; max_refit_size:
     the loops' existing option (hyperparameters frozen above that design size); max_wall_s: wall-time cap of the job
     (start design included), the same for every arm: a loop stops after the iteration that crosses it, an EGO arm at
@@ -500,16 +521,24 @@ def run_job(arm, case, seed, n_att=1, n_cond=None, n_levels=2, cfd_s=None, nl=0.
                 options["max_iterations"] = max_iterations
             if max_refit_size:              # existing option: hyperparameters frozen above this design size
                 options["max_refit_size"] = max_refit_size
-            out = h.run_loop_arm(base, problem, seed, budget_s, None, options, n_threads)
+            loop_class = None
+            if loop:                        # a loop class "module:Class" (a subclass of the arm's loop)
+                import importlib                                       # noqa: PLC0415
+                module, name = loop.split(":")
+                loop_class = getattr(importlib.import_module(module), name)
+            out = h.run_loop_arm(base, problem, seed, budget_s, loop_class, options, n_threads)
             out["fp_rounds"] = fixed_point_rounds(CAPTURED.get("loop"))
+            if base == "v2" and problem.k == 1 and CAPTURED.get("loop") is not None:
+                out["model_curve"] = v2_model_curve(CAPTURED["loop"])
         else:
             out = run_ego_arm(base, problem, seed, budget_s, n_threads, max_evals)
-    rec = {"arm": arm, "base_arm": base, "options": options or {}, "case": case, "case_id": cid, "seed": seed, "n_att": n_att, "n_cond": len(problem.targets),
+    rec = {"arm": arm, "base_arm": base, "options": options or {}, "loop": loop, "case": case, "case_id": cid, "seed": seed, "n_att": n_att, "n_cond": len(problem.targets),
            "max_evals": max_evals, "max_iterations": max_iterations, "max_refit_size": max_refit_size,
            "max_wall_s": max_wall_s, "stopped_by_wall": WALL["hit"],
            "n_levels": n_levels, "cfd_s": cfd_s, "nl": nl, "budget_s": budget_s, "fingerprint": problem.fingerprint(),
            "costs": problem.costs, "wall_total_s": time.perf_counter() - t0, "omp": os.environ.get("OMP_NUM_THREADS"),
-           "loss": problem.loss(out["final"]["z"]), "finished": time.strftime("%Y-%m-%dT%H:%M:%S"), **out}
+           "loss": problem.loss(out["final"]["z"]), "in_global": bool(problem.in_global_basin(out["final"]["z"])),
+           "finished": time.strftime("%Y-%m-%dT%H:%M:%S"), **out}
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     tmp.write_bytes(pickle.dumps(rec))
@@ -522,11 +551,11 @@ def main():
     ap.add_argument("arm", help=f"one of {ARMS}, or any name with --base-arm")
     ap.add_argument("case")
     ap.add_argument("seed", type=int)
-    ap.add_argument("--n-att", type=int, default=1)
-    ap.add_argument("--n-cond", type=int, default=None)
+    ap.add_argument("--n-att", type=int, default=None, help="default 1 (standard cases: 3)")
+    ap.add_argument("--n-cond", type=int, default=None, help="default: the case's (standard cases: 1)")
     ap.add_argument("--levels", type=int, default=2)
     ap.add_argument("--cfd-s", type=float, default=None)
-    ap.add_argument("--nl", type=float, default=0.0)
+    ap.add_argument("--nl", type=float, default=None, help="default 0 (standard cases: 0.5)")
     ap.add_argument("--budget", type=float, default=h.BUDGET_S)
     ap.add_argument("--results", default=str(RESULTS))
     ap.add_argument("--max-evals", type=int, default=EGO_MAX_EVALS)
@@ -534,10 +563,15 @@ def main():
     ap.add_argument("--max-refit-size", type=int, default=None)
     ap.add_argument("--max-wall-s", type=float, default=None)
     ap.add_argument("--base-arm", choices=ARMS, default=None)
+    ap.add_argument("--loop", default=None, help="module:Class of the loop (loop arms; e.g. seq_att:SeqAttLoop)")
     ap.add_argument("--options", default="{}", help="json of extra keyword arguments of a loop arm")
     ap.add_argument("--option", action="append", default=[], help="name=value (json value), repeatable: same as "
                     "--options without quoting")
     a = ap.parse_args()
+    std = pa.STD_DEFAULTS if a.case in pa.STD_CASES else {"n_att": 1, "nl": 0.0, "n_cond": None}
+    a.n_att = std["n_att"] if a.n_att is None else a.n_att
+    a.nl = std["nl"] if a.nl is None else a.nl
+    a.n_cond = std["n_cond"] if a.n_cond is None else a.n_cond
     if a.arm not in ARMS and not a.base_arm:
         ap.error(f"unknown arm {a.arm}: give --base-arm")
     options = json.loads(a.options)
@@ -549,7 +583,7 @@ def main():
             options[name] = value
     rec = run_job(a.arm, a.case, a.seed, a.n_att, a.n_cond, a.levels, a.cfd_s, a.nl, a.budget, results=a.results,
                   max_evals=a.max_evals, max_iterations=a.max_iterations, max_refit_size=a.max_refit_size,
-                  max_wall_s=a.max_wall_s, base_arm=a.base_arm, options=options)
+                  max_wall_s=a.max_wall_s, base_arm=a.base_arm, options=options, loop=a.loop)
     print(f"{a.arm} {rec['case_id']} seed {a.seed}: loss {rec['loss']:.4f} kt, code {rec['final']['code_s']:.0f} s, "
           f"start {rec['start']['code_s']:.0f} s, outside {rec['final']['outside_s']:.0f} s, "
           f"wall {rec['wall_total_s']:.0f} s")

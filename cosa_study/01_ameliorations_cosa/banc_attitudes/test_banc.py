@@ -145,3 +145,35 @@ def test_surface_speed():
     p = pa.make_att_problem("two_basins", 0, n_att=3, nl=0.5)
     v, runs = bc.surface_speed(run_batch, p, z, 2)
     assert runs == 125 and abs(v - p.level_speed(z, 2)[0]) < 0.05
+
+
+@pytest.mark.parametrize("case", sorted(pa.STD_CASES))
+def test_standard_case_is_the_standard_function(case):
+    """Standard cases: the speed of every level is ONE increasing affine map of -g_l (same map at every level), so the
+    optimum, the local optima and the ranking are the standard function's; the whole box is admissible; the top level
+    spans 0.3 kt; only Fx (and Mz = 0.2 Fx) depend on the level (the bench's other biases are off)."""
+    p = pa.make_att_problem(case, 0, **pa.STD_DEFAULTS)
+    rng = np.random.default_rng(3)
+    z = np.vstack([p.sample(3000, 4), pb.BOX * rng.choice([-1.0, 1.0], (64, p.k))])       # + corners of the box
+    coefs = []
+    for level in (1, 2):
+        v, g = p.level_speed(z, level), pa.std_level(case, (z + pb.BOX) / (2 * pb.BOX), level, 2)
+        assert np.all(np.isfinite(v))
+        a = np.column_stack([np.ones_like(g), g])
+        c = np.linalg.lstsq(a, v, rcond=None)[0]
+        assert c[1] < 0 and np.abs(a @ c - v).max() < 1e-12
+        assert np.array_equal(np.argsort(v, kind="stable"), np.argsort(-g, kind="stable"))
+        coefs.append(c)
+    assert np.allclose(coefs[0], coefs[1], rtol=0, atol=1e-12)
+    assert abs(-coefs[1][1] * (p.g_max - p.g_min) - 0.3) < 1e-9
+    x_star = pa.std_range(case)[2]
+    assert np.allclose((p.true_optimum()[0] + pb.BOX) / (2 * pb.BOX), x_star, atol=1e-4)
+    from scipy.optimize import minimize                                            # local optima: same ends
+    for z0 in p.sample(4, 9):
+        x_end = minimize(lambda x: pa.std_level(case, x, 2, 2)[0], (z0 + pb.BOX) / (2 * pb.BOX), method="L-BFGS-B",
+                         bounds=[(0, 1)] * p.k, options={"ftol": 1e-15, "gtol": 1e-10}).x
+        assert np.allclose((p.local_max(z0)[0] + pb.BOX) / (2 * pb.BOX), x_end, atol=1e-3)
+    x = np.column_stack([z[:50], np.tile(pa.ATT_DEFAULT, (50, 1))])
+    x[:, p.k:] += rng.uniform(-1, 1, (50, 3))
+    d = p.truth(x, 1) - p.truth(x, 2)
+    assert np.all(d[:, [1, 2, 3, 4, 6]] == 0) and np.all(d[:, 0] != 0)
