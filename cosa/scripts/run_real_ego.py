@@ -69,7 +69,7 @@ from src.run_dir import RunDir  # noqa: E402
 from src.section_domain import load_search_space  # noqa: E402
 from src.vpp_optimize import CodeRunner, RealFoilProblem, VPPPool, start_design  # noqa: E402
 
-METHODS = ("ego_classique", "ego_corrige", "ego1")
+METHODS = ("ego_classique", "ego_corrige", "ego1", "ego2", "ego2_import")
 ROUNDS = 3                      # fixed-point rounds assumed in the cost estimates (measured by the smoke)
 # --smoke effort-model seed = the run's: with 30 + 2 points the level-2 co-kriging is degenerate and the level-2 fixed
 # points never settle (10 rounds, moves 0.002-0.17 deg, 22/12); with 256 + 8 they converge in 3 rounds (3 sections)
