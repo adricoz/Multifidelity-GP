@@ -264,10 +264,10 @@ def main():
             parser.error("--loop v2 needs --vpp exact, a rigid foil (no --fsi) and no --cfd-queue")
         if args.converge is not None or args.restarts:
             parser.error("--loop v2 has no convergence test and no restart (only the budget stops it)")
-    elif args.budget_s is not None:
-        parser.error("--budget-s needs --loop v2")
         if args.reevaluate_every == 0:
             args.reevaluate_every = 5                    # its archive is on by default (plan_boucle_v2.md)
+    elif args.budget_s is not None:
+        parser.error("--budget-s needs --loop v2")
     if (args.ixx_v_rule or args.ixx_v_factor is not None) and not args.search_box:
         parser.error("--ixx-v-rule and --ixx-v-factor need --search-box")
     search_space = None
