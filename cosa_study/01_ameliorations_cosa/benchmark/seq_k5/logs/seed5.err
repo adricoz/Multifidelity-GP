@@ -1,0 +1,32 @@
+Traceback (most recent call last):
+  File "C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\cosa_study\01_ameliorations_cosa\benchmark\seq.py", line 76, in <module>
+    run(int(a[0]), int(a[1]), float(a[2]), float(a[3]) if len(a) > 3 else harness.BUDGET_S,
+  File "C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\cosa_study\01_ameliorations_cosa\benchmark\seq.py", line 61, in run
+    rec = harness.run_loop_arm("v2", problem, seed, budget_s, loop_class=Loop, options=OPTIONS)
+  File "C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\cosa_study\01_ameliorations_cosa\benchmark\harness.py", line 245, in run_loop_arm
+    loop.run_loop()
+  File "C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\cosa_study\01_ameliorations_cosa\benchmark\seq.py", line 57, in run_loop
+    super().run_loop()
+  File "C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\cosa\src\loop_v2.py", line 608, in run_loop
+    self.iterate()
+  File "C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\cosa_study\01_ameliorations_cosa\benchmark\harness.py", line 180, in wrapper
+    out = getattr(cls, name)(self, *a, **kw)
+  File "C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\cosa_study\01_ameliorations_cosa\benchmark\seq.py", line 40, in iterate
+    record = super().iterate()
+  File "C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\cosa_study\01_ameliorations_cosa\benchmark\maxei.py", line 179, in iterate
+    record = super().iterate()
+  File "C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\cosa\src\loop_v2.py", line 458, in iterate
+    window, index, next_index = sobol_sections(self.admissible, self.lower, self.upper, self.far_scan,
+  File "C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\cosa_study\01_ameliorations_cosa\benchmark\maxei.py", line 171, in hooked
+    self._ref = self.reference() if due else {}
+  File "C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\cosa_study\01_ameliorations_cosa\benchmark\maxei.py", line 140, in reference
+    lei = self.ref_ei(cand, speed0, inc)
+  File "C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\cosa_study\01_ameliorations_cosa\benchmark\maxei.py", line 115, in ref_ei
+    sigma = self.gain_sigmas(z[rows][ok], np.nan_to_num(att[ok]), np.nan_to_num(grad[ok]), both[ok], inc)
+  File "C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\cosa_study\01_ameliorations_cosa\benchmark\maxei.py", line 192, in gain_sigmas
+    out = super().gain_sigmas(sections, att, grad, both, inc)
+  File "C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\cosa\src\loop_v2.py", line 246, in gain_sigmas
+    sigma[rows] = gain_covariance(self.surrogate.models[:N_EFFORTS], sections[rows], att[rows][:, mask],
+  File "C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\cosa\src\section_speed.py", line 61, in gain_covariance
+    raise ValueError("gain_covariance: non-finite input (a condition without equilibrium?)")
+ValueError: gain_covariance: non-finite input (a condition without equilibrium?)
