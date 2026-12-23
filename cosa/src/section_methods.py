@@ -124,9 +124,13 @@ class SpeedOracle:
             last = r["history"][-1]
             closed = self.closed(z, level)
             # a fixed point that did not converge is a failure at its level, as a failed code (no speed kept)
-            failed = closed or r["status"] != "converged"
+            # nor is a converged one with a condition left without equilibrium (FixedPoint.accept lets it converge):
+            # same rule as GridSpeedOracle, so that the level below is asked as a fallback
+            no_equilibrium = not closed and r["status"] == "converged" and not np.all(np.isfinite(last["speed"]))
+            failed = closed or r["status"] != "converged" or no_equilibrium
             out.append({"level": level, "speed": np.nan if failed else self.weighted(last["speed"]),
-                        "status": "level failed" if closed else r["status"], "rounds": r["n_rounds"],
+                        "status": "level failed" if closed else "no equilibrium" if no_equilibrium else r["status"],
+                        "rounds": r["n_rounds"],
                         "states": last["states"],
                         "failed_level": loop.failed_from(z) if closed else (level if failed else None),
                         "fallback": None})
