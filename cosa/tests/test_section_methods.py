@@ -130,6 +130,20 @@ def test_reference_costs_and_speed_costs(tmp_path):
     assert c["run_s"][2] == 6.0 and c["polar_s"][2] == 64.0
     assert speed_costs("ego_classique", c, 2, 1) == pytest.approx([0.9, 64.0 + 3 * 6.3])
     assert speed_costs("ego_corrige", c, 2, 1) == pytest.approx([0.9, 0.9 + 64.0 + 6.0])
+    assert speed_costs("ego_classique", c, 2, 9) == pytest.approx([8.1, 64.0 + 27 * 6.3])
+    assert speed_costs("ego1", c, 2, 9, 125) == pytest.approx([37.5, 64.0 + 750.0])     # grid: C does not enter
+
+
+def test_search_profile_replaces_the_reference_conditions():
+    import sys  # noqa: PLC0415
+    from pathlib import Path  # noqa: PLC0415
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from run_real_ego import search_conditions  # noqa: PLC0415
+    ref = {"conditions": [[80.0, 10.5]], "condition_weights": [1.0]}
+    assert search_conditions(ref, None) == ([(80.0, 10.5)], [1.0])
+    conditions, weights = search_conditions(ref, "profiles/profile_v5.json")
+    assert len(conditions) == len(weights) == 9 and sum(weights) == pytest.approx(1.0)
+    assert sorted({twa for twa, _ in conditions}) == [45.0, 80.0, 130.0]
 
 
 @pytest.mark.parametrize("level", [1, 2])
@@ -216,6 +230,74 @@ def test_unconverged_fixed_point_is_a_failure(mode):
     loop1.fp_options["max_iter"] = 1        # one round is never enough to see two equal solves
     out1 = SpeedOracle(loop1, "fixed").speeds([np.array([0.3])], 1)[0]
     assert np.isnan(out1["speed"]) and out1["failed_level"] == 1 and out1["fallback"] is None
+
+
+class GridStub:
+    """ego1 stub: codes as `code` above (2 conditions of weights 1 and 3), runs of 1 s (level 1) and 10 s (level 2);
+    the 'VPP' reads the surface at attitude 0: V_c = 10 + c + effort 0, no equilibrium at condition 1 when
+    effort 0 > 0.9 (the surface of degree 1 is exact: the efforts are linear in the attitude)."""
+    box = np.array([[-1.0, 1.0]] * 3)
+
+    def __init__(self):
+        self.calls = []
+
+    def run_codes(self, x, level):
+        self.calls.append((level, len(x)))
+        return np.array([code(p, level) for p in x]), np.full(len(x), {1: 1.0, 2: 10.0}[level])
+
+    def solve(self, tensors):
+        import point_fixe as pf  # noqa: PLC0415
+        out = []
+        for c in tensors:
+            e0 = pf.surface_values(c, self.box, np.zeros((1, 3)))[0, 0]
+            out.append([{"success": not (i == 1 and e0 > 0.9), "speed": 10.0 + i + e0} for i in range(2)])
+        return out
+
+
+def test_grid_oracle_ego1():
+    """ego1: weighted mean on the grid surface, the probe rule, no equilibrium = failure, fallback, cache."""
+    from src.section_methods import GridSpeedOracle  # noqa: PLC0415
+    stub = GridStub()
+    oracle = GridSpeedOracle(stub.run_codes, stub.solve, stub.box, 1, [1.0, 3.0], 2, log=lambda _: None)
+    assert len(oracle.grid) == 8
+    out = oracle.speeds([np.array([0.3]), np.array([-0.8])], 2)
+    # level 2: the 2 probes in one call, the 7 other nodes of the section whose probe passed, then the fallback of
+    # the other one: its level-1 grid, all nodes at once
+    assert stub.calls == [(2, 2), (2, 7), (1, 8)]
+    assert out[0]["speed"] == pytest.approx(10.0 + 0.75 + F[2](0.3), abs=1e-12) and out[0]["code_s"] == 80.0
+    assert out[1]["status"] == "probe failed" and out[1]["failed_level"] == 2 and np.isnan(out[1]["speed"])
+    assert out[1]["fallback"][0] == 1 and out[1]["fallback"][1] == pytest.approx(10.75 + F[1](-0.8), abs=1e-12)
+    n = len(stub.calls)
+    again = oracle.speeds([np.array([-0.8])], 2)[0]        # closed and cached: no code run
+    assert len(stub.calls) == n and again["fallback"][0] == 1
+    z = np.array([0.5])                                    # f_1(0.5) = 0.997 > 0.9: condition 1 unsolved
+    r = oracle.speeds([z], 1)[0]
+    assert np.isnan(r["speed"]) and r["failed_level"] == 1 and r["status"].startswith("no equilibrium")
+    assert r["fallback"] is None and np.isnan(r["speeds"][1]) and np.isfinite(r["speeds"][0])
+    assert len(oracle.records) == 4
+
+
+def test_fixed_model_oracle_and_the_merit_stop(tmp_path):
+    """ego2: speeds of the VPP on a fixed model (no code), a condition without equilibrium = failure; mfego's EGO
+    stops when its largest merit falls below merit_tol."""
+    from src.section_methods import ModelSpeedOracle  # noqa: PLC0415
+
+    class Vpp:
+        def solve_section(self, predict, z, ratio, conditions):
+            v = 10.0 - (z[0] - 0.3) ** 2 + predict(np.zeros((1, 4)))[0, 0]
+            return [{"success": not (i == 1 and z[0] < -0.9), "speed": v + i} for i, _ in enumerate(conditions)]
+
+    oracle = ModelSpeedOracle(Vpp(), lambda x: np.zeros((len(x), 7)), [(45, 12), (80, 10.5)], [1.0, 1.0],
+                              lambda z: np.ones(len(z)))
+    out = oracle.speeds([np.array([0.3]), np.array([-0.95])])
+    assert out[0]["speed"] == pytest.approx(10.5) and np.isnan(out[1]["speed"]) and out[1]["failed_level"] == 1
+    run = StubRun()
+    clock = Clock(StubRunner(), run, lambda: 0.0)
+    res = run_ego(oracle, [(-1.0, 1.0)], lambda x: np.ones(len(np.atleast_2d(x)), dtype=bool), np.array([0.0]),
+                  [5], [1.0], clock, np.inf, 1e9, seed=0, max_evals=80, state_path=tmp_path / "ego.json",
+                  log=lambda _: None, merit_tol=1e-4)
+    assert res["stopped_by"] == "merit" and res["merits"][-1] < 1e-4 and all(m >= 1e-4 for m in res["merits"][:-1])
+    assert res["best_speed"] == pytest.approx(10.5, abs=1e-3)
 
 
 def test_ascent_pieces():

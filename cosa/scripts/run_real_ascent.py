@@ -13,7 +13,8 @@ SLSQP in the ball and the constraints, radius rules), written here in the scores
 score box, the domain's linear rules on decode(z) and Ixx/v >= the domain's minimum, linearised in the step; every
 candidate is then checked with family.contains (refused without a code call if outside, radius / 4).
 No XFOIL cavitation rule, no NeuralFoil confidence guard: the reference problem has neither (same rules for every
-method). Conditions and weights: the reference's (any number; vpp_v3 solves any wind from a cold start).
+method). Conditions and weights: the reference's, or those of --search-profile (any number; vpp_v3 solves any wind
+from a cold start); speed = the weighted mean, NaN (a failed candidate) if the VPP fails at any condition.
 
 Starts: the current section (the reference's start), then the admissible points of ONE scrambled Sobol sequence over
 the score box (seed --seed), in sequence order. A start ends when the model predicts less than MIN_PREDICTED in the
@@ -87,6 +88,8 @@ def main(argv=None):
     parser.add_argument("--time-limit-min", type=float, default=None, help="default: the reference's")
     parser.add_argument("--iterations", type=int, default=120, help="candidates per start at most (exact_ascent's)")
     parser.add_argument("--max-starts", type=int, default=1000)
+    parser.add_argument("--search-profile", default=None, help="operating profile (JSON, relative to cosa/) whose "
+                        "nodes and weights replace the reference's conditions (run_real_ego.search_conditions)")
     parser.add_argument("--smoke", action="store_true", help="budget 300 s of code, wall 10 min, 2 starts at most")
     args = parser.parse_args(argv)
     ref_root = (VPP_DIR / args.reference_run).resolve()
@@ -101,15 +104,16 @@ def main(argv=None):
     # pylint: disable=import-outside-toplevel
     from src.run_dir import RunDir
     from src.section_domain import load_search_space
-    from run_real_ego import reference_costs
+    from run_real_ego import reference_costs, search_conditions
     budget = args.budget_s or reference_costs(ref_root, len(ref["levels"]))["loop_code_s"]
     wall_limit = 60.0 * (args.time_limit_min or ref["time_limit_min"])
     if args.smoke:
         budget, wall_limit, args.max_starts = args.budget_s or 300.0, 60.0 * (args.time_limit_min or 10.0), 2
-    conditions = [tuple(map(float, c)) for c in ref["conditions"]]
-    weights = np.asarray(ref["condition_weights"], dtype=float)
+    conditions, weights = search_conditions(ref, args.search_profile)
+    weights = np.asarray(weights, dtype=float)
     weights = weights / weights.sum()
     config = {"method": "montee", "seed": args.seed, "reference_run": str(ref_root), "budget_code_s": budget,
+              "search_profile": args.search_profile,
               "wall_limit_s": wall_limit, "conditions": conditions, "condition_weights": weights.tolist(),
               "search_box": ref["search_box"], "k": ref["k"], "search_box_name": ref["search_box_name"],
               "ixx_v_rule": ref["ixx_v_rule"], "ixx_v_factor": ref["ixx_v_factor"], "xtr": ref["xtr"],
