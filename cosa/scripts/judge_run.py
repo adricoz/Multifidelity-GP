@@ -80,20 +80,30 @@ def main(argv=None):
     else:
         z, origin = held_section(run, args.at_code_s)
         name, scores, stem = f"{run.name}_at{args.at_code_s:.0f}s", z.tolist(), f"judge_at_code_{args.at_code_s:.0f}s"
-    named = run / "results" / f"{stem}_named.json"
-    named.write_text(json.dumps({name: scores}, indent=1), encoding="utf-8")
-    sys.path.insert(0, str(STUDY))
-    import carte_verite as cv  # noqa: PLC0415  (puts cosa and mfego on sys.path)
-    optima = cv.REF_RUN / "results" / "optima.json"
-    n_standard = 2 + (len(json.loads(optima.read_text(encoding="utf-8"))) if optima.exists() else 0)
-    if not (args.map / "sections").exists():           # the standard named sections are not computed again
-        (args.map / "sections").mkdir(parents=True)
-        standard = ["current", "best_ref_1cond"] + [f"optimum_ref_1cond_{i}" for i in range(n_standard - 2)]
-        for sid in standard:
-            if (args.seed_from / "sections" / f"{sid}.pkl").exists():
-                shutil.copy2(args.seed_from / "sections" / f"{sid}.pkl", args.map / "sections" / f"{sid}.pkl")
-    cv.main([str(args.map), "--named-json", str(named), "--max-sections", str(n_standard + 1),
-             "--workers", str(args.workers), "--hours", str(args.hours)])
+        # the held section is the start section or the final one: already judged in this map by the final judge
+        # (ids "current" and <run>_best), its row is read and no code runs again
+        for known, same in (("current", best["start_scores"]), (f"{run.name}_best", best["scores"])):
+            if np.allclose(z, np.asarray(same, dtype=float), rtol=0.0, atol=1e-9):
+                name, origin = known, f"{origin} = map section '{known}' (not computed again)"
+                break
+    if name in ("current", f"{run.name}_best") and args.at_code_s is not None:
+        if not (args.map / "carte.csv").exists():
+            raise SystemExit(f"{args.map / 'carte.csv'} missing: run the final judge of {run.name} first")
+    else:
+        named = run / "results" / f"{stem}_named.json"
+        named.write_text(json.dumps({name: scores}, indent=1), encoding="utf-8")
+        sys.path.insert(0, str(STUDY))
+        import carte_verite as cv  # noqa: PLC0415  (puts cosa and mfego on sys.path)
+        optima = cv.REF_RUN / "results" / "optima.json"
+        n_standard = 2 + (len(json.loads(optima.read_text(encoding="utf-8"))) if optima.exists() else 0)
+        if not (args.map / "sections").exists():           # the standard named sections are not computed again
+            (args.map / "sections").mkdir(parents=True)
+            standard = ["current", "best_ref_1cond"] + [f"optimum_ref_1cond_{i}" for i in range(n_standard - 2)]
+            for sid in standard:
+                if (args.seed_from / "sections" / f"{sid}.pkl").exists():
+                    shutil.copy2(args.seed_from / "sections" / f"{sid}.pkl", args.map / "sections" / f"{sid}.pkl")
+        cv.main([str(args.map), "--named-json", str(named), "--max-sections", str(n_standard + 1),
+                 "--workers", str(args.workers), "--hours", str(args.hours)])
     table = pd.read_csv(args.map / "carte.csv")
     row = table[table["id"] == name]
     if row.empty:
