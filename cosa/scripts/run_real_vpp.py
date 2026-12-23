@@ -237,6 +237,10 @@ def make_parser() -> argparse.ArgumentParser:
     parser.add_argument("--far-scan", type=int, default=4096,
                         help="v2: admissible Sobol sections scanned per iteration for the far candidates")
     parser.add_argument("--fp-max-iter", type=int, default=10, help="v2: rounds of codes of a fixed point at most")
+    # 2026-12-23: a code-time budget, so that runs side by side are compared on their codes, not on the wall clock
+    parser.add_argument("--budget-s", type=float, default=None,
+                        help="v2: the loop stops once the cumulated CODE time (every level, start design included) "
+                             "reaches this [s]; --time-limit-min stays as a safety")
     return parser
 
 
@@ -260,6 +264,8 @@ def main():
             parser.error("--loop v2 needs --vpp exact, a rigid foil (no --fsi) and no --cfd-queue")
         if args.converge is not None or args.restarts:
             parser.error("--loop v2 has no convergence test and no restart (only the budget stops it)")
+    elif args.budget_s is not None:
+        parser.error("--budget-s needs --loop v2")
         if args.reevaluate_every == 0:
             args.reevaluate_every = 5                    # its archive is on by default (plan_boucle_v2.md)
     if (args.ixx_v_rule or args.ixx_v_factor is not None) and not args.search_box:
@@ -433,7 +439,8 @@ def main():
                            n_far_pool=args.n_far_pool, n_near_eval=args.n_near_eval, n_far_eval=args.n_far_eval,
                            max_iterations=args.max_iterations, far_source=args.far_source,
                            far_method=args.far_method, far_scan=args.far_scan, sobol_seed=args.screen_seed,
-                           fp_max_iter=args.fp_max_iter, **{key: settings[key] for key in used if key in settings})
+                           fp_max_iter=args.fp_max_iter, code_budget_s=args.budget_s,
+                           **{key: settings[key] for key in used if key in settings})
     else:
         optimizer = VPPSectionOptimizer(problem, surrogate, runner, vpp, conditions, run,
                                         time_limit_s=60.0 * args.time_limit_min, seed=args.seed,
@@ -558,6 +565,12 @@ def summarize(run, optimizer, runner, validation, conditions, code_labels) -> st
              "speeds of the incumbent: " + ", ".join(
                  f"{a:.0f}/{s:.0f}: {v:.3f}" for (a, s), v in zip(conditions,
                                                                    last["incumbent_speeds"]))]
+    final = optimizer.updates[-1]
+    if final.get("stopped_by"):                                     # loop v2
+        lines.insert(1, f"loop stopped by: {final['stopped_by']} (code {final['code_s']:.0f} s"
+                        + (f" of the {final['code_budget_s']:.0f} s budget" if final.get("code_budget_s") else "")
+                        + ")" + (f"; INCUMBENT FAILURE: {final['incumbent_failure']}"
+                                 if final.get("incumbent_failure") else ""))
     domain = getattr(optimizer.problem.family, "domain", None)      # --search-box runs only
     if domain is not None:
         lines.insert(1, f"section constraint: Ixx/v >= {domain.ixx_v_min:.4e} = "

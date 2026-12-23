@@ -142,7 +142,7 @@ class LoopV2(VPPSectionOptimizer):
                  n_far_pool=64, n_near_eval=6, n_far_eval=3, reevaluate_every=5, n_reevaluated=3,
                  max_iterations=None, far_source="correction", far_method="min", far_level=None, far_scale=1.0,
                  far_scan=4096, sobol_seed=0, n_hole=1024, fp_max_iter=10, fp_tol_attitude=1e-3,
-                 fp_tol_speed=1e-4, polar_levels=None, archive_start_design=True, **options):
+                 fp_tol_speed=1e-4, polar_levels=None, archive_start_design=True, code_budget_s=None, **options):
         """
         v2 parameters (module docstring); options: those of VPPSectionOptimizer that v2 reads (condition_weights,
         start_scores, seed, vpp_pool, kappa, radius, radius_bounds, radius_factors, min_gain, refit_every,
@@ -153,6 +153,8 @@ class LoopV2(VPPSectionOptimizer):
         - n_hole: size of the fixed Sobol set of admissible sections on which the largest hole is measured.
         - archive_start_design: the sections with code data at any level when the loop is built (the start design)
           enter the archive (source "start", speed NaN: not solved yet), then follow the archive's rules (step 4).
+        - code_budget_s: cumulated CODE time (runner.time, every level, start design included) at which the loop stops
+          (checked before each iteration: the last one may cross it); None = no budget, the wall limit only.
         """
         if options.get("convergence") is not None or options.get("max_restarts", 0):
             raise ValueError("loop v2: no convergence test and no restart (only the budget stops it)")
@@ -179,6 +181,8 @@ class LoopV2(VPPSectionOptimizer):
         self.pending_fit, self.hole_set, self.scale_history = False, None, []
         self.times, self.tag = {}, ""
         self.archive_start_design = bool(archive_start_design)
+        self.code_budget_s = code_budget_s
+        self.stopped_by, self.incumbent_failure = None, None
         if self.archive_start_design:
             for z in np.unique(np.vstack([self.data_sections(level) for level in self.level_ok]), axis=0):
                 self.remember(z, np.nan, "start")
@@ -237,12 +241,18 @@ class LoopV2(VPPSectionOptimizer):
         return np.where(total > 0, num / np.where(total > 0, total, 1.0), np.nan), both
 
     def gain_sigmas(self, sections, att, grad, both, inc) -> np.ndarray:
-        """gain_covariance per group of sections with the same conditions solved for both (NaN when none)."""
+        """gain_covariance per group of sections with the same conditions solved for both (NaN when none). A section
+        whose attitudes or sensitivities are not finite on those conditions (an equilibrium without them), or a group
+        where the incumbent's are not, gets NaN (no EI: discarded by the selection, counted in the record)."""
         z0, a0, d0 = inc
         sigma = np.full(len(sections), np.nan)
         for mask in np.unique(both, axis=0):
-            rows = np.all(both == mask, axis=1)
-            if mask.any():
+            rows = np.flatnonzero(np.all(both == mask, axis=1))
+            if not mask.any() or not (np.all(np.isfinite(a0[mask])) and np.all(np.isfinite(d0[mask]))):
+                continue
+            a, g = att[rows][:, mask], grad[rows][:, mask]
+            rows = rows[np.all(np.isfinite(a), axis=(1, 2)) & np.all(np.isfinite(g), axis=(1, 2))]
+            if len(rows):
                 sigma[rows] = gain_covariance(self.surrogate.models[:N_EFFORTS], sections[rows], att[rows][:, mask],
                                               grad[rows][:, mask], self.condition_weights[mask], z0, a0[mask],
                                               d0[mask])
@@ -443,7 +453,15 @@ class LoopV2(VPPSectionOptimizer):
         states0 = self.solve_states([z0])[0]
         ok0, speed0, att0, grad0 = (a[0] for a in self.arrays([states0]))
         if not ok0.any():
-            raise RuntimeError(f"iteration {it}: the incumbent has no equilibrium on the model at any condition")
+            # nothing can be ranked against it (no near, no far gain) and without code runs the model would not
+            # change: the loop ends here, the failure recorded (final record, stopped_by), never hidden
+            self.stopped_by = "incumbent without equilibrium"
+            self.incumbent_failure = {"iteration": it, "elapsed_min": self.run.elapsed() / 60,
+                                      "incumbent": z0.tolist(), "sizes": list(self.surrogate.sizes),
+                                      "message": "the incumbent has no equilibrium on the model at any condition"}
+            self.run.log(f"iteration {it}: the incumbent has no equilibrium on the model at any condition: "
+                         "LOOP STOPPED (recorded in the final record)")
+            return None
         self.incumbent_states, self.derivatives = states0, grad0
         inc = (z0, np.nan_to_num(att0), grad0)
         # 2. near
@@ -451,7 +469,9 @@ class LoopV2(VPPSectionOptimizer):
         near, _, _ = sobol_sections(self.admissible, self.lower, self.upper, self.n_near_pool,
                                     seed=self.sobol_seed + 1 + it, center=z0, radius=self.radius)
         mu_n, sigma_n = (v[1:] for v in self.first_order_scores(np.vstack([z0[None], near])))
-        ei_n = expected_improvement(mu_n, sigma_n)
+        finite_n = np.isfinite(mu_n) & np.isfinite(sigma_n)
+        ei_n = np.full(len(near), np.nan)        # non-finite mu or sigma: no EI, never selected (counted)
+        ei_n[finite_n] = expected_improvement(mu_n[finite_n], sigma_n[finite_n])
         self._clock("criteria", crit)
         # 3. far
         crit = time.perf_counter()
@@ -476,24 +496,27 @@ class LoopV2(VPPSectionOptimizer):
         if len(far):
             _, speed_f, att_f, grad_f = self.arrays(far_states)
             mu_f, both_f = self.gains(speed_f, speed0)
-            sigma_f = self.gain_sigmas(far, np.nan_to_num(att_f), np.nan_to_num(grad_f), both_f, inc)
-            ei_f = np.where(np.isfinite(mu_f), expected_improvement(np.nan_to_num(mu_f), np.nan_to_num(sigma_f)),
-                            np.nan)
+            sigma_f = self.gain_sigmas(far, att_f, grad_f, both_f, inc)
+            finite_f = np.isfinite(mu_f) & np.isfinite(sigma_f)
+            ei_f = np.where(finite_f, expected_improvement(np.nan_to_num(mu_f), np.nan_to_num(sigma_f)), np.nan)
             n_masked = int(np.sum(both_f.any(axis=1) & ~both_f.all(axis=1)))
             n_unsolved = int(np.sum(~both_f.any(axis=1)))
+            n_nonfinite_f = int(np.sum(np.isfinite(mu_f) & ~np.isfinite(sigma_f)))
         else:
             mu_f = sigma_f = ei_f = np.zeros(0)
-            n_masked = n_unsolved = 0
+            n_masked = n_unsolved = n_nonfinite_f = 0
         self._clock("criteria", crit)
         # 4. archive
         revisits = self.revisits([z0])
-        # 5. selection
-        pick_n = np.argsort(-ei_n, kind="stable")[:self.n_near_eval]
+        # 5. selection (a candidate without EI is discarded)
+        valid_n = np.flatnonzero(np.isfinite(ei_n))
+        pick_n = valid_n[np.argsort(-ei_n[valid_n], kind="stable")][:self.n_near_eval]
         valid_f = np.flatnonzero(np.isfinite(ei_f))
         pick_f = valid_f[np.argsort(-ei_f[valid_f], kind="stable")][:self.n_far_eval]
         selected = [("near", near[i], mu_n[i], sigma_n[i], ei_n[i], None) for i in pick_n] \
             + [("far", far[i], mu_f[i], sigma_f[i], ei_f[i], far_states[i]) for i in pick_f]
         rest_n = np.delete(ei_n, pick_n)
+        rest_n = rest_n[np.isfinite(rest_n)]
         rest_f = np.delete(ei_f, pick_f)
         rest_f = rest_f[np.isfinite(rest_f)]
         # 6. evaluation: own equilibria of the near ones, the level of each, the fixed points
@@ -563,6 +586,7 @@ class LoopV2(VPPSectionOptimizer):
             selected_records.append(row)
         sizes = self.size_columns()
         record = {"loop": "v2", "update": it, "iteration": it, "elapsed_min": self.run.elapsed() / 60,
+                  "code_s": self.code_time(),           # cumulated code time when this incumbent is decided
                   "cost": self.surrogate.cost, **sizes, "refit": bool(refit),
                   "incumbent_speed": float(speeds[best]), "incumbent_speeds": [s["speed"] if s["success"] else np.nan
                                                                                for s in states[best]],
@@ -573,10 +597,11 @@ class LoopV2(VPPSectionOptimizer):
                   "update_gain": gain, "region": 0, "candidate_speeds": [float(v) for v in speeds],
                   "sources": sources, "winner": sources[best], "incumbent": self.incumbent.tolist(),
                   "near": {"pool": int(len(near)), "selected": int(len(pick_n)),
+                           "n_nonfinite": int((~finite_n).sum()),
                            "largest_remaining_ei": float(rest_n.max()) if len(rest_n) else None},
                   "far": {"pool": int(len(far)), "selected": int(len(pick_f)), "scale": self.far_scale,
                           "lengths": np.asarray(lengths).tolist(), "scanned_to": self.far_index,
-                          "n_masked": n_masked, "n_unsolved": n_unsolved,
+                          "n_masked": n_masked, "n_unsolved": n_unsolved, "n_nonfinite": n_nonfinite_f,
                           "largest_remaining_ei": float(rest_f.max()) if len(rest_f) else None},
                   "short": {"near": self.n_near_eval - len(pick_n), "far": self.n_far_eval - len(pick_f)},
                   "selected": selected_records, "not_evaluated": [j for j in range(len(selected)) if j not in go],
@@ -601,11 +626,18 @@ class LoopV2(VPPSectionOptimizer):
         return record
 
     def run_loop(self) -> None:
-        """Iterations until the time limit (run.elapsed) or max_iterations; nothing else stops the loop. Then the
-        incumbent solved again on the final model (final record)."""
-        while self.run.elapsed() < self.time_limit_s and (self.max_iterations is None
-                                                          or self.n_updates < self.max_iterations):
-            self.iterate()
+        """Iterations until the code budget (code_budget_s), the time limit (run.elapsed) or max_iterations, or an
+        incumbent without equilibrium on the model (iterate); nothing else stops the loop. Then the incumbent solved
+        again on the final model (final record, with the reason of the stop)."""
+        while self.stopped_by is None:
+            if self.code_budget_s is not None and self.code_time() >= self.code_budget_s:
+                self.stopped_by = "budget"
+            elif self.run.elapsed() >= self.time_limit_s:
+                self.stopped_by = "wall"
+            elif self.max_iterations is not None and self.n_updates >= self.max_iterations:
+                self.stopped_by = "max_iterations"
+            else:
+                self.iterate()
         if self.pending_fit or self.n_updates == 0:   # no iteration (limit already reached): the workers have no model yet
             self.fit_now(refit=self.n_updates == 0)
         states, speeds, weights = self.compare([self.incumbent])
@@ -617,6 +649,16 @@ class LoopV2(VPPSectionOptimizer):
                              "incumbent_speeds": [s["speed"] if s["success"] else np.nan for s in states[0]],
                              "probability_compared": float(weights.sum()), "candidate_speeds": [float(speeds[0])],
                              "region": 0, "incumbent": self.incumbent.tolist(), "changed": False,
-                             "update_gain": 0.0})
-        self.run.log(f"loop v2 done: {self.n_updates} iterations, design {self.surrogate.sizes}, final incumbent "
-                     f"{speeds[0]:.4f} kt; " + self.hf_summary())
+                             "update_gain": 0.0, "stopped_by": self.stopped_by, "code_s": self.code_time(),
+                             "code_budget_s": self.code_budget_s, "incumbent_failure": self.incumbent_failure})
+        self.run.log(f"loop v2 done ({self.stopped_by}): {self.n_updates} iterations, design {self.surrogate.sizes}, "
+                     f"code {self.code_time()} s, final incumbent {speeds[0]:.4f} kt; " + self.hf_summary())
+
+    def code_time(self):
+        """Cumulated code time of the run so far [s] (runner.time: every level, start design included); None for a
+        runner without that clock (stand-ins), which cannot take a code budget."""
+        if not hasattr(self.runner, "time"):
+            if self.code_budget_s is not None:
+                raise ValueError("a code budget needs a runner with a code clock (runner.time)")
+            return None
+        return float(sum(self.runner.time.values()))

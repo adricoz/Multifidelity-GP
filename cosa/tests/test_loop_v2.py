@@ -222,6 +222,67 @@ def test_only_the_budget_stops_the_loop():
     assert loop.updates[-1].get("final") and len(loop.updates) == 2
 
 
+def test_the_code_budget_stops_the_loop():
+    """code_budget_s: the runner's cumulated code time (start design included), checked before each iteration."""
+    loop = make_loop(times=tb.CODE_TIMES)                         # wall limit 1e12
+    start = loop.code_time()
+    assert start == pytest.approx(sum(loop.runner.time.values())) and start > 0
+    loop.code_budget_s = start + 1.0                              # any iteration that runs a code spends it
+    loop.run_loop()
+    final = loop.updates[-1]
+    assert loop.n_updates == 1 and final["stopped_by"] == "budget" and final["code_s"] >= start + 1.0
+    loop = make_loop(times=tb.CODE_TIMES, code_budget_s=0.0)      # the start design alone spends it: no iteration
+    loop.run_loop()
+    assert loop.n_updates == 0 and loop.updates[-1]["stopped_by"] == "budget"
+
+
+def test_candidates_without_sensitivities_are_discarded_and_counted():
+    """A candidate with an equilibrium but non-finite sensitivities (or attitudes) has no sigma and no EI: it is
+    discarded, the others keep theirs, the iteration goes on (crash of 22/12 on the analytic benches)."""
+    loop = make_loop()
+    loop.fit_now(refit=True)
+    states0 = loop.solve_states([loop.incumbent])[0]
+    _, _, att0, grad0 = (a[0] for a in loop.arrays([states0]))
+    inc = (loop.incumbent, np.nan_to_num(att0), grad0)
+    z = np.array([[0.5, 0.5], [1.0, -1.0], [-1.0, 1.0]])
+    _, _, att, grad = loop.arrays(loop.solve_states(list(z)))
+    both = np.ones((3, len(tb.CONDITIONS)), dtype=bool)
+    ref = loop.gain_sigmas(z, att, grad, both, inc)
+    grad[1, 0, 2], att[2, 1, 0] = np.nan, np.inf
+    sigma = loop.gain_sigmas(z, att, grad, both, inc)
+    assert np.isfinite(sigma[0]) and sigma[0] == pytest.approx(ref[0]) and np.isnan(sigma[1:]).all()
+    bad_inc = (inc[0], inc[1], np.where(np.arange(6) == 0, np.nan, inc[2]))
+    assert np.isnan(loop.gain_sigmas(z, att, grad, both, bad_inc)).all()
+    real = loop.solve_states
+
+    def nan_sensitivities(sections):                 # the far pool (the only call with many sections)
+        states = real(sections)
+        if len(states) > 3:
+            for st in states[::2]:
+                st[0] = {**st[0], "gradient": np.full(6, np.nan)}
+        return states
+    loop.solve_states = nan_sensitivities
+    record = loop.iterate()
+    assert record["far"]["n_nonfinite"] > 0 and record["near"]["n_nonfinite"] == 0
+    assert all(np.isfinite(s["ei"]) for s in record["selected"])
+
+
+def test_an_incumbent_without_equilibrium_stops_the_loop_on_record():
+    loop = make_loop(max_iterations=5)
+    real = loop.solve_states
+
+    def incumbent_fails(sections):
+        states = real(sections)
+        if len(sections) == 1 and np.allclose(sections[0], loop.incumbent):
+            states[0] = [{**s, "success": False, "speed": np.nan, "gradient": np.full(6, np.nan)} for s in states[0]]
+        return states
+    loop.solve_states = incumbent_fails
+    loop.run_loop()
+    final = loop.updates[-1]
+    assert loop.n_updates == 0 and final["final"] and final["stopped_by"] == "incumbent without equilibrium"
+    assert final["incumbent_failure"]["iteration"] == 0 and np.isnan(final["incumbent_speed"])
+
+
 def test_a_run_with_no_iteration_still_ends_with_its_final_record():
     """A start design longer than the time limit (smoke of 20/12, real codes): no iteration, the final record alone."""
     loop = make_loop(max_iterations=0)

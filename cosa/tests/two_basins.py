@@ -111,6 +111,7 @@ class Runner:
         self.run, self.c_shift, self.points = run, c_shift, []
         self.fail_region, self.failures, self.last_tag = fail_region, [], None
         self.times, self.polared, self.seconds = times, {}, []
+        self.time = {1: 0.0, 2: 0.0}            # CodeRunner.time: the info["time_s"] of every run, per level
 
     def run_tasks(self, points, levels, tag=""):
         points = np.atleast_2d(points)
@@ -138,6 +139,7 @@ class Runner:
                 infos[i]["time_s"] = seconds[-1]
                 if tag != "start":
                     self.run.t += seconds[-1]
+            self.time[int(level)] = self.time.get(int(level), 0.0) + infos[i]["time_s"]
         if tag.startswith("batch"):
             self.points.extend((p.copy(), int(level)) for p, level in zip(points, levels))
             self.seconds.extend(seconds)
