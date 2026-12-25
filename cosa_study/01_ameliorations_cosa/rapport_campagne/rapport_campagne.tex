@@ -176,7 +176,9 @@ exact (la chaîne du juge) : pas de modèle d'efforts, mais chaque vitesse coût
 \NtwoDesignEOne.
 
 \textbf{EGO 2.} Un modèle d'efforts \emph{figé} : le plan de départ de COSA mis à l'échelle pour coûter $B$
-(\EgoTwoOne{} points de niveau 1, \EgoTwoTwo{} de niveau 2), co-krigeage ajusté une fois. L'EGO (un seul niveau)
+(\EgoTwoOne{} points de niveau 1, \EgoTwoTwo{} de niveau 2), co-krigeage ajusté une fois. Ce plan est emboîté mais
+tiré en une seule fois : le modèle n'est pas enrichi par la stratégie séquentielle d'apprentissage du co-krigeage
+(critère de gain d'IMSE par unité de coût, \texttt{sequential\_design.py}). L'EGO (un seul niveau)
 cherche sur la vitesse du VPP résolu sur ce modèle, sans aucun appel aux codes. Arrêt : quand le plus grand mérite
 de mfego (le critère d'acquisition) passe sous $\MeritTol$\nd. Pas d'arrêt au budget, par construction.
 
@@ -389,6 +391,14 @@ EGO 2 cherche sur un seul niveau ; la montée n'utilise que le niveau 1.
 recherche, alors qu'elles sont jugées au niveau 2.
 \item \textbf{Horloge.} Le budget de code dépend de la charge de la machine (facteur 1,7 mesuré une fois, voir
 plus haut) ; le temps écoulé dépend en plus du nombre de processus.
+\item \textbf{EGO 2 est une version faible de l'idée.} Son modèle d'efforts vient d'un plan tiré en une fois,
+sans enrichissement séquentiel. Ses résultats ne jugent donc pas \enquote{un EGO sur un modèle d'efforts appris
+a priori} : il faudrait apprendre ce modèle avec la stratégie séquentielle, pour le même coût.
+\item \textbf{Nombres posés à la main dans les EGO}, sans justification mathématique : le plan de départ des
+vitesses est choisi parmi $300 \times n$ points tirés par hypercube latin (on garde les points admissibles, puis
+les $n$ plus espacés) ; 60 vitesses de niveau 1 ; amorce de \SeedOne{} + \SeedTwo{} points pour le modèle
+d'efforts ; 3 tours de point fixe supposés dans le coût d'une vitesse qu'utilise le critère de l'EGO ; seuil
+d'arrêt de $\MeritTol$\nd{} pour EGO 2.
 \end{itemize}
 
 %==================================================================================================================
