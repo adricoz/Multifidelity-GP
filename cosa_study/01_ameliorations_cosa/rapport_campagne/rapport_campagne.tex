@@ -1,0 +1,460 @@
+% Rapport d'évaluation de la campagne « 9 conditions » (23-25/12/2026).
+% Tous les nombres viennent de build_tables.py (valeurs.tex, tables/*.tex, figures/*.pdf), sauf les faits
+% de protocole signalés comme tels. Compilation : tectonic -X compile rapport_campagne.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[french]{babel}
+\usepackage{csquotes}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{pdftitle={Campagne 9 conditions : rapport d'evaluation}, pdfauthor={}, pdfsubject={}, pdfkeywords={}}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{0.45em}
+\setlist{itemsep=0.1em,topsep=0.25em}
+\renewcommand{\arraystretch}{1.12}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\input{valeurs.tex}
+\newcommand{\nd}{\,nd}
+\newcommand{\conf}[1]{\textbf{\color{blue!45!black}#1}}
+\makeatletter\newcommand{\tabin}[1]{\@@input #1 }\makeatother
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Recherche de section du foil : comparaison de six méthodes à budget de calcul égal}\\[0.3em]
+{\large Rapport d'évaluation de la campagne « 9 conditions » (runs du 23 au 25 décembre 2026)}
+\end{center}
+
+\begin{tcolorbox}[colback=orange!6,colframe=orange!60!black,boxrule=0.6pt,arc=1pt]
+\textbf{Portée.} Tous les résultats de ce rapport sont obtenus pour un \textbf{foil rigide} : le VPP ne
+contient aucune interaction fluide-structure (le foil ne se déforme pas sous la charge). Ils ne disent rien du foil
+flexible. Une seule section de départ, un seul profil de navigation, un seul budget, 5 graines par méthode.
+\end{tcolorbox}
+
+%==================================================================================================================
+\section{Résumé}
+
+\textbf{Ce qui a été comparé.} Six méthodes cherchent la forme de la \emph{section} du foil (le profil
+bidimensionnel) qui maximise la vitesse moyenne du bateau sur 9 conditions de vent, calculée par un VPP
+(programme de prédiction de vitesse). Chaque méthode reçoit le même budget $B = \Bud$\,s de \emph{temps de code
+cumulé} (somme des durées des calculs aérodynamiques, environ \Budh\,h), part de la même section et est lancée
+avec 5 graines (0 à 4 ; la graine fixe les tirages pseudo-aléatoires). La section rendue par chaque run est ensuite
+évaluée par un même \emph{juge}, indépendant des méthodes, au niveau de code le plus précis (niveau 2). La section
+de départ vaut \VstartTwo\nd{} au juge de niveau 2.
+
+\begin{table}[h]
+\centering\small
+\caption{Vitesse moyenne jugée au niveau 2 (nd) de la section rendue, par méthode et par graine. \enquote{aucune} :
+le code de niveau 2 échoue sur cette section, le juge ne donne pas de valeur. Médiane et étendue (max $-$ min) sur
+les valeurs existantes. Section de départ : \VstartTwo\nd.}
+\label{tab:resultats}
+\begin{tabular}{lccccc c cc}
+\toprule
+Méthode & s0 & s1 & s2 & s3 & s4 & valeurs & médiane & étendue \\
+\midrule
+\tabin{tables/tab_resultats.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Constats.}
+\begin{enumerate}[leftmargin=1.4em]
+\item \conf{Établi.} Cinq méthodes (COSA v2, montée, EGO 2, EGO classique, EGO corrigé) rendent, en médiane, une
+section meilleure que la section de départ de \GainTop\nd{} au juge de niveau 2 (foil rigide).
+\item \conf{Non établi.} Le classement de ces cinq méthodes entre elles. Leurs médianes vont de \TopMedians\nd ;
+l'étendue entre graines d'une même méthode est de \SpreadSteady\nd{} pour les plus régulières. Avec 5 graines, ces
+écarts ne séparent pas les méthodes.
+\item \conf{Établi.} EGO 1 ne cherche pas avec ce budget : son plan de départ coûte à lui seul plus que $B$
+(\DesignEgoOne\,s), 0 évaluation de recherche sur 5 graines. Il rend la section de départ ou une section de son plan.
+\item \conf{Établi.} EGO classique et EGO corrigé sont irréguliers (étendue \SpreadCC\nd) : dans \nCCzero{} runs sur
+10, le budget s'épuise pendant leur plan de départ et la méthode rend la meilleure section de ce plan.
+\item \conf{Établi.} Le budget n'est pas tenu de la même façon : chaque méthode finit le pas en cours, d'où un
+dépassement allant jusqu'à \OvVtwoMax\,\% (COSA v2) et \OvEgoOneMax\,\% (EGO 1). Lue strictement à $B$, la section tenue
+diffère de la section rendue dans \nStrictDiff{} runs sur \nStrictAll{}
+(section \ref{sec:lectures}).
+\item \conf{Établi.} Les vitesses annoncées par COSA v2 et par les EGO classique, corrigé et 1 diffèrent du juge
+d'au plus \ClaimVtwo\nd ; EGO 2 annonce \ClaimEgoTwo\nd{} de plus que le juge ; la montée annonce une valeur de
+niveau 1, supérieure de \ClaimMontee\nd{} au niveau 2.
+\item \conf{Établi.} Le gain est proche du départ : après \MonteeEarlyCode\,s de code (2\,\% de $B$), la montée
+tient déjà \MonteeEarly\nd{} à son propre niveau 1, soit \MonteeEarlyShare\,\% de son gain final de niveau 1
+(valeurs non jugées). Le reste du budget lui apporte \MonteeLate\nd.
+\end{enumerate}
+
+%==================================================================================================================
+\section{Protocole}
+
+\textbf{Objectif.} Maximiser la vitesse moyenne pondérée du bateau sur les 9 conditions du profil
+\texttt{profile\_v5} : trois allures à angle de vent réel fixe (45°, 80°, 130°) et, pour chacune, trois forces de
+vent réel placées au milieu de trois tranches équiprobables d'une loi normale tronquée (45° : \TwsA\nd ; 80° :
+\TwsB\nd ; 130° : \TwsC\nd). Chaque condition pèse $\Weight$. La vitesse d'une condition est donnée par le
+VPP \emph{exact} : il résout l'équilibre du bateau (efforts et moments) avec les efforts du foil rigide.
+
+\textbf{Espace des sections.} Une section est décrite par 16 poids de Kulfan (8 sur l'extrados, 8 sur l'intrados :
+une paramétrisation lisse du profil). Une analyse en composantes principales réduit ces 16 poids à \nModes{}
+coordonnées : la \emph{dimension de l'espace des sections} est \nModes. Le domaine est le domaine \enquote{libre}
+(enveloppe des sections admissibles d'une étude antérieure, boîte \texttt{C\_envelope}). Contrainte de raideur :
+$I_{xx}/v \ge 1{,}0\times$ celle de la section de départ, où $I_{xx}$ est l'inertie de flexion de la section et $v$
+la distance de la fibre neutre à la fibre la plus éloignée (règle \enquote{fibre neutre}).
+
+\textbf{Deux niveaux de code.} Un \emph{code} calcule les efforts du foil pour une section et une \emph{attitude}
+(trois angles : cant, rake, lacet). Niveau 1 = NPLLT $\times$ NeuralFoil (ligne portante non linéaire, avec des
+polaires de profil prédites par un réseau de neurones) : environ \LoneQuiet\,s de code par calcul. Niveau 2 = AVL
+$\times$ XFOIL (méthode des tourbillons sur la surface, avec des polaires XFOIL à transition forcée à 3\,\% de la
+corde) : en moyenne \LtwoVtwo\,s de code par calcul dans les runs COSA v2, la polaire XFOIL payée au premier
+calcul de chaque section comprise.
+Si XFOIL échoue à 3\,\%, aucun repli n'est tenté (option \texttt{no\_xtr\_fallback}) : la section n'a pas de valeur
+au niveau 2.
+
+\textbf{Règle de budget.} $B = \Bud$\,s est le temps de code consommé par le run de référence (COSA v2, graine 0,
+seul sur la machine, \RefWorkers{} travailleurs de code et \RefVppWorkers{} travailleurs VPP, limite de temps écoulé
+\RefWallLimit\,min ; cette limite
+n'est testée qu'entre deux itérations, la boucle a duré \RefLoopWall\,min). Le plan de départ est compté ; la
+validation finale et le juge ne le sont pas. Les autres runs reçoivent ce même $B$. Le budget est testé
+\emph{avant} chaque pas, et le pas en cours se termine : toute méthode dépasse $B$ de son dernier pas.
+
+\textbf{Le juge.} Le même pour tous (\texttt{judge\_run.py}). Pour la section rendue, il lance les codes de niveau 1
+et de niveau 2 sur une grille de 125 attitudes (nœuds de Chebyshev, $5\times5\times5$), ajuste une surface de réponse
+polynomiale de degré 4 qui passe par ces calculs, puis résout le VPP exact sur cette surface à chacune des 9
+conditions. Il donne la vitesse moyenne au niveau 1 et au niveau 2. C'est un modèle des codes, pas une mesure.
+
+\textbf{Graines et machine.} 5 graines (0 à 4) par méthode. Les runs de COSA v2 utilisent 17 processus (1 + 10
+code + 6 VPP) et ne démarrent que lorsque rien d'autre ne tourne : ils ont tous tourné seuls. Les autres méthodes
+tournent côte à côte, dans la limite de 16 processus au total (EGO : 4 processus ; montée et EGO 2 importé : 1 ; juge
+: 3), en priorité basse, 2 fils de calcul par processus. La machine est partagée.
+
+%==================================================================================================================
+\section{Les méthodes}
+
+Deux familles de modèles statistiques interviennent. Un \emph{co-krigeage} est un processus gaussien à plusieurs
+niveaux de fidélité : il prédit une quantité (avec une incertitude) en combinant beaucoup de calculs bon marché
+(niveau 1) et peu de calculs chers (niveau 2). Il est \emph{emboîté} quand les points de niveau 2 sont un
+sous-ensemble des points de niveau 1. Un \emph{EGO} (optimisation globale efficace) ajuste un processus gaussien
+sur la quantité à maximiser et calcule ensuite le point de plus grande \emph{amélioration espérée} (gain attendu sur
+le meilleur point connu, compte tenu de l'incertitude). Le \emph{point fixe VPP$\leftrightarrow$codes} : le VPP
+résolu sur un modèle d'efforts donne des attitudes d'équilibre, les codes sont lancés à ces attitudes, leurs
+résultats entrent dans le modèle, et l'on recommence jusqu'à ce que l'attitude ne bouge plus.
+
+\textbf{COSA v2} (\texttt{loop\_v2.py}). Le modèle central est un co-krigeage emboîté à 2 niveaux des six efforts
+en fonction de (section, attitude), lancé sur un plan de départ de \NdesignVtwoOne{} points de niveau 1 et
+\NdesignVtwoTwo{} de niveau 2. Le VPP
+résolu sur ce modèle donne la vitesse d'une section et son incertitude. À chaque itération : la \emph{titulaire}
+(meilleure section actuelle) est résolue ; des candidates sont tirées près d'elle (boule dont le rayon suit une règle
+de région de confiance), loin d'elle (sections de la boîte éloignées des données) et dans l'archive des sections
+déjà calculées (réévaluée tous les 5 pas) ; les candidates de plus grande amélioration espérée du gain sont
+calculées par les codes au point fixe ; pour chacune, le niveau de code est celui qui réduit le plus la variance du
+gain par seconde de calcul ; toutes sont comparées sur le modèle mis à jour, la meilleure devient titulaire. Arrêt :
+budget seulement. Vitesse annoncée : celle de la section validée (modèle corrigé par les calculs de niveau 2).
+
+\textbf{Montée} (\texttt{run\_real\_ascent.py}). Montée par gradient exact, sans modèle statistique, à départs
+multiples (la section de départ, puis des points d'une suite de Sobol dans la boîte). Chaque section est calculée au
+niveau 1 seulement sur les 125 attitudes du juge, avec la même surface de degré 4 et le même VPP ; le gradient de
+la vitesse par rapport à la section est exact (NeuralFoil dérivé par CasADi, NPLLT par le théorème des fonctions
+implicites, le VPP par ses multiplicateurs). Chaque pas est choisi dans une région de confiance (modèle
+quadratique local mis à jour par BFGS amorti, contraintes linéarisées) ; une candidate hors domaine est refusée sans
+appel aux codes et le rayon est divisé par 4. Arrêt : budget. Vitesse annoncée : niveau 1.
+
+\textbf{EGO classique} (\texttt{run\_real\_ego.py}). L'EGO multi-fidélité de mfego (noyau exponentiel carré,
+hyperparamètres au maximum a posteriori) directement sur la vitesse. Une vitesse de niveau $l$ est un point fixe
+VPP$\leftrightarrow$codes de niveau $l$ ; le VPP a besoin d'un modèle d'efforts (co-krigeage emboîté, amorcé par
+\SeedOne{} points de niveau 1 et \SeedTwo{} de niveau 2). Plan de départ de l'EGO : 60 vitesses de niveau 1 et \NtwoDesignEC{} de
+niveau 2 (dimensionné pour coûter à peu près le plan de départ de la référence). Arrêt : budget.
+
+\textbf{EGO corrigé.} Comme EGO classique, mais la vitesse de niveau 2 = point fixe de niveau 1, puis un seul
+calcul de niveau 2 par condition à l'équilibre trouvé, et correction au premier ordre. Plan : 60 + \NtwoDesignECo.
+
+\textbf{EGO 1.} Une vitesse de niveau $l$ = les codes de niveau $l$ sur les 125 attitudes, la surface et le VPP
+exact (la chaîne du juge) : pas de modèle d'efforts, mais chaque vitesse coûte 125 calculs. Plan : 60 +
+\NtwoDesignEOne.
+
+\textbf{EGO 2.} Un modèle d'efforts \emph{figé} : le plan de départ de COSA mis à l'échelle pour coûter $B$
+(\EgoTwoOne{} points de niveau 1, \EgoTwoTwo{} de niveau 2), co-krigeage ajusté une fois. L'EGO (un seul niveau)
+cherche sur la vitesse du VPP résolu sur ce modèle, sans aucun appel aux codes. Arrêt : quand le plus grand mérite
+de mfego (le critère d'acquisition) passe sous $\MeritTol$\nd. Pas d'arrêt au budget, par construction.
+
+\textbf{EGO 2 importé} (annexe). La même recherche sur le modèle final du run de référence ; son coût de code
+propre est nul.
+
+\begin{table}[h]
+\centering\small
+\caption{Les méthodes en une ligne. \enquote{Emboîté} : points de niveau 2 inclus dans ceux de niveau 1.}
+\label{tab:methodes}
+\footnotesize
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}p{4.2cm} L L l c}
+\toprule
+Méthode & Modèle construit & Quantité modélisée & Niveaux vus pendant la recherche & Arrêt & Processus \\
+\midrule
+COSA v2 & co-krigeage emboîté & 6 efforts (section, attitude) & 1 et 2 & budget & 17 \\
+Montée & aucun (gradient exact) & -- & 1 & budget & 1 \\
+EGO 2 & co-krigeage emboîté figé + EGO un niveau & efforts, puis vitesse & aucun (modèle figé) & mérite $<\MeritTol$ & 4 \\
+EGO classique & EGO multi-fidélité non emboîté + co-krigeage emboîté pour le VPP & vitesse (et efforts) & 1 et 2 & budget & 4 \\
+EGO corrigé & idem & vitesse (et efforts) & 1 et 2 (correction) & budget & 4 \\
+EGO 1 & EGO multi-fidélité non emboîté & vitesse & 1 et 2 (grille complète) & budget & 4 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%==================================================================================================================
+\section{Résultats}
+
+La table \ref{tab:resultats} (résumé) donne la vitesse jugée de chaque run ; la figure \ref{fig:vitesse} la montre.
+La table \ref{tab:cout} donne les coûts. Un \emph{pas de recherche} est : une itération (COSA v2), une section
+calculée (montée), une évaluation de recherche après le plan de départ (EGO).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_vitesse.pdf}
+\caption{Vitesse moyenne jugée au niveau 2 (nd, axe horizontal) de la section rendue par chaque run ; un point par
+graine, décalé verticalement pour la lisibilité. Croix orange : pas de valeur, le code de niveau 2 échoue sur la
+section rendue. Tirets : section de départ (\VstartTwo\nd). À regarder : les cinq premières méthodes se recouvrent
+(médianes \TopMedians\nd) ; les EGO classique et corrigé ont des graines basses ; EGO 1 reste près du départ.}
+\label{fig:vitesse}
+\end{figure}
+
+\begin{table}[h]
+\centering\small
+\caption{Coûts, du minimum au maximum sur les 5 graines. Code : temps de code cumulé (s) ; dépassement de $B$ (\%)
+(COSA v2 : graines 1 à 4, la graine 0 définit $B$) ; écoulé : temps d'horloge du run (min) ; calculs de code par
+niveau, plan de départ compris, validation exclue. Montée : 125 calculs par section.}
+\label{tab:cout}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
+\toprule
+Méthode & code (s) & dépassement (\%) & écoulé (min) & pas de recherche & calculs N1 & calculs N2 \\
+\midrule
+\tabin{tables/tab_cout.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_cout.pdf}
+\caption{Coût de chaque run (un point par graine). À gauche : temps de code cumulé (s), tirets = budget $B$ ; tout
+point à droite de $B$ est un dépassement. À droite : temps d'horloge écoulé (min, échelle logarithmique). À
+regarder : le temps écoulé n'est pas comparable entre méthodes, elles n'utilisent pas le même nombre de processus
+(17, 4 ou 1) ; pour COSA v2, il va de \WallVtwo\,min à budget de code égal.}
+\label{fig:cout}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_trajectoires.pdf}
+\caption{Meilleure vitesse \emph{annoncée par la méthode elle-même} (nd) en fonction du temps de code cumulé (s),
+une ligne par graine ; ce ne sont \emph{pas} des valeurs du juge. COSA v2 : vitesse de la titulaire sur son modèle ;
+montée : niveau 1 ; EGO 2 : vitesse sur le modèle figé (tout son code est dépensé avant la recherche, d'où les
+points empilés à droite de $B$) ; EGO classique, corrigé, 1 : meilleure observation de niveau 2. Tirets verticaux :
+$B$ ; pointillés : départ au juge N2. À regarder : où chaque méthode trouve sa section par rapport à $B$, et le
+saut final de certaines courbes après $B$.}
+\label{fig:traj}
+\end{figure}
+
+%==================================================================================================================
+\section{Lectures et réserves}\label{sec:lectures}
+
+\textbf{Dépassement du budget et deux lectures.} Dépassement mesuré : montée \OvMontee\,\% ; EGO classique et
+corrigé \OvCC\,\% ; COSA v2 \OvVtwo\,\% ; EGO 1 \OvEgoOne\,\% ; EGO 2, sans arrêt au budget, \OvEgoTwo\,\%. Lecture
+\enquote{le pas en cours se termine} : table \ref{tab:resultats}. Lecture \enquote{strictement à $B$} : on lit dans
+les enregistrements de chaque run (\texttt{trace.csv}, \texttt{updates.json}) la section tenue au dernier
+enregistrement dont le temps de code est $\le B$ (table \ref{tab:lectures}). Sur \nStrictAll{} runs, \nStrictSame{}
+tenaient déjà à $B$ la section rendue. \nStrictFile{} ont été jugés à $B$ : COSA v2 graine 3 tenait une section
+sans valeur au niveau 2 (sa valeur finale vient d'une itération terminée à \VtwoSthreeCode\,s, soit \VtwoSthreeOv\,\%,
+avec \VtwoSthreeLtwo{} calculs de niveau 2) ; EGO classique graine 0 tenait une section jugée plus basse (sa valeur
+finale vient d'une évaluation de niveau 2 terminée à \ECzeroCode\,s, \ECzeroOv\,\%). \nStrictStart{} runs tenaient
+encore la section de départ à $B$ : les 5 EGO 2 (leur plan coûte plus que $B$ avant toute recherche), EGO 1 graines
+1 et 4, et les trois runs EGO classique / corrigé dont le budget s'épuise dans le plan (leur section rendue vient
+d'une évaluation de niveau 2 du plan terminée après $B$). Deux runs tenaient à $B$ une autre section, non jugée : EGO
+classique graine 3 (à \ECthreeCodeB\,s, meilleure observation propre \ECthreeOwnB\nd ; la section rendue est trouvée
+par un pas terminé à \ECthreeCode\,s, \ECthreeOv\,\%) et COSA v2 graine 4 (titulaire à \VtwoFourCodeB\,s, vitesse
+propre \VtwoFourOwnB\nd ; dernière itération terminée à \VtwoFourCode\,s, \VtwoFourOv\,\%). Le classement en lecture
+stricte n'est donc pas connu pour ces deux runs.
+
+\begin{table}[h]
+\centering\small
+\caption{Section tenue à $B/2$ = \Bhalf\,s (jugée au niveau 2, nd) et strictement à $B$. \enquote{départ} : la
+section de départ (\VstartTwo\nd) ; \enquote{idem} : la section rendue (valeur de la table \ref{tab:resultats}) ;
+\enquote{aucune} : échec du niveau 2 ; \enquote{n.j.} : section différente, non jugée.}
+\label{tab:lectures}
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{l ccccc ccccc}
+\toprule
+& \multicolumn{5}{c}{à $B/2$} & \multicolumn{5}{c}{strictement à $B$} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+Méthode & s0 & s1 & s2 & s3 & s4 & s0 & s1 & s2 & s3 & s4 \\
+\midrule
+\tabin{tables/tab_lectures.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Sections qui échouent au niveau 2.} \nLtwoFail{} runs rendent une section sur laquelle XFOIL échoue (montée
+graine 1, EGO 2 graine 1) : pas de valeur au juge. Les deux méthodes ne voient jamais le code de niveau 2 pendant la
+recherche (la montée travaille au niveau 1, EGO 2 sur un modèle figé). COSA v2 graine 3 tenait aussi une telle
+section à $B$. Sans repli de transition, ces sections restent sans valeur ; on ne sait pas si elles sont bonnes.
+
+\textbf{Lecture à mi-budget.} À \Bhalf\,s, toutes les méthodes sauf la montée tiennent encore la section de départ :
+leur plan de départ coûte plus que $B/2$. Cette lecture ne compare donc que la montée à elle-même. Pour la montée
+graine 4, la section tenue à mi-budget est jugée meilleure au niveau 2 (\MonteeFourHalf\nd) que la section finale
+(\MonteeFourFinal\nd) : la montée maximise le niveau 1, pas le niveau 2.
+
+\textbf{Où se trouve le gain.} La montée part de la section de départ. Après \MonteeEarlyCode\,s de code
+(2\,\% de $B$), elle tient \MonteeEarly\nd{} à son propre niveau 1 (départ : \VstartOne\nd ; fin du run :
+\MonteeFinalOne\nd), soit \MonteeEarlyShare\,\% de son gain final ; ces valeurs ne sont pas jugées au niveau 2
+(figure \ref{fig:traj}). \emph{Interprétation} : sur ce problème, l'essentiel du gain est accessible par quelques pas
+de gradient depuis la section de départ. La campagne mesure donc surtout le coût et la régularité des méthodes,
+pas leur capacité à trouver un optimum difficile à atteindre.
+
+\textbf{Coût du plan de départ.} COSA v2 : \DesignVtwo\,s de code (plan emboîté \NdesignVtwo). EGO classique et
+corrigé : \DesignCCsearch\,s dans les runs qui cherchent ; dans \nCCzero{} runs sur 10, le budget s'épuise dans le
+plan. EGO 1 : \DesignEgoOne\,s, plus que $B$. EGO 2 : tout son code. Le plan de départ consomme donc la majeure
+partie de $B$ pour toutes les méthodes à modèle. \emph{Interprétation} : ce budget laisse peu de pas de recherche à
+ces méthodes ; la montée, sans plan, dépense tout $B$ en recherche.
+
+\textbf{Horloge de code et charge de la machine.} Le budget est une somme de durées de calcul : il dépend de la
+charge de la machine. Les deux runs écartés (EGO classique et corrigé, graine 1, 24/12 entre 14\,h\,50 et 17\,h\,35,
+cause non identifiée) ont compté \LoneAside\,s par calcul de niveau 1 contre \LoneQuiet\,s dans les runs COSA v2 et
+EGO classique / corrigé retenus ; refaits sur une machine calme, ils finissent \emph{aussi} dans leur plan de départ
+(annexe) : l'horloge ralentie n'était pas la cause de l'absence de recherche. Le même effet apparaît ailleurs dans
+les fichiers : les 5 runs EGO 2 ont un plan identique (353 calculs de niveau 1) et comptent \EgoTwoLone\,s par calcul
+de niveau 1 (rapport \EgoTwoLoneRatio) ; EGO 1 compte \EgoOneLone\,s. Le temps écoulé dépend en plus du nombre de
+processus et, pour COSA v2, du modèle : \WallVtwo\,min pour le même budget (\ItVtwo{} itérations). Le nombre
+d'itérations dépend du nombre de calculs que la règle de niveau envoie au niveau 2. Dans la boucle de COSA v2, le modèle
+(réajustement du co-krigeage, VPP sur le modèle, critères) prend \ModelShareVtwo\,\% du temps écoulé et l'attente
+des codes \CodesShareVtwo\,\% (table \ref{tab:vtwo}) ; la part du modèle est la plus faible pour la graine 1, la
+plus courte. La référence a bouclé \RefLoopWall\,min pour \Budh\,h de code, dont \RefModelShare\,\% de modèle.
+
+\begin{table}[h]
+\centering\small
+\caption{COSA v2 : où va le temps écoulé (min d'horloge, boucle seule). Plan : avant la première itération ;
+ajustement : réajustement des hyperparamètres du co-krigeage ; VPP et critères : résolutions sur le modèle et
+choix des candidates ; codes : attente des calculs pendant les itérations.}
+\label{tab:vtwo}
+\begin{tabular}{cccccccccc}
+\toprule
+graine & itérations & calculs N2 & code (s) & boucle (min) & plan & ajustement & VPP et critères & codes \\
+\midrule
+\tabin{tables/tab_vtwo.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Vitesse annoncée et vitesse jugée.} Table \ref{tab:ecart}. COSA v2 et les EGO classique, corrigé et 1
+annoncent une vitesse proche du juge (au plus \ClaimVtwo\nd{} d'écart) ; EGO 1 coïncide avec le juge car il utilise
+la même chaîne. EGO 2 annonce \ClaimEgoTwo\nd{} de plus que le juge : il maximise la moyenne de son modèle figé,
+et retient donc de préférence les sections où ce modèle est optimiste (\emph{interprétation}). La montée annonce une vitesse de niveau 1, égale au juge de niveau 1 (écart \ClaimMonteeLone\nd) et
+supérieure de \ClaimMontee\nd{} au niveau 2.
+
+\begin{table}[h]
+\centering\small
+\caption{Vitesse annoncée par la méthode moins vitesse jugée au niveau 2 (nd), par graine. \enquote{--} : pas de
+valeur au juge.}
+\label{tab:ecart}
+\begin{tabular}{llccccc}
+\toprule
+Méthode & vitesse annoncée & s0 & s1 & s2 & s3 & s4 \\
+\midrule
+\tabin{tables/tab_ecart.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+%==================================================================================================================
+\section{Limites}
+
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{Foil rigide.} Aucune interaction fluide-structure dans le VPP ; l'optimum du foil flexible peut être
+ailleurs.
+\item \textbf{Une section de départ, un profil (\texttt{profile\_v5}), un budget $B$.} Rien ne dit que le résultat
+tient pour un autre départ, d'autres conditions ou un autre budget ; le budget choisi est court pour les méthodes
+dont le plan de départ en consomme l'essentiel.
+\item \textbf{5 graines.} Trop peu pour séparer des méthodes dont l'étendue entre graines (\SpreadSteady\nd) est plus
+grande que l'écart de leurs médianes.
+\item \textbf{Échecs de XFOIL à 3\,\% de transition, sans repli.} Deux sections rendues n'ont pas de valeur au niveau
+2 ; elles ne sont ni bonnes ni mauvaises, elles sont inconnues.
+\item \textbf{Le juge est un modèle.} Surface de degré 4 par section, aux niveaux 1 et 2 : c'est un modèle des
+codes, pas une mesure, et pas non plus une mesure en bassin ou en mer. Son erreur d'interpolation n'est pas évaluée
+ici, ni comparée aux écarts entre méthodes.
+\item \textbf{Modèles différents.} Le modèle des efforts de COSA v2 est emboîté ; les modèles de vitesse des EGO
+classique, corrigé et 1 sont multi-fidélité non emboîtés (leur modèle d'efforts, quand il existe, est emboîté) ;
+EGO 2 cherche sur un seul niveau ; la montée n'utilise que le niveau 1.
+\item \textbf{Ce que voient les méthodes.} La montée et EGO 2 ne voient jamais le code de niveau 2 pendant la
+recherche, alors qu'elles sont jugées au niveau 2.
+\item \textbf{Horloge.} Le budget de code dépend de la charge de la machine (facteur 1,7 mesuré une fois, voir
+plus haut) ; le temps écoulé dépend en plus du nombre de processus.
+\end{itemize}
+
+%==================================================================================================================
+\section{Ce qui reste ouvert}
+
+Questions que les données ne tranchent pas :
+\begin{itemize}[leftmargin=1.2em]
+\item Laquelle des cinq méthodes du haut est la meilleure à ce budget, et avec combien de graines l'écart
+deviendrait-il lisible ?
+\item Le classement change-t-il avec un autre budget, en particulier un budget où le plan de départ des méthodes à
+modèle ne domine plus ?
+\item Que valent les deux sections sans valeur au niveau 2, avec un repli de transition ?
+\item En lecture strictement à $B$, que valent les deux sections tenues et non jugées (EGO classique graine 3,
+COSA v2 graine 4) ?
+\item L'erreur du juge (surface de degré 4) est-elle petite devant les écarts entre méthodes ?
+\item Les résultats tiennent-ils pour une autre section de départ, un autre profil, le foil flexible, plus de deux
+niveaux de code ?
+\end{itemize}
+
+%==================================================================================================================
+\appendix
+\section*{Annexe A. EGO 2 sur le modèle importé}
+
+Même recherche qu'EGO 2, sur le modèle final du run de référence (qui a coûté $B$). Code propre : \ImportCode\,s.
+Diagnostic seulement : il mesure ce que l'EGO tire d'un modèle déjà enrichi, pas une méthode à budget égal.
+
+\begin{center}\small
+\begin{tabular}{cccccc}
+\toprule
+graine & juge N2 (nd) & juge N1 (nd) & vitesse annoncée (nd) & pas de recherche & écoulé (min) \\
+\midrule
+\tabin{tables/tab_import.tex}
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{Annexe B. Les deux runs écartés}
+
+Premiers runs d'EGO classique et d'EGO corrigé, graine 1, lancés pendant un ralentissement de la machine. Refaits ;
+la table principale garde les runs refaits. Dans les deux versions, 0 pas de recherche.
+
+\begin{center}\small
+\begin{tabular}{llccccc}
+\toprule
+Méthode & run & début & s par calcul N1 & code (s) & pas de recherche & juge N2 (nd) \\
+\midrule
+\tabin{tables/tab_ecartes.tex}
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{Annexe C. Les dossiers de runs}
+
+Dossiers sous \texttt{cosa/runs}. Code, code N1, code N2, plan : temps de code (s) ; écoulé (min) ; arrêt :
+\texttt{budget}, \texttt{wall} (limite de temps écoulé, run de référence) ou \texttt{merit} (mérite sous le seuil) ;
+plan : code dépensé jusqu'à la fin du plan de départ (égal au code total quand le budget s'épuise dans le plan) ; dernière colonne : temps de code moyen par calcul de niveau 1 (s). Les deux dossiers \texttt{\_loadbias} sont
+les runs écartés.
+
+{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{lccccccc}
+\toprule
+Dossier & code & code N1 & code N2 & plan & écoulé & arrêt & s/calcul N1 \\
+\midrule
+\endhead
+\tabin{tables/tab_runs.tex}
+\bottomrule
+\end{longtable}}
+
+\end{document}
