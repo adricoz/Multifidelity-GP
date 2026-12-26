@@ -108,3 +108,19 @@ def test_threads_follow_the_free_memory(monkeypatch):
         assert model.map_models(lambda k: k * k, range(6)) == [0, 1, 4, 9, 16, 25]
     monkeypatch.undo()
     assert rr.free_commit_bytes() > 2 ** 30                   # the real reading, on this machine
+
+
+def test_one_speed_level(tmp_path):
+    loop = tsm.StubLoop()
+    clock = Clock(loop.runner, loop.run, lambda: loop.run.t)
+    oracle = SpeedOracle(loop, "corrected")
+    res = rr.one_speed_level(run_ego)(oracle, [(-1.0, 1.0)], lambda x: np.ones(len(np.atleast_2d(x)), dtype=bool),
+                                      np.array([0.0]), [0, 3], [2.0, 25.0], clock, 400.0, 1e9, seed=1,
+                                      state_path=tmp_path / "ego.json", log=lambda _: None)
+    design = {r["phase"]: r["n_sections"] for r in res["trace"] if r["phase"].startswith("design")}
+    assert design == {"design_l1": 3}                              # one EGO level, 3 start speeds
+    assert len(res["results"]) > 3                                 # it searched
+    assert all(r["level"] == oracle.n_levels for r in res["results"])   # every speed is a top-level code speed
+    assert all(r["fallback"] is None for r in res["results"])
+    assert sorted(res["ego"].data.y_dict) == [1]
+    assert res["best_speed"] == pytest.approx(max(r["speed"] for r in res["results"] if np.isfinite(r["speed"])))

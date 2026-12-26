@@ -386,12 +386,12 @@ def sections(v):
          "optimum, c'est-à-dire leur deuxième point de départ."),
         ("6. Les runs, un par un", "<b>À regarder</b> : la colonne « meilleur niveau 1 ». Dans R, la recherche trouve au niveau 1 "
          "(NPLLT × NeuralFoil) des sections plus rapides que tout son plan de départ, ancien optimum compris, de "
-         f"{' et '.join(fr(r['low_search'] - r['low_plan'], 3) for (c, _), r in runs.items() if c == 'R')} nd selon la graine, et monte à "
+         f"{', '.join(fr(r['low_search'] - r['low_plan'], 3) for (c, _), r in runs.items() if c == 'R')} nd selon la graine, et monte à "
          f"{fr(med('R', lambda r: r['low_search']))} nd (médiane) contre {fr(med('L', lambda r: r['low_search']))} nd pour L. Mais elle "
          f"fait {sum(len(search_rows(r, 2)) for (c, _), r in runs.items() if c == 'R')} évaluation de niveau 2 en tout, contre "
          f"{' à '.join(str(n) for n in sorted({min(l2_of('L')), max(l2_of('L'))}))} par run pour L : la vitesse tenue, qui ne compte que des "
          "observations de niveau 2, ne peut donc pas dépasser celle de l'ancien optimum. Le critère de l'EGO reçoit les mêmes coûts par "
-         "niveau dans les trois cas. La raison pour laquelle il ne choisit jamais le niveau 2 dans R <b>n'est pas établie</b>.", "runs", ""),
+         "niveau dans les trois cas. " + diagnostic(), "runs", ""),
         ("7. Limites et écarts au plan", LIMITES, None, ""),
     ]
 
@@ -418,6 +418,23 @@ def bref():
             "au moins au-dessus de l'Intens.</li></ul>")
 
 
+def diagnostic():
+    """Why R never asks for level 2: the numbers of diag_niveau.py (the EGO's speed model rebuilt from its saved state)."""
+    path = HERE / "mesures" / "diag_niveau.json"
+    if not path.exists():
+        return "La raison pour laquelle il ne choisit jamais le niveau 2 dans R <b>n'est pas établie</b>."
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    gap = {c: sorted(r["std_gap_median_kt"] for r in rows if r["case"] == c) for c in ("R", "L")}
+    return ("<b>Pourquoi</b> (diag_niveau.py, modèle de vitesse de l'EGO reconstruit depuis son état sauvegardé) : l'EGO décide du "
+            "niveau avec un modèle de l'écart entre niveau 2 et niveau 1, appris sur les seules vitesses de niveau 2 du plan. Dans R "
+            "ce sont l'Intens et l'ancien optimum, deux bonnes sections dont l'écart est presque le même : l'incertitude de ce modèle "
+            f"d'écart vaut {fr(gap['R'][0], 4)} à {fr(gap['R'][-1], 4)} nd (médiane sur le domaine, selon la graine), contre "
+            f"{fr(gap['L'][0], 3)} à {fr(gap['L'][-1], 3)} nd dans L juste avant sa première évaluation de niveau 2. L'EGO de R croit "
+            "donc connaître l'écart et juge le niveau 2 sans intérêt. C'est un effet du plan de départ à 2 points, pas de la reprise "
+            "du modèle des efforts. Limite : ce calcul ne rejoue pas la décision exacte de l'EGO (hyperparamètres réajustés, pas de "
+            "contrainte de faisabilité).")
+
+
 def l2_of(case):
     return [len(search_rows(r, 2)) for (c, _), r in runs.items() if c == case] or [0]
 
@@ -441,8 +458,10 @@ avec une règle qui réduit le nombre de fils du modèle selon la mémoire libre
 graine 4 a tourné avec la même règle. Les runs perdus sont gardés à part, ils ne sont pas dans les figures.</li>
 <li>R contre L ne sépare pas le modèle hérité de l'ancien optimum : R reçoit l'ancien optimum comme deuxième point de départ, L une
 section tirée au hasard. La vitesse que R tient dès le début vient de cette section, pas du modèle.</li>
-<li>Le run R de la graine 0 relancé a tourné l'après-midi, en partie seul sur la machine : son temps d'horloge n'est pas comparable
+<li>Le run R de la graine 0 relancé a tourné l'après-midi, seul sur la machine à partir de 15 h : son temps d'horloge n'est pas comparable
 à celui de L et F de la même graine.</li>
+<li>Le plan de niveau 2 de R (Intens + ancien optimum) empêche à lui seul le niveau 2 d'être choisi (partie 6) : le test ne dit
+donc pas ce que vaudrait une reprise dont le plan de niveau 2 serait plus étalé.</li>
 <li>Dans R, le plan de niveau 1 reprend les mêmes 60 sections que la première optimisation (même graine) : c'est le cas le plus
 favorable à la reprise.</li>
 <li>Les codes de ce test sont rapides (0,25 s et quelques secondes par calcul). Le test ne dit rien d'un niveau haut cher (CFD), où

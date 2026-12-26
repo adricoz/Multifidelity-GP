@@ -7,6 +7,9 @@ one of three cases (everything else as the 2026-12-23 campaign job: same referen
      model data (its data/evaluations.csv: ok rows tagged start or b<i>_fp<j>, never the _corr rows), its XFOIL polar
      cache is copied before any code runs, and the EGO start design has --n-top-speeds points at levels >= 2 with the
      Intens start section first and the resumed run's returned section second, at every level.
+  U  from scratch, the EGO sees ONE speed level, the top one (the corrected top-level speed: level L-1 fixed point +
+     one level-L run per condition + first-order correction): its start design has --n-top-speeds points and it only
+     chooses the next section. The effort model is fed as in the other cases.
 Unknown options are passed to run_real_ego.py (--seed, --name, --search-profile, --budget-s, --time-limit-min,
 --workers, --vpp-workers, --n-l1-speeds, --max-evals ...). After the run: <run>/results/reprise.json.
 Exit code = the run's (an exception = 1).
@@ -171,6 +174,22 @@ def with_seeds(run_ego, seeds, info: dict):
     return run
 
 
+def one_speed_level(run_ego):
+    """run_ego whose EGO sees one speed level, the oracle's top level: the last entries of sizes and speed_costs are
+    kept, every speed is asked at the top level. A section that fails at the top level is a failed evaluation: its
+    lower-level speed (the oracle's fallback) must not enter the top-level data."""
+    def run(oracle, bounds, feasibility, start_scores, sizes, speed_costs, *args, **kwargs):
+        top = len(sizes)
+
+        class TopLevel:
+            @staticmethod
+            def speeds(sections, level):  # noqa: ARG004  (the EGO's only level)
+                return [{**o, "fallback": None} for o in oracle.speeds(sections, top)]
+
+        return run_ego(TopLevel(), bounds, feasibility, start_scores, [sizes[-1]], [speed_costs[-1]], *args, **kwargs)
+    return run
+
+
 def cap_refit(max_size: int):
     """Every LoopV2 built from now on freezes the effort model's hyperparameters above max_size points (its own
     max_refit_size rule; the first fit always happens). Returns the original class."""
@@ -192,9 +211,9 @@ def read_json(path: Path) -> dict:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--case", choices=("F", "L", "R"), required=True)
+    parser.add_argument("--case", choices=("F", "L", "R", "U"), required=True)
     parser.add_argument("--resume-from", default=None, help="case R: finished run folder (relative to cosa/)")
-    parser.add_argument("--n-top-speeds", type=int, default=2, help="cases L, R: EGO start design at levels >= 2")
+    parser.add_argument("--n-top-speeds", type=int, default=2, help="cases L, R: EGO start design at levels >= 2; case U: at the EGO's only level")
     parser.add_argument("--max-refit-size", type=int, default=None,
                         help="every case: no hyperparameter refit of the effort model above this number of points "
                              "(a refit on 3432 points took 55 min and 20 GB in the smoke; the size grows as n^2)")
@@ -202,7 +221,7 @@ def main(argv=None) -> int:
     if "--method" in rest:
         raise SystemExit("--method is always ego_corrige here")
     if args.case != "F" and "--ego-design" in rest:
-        raise SystemExit("cases L and R set --ego-design themselves")
+        raise SystemExit("cases L, R and U set --ego-design themselves")
     if "--reference-run" not in rest:
         rest += ["--reference-run", REFERENCE]
     ego = rre.make_parser().parse_args(["--method", "ego_corrige"] + rest)       # validates the pass-through
@@ -214,6 +233,10 @@ def main(argv=None) -> int:
     info, seeds, resume = {}, [], None
     if args.case in ("L", "R"):
         rest += ["--ego-design", str(ego.n_l1_speeds)] + [str(args.n_top_speeds)] * (n_levels - 1)
+    if args.case == "U":
+        rest += ["--ego-design"] + ["0"] * (n_levels - 1) + [str(args.n_top_speeds)]   # recorded: no lower-level speed
+        # shortcut: replaces run_ego as with_seeds does; make the number of EGO levels an option of run_real_ego if kept
+        section_methods.run_ego = one_speed_level(section_methods.run_ego)
     if args.case == "R":
         if not args.resume_from:
             raise SystemExit("case R needs --resume-from")

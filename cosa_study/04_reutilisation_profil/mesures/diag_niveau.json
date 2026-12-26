@@ -1,0 +1,104 @@
+[
+ {
+  "case": "R",
+  "seed": 0,
+  "run": "2026-12-26_1202_r9_R_s0",
+  "sizes": [
+   123,
+   2
+  ],
+  "cost_ratio": 16.207486245303272,
+  "rho": 1.0000000941611193,
+  "std_level1_median_kt": 0.034177854794676325,
+  "std_gap_median_kt": 9.075019674654455e-05,
+  "n_level1_sections": 123,
+  "n_level1_sections_top_preferred": 0,
+  "n_random": 4000,
+  "n_random_top_preferred": 0
+ },
+ {
+  "case": "R",
+  "seed": 2,
+  "run": "2026-12-26_0556_r9_R_s2",
+  "sizes": [
+   115,
+   2
+  ],
+  "cost_ratio": 16.207486245303272,
+  "rho": 1.000000984159876,
+  "std_level1_median_kt": 0.045473173599523575,
+  "std_gap_median_kt": 0.0007664123616677207,
+  "n_level1_sections": 115,
+  "n_level1_sections_top_preferred": 0,
+  "n_random": 4000,
+  "n_random_top_preferred": 0
+ },
+ {
+  "case": "R",
+  "seed": 4,
+  "run": "2026-12-26_0708_r9_R_s4",
+  "sizes": [
+   93,
+   2
+  ],
+  "cost_ratio": 16.207486245303272,
+  "rho": 1.0000054574123032,
+  "std_level1_median_kt": 0.04887116946888982,
+  "std_gap_median_kt": 0.005372762670636244,
+  "n_level1_sections": 93,
+  "n_level1_sections_top_preferred": 43,
+  "n_random": 4000,
+  "n_random_top_preferred": 0
+ },
+ {
+  "case": "L",
+  "seed": 0,
+  "run": "2026-12-26_0105_r9_L_s0",
+  "sizes": [
+   84,
+   2
+  ],
+  "cost_ratio": 16.207486245303272,
+  "rho": 1.0000302228876177,
+  "std_level1_median_kt": 0.04707068445076369,
+  "std_gap_median_kt": 0.035648146070389096,
+  "n_level1_sections": 84,
+  "n_level1_sections_top_preferred": 83,
+  "n_random": 4000,
+  "n_random_top_preferred": 0
+ },
+ {
+  "case": "L",
+  "seed": 2,
+  "run": "2026-12-26_0547_r9_L_s2",
+  "sizes": [
+   79,
+   2
+  ],
+  "cost_ratio": 16.207486245303272,
+  "rho": 1.0000011891485592,
+  "std_level1_median_kt": 0.04965854527915234,
+  "std_gap_median_kt": 0.04093411595100124,
+  "n_level1_sections": 79,
+  "n_level1_sections_top_preferred": 78,
+  "n_random": 4000,
+  "n_random_top_preferred": 0
+ },
+ {
+  "case": "L",
+  "seed": 4,
+  "run": "2026-12-26_0750_r9_L_s4",
+  "sizes": [
+   76,
+   2
+  ],
+  "cost_ratio": 16.207486245303272,
+  "rho": 1.000099319709991,
+  "std_level1_median_kt": 0.05436377344837565,
+  "std_gap_median_kt": 0.05771796062729678,
+  "n_level1_sections": 76,
+  "n_level1_sections_top_preferred": 75,
+  "n_random": 4000,
+  "n_random_top_preferred": 3
+ }
+]
