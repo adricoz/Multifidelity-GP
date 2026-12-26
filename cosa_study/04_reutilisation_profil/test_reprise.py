@@ -94,3 +94,17 @@ def test_cap_refit_forces_the_size(monkeypatch):
     run_reprise.cap_refit(3500)
     assert loop_v2.LoopV2(1, max_refit_size=None, seed=3) == "loop"
     assert seen == {"max_refit_size": 3500, "seed": 3}
+
+
+def test_threads_follow_the_free_memory(monkeypatch):
+    model = rr.MemoryBoundedTorsor([(0.0, 1.0)] * 13, costs=(1.0, 6.0), n_threads=7)
+    assert model.allowed_threads() == 7                       # no point yet
+    model.add(1, np.zeros((5251, 13)), np.zeros((5251, 7)))
+    model.add(2, np.zeros((8, 13)), np.zeros((8, 7)))
+    per_thread = 3 * 8 * 13 * 5259 ** 2                       # 8 GiB
+    for free, expected in ((1000 * 2 ** 30, 7), (4 * 3.5 * per_thread, 3), (2 ** 30, 1)):
+        monkeypatch.setattr(rr, "free_commit_bytes", lambda free=free: free)
+        assert model.allowed_threads() == expected
+        assert model.map_models(lambda k: k * k, range(6)) == [0, 1, 4, 9, 16, 25]
+    monkeypatch.undo()
+    assert rr.free_commit_bytes() > 2 ** 30                   # the real reading, on this machine

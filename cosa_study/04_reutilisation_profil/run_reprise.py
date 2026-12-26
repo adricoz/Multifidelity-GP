@@ -22,6 +22,7 @@ import os
 import re
 import shutil
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -79,12 +80,60 @@ def copy_polar_cache(source: Path, target: Path) -> int:
     return n
 
 
+def free_commit_bytes():
+    """Memory this process can still commit (Windows: what a numpy MemoryError is about); None elsewhere."""
+    if os.name != "nt":
+        return None
+    import ctypes  # noqa: PLC0415
+
+    class Status(ctypes.Structure):
+        _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong)] + [
+            (name, ctypes.c_ulonglong) for name in ("ullTotalPhys", "ullAvailPhys", "ullTotalPageFile",
+                                                    "ullAvailPageFile", "ullTotalVirtual", "ullAvailVirtual",
+                                                    "ullAvailExtendedVirtual")]
+    status = Status()
+    status.dwLength = ctypes.sizeof(Status)
+    ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status))
+    return int(status.ullAvailPageFile)
+
+
+class MemoryBoundedTorsor(TorsorCoKriging):
+    """TorsorCoKriging whose thread count follows the free memory (same results as any thread count). A fit or a
+    conditioning builds, in each thread, about 3 arrays (n, n, d) of float64 (mfego kernels: pairwise differences),
+    n the number of points of all levels: 8 GiB per thread at n = 5259, d = 13. The run r9_R_s0 of 2026-12-26 died
+    there (MemoryError) with 6 threads and two other runs on the machine."""
+    share = 0.25   # hand-set: 4 runs at a time on the machine, each asks at most a quarter of what is free
+    log = None     # run.log, to record the thread count when it changes
+    last_threads = None
+
+    def __getstate__(self):  # mean_only_copy is pickled for VPP workers: the run log stays behind
+        return {k: v for k, v in self.__dict__.items() if k != "log"}
+
+    def allowed_threads(self) -> int:
+        n, free = sum(self.sizes), free_commit_bytes()
+        if free is None or n == 0:
+            return self.n_threads
+        return max(1, min(self.n_threads, int(self.share * free // (3 * 8 * len(self.bounds) * n * n))))
+
+    def map_models(self, function, items) -> list:
+        threads = self.allowed_threads()
+        if threads != self.last_threads and self.log is not None:
+            self.log(f"effort model: {threads} threads of {self.n_threads} at {sum(self.sizes)} points (free memory)")
+        self.last_threads = threads
+        if threads <= 1:
+            return [function(item) for item in items]
+        with ThreadPoolExecutor(max_workers=min(threads, len(items))) as pool:
+            return list(pool.map(function, items))
+
+
 def inherited_start_design(ev: pd.DataFrame, polar_cache: Path, info: dict):
-    """A replacement of vpp_optimize.start_design (same signature): no code run; the same TorsorCoKriging filled with
-    the inherited points, after the copy of the polar cache into the run's code folder."""
+    """A replacement of vpp_optimize.start_design (same signature): no code run; a TorsorCoKriging (memory-bounded
+    thread count) filled with the inherited points, after the copy of the polar cache into the run's code folder."""
     def start_design(problem, runner, sizes, seed, n_models=7, costs=(1.0, 6.0), n_threads=1):  # noqa: ARG001
         info["polar_cache_entries"] = copy_polar_cache(polar_cache, Path(runner.work_dir) / "polar_cache")
-        surrogate = TorsorCoKriging(problem.bounds(), costs=costs, seed=seed, n_models=n_models, n_threads=n_threads)
+        surrogate = MemoryBoundedTorsor(problem.bounds(), costs=costs, seed=seed, n_models=n_models,
+                                        n_threads=n_threads)
+        surrogate.log = runner.run.log
         for level, (x, y) in enumerate(inherited_points(ev, len(costs)), start=1):
             if x.shape[1] != len(problem.bounds()):
                 raise ValueError(f"inherited points of dimension {x.shape[1]}, problem of {len(problem.bounds())}")
