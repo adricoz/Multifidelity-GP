@@ -1,0 +1,16 @@
+{
+ "name": "profile_v5_fort",
+ "comment": "Second profil du test de reutilisation (25/12/2026) : memes allures que profile_v5 (pres 45, travers 80, portant 130 deg), memes poids egaux, memes bornes de vent (8-16 nd au pres et au portant, 8-13 nd au travers), mais la loi de vent concentree en haut de plage (normale tronquee, moyenne 14.5 / 12.0 / 14.5 nd, ecart-type 1 nd). 3 noeuds au milieu de strates equiprobables (operating_profile.strata_nodes).",
+ "nodes_per_dim": 3,
+ "modes": [
+  {"name": "pres", "weight": 1,
+   "twa": {"fixed": 45},
+   "tws": {"mean": 14.5, "std": 1, "lower": 8, "upper": 16}},
+  {"name": "travers", "weight": 1,
+   "twa": {"fixed": 80},
+   "tws": {"mean": 12.0, "std": 1, "lower": 8, "upper": 13}},
+  {"name": "portant", "weight": 1,
+   "twa": {"fixed": 130},
+   "tws": {"mean": 14.5, "std": 1, "lower": 8, "upper": 16}}
+ ]
+}

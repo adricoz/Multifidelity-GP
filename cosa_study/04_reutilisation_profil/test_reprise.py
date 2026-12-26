@@ -1,0 +1,96 @@
+"""
+Fast tests of run_reprise.py (no code run): the second profile's nodes, the extra seeds of the EGO start design, the
+inherited effort-model points, and a resume on the analytic stub of cosa/tests/test_section_methods.py.
+Run: ..\\..\\.venv-mds\\Scripts\\python -m pytest test_reprise.py -q -p no:cacheprovider
+"""
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+HERE = Path(__file__).resolve().parent
+COSA = HERE.parents[1] / "cosa"
+for _i, _path in enumerate((COSA.parent / "mfego", COSA, COSA / "tests", HERE)):   # as cosa/tests/conftest.py
+    if str(_path) not in sys.path:
+        sys.path.insert(_i, str(_path))
+# pylint: disable=wrong-import-position
+import run_reprise as rr  # noqa: E402
+import test_section_methods as tsm  # noqa: E402
+from src.operating_profile import OperatingProfile  # noqa: E402
+from src.section_methods import Clock, SpeedOracle, run_ego  # noqa: E402
+
+
+def test_profile_nodes():
+    nodes = OperatingProfile.from_json(str(HERE / "profile_v5_fort.json")).nodes()
+    by_twa = {}
+    for n in nodes:
+        by_twa.setdefault(float(n["twa"]), []).append(float(n["tws"]))
+    expected = {45.0: [13.49, 14.42, 15.26], 80.0: [10.92, 11.80, 12.53], 130.0: [13.49, 14.42, 15.26]}
+    assert sorted(by_twa) == sorted(expected)
+    for twa, tws in expected.items():
+        assert sorted(by_twa[twa]) == pytest.approx(tws, abs=0.01)
+    assert sum(n["weight"] for n in nodes) == pytest.approx(1.0)
+    assert len({round(n["weight"], 12) for n in nodes}) == 1
+
+
+def stub_ego(tmp_path, sizes, seeds=None, budget=400.0):
+    loop = tsm.StubLoop()
+    clock = Clock(loop.runner, loop.run, lambda: loop.run.t)
+    info = {}
+    ego = rr.with_seeds(run_ego, seeds, info) if seeds is not None else run_ego
+    res = ego(SpeedOracle(loop, "corrected"), [(-1.0, 1.0)], lambda x: np.ones(len(np.atleast_2d(x)), dtype=bool),
+              np.array([0.0]), sizes, [2.0, 25.0], clock, budget, 1e9, seed=1, state_path=tmp_path / "ego.json",
+              log=lambda _: None)
+    return res, info
+
+
+def test_seeds_follow_the_start_section(tmp_path):
+    seed = np.array([0.5])
+    res, info = stub_ego(tmp_path, [6, 2], seeds=[seed])
+    assert info["design_sizes"] == [6, 2]
+    design = {r["phase"]: r["n_sections"] for r in res["trace"] if r["phase"].startswith("design")}
+    assert design == {"design_l1": 6, "design_l2": 2}             # the top-level design: exactly n_top_speeds = 2
+    first = {1: res["results"][:6], 2: res["results"][6:8]}
+    for level, rows in first.items():
+        assert all(r["level"] == level for r in rows)
+        assert rows[0]["z"] == pytest.approx([0.0]) and rows[1]["z"] == pytest.approx(seed)
+    with pytest.raises(AssertionError, match="no room"):
+        stub_ego(tmp_path, [6, 2], seeds=[[0.5], [0.6]])          # 1 + 2 seeds > 2 points at level 2
+
+
+def evaluations(rows):
+    cols = ["tag", "level", "ok", "x0", "x1"] + rr.OUTPUT_NAMES
+    return pd.DataFrame([(t, lv, ok, *p, *([float(sum(p) + lv)] * 7)) for t, lv, ok, p in rows], columns=cols)
+
+
+def test_inherited_points():
+    p = [(0.1, 0.2), (0.3, 0.4), (0.5, 0.6), (0.7, 0.8), (0.9, 1.0)]
+    ev = evaluations([("start", 1, True, p[0]), ("start", 1, True, p[1]), ("start", 1, True, p[2]),
+                      ("start", 2, True, p[0]), ("b1_fp1", 1, True, p[3]), ("b1_corr2", 2, True, p[3]),
+                      ("b2_fp1", 1, False, p[4])])
+    out = rr.inherited_points(ev, 2)
+    assert [len(x) for x, _ in out] == [4, 1]
+    assert out[0][0].tolist() == [list(q) for q in p[:4]] and out[1][0].tolist() == [list(p[0])]
+    assert out[1][1].shape == (1, 7) and out[1][1][0, 0] == pytest.approx(sum(p[0]) + 2)
+    bad = evaluations([("start", 1, True, p[0]), ("start", 2, True, p[1])])
+    with pytest.raises(ValueError, match="not nested"):
+        rr.inherited_points(bad, 2)
+
+
+def test_resume_keeps_the_first_runs_best(tmp_path):
+    first, _ = stub_ego(tmp_path, [6, 3])
+    again, info = stub_ego(tmp_path, [6, 2], seeds=[first["best"]])
+    assert info["design_sizes"] == [6, 2]
+    assert again["best_speed"] >= first["best_speed"] - 1e-12
+
+
+def test_cap_refit_forces_the_size(monkeypatch):
+    import src.loop_v2 as loop_v2
+    import run_reprise
+    seen = {}
+    monkeypatch.setattr(loop_v2, "LoopV2", lambda *a, **k: seen.update(k) or "loop")
+    run_reprise.cap_refit(3500)
+    assert loop_v2.LoopV2(1, max_refit_size=None, seed=3) == "loop"
+    assert seen == {"max_refit_size": 3500, "seed": 3}
