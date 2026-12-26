@@ -1,0 +1,43 @@
+{
+ "run": "C:\\Users\\SIM\\Desktop\\Code-Adri\\Multifidelity-GP-Clean\\cosa\\runs\\2026-12-26_0547_r9_L_s2",
+ "fixed_point": {
+  "max_iter": 10,
+  "tol_attitude_deg": 0.001,
+  "tol_speed_kt": 0.0001
+ },
+ "n_test": 15,
+ "test_indices": [
+  117,
+  118,
+  119,
+  120,
+  122,
+  123,
+  124,
+  125,
+  126,
+  127,
+  129,
+  130,
+  131,
+  132,
+  134
+ ],
+ "pool_rows": 2849,
+ "pool_first_excluded_row": 2849,
+ "pool_sections": 116,
+ "pool_entries_fp_rows_not_conditions_x_rounds": 0,
+ "subsets": [
+  "seed_only",
+  "nearest_5",
+  "nearest_15",
+  "nearest_40",
+  "random_sections_0.1",
+  "random_sections_0.25",
+  "random_sections_0.5",
+  "last_round",
+  "all"
+ ],
+ "rng_seed": 0,
+ "model": "TorsorCoKriging (run_reprise.MemoryBoundedTorsor), run's bounds/costs/seed, 6 effort models, hyperparameters fitted (MAP) on each subset"
+}

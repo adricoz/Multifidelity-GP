@@ -1,0 +1,40 @@
+{
+ "run": "C:\\Users\\SIM\\Desktop\\Code-Adri\\Multifidelity-GP-Clean\\cosa\\runs\\2026-12-26_0547_r9_L_s2",
+ "design": "chrono",
+ "n_top_sections": 13,
+ "top_indices": [
+  60,
+  61,
+  81,
+  90,
+  102,
+  103,
+  107,
+  109,
+  112,
+  121,
+  128,
+  133,
+  135
+ ],
+ "base_model_sizes": [
+  553,
+  7
+ ],
+ "base_fit_s": 59.306307499995455,
+ "fixed_point": {
+  "max_iter": 10,
+  "tol_attitude_deg": 0.001,
+  "tol_speed_kt": 0.0001
+ },
+ "k_folds": 5,
+ "n_train": [
+  2,
+  5,
+  10,
+  20
+ ],
+ "repeats": 3,
+ "rng_seed": 0,
+ "stated_limit_B": "nested co-kriging: the level-1 value at a level-2 row is the base model's level-1 mean there (no level-1 code ran exactly at that point); see ecart_<run>_sections.csv"
+}

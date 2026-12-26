@@ -71,7 +71,7 @@ def read_run(case, seed):
     found = trace.speed[(trace.phase == "search") & (trace.level == 1)] if "speed" in trace else pd.Series(dtype=float)
     assert len(low) >= n1, (folder.name, len(low))
     run = dict(case=case, seed=seed, folder=folder.name, trace=trace, held=held, final=float(final.best_speed),
-               low_plan=float(np.nanmax(low[:n1])), low_search=float(found.max()),
+               low_plan=float(np.nanmax(low[:n1])) if n1 else np.nan, low_search=float(found.max()),
                code=float(final.code_s), wall=float(final.wall_s), stop=re.search(r"stopped by: (\w+)", summary).group(1),
                scores=np.array([final[f"best_z{k}"] for k in range(10)]), design=design, reprise=reprise,
                refits=[(float(t), int(n)) for t, n in REFIT.findall(log)], threads=[(int(t), int(n)) for t, n in THREADS.findall(log)],
