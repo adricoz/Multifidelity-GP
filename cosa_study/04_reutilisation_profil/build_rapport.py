@@ -169,6 +169,7 @@ def table_promesse(v):
 def fig_progress(column, unit, scale, title, limit):
     fig = make_subplots(rows=1, cols=len(SEEDS), shared_yaxes=True, horizontal_spacing=0.03,
                         subplot_titles=[f"graine {s}" for s in SEEDS])
+    shown = set()
     for j, s in enumerate(SEEDS, start=1):
         for c, (name, col) in CASES.items():
             r = runs.get((c, s))
@@ -176,14 +177,15 @@ def fig_progress(column, unit, scale, title, limit):
                 continue
             ok = np.isfinite(r["held"])
             fig.add_trace(go.Scatter(x=r["trace"][column][ok] / scale, y=r["held"][ok], mode="lines", line=dict(color=col, width=2.2, shape="hv"),
-                                     name=name, legendgroup=c, showlegend=j == 1,
+                                     name=name, legendgroup=c, showlegend=c not in shown,
                                      hovertemplate="%{y:.4f} nd après %{x:.0f} " + unit + "<extra>" + name + "</extra>"), row=1, col=j)
             fig.add_trace(go.Scatter(x=[r["trace"][column].iloc[-1] / scale], y=[r["held"][-1]], mode="markers", showlegend=False,
                                      marker=dict(color=col, size=9), hoverinfo="skip"), row=1, col=j)
+            shown.add(c)
         if np.isfinite(V0):
             fig.add_hline(y=V0, line=dict(color="#000", dash="dash", width=1), row=1, col=j)
         fig.add_vline(x=limit, line=dict(color="#999", dash="dot", width=1), row=1, col=j)
-        fig.update_xaxes(title_text=f"temps ({unit})", row=1, col=j)
+        fig.update_xaxes(title_text=f"temps ({unit})", rangemode="tozero", row=1, col=j)
     style(fig, title, height=470, legend_rows=1)
     fig.update_yaxes(title_text="meilleure vitesse observée au niveau 2 (nd)", row=1, col=1)
     return fig
@@ -236,6 +238,7 @@ def fig_search_cost():
     fig.add_trace(go.Bar(y=labels, x=rounds, orientation="h", marker_color="#9e9e9e", showlegend=False), row=1, col=2)
     fig.update_layout(barmode="stack")
     fig.update_yaxes(autorange="reversed")
+    fig.update_yaxes(showticklabels=False, row=1, col=2)             # same runs, same order as the left panel
     return style(fig, "Coût d'une évaluation de recherche au niveau 1 (médiane par run)", height=440, legend_rows=1)
 
 
@@ -283,8 +286,8 @@ def fig_sections():
     fig.add_hline(y=0, line=dict(color="#000", width=2.5), row=2, col=1)
     style(fig, "Les sections rendues, comparées à la section de l'Intens", height=700, legend_rows=2)
     fig.update_xaxes(title_text="position le long de la corde x/c", row=2, col=1)
-    fig.update_yaxes(title_text="forme : y/c (%), échelle dilatée", row=1, col=1)
-    fig.update_yaxes(title_text="écart à la section de l'Intens (% de corde)", row=2, col=1)
+    fig.update_yaxes(title_text="y/c (%), échelle dilatée", row=1, col=1)
+    fig.update_yaxes(title_text="écart à l'Intens (% de corde)", row=2, col=1)
     return fig
 
 
@@ -370,7 +373,8 @@ def sections(v):
          f"{eval_wall_of('R'):.0f} s d'horloge dans R contre {eval_wall_of('L'):.0f} s dans L (médianes), pour "
          f"{fr(med('R', lambda r: search_rows(r).code.median()), 1)} s et {fr(med('L', lambda r: search_rows(r).code.median()), 1)} s de codes : "
          "le modèle hérité coûte plus cher à tenir à jour que les codes qu'il évite. Le nombre de tours de point fixe dit si le modèle "
-         "hérité aide sur des sections nouvelles."),
+         f"hérité aide sur des sections nouvelles : {fr(med('R', lambda r: search_rows(r).rounds.mean()), 2)} tours dans R contre "
+         f"{fr(med('L', lambda r: search_rows(r).rounds.mean()), 2)} dans L (médiane des moyennes par run)."),
         ("5. Les sections rendues, jugées", "", "juge",
          "À gauche : vitesse moyenne jugée au niveau 2 sous le second profil, un point par run ; losanges noirs : les optimums de la "
          f"première optimisation, rejugés sous le second profil ; tirets : l'Intens ({fr(V0)} nd). À droite : gain par condition de "
