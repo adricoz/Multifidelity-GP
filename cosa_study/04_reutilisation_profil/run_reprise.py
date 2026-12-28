@@ -12,6 +12,9 @@ one of three cases (everything else as the 2026-12-23 campaign job: same referen
      chooses the next section. The effort model is fed as in the other cases.
 Unknown options are passed to run_real_ego.py (--seed, --name, --search-profile, --budget-s, --time-limit-min,
 --workers, --vpp-workers, --n-l1-speeds, --max-evals ...). After the run: <run>/results/reprise.json.
+--last-round-only (any case): the effort model keeps one code round per fixed point, the last one: a round that
+replaces the previous one removes it from the model's data (the 2026-12-26 measure: same first guess of a new section's
+equilibrium with 1307 points as with 2729). Case R then also inherits only the last round of each fixed point.
 Exit code = the run's (an exception = 1).
 
 Usage (any folder; the run works from cosa/):
@@ -46,10 +49,26 @@ MODEL_TAGS = r"start|b\d+_fp\d+"                       # rows that fed the effor
 PROBLEM_KEYS = ("search_box", "k", "search_box_name", "ixx_v_rule", "ixx_v_factor", "levels", "xtr", "no_xtr_fallback")
 
 
-def inherited_points(ev: pd.DataFrame, n_levels: int) -> list:
+def last_rounds(ev: pd.DataFrame, n_section: int, n_conditions: int) -> pd.Series:
+    """Mask of the rows to keep when each fixed point keeps its last code round: of the rows of one batch tag
+    b<i>_fp<j>, one level and one section (in file order, failed runs included: n_conditions rows per round), the
+    last n_conditions. A group whose size is not a multiple of n_conditions is kept whole. Other tags: kept."""
+    x_cols = sorted((c for c in ev.columns if re.fullmatch(r"x\d+", c)), key=lambda c: int(c[1:]))[:n_section]
+    keep = pd.Series(True, index=ev.index)
+    fp = ev[ev["tag"].astype(str).str.fullmatch(r"b\d+_fp\d+")]
+    for _, rows in fp.groupby(["tag", "level"] + x_cols, sort=False):
+        if len(rows) % n_conditions == 0:
+            keep[rows.index[:-n_conditions]] = False
+    return keep
+
+
+def inherited_points(ev: pd.DataFrame, n_levels: int, last_round=None) -> list:
     """[(x, y)] per level, level 1 first: the ok rows tagged start / b<i>_fp<j> with finite outputs (start_design
-    drops non-finite rows too). Raises if a level-l point (l >= 2) is not a level-(l-1) point (nested design)."""
+    drops non-finite rows too). Raises if a level-l point (l >= 2) is not a level-(l-1) point (nested design).
+    last_round = (n_section, n_conditions): only the last code round of each fixed point (last_rounds)."""
     x_cols = sorted((c for c in ev.columns if re.fullmatch(r"x\d+", c)), key=lambda c: int(c[1:]))
+    if last_round is not None:
+        ev = ev[last_rounds(ev, *last_round)]
     ok = ev["ok"].map(lambda v: v is True or str(v).strip().lower() == "true")
     keep = ok & ev["tag"].astype(str).str.fullmatch(MODEL_TAGS) & np.isfinite(ev[OUTPUT_NAMES]).all(axis=1)
     out = []
@@ -129,7 +148,38 @@ class MemoryBoundedTorsor(TorsorCoKriging):
             return list(pool.map(function, items))
 
 
-def inherited_start_design(ev: pd.DataFrame, polar_cache: Path, info: dict):
+def drop_rows(surrogate, level: int, rows) -> int:
+    """Removes from the data of a level the points equal to one of `rows`; the number removed. The fitted models are
+    unchanged until the next fit."""
+    x = surrogate.x_lists[level - 1]
+    gone = np.zeros(len(x), dtype=bool)
+    for row in rows:
+        gone |= np.all(x == np.asarray(row, dtype=float), axis=1)
+    surrogate.x_lists[level - 1], surrogate.y_lists[level - 1] = x[~gone], surrogate.y_lists[level - 1][~gone]
+    return int(gone.sum())
+
+
+def last_round_only(fixed_point_class):
+    """A FixedPoint class whose model keeps one code round per section: when a round is injected, the previous
+    round's point of every condition that receives a new point leaves the model's data, at all the injected levels
+    at once (a nested design stays nested). A condition whose new run failed keeps its previous point."""
+    class LastRound(fixed_point_class):
+        def inject(self, x, outputs, code_s):
+            entered = np.ones(len(x), dtype=bool)
+            for level in self.inject_levels:
+                entered &= np.all(np.isfinite(outputs[level]), axis=1)
+            conditions = np.flatnonzero(self.history[-1]["success"])       # the conditions of the rows of x
+            kept = getattr(self, "kept", {})                               # {condition: its point in the model}
+            # shortcut: reaches the surrogate behind the loop's _DeferredFit; give FixedPoint a replace option if kept
+            surrogate = self.model.loop.surrogate if hasattr(self.model, "loop") else self.model
+            for level in self.inject_levels:
+                drop_rows(surrogate, level, [kept[c] for c in conditions[entered] if c in kept])
+            super().inject(x, outputs, code_s)
+            self.kept = {**kept, **{int(c): x[i].copy() for i, c in enumerate(conditions) if entered[i]}}
+    return LastRound
+
+
+def inherited_start_design(ev: pd.DataFrame, polar_cache: Path, info: dict, last_round=None):
     """A replacement of vpp_optimize.start_design (same signature): no code run; a TorsorCoKriging (memory-bounded
     thread count) filled with the inherited points, after the copy of the polar cache into the run's code folder."""
     def start_design(problem, runner, sizes, seed, n_models=7, costs=(1.0, 6.0), n_threads=1):  # noqa: ARG001
@@ -137,7 +187,7 @@ def inherited_start_design(ev: pd.DataFrame, polar_cache: Path, info: dict):
         surrogate = MemoryBoundedTorsor(problem.bounds(), costs=costs, seed=seed, n_models=n_models,
                                         n_threads=n_threads)
         surrogate.log = runner.run.log
-        for level, (x, y) in enumerate(inherited_points(ev, len(costs)), start=1):
+        for level, (x, y) in enumerate(inherited_points(ev, len(costs), last_round), start=1):
             if x.shape[1] != len(problem.bounds()):
                 raise ValueError(f"inherited points of dimension {x.shape[1]}, problem of {len(problem.bounds())}")
             surrogate.add(level, x, y)
@@ -217,6 +267,8 @@ def main(argv=None) -> int:
     parser.add_argument("--max-refit-size", type=int, default=None,
                         help="every case: no hyperparameter refit of the effort model above this number of points "
                              "(a refit on 3432 points took 55 min and 20 GB in the smoke; the size grows as n^2)")
+    parser.add_argument("--last-round-only", action="store_true",
+                        help="every case: the effort model keeps the last code round of each fixed point (module docstring)")
     args, rest = parser.parse_known_args(argv)
     if "--method" in rest:
         raise SystemExit("--method is always ego_corrige here")
@@ -255,12 +307,16 @@ def main(argv=None) -> int:
         rest += ["--seed-design"] + ["0"] * n_levels                          # recorded as such: no seed code
         # shortcut: replaces internal names of run_real_ego / section_methods (model_oracle calls the module global
         # start_design; main imports run_ego from section_methods at call time); make them options if the resume is kept
-        rre.start_design = inherited_start_design(ev, resume / "data" / "codes" / "polar_cache", info)
+        last_round = (int(other["k"]), len(other["conditions"])) if args.last_round_only else None
+        rre.start_design = inherited_start_design(ev, resume / "data" / "codes" / "polar_cache", info, last_round)
         if seeds:
             section_methods.run_ego = with_seeds(section_methods.run_ego, seeds, info)
 
     if args.max_refit_size:
         cap_refit(args.max_refit_size)
+    if args.last_round_only:
+        # shortcut: replaces the fixed-point class SpeedOracle builds; make it an option of SpeedOracle if kept
+        section_methods._ClosableFixedPoint = last_round_only(section_methods._ClosableFixedPoint)
     os.chdir(COSA)
     before = set(RUNS.glob(f"*_{ego.name}"))
     rre.main(["--method", "ego_corrige"] + rest)
@@ -276,7 +332,7 @@ def main(argv=None) -> int:
         "n_top_speeds": args.n_top_speeds if args.case != "F" else None, "seeds": seeds,
         "inherited_model_sizes": info.get("inherited_sizes"),
         "polar_cache_entries_copied": info.get("polar_cache_entries"),
-        "max_refit_size": args.max_refit_size,
+        "max_refit_size": args.max_refit_size, "last_round_only": args.last_round_only,
         "budget_code_s": config["budget_code_s"], "wall_limit_s": config["wall_limit_s"],
         "search_profile": config["search_profile"], "argv": ["--method", "ego_corrige"] + rest}, indent=1),
         encoding="utf-8")

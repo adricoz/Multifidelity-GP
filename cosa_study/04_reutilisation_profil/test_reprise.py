@@ -124,3 +124,53 @@ def test_one_speed_level(tmp_path):
     assert all(r["fallback"] is None for r in res["results"])
     assert sorted(res["ego"].data.y_dict) == [1]
     assert res["best_speed"] == pytest.approx(max(r["speed"] for r in res["results"] if np.isfinite(r["speed"])))
+
+
+def test_last_rounds_of_inherited_points():
+    a, b = (0.1, 0.2), (0.3, 0.4)                       # 1 section coordinate + 1 attitude, 2 conditions per round
+    rows = [("start", 1, True, a), ("start", 2, True, a)]
+    rows += [("b1_fp1", 1, True, (0.5, r + c / 10)) for r in (1, 2, 3) for c in (0, 1)]     # 3 rounds of a section
+    rows += [("b1_fp1", 1, True, (0.7, 5.0)), ("b1_fp1", 1, True, (0.7, 5.1)), ("b1_fp1", 1, True, (0.7, 5.2))]  # not 2 x rounds
+    rows += [("b2_fp1", 1, True, (0.5, 9.0)), ("b2_fp1", 1, False, (0.5, 9.1))]             # same section, another batch
+    ev = evaluations(rows)
+    assert len(rr.inherited_points(ev, 2)[0][0]) == 11
+    x = rr.inherited_points(ev, 2, last_round=(1, 2))[0][0]
+    assert x.tolist() == [list(a), [0.5, 3.0], [0.5, 3.1], [0.7, 5.0], [0.7, 5.1], [0.7, 5.2], [0.5, 9.0]]
+    assert b not in x.tolist()
+
+
+def test_last_round_only_keeps_one_round_per_condition():
+    from point_fixe import FixedPoint  # noqa: PLC0415  (on sys.path through src.loop_v2)
+
+    class Model:                                         # two nested levels, no fit
+        def __init__(self):
+            self.x_lists, self.y_lists = [np.zeros((0, 3)), np.zeros((0, 3))], [np.zeros((0, 7)), np.zeros((0, 7))]
+        sizes = property(lambda self: tuple(len(x) for x in self.x_lists))
+        def predict(self, x, level=None):
+            return np.zeros((len(x), 7))
+        def add(self, level, x, y):
+            self.x_lists[level - 1] = np.vstack([self.x_lists[level - 1], x])
+            self.y_lists[level - 1] = np.vstack([self.y_lists[level - 1], y])
+        def fit(self, refit=False):
+            pass
+
+    def states(attitudes, success=(True, True, True)):
+        return [{"success": s, "speed": 10.0 + a, "attitude": np.array([a, 2 * a])} for a, s in zip(attitudes, success)]
+
+    model = Model()
+    model.add(1, np.array([[9.0, 9.0, 9.0]]), np.ones((1, 7)))               # a point of another section stays
+    fp = rr.last_round_only(FixedPoint)("fp", model, [0.5], 1, (1, 2), tol_attitude=1e-9, tol_speed=1e-9)
+    for k, (attitudes, success, failed) in enumerate([((1.0, 2.0, 3.0), (True, True, True), None),
+                                                      ((1.1, 2.1, 3.1), (True, True, True), 1),      # condition 1: run fails
+                                                      ((1.2, 2.2, 3.2), (True, False, True), None)]):  # condition 1: no equilibrium
+        fp.accept(states(attitudes, success))
+        x = fp.points()
+        y = np.full((len(x), 7), float(k))
+        if failed is not None:
+            y[failed] = np.nan
+        fp.inject(x, {1: y, 2: y}, {1: np.zeros(len(x)), 2: np.zeros(len(x))})
+    # condition 0 and 2: the third round only; condition 1: its first round (second failed, third not solved)
+    expected = [[0.5, 1.2, 2.4], [0.5, 2.0, 4.0], [0.5, 3.2, 6.4]]
+    assert sorted(model.x_lists[1].tolist()) == expected
+    assert sorted(model.x_lists[0].tolist()) == expected + [[9.0, 9.0, 9.0]]
+    assert sorted(model.y_lists[1][:, 0].tolist()) == [0.0, 2.0, 2.0]
