@@ -61,7 +61,9 @@ def read_run(case, seed):
     final = trace[trace.phase == "final"].iloc[-1]
     assert abs(held[-1] - final.best_speed) < 1e-9, (folder.name, held[-1], final.best_speed)
     design, reprise = (json.loads((res / n).read_text(encoding="utf-8")) for n in ("design.json", "reprise.json"))
-    assert reprise["case"] == case and abs(reprise["budget_code_s"] - BUDGET) < 1e-6 and reprise["max_refit_size"] == 3500
+    # case M = case L launched with --no-memory (launch_sansmemoire.ps1)
+    assert reprise["case"] == ("L" if case == "M" else case) and reprise.get("no_memory", False) == (case == "M"), folder.name
+    assert abs(reprise["budget_code_s"] - BUDGET) < 1e-6 and reprise["max_refit_size"] == 3500
     assert abs(reprise["wall_limit_s"] - 60 * WALL_MIN) < 1e-6 and reprise["search_profile"].endswith("profile_v5_fort.json")
     log = (folder / "run.log").read_text(encoding="utf-8", errors="replace")
     summary = (res / "summary.txt").read_text(encoding="utf-8", errors="replace")

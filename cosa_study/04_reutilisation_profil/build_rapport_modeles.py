@@ -5,7 +5,8 @@ Nothing is recomputed: the page reads
   1. the runs of case U (one speed level) and case L (two speed levels), cosa/runs/*_r9_<case>_s<seed>, through
      build_rapport.read_run;
   2. mesures/ecart_<run>_<design>.csv of mesure_ecart.py (level difference learned on the efforts or on the speed);
-  3. mesures/points_<run>_summary.csv of mesure_points.py (how many effort-model points are needed).
+  3. mesures/points_<run>_summary.csv of mesure_points.py (how many effort-model points are needed);
+  4. the runs of case M (case L launched with --no-memory, launch_sansmemoire.ps1) against the same runs of case L.
 Without --partial every part must be there.
 """
 import html
@@ -25,10 +26,12 @@ from build_rapport import BUDGET, HERE, SEEDS, V0, WALL_MIN, figure, fr, style
 
 PARTIAL = "--partial" in sys.argv
 MES = HERE / "mesures"
-COLORS = {"L": "#1f77b4", "U": "#2ca02c", "A": "#1f77b4", "B": "#d62728", "C": "#7f7f7f", "B_floor": "#000000"}
+COLORS = {"L": "#1f77b4", "U": "#2ca02c", "M": "#d62728", "A": "#1f77b4", "B": "#d62728", "C": "#7f7f7f", "B_floor": "#000000"}
 NAMES = {"L": "L : EGO à deux niveaux de vitesse", "U": "U : EGO à un seul niveau de vitesse",
+         "M": "M : comme L, le modèle des efforts oublie les sections précédentes",
          "A": "A : écart appris sur la vitesse (EGO actuel)", "B": "B : écart appris sur les efforts",
          "C": "C : écart moyen constant", "B_floor": "plancher : B avec les calculs de niveau 2 de la section"}
+MARGIN = 0.0035                     # hand-set before the no-memory runs: the spread of the three judged L runs (kt)
 TARGET = 0.01                       # hand-set: the bar asked of a predicted level-2 speed (kt), the gap between good sections
 
 
@@ -38,7 +41,7 @@ def rms(x):
 
 
 # ------------------------------------------------------------------------------------------------ 1. one level or two
-runs = {(c, s): r for c in ("L", "U") for s in SEEDS if (r := br.read_run(c, s)) is not None}
+runs = {(c, s): r for c in ("L", "U", "M") for s in SEEDS if (r := br.read_run(c, s)) is not None}
 
 
 def top_evaluations(run):
@@ -53,25 +56,26 @@ def low_count(run):
     return int((ego.level < ego.level.max()).sum())
 
 
-def fig_levels():
+def fig_levels(cases=("L", "U"), column="code_s", scale=1.0, unit="s de codes", limit=BUDGET,
+               title="Vitesse tenue en fonction du temps de codes : un niveau de vitesse contre deux"):
     fig = make_subplots(rows=1, cols=len(SEEDS), shared_yaxes=True, horizontal_spacing=0.03, subplot_titles=[f"graine {s}" for s in SEEDS])
     shown = set()
     for j, s in enumerate(SEEDS, start=1):
-        for c in ("L", "U"):
+        for c in cases:
             r = runs.get((c, s))
             if r is None:
                 continue
             ok = np.isfinite(r["held"])
-            fig.add_trace(go.Scatter(x=r["trace"].code_s[ok], y=r["held"][ok], mode="lines", line=dict(color=COLORS[c], width=2.2, shape="hv"),
+            fig.add_trace(go.Scatter(x=r["trace"][column][ok] / scale, y=r["held"][ok], mode="lines", line=dict(color=COLORS[c], width=2.2, shape="hv"),
                                      name=NAMES[c], legendgroup=c, showlegend=c not in shown,
-                                     hovertemplate="%{y:.4f} nd après %{x:.0f} s de codes<extra>" + c + "</extra>"), row=1, col=j)
-            fig.add_trace(go.Scatter(x=[r["code"]], y=[r["held"][-1]], mode="markers", marker=dict(color=COLORS[c], size=9), showlegend=False,
+                                     hovertemplate="%{y:.4f} nd après %{x:.0f} " + unit + "<extra>" + c + "</extra>"), row=1, col=j)
+            fig.add_trace(go.Scatter(x=[r["trace"][column].iloc[-1] / scale], y=[r["held"][-1]], mode="markers", marker=dict(color=COLORS[c], size=9), showlegend=False,
                                      hoverinfo="skip"), row=1, col=j)
             shown.add(c)
         fig.add_hline(y=V0, line=dict(color="#000", dash="dash", width=1), row=1, col=j)
-        fig.add_vline(x=BUDGET, line=dict(color="#999", dash="dot", width=1), row=1, col=j)
-        fig.update_xaxes(title_text="temps de codes (s)", rangemode="tozero", row=1, col=j)
-    style(fig, "Vitesse tenue en fonction du temps de codes : un niveau de vitesse contre deux", height=470, legend_rows=1)
+        fig.add_vline(x=limit, line=dict(color="#999", dash="dot", width=1), row=1, col=j)
+        fig.update_xaxes(title_text=f"temps ({unit})", rangemode="tozero", row=1, col=j)
+    style(fig, title, height=470, legend_rows=1)
     fig.update_yaxes(title_text="meilleure vitesse observée au niveau 2 (nd)", row=1, col=1)
     return fig
 
@@ -80,7 +84,7 @@ def table_levels():
     head = ("<tr><th>Run</th><th>Arrêt</th><th>Codes (s)</th><th>Horloge (min)</th><th>Vitesses de niveau 2 demandées (finies)</th>"
             "<th>Vitesses de niveau 1</th><th>Annoncé (nd)</th><th>Jugé niveau 2 (nd)</th></tr>")
     rows = []
-    for (c, s), r in sorted(runs.items(), key=lambda kv: (kv[0][1], kv[0][0])):
+    for (c, s), r in sorted(((k, r) for k, r in runs.items() if k[0] != "M"), key=lambda kv: (kv[0][1], kv[0][0])):
         n_top, n_fin = top_evaluations(r)
         rows.append(f"<tr><td>{c}, graine {s}</td><td>{'budget de codes' if r['stop'] == 'budget' else 'limite d' + chr(39) + 'horloge'}</td>"
                     f"<td>{r['code']:.0f}</td><td>{r['wall'] / 60:.0f}</td><td>{n_top} ({n_fin})</td><td>{low_count(r)}</td>"
@@ -196,6 +200,72 @@ def table_points():
     return "<table class='tab'>" + head + "".join(rows) + "</table>"
 
 
+# ------------------------------------------------------------------------------------- 4. keep the effort model or not
+OUTSIDE = re.compile(r"VPP ([\d.]+) s, effort model ([\d.]+) s")
+PROMESSE = (f"Sur chacune des 3 graines, le run sans mémoire finit à une vitesse jugée au niveau 2 au moins égale à celle du run L de la "
+            f"même graine, moins {fr(MARGIN)} nd.")
+
+
+def diffs(rows):
+    return ", ".join(f"{r['diff']:+.4f}".replace(".", ",") for r in rows)
+
+
+def memory_rows():
+    """Per seed with both runs judged: the L and M runs and what the page compares."""
+    out = []
+    for s in SEEDS:
+        l, m = runs.get(("L", s)), runs.get(("M", s))
+        if l is None or m is None or not np.isfinite(m["judged"]):
+            continue
+        row = dict(seed=s, L=l, M=m, diff=m["judged"] - l["judged"])
+        for c, r in (("L", l), ("M", m)):
+            summary = (br.RUNS / r["folder"] / "results" / "summary.txt").read_text(encoding="utf-8", errors="replace")
+            vpp, model = map(float, OUTSIDE.search(summary).groups())
+            rounds = r["trace"].rounds[r["trace"].phase == "search"]
+            row[c + "_x"] = dict(vpp=vpp, model=model, rounds=float(rounds.mean()), n1=low_count(r), n2=top_evaluations(r))
+        # the speed M held when it had spent the code time of L (L may have stopped on the wall clock before its budget)
+        row["M_at_L"] = float(m["held"][m["trace"].code_s <= l["code"]][-1])
+        out.append(row)
+    return out
+
+
+def table_memory(rows):
+    head = ("<tr><th>Run</th><th>Arrêt</th><th>Codes (s)</th><th>Horloge (min)</th><th>dont modèle des efforts (min)</th><th>dont VPP (min)</th>"
+            "<th>Tours de point fixe par vitesse (moyenne)</th><th>Vitesses de niveau 1</th><th>Vitesses de niveau 2 (finies)</th>"
+            "<th>Jugé niveau 2 (nd)</th><th>M − L (nd)</th><th>Promesse</th></tr>")
+    body = []
+    for row in rows:
+        for c in ("L", "M"):
+            r, x = row[c], row[c + "_x"]
+            last = (f"<td>{row['diff']:+.4f}</td><td><b>{'tenue' if row['diff'] >= -MARGIN else 'non tenue'}</b></td>".replace(".", ",")
+                    if c == "M" else "<td></td><td></td>")
+            body.append(f"<tr><td>{c}, graine {row['seed']}</td><td>{'budget de codes' if r['stop'] == 'budget' else 'limite d' + chr(39) + 'horloge'}</td>"
+                        f"<td>{r['code']:.0f}</td><td>{r['wall'] / 60:.0f}</td><td>{x['model'] / 60:.0f}</td><td>{x['vpp'] / 60:.0f}</td>"
+                        f"<td>{fr(x['rounds'], 1)}</td><td>{x['n1']}</td><td>{x['n2'][0]} ({x['n2'][1]})</td><td>{fr(r['judged'])}</td>{last}</tr>")
+    return "<table class='tab'>" + head + "".join(body) + "</table>"
+
+
+def txt_memory(rows):
+    if not rows:
+        return "Runs en attente."
+    span = lambda v, nd=0: fr(min(v), nd) if fr(min(v), nd) == fr(max(v), nd) else f"{fr(min(v), nd)} à {fr(max(v), nd)}"
+    kept = sum(r["diff"] >= -MARGIN for r in rows)
+    out = ("Dans le cas L, chaque calcul de codes de niveau 1 entre dans le modèle des efforts et y reste : le modèle grossit pendant toute "
+           "la recherche. Dans le cas <b>M</b>, avant chaque nouvelle section, le modèle revient à son amorce (256 points de niveau 1 et 8 de "
+           "niveau 2) ; il n'apprend que la section en cours, le temps de son point fixe. Tout le reste est identique à L (EGO à deux niveaux "
+           f"de vitesse, mêmes graines, même budget de codes). <b>Promesse écrite avant la mesure</b> : « {PROMESSE} » "
+           f"({fr(MARGIN)} nd : écart entre les trois runs L, posé à la main.) <b>Tenue sur {kept} graines sur {len(rows)}</b> : M − L = "
+           f"{diffs(rows)} nd. "
+           f"Tours de point fixe par vitesse : M {span([r['M_x']['rounds'] for r in rows], 1)}, L {span([r['L_x']['rounds'] for r in rows], 1)}. "
+           f"Horloge : M {span([r['M']['wall'] / 60 for r in rows])} min, L {span([r['L']['wall'] / 60 for r in rows])} min, dont modèle des "
+           f"efforts M {span([r['M_x']['model'] / 60 for r in rows])} min, L {span([r['L_x']['model'] / 60 for r in rows])} min.")
+    for r in rows:
+        if r["L"]["stop"] != "budget":
+            out += (f" Graine {r['seed']} : L a été arrêté par l'horloge après {r['L']['code']:.0f} s de codes ; à ce même temps de codes, "
+                    f"M tenait {fr(r['M_at_L'])} nd (observé), L {fr(r['L']['final'])} nd.")
+    return out
+
+
 # ------------------------------------------------------------------------------------------------------- the page
 def txt_levels():
     both = [s for s in SEEDS if ("L", s) in runs and ("U", s) in runs and np.isfinite(runs[("U", s)]["judged"])]
@@ -256,6 +326,12 @@ def bref():
                      f"{d.points['all']:.0f}) donne le même premier essai ({fr(d.speed_rms_kt['last_round'])} contre {fr(d.speed_rms_kt['all'])} nd) "
                      f"pour un ajustement {d.fit_s_mean['all'] / d.fit_s_mean['last_round']:.0f} fois plus court ; les 40 sections les plus proches "
                      f"({d.points['nearest_40']:.0f} points) aussi ({fr(d.speed_rms_kt['nearest_40'])} nd).")
+    mem = memory_rows()
+    if mem:
+        items.append(f"<b>Garder ou non le modèle des efforts d'une section à l'autre (M contre L)</b> : promesse tenue sur "
+                     f"{sum(r['diff'] >= -MARGIN for r in mem)} graines sur {len(mem)} (M − L = "
+                     f"{diffs(mem)} nd, jugé au niveau 2), en "
+                     f"{np.mean([r['M']['wall'] for r in mem]) / 60:.0f} min d'horloge en moyenne contre {np.mean([r['L']['wall'] for r in mem]) / 60:.0f}.")
     cost = np.mean([runs[("U", s)]["code"] / top_evaluations(runs[("U", s)])[0] for s in both]) if both else np.nan
     return "<ul class='bref'>" + "".join(f"<li>{i}</li>" for i in items) + "</ul>" + LECTURE.format(cost=cost) if items else ""
 
@@ -267,7 +343,11 @@ dimension 10, c'est trop peu. Et prédire le niveau 2 d'une section depuis l'éc
 efforts qu'en passant par la vitesse : dans les deux cas l'erreur est de l'ordre de la différence qu'on cherche entre deux bonnes
 sections. Ce soir, la structure qui tient le mieux reste l'EGO à deux niveaux de vitesse ; le modèle des efforts, lui, peut être
 allégé de moitié sans dégrader son premier essai sur les 15 sections testées. Le cas U n'est pas encore la structure complète
-discutée le 26/12 (voir les limites).</p>"""
+discutée le 26/12 (voir les limites).</p>
+<p><b>Ajout du 28/12, partie 4 (lecture, la mienne)</b>. Sur ce problème, garder en mémoire les calculs des sections précédentes
+économise environ un tour de point fixe par section, soit quelques secondes de codes de niveau 1, et coûte des heures d'ajustement du
+modèle. La vitesse finale ne s'en ressent pas. Ce que la mesure ne dit pas : l'amorce du modèle reste nécessaire (le VPP a besoin d'un
+modèle au premier tour), et avec un niveau bas cher (ou la FSI) un tour économisé vaudrait davantage.</p>"""
 
 
 LIMITES = """<ul>
@@ -286,6 +366,11 @@ modèle de niveau 1, celle que le run a lui-même utilisée pour sa correction. 
 la qualité du premier essai, pas le nombre de tours du point fixe ; il faudrait relancer les codes pour le mesurer.</li>
 <li>Temps d'ajustement : mesurés à 6 fils pendant que d'autres calculs tournaient sur la machine (les runs U, l'autre mesure) ; leur
 rapport est indicatif.</li>
+<li>Partie 4 : les runs M ont tourné à 3 sur la machine, les runs L à 6 ; les temps d'horloge et les temps de codes (mesurés à l'horloge
+des codes) dépendent de cette charge, leur rapport est indicatif. Le nombre de tours de point fixe n'en dépend pas. Un run M s'arrête
+après l'évaluation qui dépasse le budget, comme L. Les écarts M − L sont de l'ordre de l'écart entre runs L (0,0035 nd) : la mesure dit
+« pas moins bien », pas « mieux ». Ce qui est retiré est la mémoire d'une section à l'autre ; l'amorce et les tours de la section en
+cours restent dans le modèle.</li>
 <li>Nombres posés à la main : barre de 0,01 nd, 15 sections de test, fractions 10/25/50 %, 5/15/40 sections voisines, 5 blocs de
 validation croisée, 3 tirages par taille.</li>
 </ul>"""
@@ -294,7 +379,7 @@ validation croisée, 3 tirages par taille.</li>
 def main():
     need = {"runs U": len([k for k in runs if k[0] == "U" and np.isfinite(runs[k]["judged"])]) == len(SEEDS),
             "ecart chrono": len(chrono) and chrono.seed.nunique() == 3, "ecart kfold": bool(len(kfold)), "ecart curve": bool(len(curve)),
-            "points": bool(len(summary)) and "all" in set(summary.subset)}
+            "points": bool(len(summary)) and "all" in set(summary.subset), "runs M": len(memory_rows()) == len(SEEDS)}
     missing = [k for k, ok in need.items() if not ok]
     assert PARTIAL or not missing, missing
     body = []
@@ -304,7 +389,7 @@ def main():
                 "(2) La différence entre les niveaux de codes s'apprend-elle mieux sur les efforts que sur la vitesse ? (3) Le modèle des "
                 "efforts a-t-il besoin de tous ses points ? Niveau 1 = NPLLT × NeuralFoil, niveau 2 = AVL × XFOIL. 1 nd = 1 nœud.</p>")
     body.append(bref())
-    n = 0
+    n, mem = 0, memory_rows()
     parts = [("1. Un niveau de vitesse ou deux", txt_levels(), [fig_levels()] if runs else [], table_levels() if runs else "",
               "Un panneau par graine. En abscisse le temps de codes dépensé, en ordonnée la meilleure vitesse observée au niveau 2 ; un point "
               f"marque la fin du run. Tirets : la section de l'Intens ({fr(V0)} nd). Pointillés : le budget. <b>À regarder</b> : quand "
@@ -327,7 +412,16 @@ def main():
               "l'erreur du premier essai sur la vitesse, au milieu sur l'attitude, à droite le temps d'ajustement. Tirets rouges : les "
               "tolérances du point fixe. <b>À regarder</b> : la distance de chaque point aux tirets (au-dessus, il faut au moins un tour "
               "de codes de plus), et ce que coûte en précision un modèle plus petit."),
-             ("4. Limites", LIMITES, [], "", "")]
+             ("4. Garder ou non le modèle des efforts d'une section à l'autre", txt_memory(mem),
+              [fig_levels(("L", "M"), title="Vitesse tenue en fonction du temps de codes : avec (L) et sans (M) mémoire des sections précédentes"),
+               fig_levels(("L", "M"), "wall_s", 60.0, "min d'horloge", WALL_MIN, "La même en fonction du temps d'horloge")] if mem else [],
+              table_memory(mem) if mem else "",
+              ["Un panneau par graine. En abscisse le temps de codes dépensé, en ordonnée la meilleure vitesse observée au niveau 2 ; un point "
+               "marque la fin du run. Tirets : la section de l'Intens. Pointillés : le budget. <b>À regarder</b> : les deux courbes "
+               "montent-elles au même rythme à temps de codes égal ?",
+               "Mêmes runs, en fonction du temps d'horloge (codes + VPP + ajustements du modèle). Pointillés : la limite d'horloge. "
+               "<b>À regarder</b> : l'instant où chaque run s'arrête."]),
+             ("5. Limites", LIMITES, [], "", "")]
     for title, intro, figs, table, captions in parts:
         body.append(f"<h2>{html.escape(title)}</h2><div class='intro'>{intro}</div>")
         for k, fig in enumerate(figs):
