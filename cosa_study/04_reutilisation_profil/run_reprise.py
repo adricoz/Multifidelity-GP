@@ -15,6 +15,9 @@ Unknown options are passed to run_real_ego.py (--seed, --name, --search-profile,
 --last-round-only (any case): the effort model keeps one code round per fixed point, the last one: a round that
 replaces the previous one removes it from the model's data (the 2026-12-26 measure: same first guess of a new section's
 equilibrium with 1307 points as with 2729). Case R then also inherits only the last round of each fixed point.
+--no-memory (cases F, L, U): the effort model forgets from one section to the next: the fixed point of a section reads
+the seed design and that section's own code rounds, nothing else (the reference that says what keeping the model
+brings to the search). The sections of a start design are then evaluated one after the other.
 Exit code = the run's (an exception = 1).
 
 Usage (any folder; the run works from cosa/):
@@ -179,6 +182,30 @@ def last_round_only(fixed_point_class):
     return LastRound
 
 
+def without_memory(oracle_class):
+    """A SpeedOracle class whose effort model forgets between sections: before every fixed point the model's data go
+    back to what they were at the oracle's first call (the seed design), and the sections of a call are evaluated one
+    after the other (side by side they would share their rounds; a top-level correction reads the model of its own
+    section). The hyperparameters are then those fitted on the seed design (the size never grows)."""
+    class NoMemory(oracle_class):
+        def speeds(self, sections, level):
+            out = []
+            for z in sections:
+                out += super().speeds([z], level)
+            return out
+
+        def fixed_points(self, sections, level):
+            if len(sections) != 1:
+                raise ValueError("no memory: one section per fixed-point call")
+            loop = self.loop
+            if not hasattr(self, "seed_sizes"):
+                self.seed_sizes = tuple(loop.surrogate.sizes)
+            loop.surrogate.truncate(self.seed_sizes)
+            loop.pending_fit = True
+            return super().fixed_points(sections, level)
+    return NoMemory
+
+
 def inherited_start_design(ev: pd.DataFrame, polar_cache: Path, info: dict, last_round=None):
     """A replacement of vpp_optimize.start_design (same signature): no code run; a TorsorCoKriging (memory-bounded
     thread count) filled with the inherited points, after the copy of the polar cache into the run's code folder."""
@@ -269,7 +296,11 @@ def main(argv=None) -> int:
                              "(a refit on 3432 points took 55 min and 20 GB in the smoke; the size grows as n^2)")
     parser.add_argument("--last-round-only", action="store_true",
                         help="every case: the effort model keeps the last code round of each fixed point (module docstring)")
+    parser.add_argument("--no-memory", action="store_true",
+                        help="cases F, L, U: the effort model forgets between sections (module docstring)")
     args, rest = parser.parse_known_args(argv)
+    if args.no_memory and (args.case == "R" or args.last_round_only):
+        raise SystemExit("--no-memory: not with case R (nothing inherited would be read) nor --last-round-only")
     if "--method" in rest:
         raise SystemExit("--method is always ego_corrige here")
     if args.case != "F" and "--ego-design" in rest:
@@ -314,6 +345,9 @@ def main(argv=None) -> int:
 
     if args.max_refit_size:
         cap_refit(args.max_refit_size)
+    if args.no_memory:
+        # shortcut: replaces the oracle class run_real_ego imports at call time; make it an option of SpeedOracle if kept
+        section_methods.SpeedOracle = without_memory(section_methods.SpeedOracle)
     if args.last_round_only:
         # shortcut: replaces the fixed-point class SpeedOracle builds; make it an option of SpeedOracle if kept
         section_methods._ClosableFixedPoint = last_round_only(section_methods._ClosableFixedPoint)
@@ -332,7 +366,7 @@ def main(argv=None) -> int:
         "n_top_speeds": args.n_top_speeds if args.case != "F" else None, "seeds": seeds,
         "inherited_model_sizes": info.get("inherited_sizes"),
         "polar_cache_entries_copied": info.get("polar_cache_entries"),
-        "max_refit_size": args.max_refit_size, "last_round_only": args.last_round_only,
+        "max_refit_size": args.max_refit_size, "last_round_only": args.last_round_only, "no_memory": args.no_memory,
         "budget_code_s": config["budget_code_s"], "wall_limit_s": config["wall_limit_s"],
         "search_profile": config["search_profile"], "argv": ["--method", "ego_corrige"] + rest}, indent=1),
         encoding="utf-8")

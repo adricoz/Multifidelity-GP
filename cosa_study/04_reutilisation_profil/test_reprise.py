@@ -174,3 +174,27 @@ def test_last_round_only_keeps_one_round_per_condition():
     assert sorted(model.x_lists[1].tolist()) == expected
     assert sorted(model.x_lists[0].tolist()) == expected + [[9.0, 9.0, 9.0]]
     assert sorted(model.y_lists[1][:, 0].tolist()) == [0.0, 2.0, 2.0]
+
+
+def test_without_memory_reads_the_seed_and_its_own_section(tmp_path):
+    loop = tsm.StubLoop()
+    clock = Clock(loop.runner, loop.run, lambda: loop.run.t)
+    model = loop.surrogate                                # the stub has no truncate (TorsorCoKriging does)
+    model.truncate = lambda sizes: setattr(model, "x_lists", [x[:n] for x, n in zip(model.x_lists, sizes)])
+    oracle = rr.without_memory(SpeedOracle)(loop, "corrected")
+    seed = tuple(loop.surrogate.sizes)
+    sizes, calls = [], []
+    inner = loop.run_codes
+    def run_codes(x, level):                              # the model's size and the section at every code call
+        sizes.append(tuple(loop.surrogate.sizes))
+        calls.append(np.unique(np.asarray(x)[:, 0]).tolist())
+        return inner(x, level)
+    loop.run_codes = run_codes
+    res = run_ego(oracle, [(-1.0, 1.0)], lambda x: np.ones(len(np.atleast_2d(x)), dtype=bool), np.array([0.0]), [4, 2],
+                  [2.0, 25.0], clock, 400.0, 1e9, seed=1, state_path=tmp_path / "ego.json", log=lambda _: None)
+    assert all(len(c) == 1 for c in calls)                # one section per code call
+    assert oracle.seed_sizes == seed
+    first = [s for s, c, before in zip(sizes, calls, [None] + calls[:-1]) if before is None or c != before]
+    assert first and all(s == seed for s in first)        # a new section starts from the seed design alone
+    assert max(sum(s) for s in sizes) < sum(seed) + 200   # nothing piles up over the run
+    assert len(res["results"]) > 6 and np.isfinite(res["best_speed"])
