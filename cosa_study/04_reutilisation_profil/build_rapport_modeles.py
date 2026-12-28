@@ -6,7 +6,9 @@ Nothing is recomputed: the page reads
      build_rapport.read_run;
   2. mesures/ecart_<run>_<design>.csv of mesure_ecart.py (level difference learned on the efforts or on the speed);
   3. mesures/points_<run>_summary.csv of mesure_points.py (how many effort-model points are needed);
-  4. the runs of case M (case L launched with --no-memory, launch_sansmemoire.ps1) against the same runs of case L.
+  4. the runs of case M (case L launched with --no-memory, launch_sansmemoire.ps1) against the same runs of case L;
+  5. the same case M on the campaign's wind profile (launch_sansmemoire_p1.ps1, cosa/runs/*_p1_M_s<seed>) against
+     01_ameliorations_cosa/rapport_campagne/campagne.csv.
 Without --partial every part must be there.
 """
 import html
@@ -266,6 +268,88 @@ def txt_memory(rows):
     return out
 
 
+# ------------------------------------------------------ 5. the no-memory version on the campaign's wind profile
+CAMPAIGN = HERE.parent / "01_ameliorations_cosa" / "rapport_campagne" / "campagne.csv"
+P1_SEEDS = (0, 1, 2, 3, 4)
+P1_FLOOR = 12.5425                  # hand-set before the runs (launch_sansmemoire_p1.ps1): lowest judged speed of the campaign's leading group
+JUDGED = re.compile(r"weighted over the map's conditions: L1 ([\d.]+) kt, L2 ([\d.]+) kt")
+STOPPED = re.compile(r"code ([\d.]+) s of the [\d.]+ s budget, wall ([\d.]+) min")
+ASKED = re.compile(r"speeds asked at level (\d): (\d+), finite (\d+).*?fixed-point rounds median (\d+)")
+METHODS = {"p1_M": ("version actuelle : plan léger, sans mémoire (28/12)", "#d62728"), "ego_corrige": ("EGO corrigé de la campagne", "#1f77b4"),
+           "ego_classique": ("EGO classique", "#17becf"), "v2": ("COSA v2", "#ff7f0e"), "montee": ("montée de gradient (niveau 1)", "#2ca02c"),
+           "ego2": ("EGO 2", "#9467bd"), "ego2_import": ("EGO 2 importé", "#8c564b"), "ego1": ("EGO 1", "#7f7f7f")}
+
+
+def p1_rows():
+    """The judged runs of launch_sansmemoire_p1.ps1 (cosa/runs/*_p1_M_s<seed>), one row per seed."""
+    out = []
+    for seed in P1_SEEDS:
+        for folder in sorted(br.RUNS.glob(f"*_p1_M_s{seed}")):
+            judge, summary = folder / "results" / "judge.txt", folder / "results" / "summary.txt"
+            if not judge.exists():
+                continue
+            config = json.loads((folder / "results" / "reprise.json").read_text(encoding="utf-8"))
+            assert config["case"] == "L" and config["no_memory"] and config["search_profile"].replace("\\", "/").endswith("profiles/profile_v5.json"), folder.name
+            text = summary.read_text(encoding="utf-8", errors="replace")
+            code, wall = map(float, STOPPED.search(text).groups())
+            asked = {int(a[0]): tuple(map(int, a[1:])) for a in ASKED.findall(text)}
+            out.append(dict(seed=seed, L2=float(JUDGED.search(judge.read_text(encoding="utf-8")).group(2)), code=code, wall=wall, asked=asked))
+    return out
+
+
+def campaign():
+    """Judged level-2 speed of each campaign run (set-aside runs out), plus the runs of this page as method p1_M."""
+    c = pd.read_csv(CAMPAIGN)
+    c = c[~c.set_aside][["method", "seed", "L2", "code_s", "wall_min"]]
+    mine = pd.DataFrame([dict(method="p1_M", seed=r["seed"], L2=r["L2"], code_s=r["code"], wall_min=r["wall"]) for r in p1_rows()])
+    return pd.concat([mine, c], ignore_index=True)
+
+
+def fig_campaign(c):
+    fig = go.Figure()
+    for m, (name, color) in METHODS.items():
+        d = c[(c.method == m) & c.L2.notna()].sort_values("seed")
+        fig.add_trace(go.Scatter(x=d.seed, y=d.L2, mode="markers", name=name,
+                                 marker=dict(color=color, size=16 if m == "p1_M" else 10, symbol="star" if m == "p1_M" else "circle",
+                                             line=dict(width=1, color="black"))))
+    fig.add_hline(y=P1_FLOOR, line=dict(dash="dash", color="black"), annotation_text="promesse", annotation_position="bottom left")
+    fig.update_xaxes(title="graine", tickvals=list(P1_SEEDS))
+    fig.update_yaxes(title="vitesse jugée au niveau 2 (nd)", range=[P1_FLOOR - 0.012, c.L2.max() + 0.002])
+    fig.update_layout(title="La version actuelle et les méthodes de la campagne, même profil de vent, jugées au niveau 2", height=480)
+    return fig
+
+
+def table_campaign(c):
+    cell = lambda m, s: "".join(fr(v) for v in c[(c.method == m) & (c.seed == s)].L2.dropna()) or "–"
+    head = "<tr><th>Méthode</th>" + "".join(f"<th>Graine {s}</th>" for s in P1_SEEDS) + "<th>Codes (s)</th><th>Horloge (min)</th></tr>"
+    body = []
+    for m, (name, _) in METHODS.items():
+        d = c[c.method == m]
+        body.append(f"<tr><td>{'<b>' + name + '</b>' if m == 'p1_M' else name}</td>" + "".join(f"<td>{cell(m, s)}</td>" for s in P1_SEEDS)
+                    + f"<td>{d.code_s.min():.0f} à {d.code_s.max():.0f}</td><td>{d.wall_min.min():.0f} à {d.wall_min.max():.0f}</td></tr>")
+    return "<table class='tab'>" + head + "".join(body) + "</table>"
+
+
+def txt_campaign(c):
+    rows = p1_rows()
+    if not rows:
+        return "Runs en attente."
+    kept = sum(r["L2"] >= P1_FLOOR for r in rows)
+    others = c[(c.method != "p1_M") & c.L2.notna()]
+    best = [others[others.seed == r["seed"]].sort_values("L2").iloc[-1] for r in rows]
+    gaps = ", ".join(f"{r['L2'] - b.L2:+.4f}".replace(".", ",") for r, b in zip(rows, best))
+    below = ", ".join(f"{METHODS[x.method][0]} graine {x.seed} ({fr(x.L2)})" for x in others[others.L2 < P1_FLOOR - 0.012].itertuples())
+    fails = ", ".join(str(r["asked"][2][0] - r["asked"][2][1]) + " sur " + str(r["asked"][2][0]) for r in rows)
+    return ("La version actuelle (cas M : plan de départ léger, modèle des efforts sans mémoire) n'avait tourné que sur le second profil. "
+            "Ici elle tourne sur le profil de la campagne du 23 au 25/12 (9 conditions, 5 graines), avec le même budget de codes et le même "
+            f"juge que les méthodes de la campagne. <b>Promesse écrite avant la mesure</b> : « sur chacune des 5 graines, vitesse jugée au niveau 2 "
+            f"au moins égale à {fr(P1_FLOOR)} nd » (posé à la main : la plus basse vitesse jugée du groupe de tête de la campagne). "
+            f"<b>Tenue sur {kept} graines sur {len(rows)}</b> : {', '.join(fr(r['L2']) for r in rows)} nd. Écart avec la meilleure méthode de la "
+            f"campagne sur la même graine : {gaps} nd. Horloge : {min(r['wall'] for r in rows):.0f} à {max(r['wall'] for r in rows):.0f} min. "
+            f"Vitesses de niveau 2 qui échouent et gardent leur vitesse de niveau 1 : {fails}. Hors cadre de la figure (plus bas) : {below}.")
+
+
+
 # ------------------------------------------------------------------------------------------------------- the page
 def txt_levels():
     both = [s for s in SEEDS if ("L", s) in runs and ("U", s) in runs and np.isfinite(runs[("U", s)]["judged"])]
@@ -332,6 +416,10 @@ def bref():
                      f"{sum(r['diff'] >= -MARGIN for r in mem)} graines sur {len(mem)} (M − L = "
                      f"{diffs(mem)} nd, jugé au niveau 2), en "
                      f"{np.mean([r['M']['wall'] for r in mem]) / 60:.0f} min d'horloge en moyenne contre {np.mean([r['L']['wall'] for r in mem]) / 60:.0f}.")
+    p1 = p1_rows()
+    if p1:
+        items.append(f"<b>La version actuelle (M) sur le profil de la campagne</b> : promesse (au moins {fr(P1_FLOOR)} nd) tenue sur "
+                     f"{sum(r['L2'] >= P1_FLOOR for r in p1)} graines sur {len(p1)} ({', '.join(fr(r['L2']) for r in p1)} nd, jugé au niveau 2).")
     cost = np.mean([runs[("U", s)]["code"] / top_evaluations(runs[("U", s)])[0] for s in both]) if both else np.nan
     return "<ul class='bref'>" + "".join(f"<li>{i}</li>" for i in items) + "</ul>" + LECTURE.format(cost=cost) if items else ""
 
@@ -371,6 +459,7 @@ des codes) dépendent de cette charge, leur rapport est indicatif. Le nombre de 
 après l'évaluation qui dépasse le budget, comme L. Les écarts M − L sont de l'ordre de l'écart entre runs L (0,0035 nd) : la mesure dit
 « pas moins bien », pas « mieux ». Ce qui est retiré est la mémoire d'une section à l'autre ; l'amorce et les tours de la section en
 cours restent dans le modèle.</li>
+<li>Partie 5 : les runs de la campagne ont tourné sous une autre charge de la machine (pleine puissance, jusqu'à 16 processus) ; les runs du 28/12 à 3 puis 2 à la fois. Les temps d'horloge ne se comparent donc qu'en ordre de grandeur. La précision du juge n'a jamais été chiffrée ; l'écart entre vitesse annoncée et vitesse jugée est de 0,0006 à 0,0017 nd sur les runs L et M. La mesure dit « dans le groupe de tête », pas « meilleure ». La cause des échecs de niveau 2 n'a pas été regardée.</li>
 <li>Nombres posés à la main : barre de 0,01 nd, 15 sections de test, fractions 10/25/50 %, 5/15/40 sections voisines, 5 blocs de
 validation croisée, 3 tirages par taille.</li>
 </ul>"""
@@ -379,7 +468,8 @@ validation croisée, 3 tirages par taille.</li>
 def main():
     need = {"runs U": len([k for k in runs if k[0] == "U" and np.isfinite(runs[k]["judged"])]) == len(SEEDS),
             "ecart chrono": len(chrono) and chrono.seed.nunique() == 3, "ecart kfold": bool(len(kfold)), "ecart curve": bool(len(curve)),
-            "points": bool(len(summary)) and "all" in set(summary.subset), "runs M": len(memory_rows()) == len(SEEDS)}
+            "points": bool(len(summary)) and "all" in set(summary.subset), "runs M": len(memory_rows()) == len(SEEDS),
+            "runs p1": len(p1_rows()) == len(P1_SEEDS)}
     missing = [k for k, ok in need.items() if not ok]
     assert PARTIAL or not missing, missing
     body = []
@@ -389,7 +479,7 @@ def main():
                 "(2) La différence entre les niveaux de codes s'apprend-elle mieux sur les efforts que sur la vitesse ? (3) Le modèle des "
                 "efforts a-t-il besoin de tous ses points ? Niveau 1 = NPLLT × NeuralFoil, niveau 2 = AVL × XFOIL. 1 nd = 1 nœud.</p>")
     body.append(bref())
-    n, mem = 0, memory_rows()
+    n, mem, camp = 0, memory_rows(), campaign()
     parts = [("1. Un niveau de vitesse ou deux", txt_levels(), [fig_levels()] if runs else [], table_levels() if runs else "",
               "Un panneau par graine. En abscisse le temps de codes dépensé, en ordonnée la meilleure vitesse observée au niveau 2 ; un point "
               f"marque la fin du run. Tirets : la section de l'Intens ({fr(V0)} nd). Pointillés : le budget. <b>À regarder</b> : quand "
@@ -421,7 +511,12 @@ def main():
                "montent-elles au même rythme à temps de codes égal ?",
                "Mêmes runs, en fonction du temps d'horloge (codes + VPP + ajustements du modèle). Pointillés : la limite d'horloge. "
                "<b>À regarder</b> : l'instant où chaque run s'arrête."]),
-             ("5. Limites", LIMITES, [], "", "")]
+             ("5. La version actuelle sur le profil de la campagne", txt_campaign(camp), [fig_campaign(camp)] if len(p1_rows()) else [],
+              table_campaign(camp) if len(p1_rows()) else "",
+              "Un point par run. En abscisse la graine, en ordonnée la vitesse de la section rendue, jugée au niveau 2 par le même juge pour "
+              "tous. Étoiles rouges : la version actuelle. Tirets : la promesse. <b>À regarder</b> : les étoiles sont-elles dans le groupe "
+              "de tête sur chaque graine ? Les écarts à l'intérieur du groupe sont de l'ordre de la précision du juge."),
+             ("6. Limites", LIMITES, [], "", "")]
     for title, intro, figs, table, captions in parts:
         body.append(f"<h2>{html.escape(title)}</h2><div class='intro'>{intro}</div>")
         for k, fig in enumerate(figs):
