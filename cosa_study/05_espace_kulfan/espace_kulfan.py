@@ -17,6 +17,7 @@ Objects with the interface run_real_ego expects from section_domain.load_search_
   KulfanSpace (a SectionPCA: decode, n_modes, te_thickness, save; encode = exact least squares),
   KulfanFamily (contains, sample, score_bounds, te_thickness, domain.ixx_v_rule / ixx_v_factor).
 """
+import functools
 import json
 import sys
 import time
@@ -81,9 +82,35 @@ def bounds(half_width: float = HALF_WIDTH) -> list:
     return [(-half_width, half_width)] * (2 * N_LOW)
 
 
+class _WeightsInMemory:
+    """NeuralFoil's numpy with its weight files kept in memory: the library reads and decompresses its .npz at EVERY
+    call (50 of the 60 ms of a one-section test, ~35 s per EGO acquisition). Same arrays, identical outputs (checked in
+    test_kulfan.py). Used only around the acceptability test, so that the measured cost of the codes is unchanged."""
+
+    def __init__(self, module):
+        self._module = module
+        self.load = functools.lru_cache(maxsize=None)(lambda path: dict(module.load(path)))
+
+    def __getattr__(self, name):
+        return getattr(self._module, name)
+
+
+def _confident(w, level):
+    """meta_foil.confident(w, level) with the weight files read once."""
+    import neuralfoil.gen2_5_architecture.main as nf  # noqa: PLC0415
+    from src.meta_foil import confident  # noqa: PLC0415  (imports neuralfoil)
+    original = nf.np
+    if not hasattr(_confident, "numpy"):
+        _confident.numpy = _WeightsInMemory(original)
+    nf.np = _confident.numpy
+    try:
+        return confident(w, level)
+    finally:
+        nf.np = original
+
+
 def acceptable_weights(w, stats: dict = None) -> np.ndarray:
     """Booleans (m,): conditions (1), (2), (3) of the module docstring on 16 weights (m, 16)."""
-    from src.meta_foil import confident  # noqa: PLC0415  (imports neuralfoil)
     start = time.perf_counter()
     w = np.atleast_2d(np.asarray(w, dtype=float))
     ok = np.zeros(len(w), dtype=bool)
@@ -96,7 +123,7 @@ def acceptable_weights(w, stats: dict = None) -> np.ndarray:
                 >= IXX_V_FACTOR * IXX_V_INTENS * (1.0 - TOLERANCE)                                  # (2)
         n_cheap += int(good.sum())
         if good.any():
-            good[good] = confident(part[good], CONFIDENCE)                                          # (3)
+            good[good] = _confident(part[good], CONFIDENCE)                                          # (3)
         ok[s:s + CHUNK] = good
     if stats is not None:
         for key, value in (("calls", 1), ("sections", len(w)), ("passed_1_2", n_cheap), ("passed_all", int(ok.sum())),

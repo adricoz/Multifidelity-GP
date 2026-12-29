@@ -71,3 +71,12 @@ def test_bounds():
     narrow = ek.KulfanFamily(0.2)
     assert narrow.score_bounds == [(-0.2, 0.2)] * 10 and np.all(np.abs(ek.sample(5, 0, half_width=0.2)) <= 0.2)
     assert not narrow.contains(ek.decode(np.full((1, 10), 0.3)))[0]
+
+
+def test_weights_in_memory_changes_nothing():
+    """The acceptability test with NeuralFoil's weights kept in memory = meta_foil.confident called directly."""
+    from src.meta_foil import confident
+    w = ek.decode(np.random.default_rng(5).uniform(-0.3, 0.3, (400, 10)))
+    assert np.array_equal(ek._confident(w, ek.CONFIDENCE), confident(w, ek.CONFIDENCE))
+    import neuralfoil.gen2_5_architecture.main as nf
+    assert not isinstance(nf.np, ek._WeightsInMemory)       # the library is left as it was
