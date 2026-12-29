@@ -12,7 +12,8 @@ espace_kulfan.py, the campaign's command line unchanged after the first word:
          derivative), its linear rule (no crossing) given as the domain rows g w >= h the ascent linearises, as the
          campaign's SectionDomain did (rows of unit norm, margin tolerance 1e-10). After the run: confidence.json
          (meta_foil.confident at 0.9 and the minimum NeuralFoil confidence over 0, 2, 4, 6 deg of the returned
-         section).
+         section). A failed code run is taken as a failed speed (failed_code_as_failed_speed), the ascent's own rule
+         for a VPP failure: NOT in the campaign's ascent, whose domain never made a code fail.
 Box half-width: environment variable KULFAN_HALF_WIDTH (default espace_kulfan.HALF_WIDTH). After every run:
 <run>/kulfan_space.json (as run_kulfan.py, plus the method and, for montee, the conditions actually used).
 Usage (any folder): ..\\..\\.venv-mds\\Scripts\\python run_kulfan_methode.py ego --method ego1
@@ -81,6 +82,30 @@ def confidence(weights) -> dict:
             "confidence_by_alpha": dict(zip(map(str, alphas), values.tolist()))}
 
 
+def solver_failure():
+    """The pipeline's failure class (the code's own errors arrive as it); its folder is on sys.path once the chain exists."""
+    from pipelines.bdtoolbox_foil.solvers import SolverFailure  # noqa: PLC0415
+    return SolverFailure
+
+
+def failed_code_as_failed_speed(call, failures):
+    """The ascent's evaluator with a failed code run (stall of a strip, polar without a usable branch) returned as a
+    failed evaluation (ok False, speeds NaN) instead of an exception: run_real_ascent then applies its own rule for a
+    failed speed (start skipped, candidate refused and radius / 4). Without this the run stops at the first failure,
+    which the campaign's domain never produced."""
+    def wrapped(self, w, starts, gradient=True):
+        try:
+            return call(self, w, starts, gradient)
+        except Exception as error:  # noqa: BLE001  (the class is importable only once the chain exists)
+            if not isinstance(error, failures()):
+                raise
+            print(f"code failure taken as a failed speed: {type(error).__name__}: {error}", flush=True)
+            n = len(self.nodes)
+            return dict(V=np.full(n, np.nan), dV=np.zeros((n, 16)), X=np.full((n, 7), np.nan),
+                        attitudes=np.full((n, 3), np.nan), ok=False, out_of_box=0, rebuild=np.nan, kkt=np.nan)
+    return wrapped
+
+
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     kind, rest = argv[0], argv[1:]
@@ -112,6 +137,19 @@ def main(argv=None) -> int:
             import src.section_domain  # noqa: PLC0415
             import run_real_ascent  # noqa: PLC0415
             src.section_domain.load_search_space = space                # imported by name inside its main
+            # exact_ascent imports src.foil_codes, which reads the reference's codes from the environment: set here
+            # exactly as run_real_ascent.main does (its lines 95-103; its assert on FLOW["xtr"] checks the result)
+            ref = json.loads((run_real_ascent.VPP_DIR / REFERENCE / "config.json").read_text(encoding="utf-8"))
+            os.environ["VPP_FOIL_XTR"] = ",".join(str(v) for v in ref["xtr"])
+            if ref.get("no_xtr_fallback"):
+                os.environ["VPP_FOIL_XTR_FALLBACK"] = "off"
+            for path in (run_real_ascent.LHS, run_real_ascent.LHS.parents[1]):
+                if str(path) not in sys.path:
+                    sys.path.insert(0, str(path))
+            cwd = os.getcwd()
+            import exact_ascent as ea  # noqa: PLC0415
+            os.chdir(cwd)
+            ea.Evaluator.__call__ = failed_code_as_failed_speed(ea.Evaluator.__call__, solver_failure)
             run_real_ascent.main(rest + ["--reference-run", REFERENCE])
         return 0
     finally:
