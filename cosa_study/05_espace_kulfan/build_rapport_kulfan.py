@@ -633,9 +633,9 @@ def main():
                             fr(r["wall"], 0)])
     t_eq_cost = table(["Run", "Plan de départ : niv. 1 + niv. 2", "Plan / budget", "Évaluations de recherche (EGO) ou itérations (COSA v2)",
                        "Vitesses niv. 2 pendant la recherche (finies)", "Temps d'horloge (min)"], eq_rows)
-    l1_rows, l1_hidden = [], []
+    l1_rows, l1_hidden, l1j_rows = [], [], []
     for t in ("M", "classique", "ego1"):
-        cells, hidden = [], 0
+        cells, hidden, jcells = [], 0, []
         for s in SEEDS:
             r = eq.get((t, s))
             if r is None:
@@ -644,9 +644,15 @@ def main():
             best1, intens1 = level1_best(r)
             cells.append(f"{fr(best1)} ({fr(intens1)})")
             hidden += r["intens"] and best1 > intens1
+            # that section judged at level 2: folders written by l1best_sections.py, judged by judge_kulfan.py
+            l1best = HERE / "l1best" / f"{r['folder'].name}_l1best"
+            jcells.append(l2_cell({"judge": judge(l1best)}) if l1best.exists() else "–")
         l1_rows.append([METHODS[t][0]] + cells)
+        if any(c != "–" for c in jcells):
+            l1j_rows.append([METHODS[t][0]] + jcells + ["–"] * (len(SEEDS) - len(jcells)))
         l1_hidden.append(f"{METHODS[t][1]} {hidden} sur {len([1 for s in SEEDS if (t, s) in eq])}")
     t_eq_l1 = table(["Méthode"] + [f"Graine {s} : meilleure (Intens)" for s in SEEDS], l1_rows)
+    t_eq_l1j = table(["Méthode"] + [f"Graine {s}" for s in SEEDS], l1j_rows) if l1j_rows else ""
     txt_eq = ("Graines où la méthode rend l'Intens alors qu'une vitesse de niveau 1 au-dessus de celle de l'Intens a été observée "
               "(runs finis) : " + " ; ".join(l1_hidden) + ". Une méthode EGO rend la meilleure section observée au niveau le plus haut ; "
               "une section vue seulement au niveau 1 n'est donc jamais rendue.")
@@ -742,7 +748,10 @@ def main():
          + (f" En cours : {', '.join(missing_eq)}." if missing_eq else ""),
          [fig_judged(eq, v0, fail_y, top, eq_tags, "Test à coût égal : vitesse jugée au niveau 2 de la section rendue, par graine et par méthode")],
          "<h3>Vitesse jugée au niveau 2 (nd)</h3>" + t_eq + "<h3>Coût de chaque run</h3>" + t_eq_cost
-         + "<h3>Meilleure vitesse observée au niveau 1 (nd), méthodes EGO</h3>" + t_eq_l1 + f"<p>{txt_eq}</p>",
+         + "<h3>Meilleure vitesse observée au niveau 1 (nd), méthodes EGO</h3>" + t_eq_l1 + f"<p>{txt_eq}</p>"
+         + ("<h3>Cette meilleure section de niveau 1, jugée au niveau 2 (nd)</h3>" + t_eq_l1j + "<p>Mesure ajoutée pour lire ce que la "
+            "recherche a trouvé : ce n'est pas le résultat du run, la règle de rendu ne change pas. « Juge niv. 2 en échec » : XFOIL ne "
+            "converge pas sur cette section (dépassement de 120 s), elle n'a donc pas de vitesse de niveau 2.</p>" if t_eq_l1j else ""),
          "Un point par run, comme en partie 3, sur les quatre méthodes du test à coût égal (COSA v3 : runs du premier test). Trait plein : "
          f"l'Intens ({fr(v0)} nd) ; tirets : la promesse de COSA v3 ; croix sur la ligne pointillée : juge de niveau 2 en échec. "
          "<b>À regarder</b> : avec un plan léger, les autres méthodes quittent-elles la ligne de l'Intens, et rejoignent-elles COSA v3 ? "
