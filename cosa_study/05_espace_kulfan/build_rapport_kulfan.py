@@ -1,18 +1,20 @@
 """Report page of the Kulfan search-space study: the section-search methods on the 10 Kulfan weights of espace_kulfan.py
 against the same methods on the 10 PCA parameters of the campaign.
 
-usage: ..\\..\\.venv-mds\\Scripts\\python build_rapport_kulfan.py [--require-all]   ->  rapport_kulfan.html
+usage: ..\\..\\.venv-mds\\Scripts\\python build_rapport_kulfan.py [--require-all] [--require-equal]   ->  rapport_kulfan.html
 Nothing is recomputed (no code, no VPP): every number is read in
-  cosa/runs/<date>_<time>_kf03_<tag>_s<seed>, tags M corrige classique ego1 montee v2, seeds 0..4 (for one name the latest
+  cosa/runs/<date>_<time>_kf03_<tag>_s<seed>, tags M corrige classique ego1 montee v2, seeds 0..4, and the equal-cost test
+    cosa/runs/<date>_<time>_kf03e_<tag>_s<seed>, tags classique ego1 v2 (same layout; for one name the latest
     folder with results/summary.txt; *_stopped and smoke folders do not match the pattern): summary.txt, stop.json,
     trace.csv, design.json, ego_timings.json, judge.txt, judge_map/carte.csv, best_section.json, config.json,
     kulfan_space.json, confidence.json (montee), data/evaluations.csv + updates.json (v2, the campaign's reading rule of
     01_ameliorations_cosa/rapport_campagne/build_tables.py);
   logs/kf03_montee_s<seed>.out (launcher's stdout: the ascent's "code failure taken as a failed speed" lines);
   mesures/largeur.csv (acceptable share of the box, mesure_largeur.py);
-  cosa/runs/*_p1_M_s<seed> (the current version on the PCA space) and
+  cosa/runs/*_p1_M_s<seed> (COSA v3 on the PCA space) and
   01_ameliorations_cosa/rapport_campagne/campagne.csv (the campaign's methods on the PCA space, set-aside rows dropped).
-A run not finished or not judged yet is shown as "en cours" and listed on stdout; --require-all fails instead.
+A run not finished or not judged yet is shown as "en cours" and listed on stdout; --require-all (the 30 kf03 runs) and
+--require-equal (the 15 kf03e runs) fail instead.
 """
 import argparse
 import html
@@ -37,13 +39,14 @@ HALF_WIDTH = 0.3                    # the study's box half-width (KULFAN_HALF_WI
 BOUND = 0.299                       # hand-set: |z_i| from which a returned section is said to sit on the box bound
 PROMISE = float(re.search(r"at least ([\d.]+) kt", (HERE / "launch_kulfan.ps1").read_text(encoding="utf-8")).group(1))
 # tag -> (name, short name, colour, method key on the PCA space); names and colours of 04/build_rapport_modeles.METHODS
-METHODS = {"M": ("version actuelle : EGO à deux niveaux, plan léger, sans mémoire", "version actuelle", "#d62728", "p1_M"),
+METHODS = {"M": ("COSA v3 : EGO à deux niveaux, plan léger, sans mémoire", "COSA v3", "#d62728", "p1_M"),
            "corrige": ("EGO corrigé de la campagne", "EGO corrigé", "#1f77b4", "ego_corrige"),
            "classique": ("EGO classique", "EGO classique", "#17becf", "ego_classique"),
            "ego1": ("EGO 1 : modèle des efforts fixe, construit d'avance", "EGO 1", "#7f7f7f", "ego1"),
            "montee": ("montée de gradient au niveau 1", "montée", "#2ca02c", "montee"),
            "v2": ("COSA v2", "COSA v2", "#ff7f0e", "v2")}
 EGO = ("M", "corrige", "classique", "ego1")
+EQUAL = ("classique", "ego1", "v2")   # methods rerun in the equal-cost test (kf03e_ runs); COSA v3 comes from its kf03_ runs
 SEED_COLORS = ("#1b9e77", "#d95f02", "#7570b3", "#e7298a", "#66a61e")
 
 JUDGE = re.compile(r"L1 (.+?), L2 (.+?); weighted over the map's conditions: L1 ([\d.]+|nan) kt, L2 ([\d.]+|nan) kt")
@@ -137,9 +140,9 @@ def v2_costs(f, res, summ):
                 claim=float(re.search(r"best ([\d.]+) kt", summ).group(1)))
 
 
-def read_run(tag, seed):
+def read_run(tag, seed, prefix="kf03"):
     """Everything the page needs from one finished Kulfan run (None if not finished); asserts the study's settings."""
-    f = latest(f"*_kf03_{tag}_s{seed}")
+    f = latest(f"*_{prefix}_{tag}_s{seed}")
     if f is None:
         return None
     res = f / "results"
@@ -156,6 +159,14 @@ def read_run(tag, seed):
     r.update(v2_costs(f, res, summ) if tag == "v2" else ascent_costs(f, res, summ, seed) if tag == "montee"
              else ego_costs(f, res, summ))
     return r
+
+
+def level1_best(r):
+    """(best level-1 speed observed, level-1 speed of the Intens) of an EGO run, from results/evaluations_ego.csv."""
+    ev = pd.read_csv(r["folder"] / "results" / "evaluations_ego.csv")
+    l1 = ev[ev.level == 1]
+    assert (l1.iloc[0][[f"z{i}" for i in range(10)]] == 0.0).all(), r["folder"].name     # first level-1 row = the Intens
+    return float(l1.speed.max()), float(l1.speed.iloc[0])
 
 
 def intens_judged(runs):
@@ -266,10 +277,12 @@ def judged(runs, tag):
 
 
 # ------------------------------------------------------------------------------------------------------------- figures
-def fig_judged(runs, v0, fail_y, top):
+def fig_judged(runs, v0, fail_y, top, tags=tuple(METHODS),
+               title="Espace de Kulfan : vitesse jugée au niveau 2 de la section rendue, par graine et par méthode"):
     fig = go.Figure()
-    offsets = dict(zip(METHODS, np.linspace(-0.3, 0.3, len(METHODS))))
-    for tag, (name, short, col, _) in METHODS.items():
+    offsets = dict(zip(tags, np.linspace(-0.3, 0.3, len(tags))))
+    for tag in tags:
+        name, short, col, _ = METHODS[tag]
         rows = judged(runs, tag)
         ok = [r for r in rows if np.isfinite(r["judge"]["L2"])]
         ko = [r for r in rows if not np.isfinite(r["judge"]["L2"])]
@@ -286,7 +299,7 @@ def fig_judged(runs, v0, fail_y, top):
                                      hovertemplate=f"{short}, graine %{{customdata[0]}} : juge de niveau 2 en échec "
                                                    "(niveau 1 : %{customdata[1]:.4f} nd)<extra></extra>"))
     fig.add_hline(y=v0, line=dict(color="#000", width=1.5), annotation_text="section de l'Intens", annotation_position="bottom right")
-    fig.add_hline(y=PROMISE, line=dict(color="#000", dash="dash", width=1.2), annotation_text="promesse (version actuelle)",
+    fig.add_hline(y=PROMISE, line=dict(color="#000", dash="dash", width=1.2), annotation_text="promesse (COSA v3)",
                   annotation_position="top left")
     fig.add_hline(y=fail_y, line=dict(color="#999", dash="dot", width=1), annotation_text="juge de niveau 2 en échec",
                   annotation_position="top left")
@@ -294,7 +307,7 @@ def fig_judged(runs, v0, fail_y, top):
     fig.update_yaxes(title_text="vitesse jugée au niveau 2 (nd)", range=[fail_y - 0.008, top])
     for s in SEEDS[1:]:
         fig.add_vline(x=s - 0.5, line=dict(color="#ddd", width=1))
-    return style(fig, "Espace de Kulfan : vitesse jugée au niveau 2 de la section rendue, par graine et par méthode", height=560, legend_rows=3)
+    return style(fig, title, height=560, legend_rows=3)
 
 
 def fig_paired(runs, pca, v0, fail_y, top):
@@ -474,17 +487,24 @@ def tmax(w):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--require-all", action="store_true", help="fail if any of the 30 runs or judges is missing")
+    parser.add_argument("--require-equal", action="store_true", help="fail if any of the 15 equal-cost runs or judges is missing")
     args = parser.parse_args()
     runs = {(t, s): r for t in METHODS for s in SEEDS if (r := read_run(t, s)) is not None}
     missing = [f"kf03_{t}_s{s}" + ("" if (t, s) not in runs else " (juge)") for t in METHODS for s in SEEDS
                if (t, s) not in runs or runs[(t, s)]["judge"] is None]
     if args.require_all and missing:
         raise SystemExit(f"--require-all: missing {missing}")
+    eq = {(t, s): r for t in EQUAL for s in SEEDS if (r := read_run(t, s, "kf03e")) is not None}
+    missing_eq = [f"kf03e_{t}_s{s}" + ("" if (t, s) not in eq else " (juge)") for t in EQUAL for s in SEEDS
+                  if (t, s) not in eq or eq[(t, s)]["judge"] is None]
+    if args.require_equal and missing_eq:
+        raise SystemExit(f"--require-equal: missing {missing_eq}")
+    eq.update({k: r for k, r in runs.items() if k[0] == "M"})       # COSA v3 is not rerun: its first-test runs have the light plan
     l1_0, v0 = intens_judged(runs)
     assert (round(v0, 4), round(l1_0, 4)) == (12.4104, 12.4203), (v0, l1_0)        # the Intens as judged in the campaign
     pca = pca_table()
     p1 = {int(r.seed): r for r in pca[pca.method == "p1_M"].itertuples()}
-    finite = [r["judge"]["L2"] for r in runs.values() if r["judge"] and np.isfinite(r["judge"]["L2"])] + list(pca.L2.dropna())
+    finite = [r["judge"]["L2"] for r in [*runs.values(), *eq.values()] if r["judge"] and np.isfinite(r["judge"]["L2"])] + list(pca.L2.dropna())
     fail_y, top = v0 - 0.02, max(finite) + 0.01
     n_fail = sum(1 for r in runs.values() if r["judge"] and not np.isfinite(r["judge"]["L2"]))
     n_fail_pca = int(pca.L2.isna().sum())
@@ -498,7 +518,7 @@ def main():
     # ---------------------------------------------------------------------------------------------- 0. en bref
     m_rows = judged(runs, "M")
     kept = [r for r in m_rows if r["judge"]["L2"] >= PROMISE]
-    bref = [f"<b>Promesse de la version actuelle</b> (vitesse jugée au niveau 2 d'au moins {fr(PROMISE)} nd sur chaque graine) : "
+    bref = [f"<b>Promesse de COSA v3</b> (vitesse jugée au niveau 2 d'au moins {fr(PROMISE)} nd sur chaque graine) : "
             f"tenue sur {len(kept)} graines sur {len(m_rows)} ({', '.join(fr(r['judge']['L2']) for r in m_rows)} nd)."]
     both = [r for r in m_rows if r["seed"] in p1 and np.isfinite(p1[r["seed"]].L2)]
     if both:
@@ -529,7 +549,7 @@ def main():
                  f"Ixx/v ≥ {fr(1.0, 1)} × Intens (réglage des runs)", "règles de courbure : " + ("oui" if domain["curvature"] else "non appliquées")]
     rules_kf = ["boîte ±" + fr(space["half_width"], 1) + " sur chaque poids (écart à l'Intens)", "les surfaces ne se croisent pas",
                 f"Ixx/v ≥ {fr(space['ixx_v_factor'], 1)} × Intens", f"confiance de NeuralFoil ≥ {fr(space['confidence_threshold'], 1)} (incidences 0, 2, 4, 6°)"]
-    t_spaces = table(["", "ACP (campagne, version actuelle du 28/12)", "Kulfan (cette page)"], [
+    t_spaces = table(["", "ACP (campagne, COSA v3 du 28/12)", "Kulfan (cette page)"], [
         ["Paramètres", "10 composantes d'une analyse en composantes principales (ACP) des 16 poids de Kulfan d'une famille de sections",
          f"10 poids de Kulfan ({ek.N_LOW} extrados + {ek.N_LOW} intrados, polynômes de degré {ek.N_LOW - 1}), écrits en écart z à l'Intens ; "
          f"les codes reçoivent les mêmes courbes en {ek.N_HIGH} + {ek.N_HIGH} poids"],
@@ -597,8 +617,42 @@ def main():
     txt_plan = ("Coût observé d'une vitesse de niveau 2 du plan (plus bas à plus haut des graines) : "
                 + " ; ".join(costs(t) for t in EGO if any((t, s) in runs for s in SEEDS)) + ".")
 
+    # ---------------------------------------------------------------------------------------------- 9. equal-cost test
+    eq_tags = ("M",) + EQUAL
+    t_eq = table(["Méthode"] + [f"Graine {s}" for s in SEEDS], [[METHODS[t][0]] + [l2_cell(eq.get((t, s))) for s in SEEDS] for t in eq_tags])
+    eq_rows = []
+    for t in eq_tags:
+        for s in SEEDS:
+            r = eq.get((t, s))
+            if r is None:
+                eq_rows.append([f"{METHODS[t][1]}, graine {s}", "<td class='wait' colspan='5'>en cours</td>"])   # 6 columns
+                continue
+            plan = f"{r['plan'][0]} + {r['plan'][1]}" if "plan" in r else " + ".join(map(str, read_json(r["folder"] / "config.json")["n_design"]))
+            l2s = f"{r['l2_search']} ({r['l2_search_ok']})" if t != "v2" else "–"
+            eq_rows.append([f"{METHODS[t][1]}, graine {s}", plan, f"{100 * r['design_code'] / BUDGET:.0f} %", str(r["n_search"]), l2s,
+                            fr(r["wall"], 0)])
+    t_eq_cost = table(["Run", "Plan de départ : niv. 1 + niv. 2", "Plan / budget", "Évaluations de recherche (EGO) ou itérations (COSA v2)",
+                       "Vitesses niv. 2 pendant la recherche (finies)", "Temps d'horloge (min)"], eq_rows)
+    l1_rows, l1_hidden = [], []
+    for t in ("M", "classique", "ego1"):
+        cells, hidden = [], 0
+        for s in SEEDS:
+            r = eq.get((t, s))
+            if r is None:
+                cells.append("<td class='wait'>en cours</td>")
+                continue
+            best1, intens1 = level1_best(r)
+            cells.append(f"{fr(best1)} ({fr(intens1)})")
+            hidden += r["intens"] and best1 > intens1
+        l1_rows.append([METHODS[t][0]] + cells)
+        l1_hidden.append(f"{METHODS[t][1]} {hidden} sur {len([1 for s in SEEDS if (t, s) in eq])}")
+    t_eq_l1 = table(["Méthode"] + [f"Graine {s} : meilleure (Intens)" for s in SEEDS], l1_rows)
+    txt_eq = ("Graines où la méthode rend l'Intens alors qu'une vitesse de niveau 1 au-dessus de celle de l'Intens a été observée "
+              "(runs finis) : " + " ; ".join(l1_hidden) + ". Une méthode EGO rend la meilleure section observée au niveau le plus haut ; "
+              "une section vue seulement au niveau 1 n'est donc jamais rendue.")
+
     # ---------------------------------------------------------------------------------------------- page
-    ego_parts = [r for r in runs.values() if r["tag"] in EGO]
+    ego_parts =[r for r in runs.values() if r["tag"] in EGO]
     body = []
     if missing:
         body.append(f"<p class='warn'><b>Page provisoire</b> : {len(missing)} runs ou jugements sur 30 en cours ({', '.join(missing)}).</p>")
@@ -609,7 +663,8 @@ def main():
         f"{fr(BUDGET, 3)} s, et 5 graines (0 à 4 ; la graine fixe le hasard du run). À la fin, la section rendue est re-évaluée par un "
         "<b>juge</b> indépendant (carte de vérité, niveaux 1 et 2) : c'est la « vitesse jugée ». La question de la page : que deviennent les "
         "méthodes de la campagne du 23 au 25/12 quand on change l'espace de recherche, la façon d'écrire une section avec 10 nombres "
-        "(la <b>dimension de l'espace des sections</b> reste 10) ? 1 nd = 1 nœud.</p>")
+        "(la <b>dimension de l'espace des sections</b> reste 10) ? 1 nd = 1 nœud. "
+        "COSA v3 est le nom donné le 30/12 à ce qui s'appelait jusque-là « version actuelle ».</p>")
     body.append("<h2>En bref</h2><ul class='bref'>" + "".join(f"<li>{b}</li>" for b in bref) + "</ul>")
     n = 0
     parts = [
@@ -617,14 +672,14 @@ def main():
          "L'ancien espace en garde 10 combinaisons, celles qui varient le plus dans une famille de sections (ACP), avec des règles de forme. "
          f"Le nouveau garde 10 poids de Kulfan d'un polynôme plus court, dans une boîte de demi-largeur {fr(HALF_WIDTH, 1)} autour de l'Intens "
          "(<b>nombre posé à la main</b> d'après une mesure du taux d'échec des codes, à confirmer), avec seulement trois règles.", [], t_spaces, ""),
-        ("2. La promesse de la version actuelle", "La promesse a été écrite avant la mesure (en-tête de <code>launch_kulfan.ps1</code>) : "
+        ("2. La promesse de COSA v3", "La promesse a été écrite avant la mesure (en-tête de <code>launch_kulfan.ps1</code>) : "
          f"« sur chacune des 5 graines, la vitesse jugée au niveau 2 de la section rendue est d'au moins {fr(PROMISE)} nd ». "
          f"{fr(PROMISE)} nd est un <b>nombre posé à la main</b> : la plus basse vitesse jugée de la même version sur l'espace ACP. "
          "Tenue ou non graine par graine, rien n'a été réglé ensuite.", [], t_prom, ""),
         ("3. Toutes les méthodes sur l'espace de Kulfan", "Mêmes runs que dans la campagne, sur le nouvel espace (détails et écarts : "
-         "partie 9). Un point par run.", [fig_judged(runs, v0, fail_y, top)], t_all,
+         "partie 10). Un point par run.", [fig_judged(runs, v0, fail_y, top)], t_all,
          "Un point par run : en abscisse la graine (les méthodes sont décalées à l'intérieur de chaque graine), en ordonnée la vitesse de la "
-         "section rendue jugée au niveau 2. Étoiles : la version actuelle. Trait plein : la section de l'Intens "
+         "section rendue jugée au niveau 2. Étoiles : COSA v3. Trait plein : la section de l'Intens "
          f"({fr(v0)} nd). Tirets : la promesse ({fr(PROMISE)} nd). Une croix sur la ligne pointillée du bas (position conventionnelle, "
          f"pas une vitesse) : le juge de niveau 2 a échoué sur cette section (son calcul AVL × XFOIL n'aboutit pas) — {n_fail} sections ici. "
          + (f"Méthodes en cours : {', '.join(pending)}. " if pending else "")
@@ -633,7 +688,7 @@ def main():
          "juge) à côté de celles de cette page.", [fig_paired(runs, pca, v0, fail_y, top)], "",
          "Un panneau par méthode. À gauche (ronds vides) les 5 runs sur l'espace ACP, à droite (ronds pleins) les 5 runs sur l'espace de "
          "Kulfan ; les graines sont décalées de gauche à droite (0 à 4). Les graines ne sont pas appariées entre les deux espaces (le hasard "
-         "ne tire pas les mêmes sections). Trait plein : l'Intens ; tirets (panneau de la version actuelle) : la promesse ; croix sur la ligne "
+         "ne tire pas les mêmes sections). Trait plein : l'Intens ; tirets (panneau de COSA v3) : la promesse ; croix sur la ligne "
          f"pointillée : juge de niveau 2 en échec ({n_fail_pca} sur l'espace ACP, {n_fail} sur Kulfan). <b>À regarder</b> : pour chaque "
          "méthode, le nuage de droite est-il au-dessus, au même niveau ou en dessous de celui de gauche ?"),
         ("5. Le coût", "Le temps de codes est celui que compte le budget (temps des calculs NPLLT, NeuralFoil, AVL, XFOIL). Un run s'arrête "
@@ -641,7 +696,7 @@ def main():
          "choix de la section suivante).", [fig_cost(runs, pca), fig_wall(runs)], "",
          ["Un point par run. À gauche le temps de codes (tirets : le budget), à droite le temps d'horloge. Ronds vides : la même méthode sur "
           "l'espace ACP (campagne), ronds pleins : sur Kulfan. <b>À regarder</b> : les dépassements du budget, et les écarts d'horloge "
-          "(qui dépendent aussi de la charge de la machine, partie 9).",
+          "(qui dépendent aussi de la charge de la machine, partie 10).",
           "Une barre par run (« g » = graine), découpée en parties du temps d'horloge lues dans le run : codes, VPP (l'équilibre du bateau), "
           "modèle des efforts (ajustements), processus gaussien (GP) de vitesse de l'EGO (ajustement et acquisition, c'est-à-dire le choix "
           "de la section suivante), autre (le reste). COSA v2 : plan de départ, codes, VPP, ajustement du modèle, critères. Losanges : temps "
@@ -675,7 +730,26 @@ def main():
          "ordonnée la hauteur y/c en % de corde, dilatée par rapport à x pour rendre l'épaisseur visible. Les sections qui rendent l'Intens "
          "sont cachées sous le trait noir. <b>À regarder</b> : où l'épaisseur et la cambrure changent par rapport à l'Intens. Tableau : épaisseur "
          "maximale et poids sur la borne (extrados / intrados, numéro du poids du bord d'attaque au bord de fuite)."),
-        ("9. Différences avec la campagne et limites", LIMITES, [], "", ""),
+        ("9. Test à coût égal (30/12)", "Dans le premier test, les méthodes de la campagne ont dépensé à peu près tout leur budget de codes "
+         "dans leur plan de départ (partie 6) : ce test ne classait donc pas leur recherche. Les trois méthodes ont été relancées avec le "
+         f"même problème, le même budget ({fr(BUDGET, 3)} s de codes) et les graines 0 à 4 ; seul le plan de départ change. EGO classique "
+         "et EGO 1 prennent le plan de COSA v3 : 60 vitesses de niveau 1 + 2 vitesses de niveau 2, la première de chaque niveau étant la "
+         "section de l'Intens (EGO classique garde l'amorce de son modèle des efforts, 256 + 8 points). COSA v2 prend un plan de départ de "
+         "256 points de niveau 1 + 16 de niveau 2 au lieu de 256 + 64 (16 = la taille qui fait coûter au plan 30 % du budget, aux coûts "
+         "mesurés dans le premier test). COSA v3 n'est pas relancée : ses runs du premier test ont déjà ce plan. La montée de gradient n'a "
+         "pas de plan de départ et n'est pas relancée. <b>Limite</b> : COSA v2 a tourné avec 4 processus de codes + 3 processus de VPP côte "
+         "à côte au lieu de 10 + 6 (mémoire de la machine) ; cela change le temps d'horloge, pas la méthode ni son budget de codes."
+         + (f" En cours : {', '.join(missing_eq)}." if missing_eq else ""),
+         [fig_judged(eq, v0, fail_y, top, eq_tags, "Test à coût égal : vitesse jugée au niveau 2 de la section rendue, par graine et par méthode")],
+         "<h3>Vitesse jugée au niveau 2 (nd)</h3>" + t_eq + "<h3>Coût de chaque run</h3>" + t_eq_cost
+         + "<h3>Meilleure vitesse observée au niveau 1 (nd), méthodes EGO</h3>" + t_eq_l1 + f"<p>{txt_eq}</p>",
+         "Un point par run, comme en partie 3, sur les quatre méthodes du test à coût égal (COSA v3 : runs du premier test). Trait plein : "
+         f"l'Intens ({fr(v0)} nd) ; tirets : la promesse de COSA v3 ; croix sur la ligne pointillée : juge de niveau 2 en échec. "
+         "<b>À regarder</b> : avec un plan léger, les autres méthodes quittent-elles la ligne de l'Intens, et rejoignent-elles COSA v3 ? "
+         "Tableau des coûts : « vitesses niv. 2 pendant la recherche » = vitesses de niveau 2 demandées après le plan (entre parenthèses "
+         "celles qui ont abouti). Tableau du niveau 1 : meilleure vitesse de niveau 1 observée dans le run, entre parenthèses celle de "
+         "l'Intens (première vitesse de niveau 1 du run)."),
+        ("10. Différences avec la campagne et limites", LIMITES, [], "", ""),
     ]
     for title, intro, figs, tab, captions in parts:
         body.append(f"<h2>{html.escape(title)}</h2><div class='intro'>{intro}</div>")
@@ -687,6 +761,7 @@ def main():
     out.write_text(PAGE.format(plotly=get_plotlyjs(), body="".join(body)), encoding="utf-8")
     n_j = sum(1 for r in runs.values() if r["judge"])
     print(f"{len(runs)} runs read ({n_j} judged) of {len(METHODS) * len(SEEDS)}; missing {len(missing)}: {missing}; "
+          f"equal-cost: {len(eq) - len([k for k in eq if k[0] == 'M'])} runs read of {len(EQUAL) * len(SEEDS)}, missing {len(missing_eq)}: {missing_eq}; "
           f"PCA references: {len(p1)} p1_M runs, {int((pca.method != 'p1_M').sum())} campaign rows; {n} figures -> {out}")
 
 
