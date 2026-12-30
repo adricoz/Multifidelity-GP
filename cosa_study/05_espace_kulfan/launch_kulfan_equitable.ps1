@@ -12,13 +12,20 @@
 # Run names kf03e_<classique|ego1|v2>_s<seed>. Not rerun: the current version (kf03_M), the ascent (no start plan),
 # ego_corrige (with this plan it is the current version with the effort model's memory).
 # -NotBefore HH:mm: sleeps until that time today (night launch). -ListOnly: prints the queue and exits.
+# MEMORY GATE (30/12, after kf03e_classique_s0 died of a memory error with 4 runs side by side: the machine's commit
+# limit, 149 GB, was reached with other users' programs, 29 GB being free without these runs). A job starts only when
+# the free commit is at least its need + the needs of the jobs already running + 8 GB left to the others. Needs, GB,
+# hand-set: classique 35 (its main process peaked at 10.7 GB during the start plan, 2396 points in the effort model,
+# and the arrays grow as the square of that size), v2 35 (10 AVL workers x 1.8 GB + 17 python processes, not measured),
+# ego1 10 (4 python + 3 AVL), judge 8. While the memory is missing the job waits (one log line per hour).
+# Order: all ego1, then all v2, then all classique (the long ones last).
 # Queue (as launch_kulfan_methods.ps1): at most 16 processes and 4 runs side by side, v2 (17 processes) starts only when
 # nothing else runs; a run's judge is queued when the run succeeds, one judge at a time. A finished run
 # (results\summary.txt) or judge (results\judge.txt) is skipped: relaunching resumes. Events: kulfan_equitable.log.
 #   schtasks /Create /TN "Adri kulfan equitable" /TR "powershell -NoP -EP Bypass -W Hidden -File C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\cosa_study\05_espace_kulfan\launch_kulfan_equitable.ps1 -NotBefore 19:00" /SC ONCE /SD 01/01/2099 /ST 00:00 /IT /F
 #   schtasks /Run /TN "Adri kulfan equitable"
-param([string]$NotBefore = '', [switch]$ListOnly, [string]$RunsDir = '..\..\cosa\runs', [string[]]$Methods = @('classique', 'ego1', 'v2'),
-      [int[]]$Seeds = @(0, 1, 2, 3, 4), [int]$MaxProcesses = 16, [int]$MaxRuns = 4)
+param([string]$NotBefore = '', [switch]$ListOnly, [string]$RunsDir = '..\..\cosa\runs', [string[]]$Methods = @('ego1', 'v2', 'classique'),
+      [int[]]$Seeds = @(0, 1, 2, 3, 4), [int]$MaxProcesses = 16, [int]$MaxRuns = 4, [double]$ReserveGB = 8)
 Set-Location $PSScriptRoot
 (Get-Process -Id $PID).PriorityClass = 'BelowNormal'          # inherited by the python processes
 $env:OMP_NUM_THREADS = '2'; $env:OPENBLAS_NUM_THREADS = '2'; $env:MKL_NUM_THREADS = '2'; $env:KULFAN_HALF_WIDTH = '0.3'
@@ -42,10 +49,12 @@ function Run-Args($m, $seed, $name) {
     }
 }
 $procs = @{ 'classique' = 4; 'ego1' = 4; 'v2' = 17 }
+$need = @{ 'classique' = 35; 'ego1' = 10; 'v2' = 35 }       # GB of committed memory (header)
+function Get-FreeCommitGB { [math]::Round((Get-CimInstance Win32_OperatingSystem).FreeVirtualMemory / 1MB, 1) }
 
-function Judge-Job($name) { [pscustomobject]@{ Name = "judge_$name"; Run = $name; Judge = $true; Procs = 3; Then = @() } }
+function Judge-Job($name) { [pscustomobject]@{ Name = "judge_$name"; Run = $name; Judge = $true; Procs = 3; Need = 8; Then = @() } }
 $jobs = @(); $skipped = @()
-foreach ($seed in $Seeds) { foreach ($m in $Methods) {
+foreach ($m in $Methods) { foreach ($seed in $Seeds) {
     $name = "kf03e_${m}_s$seed"
     $done = Find-Done $name
     if ($done) {
@@ -53,10 +62,10 @@ foreach ($seed in $Seeds) { foreach ($m in $Methods) {
         if (-not (Test-Path "$($done.FullName)\results\judge.txt")) { $jobs += Judge-Job $name }
         continue
     }
-    $jobs += [pscustomobject]@{ Name = $name; Run = $name; Judge = $false; Procs = $procs[$m]; Args = (Run-Args $m $seed $name)
+    $jobs += [pscustomobject]@{ Name = $name; Run = $name; Judge = $false; Procs = $procs[$m]; Need = $need[$m]; Args = (Run-Args $m $seed $name)
                                 Then = @(Judge-Job $name) }
 } }
-if ($ListOnly) { $jobs | ForEach-Object { "$($_.Name) [$($_.Procs)] $($_.Args)" }; "skipped: $($skipped -join ', ')"; exit 0 }
+if ($ListOnly) { $jobs | ForEach-Object { "$($_.Name) [$($_.Procs) processes, $($_.Need) GB] $($_.Args)" }; "skipped: $($skipped -join ', ')"; "free commit $(Get-FreeCommitGB) GB"; exit 0 }
 
 schtasks /Run /TN 'Adri keep-awake' | Out-Null
 Add-Type -Namespace KulfanEquitable -Name Power -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint esFlags);'
@@ -76,11 +85,11 @@ function Start-One($j) {
     $p = Start-Process $python -ArgumentList $a -WindowStyle Hidden -PassThru `
         -RedirectStandardOutput "$logs\$($j.Name).out" -RedirectStandardError "$logs\$($j.Name).err"
     $null = $p.Handle                                            # keeps the exit code readable after the process ends
-    Write-Log "start $($j.Name) (pid $($p.Id), $($j.Procs) processes)"
+    Write-Log "start $($j.Name) (pid $($p.Id), $($j.Procs) processes, free commit $(Get-FreeCommitGB) GB)"
     return $p
 }
 
-$pending = [System.Collections.ArrayList]@($jobs); $running = @{}; $script:failed = @()
+$pending = [System.Collections.ArrayList]@($jobs); $running = @{}; $script:failed = @(); $lastWait = [datetime]::MinValue
 while ($pending.Count -gt 0 -or $running.Count -gt 0) {
     foreach ($j in @($pending)) {
         $used = ($running.Values | ForEach-Object { $_.Job.Procs } | Measure-Object -Sum).Sum
@@ -88,6 +97,12 @@ while ($pending.Count -gt 0 -or $running.Count -gt 0) {
         $judging = @($running.Values | Where-Object { $_.Job.Judge }).Count
         $fits = ($used + $j.Procs -le $MaxProcesses) -or ($running.Count -eq 0)
         if (-not $fits -or ($j.Judge -and $judging -ge 1) -or (-not $j.Judge -and $nRuns -ge $MaxRuns)) { continue }
+        $free = Get-FreeCommitGB
+        $wanted = $j.Need + $ReserveGB + ($running.Values | ForEach-Object { $_.Job.Need } | Measure-Object -Sum).Sum
+        if ($free -lt $wanted) {
+            if (((Get-Date) - $lastWait).TotalMinutes -ge 60) { Write-Log "memory: $($j.Name) waits (free commit $free GB, wanted $wanted GB)"; $lastWait = Get-Date }
+            continue
+        }
         $p = Start-One $j
         $pending.Remove($j)
         if ($p) { $running[$j.Name] = [pscustomobject]@{ Proc = $p; Job = $j } }
