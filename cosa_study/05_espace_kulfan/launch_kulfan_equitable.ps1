@@ -1,8 +1,8 @@
 # Equal-cost test on the Kulfan space (2026-12-30): the three methods whose start plan used about the whole code budget
 # in launch_kulfan_methods.ps1 (so they never searched), rerun with a start plan that leaves room for a search.
 # Same problem as launch_kulfan_methods.ps1: Kulfan space of espace_kulfan.py (half-width 0.3), profile_v5 (9
-# conditions), code budget 6181.614 s, seeds 0..4, rigid foil, run_kulfan_methode.py, judge_kulfan.py, same workers,
-# wall limit 1440 min (safety). The ONLY difference is the start plan (user decisions of 2026-12-30):
+# conditions), code budget 6181.614 s, seeds 0..4, rigid foil, run_kulfan_methode.py, judge_kulfan.py,
+# wall limit 1440 min (safety). The ONLY difference in the method is the start plan (user decisions of 2026-12-30):
 #   classique, ego1: --ego-design 60 2 = the plan of the current version ("COSA v3": 60 level-1 speeds + 2 level-2
 #     speeds, the first one of each level being the current section), same effort-model seed 256 + 8 (ego1 has none).
 #     Cost measured on the kf03 runs of 29/12: classique 36-45 % of the budget, ego1 63-84 % (COSA v3: 26-34 %).
@@ -16,11 +16,13 @@
 # limit, 149 GB, was reached with other users' programs, 29 GB being free without these runs). A job starts only when
 # the free commit is at least its need + the needs of the jobs already running + 8 GB left to the others. Needs, GB,
 # hand-set: classique 35 (its main process peaked at 10.7 GB during the start plan, 2396 points in the effort model,
-# and the arrays grow as the square of that size), v2 35 (10 AVL workers x 1.8 GB + 17 python processes, not measured),
+# and the arrays grow as the square of that size), v2 16 (4 AVL workers x 1.8 GB + 8 python processes x 0.6 GB + 3 GB for the main one, to be measured on kf03e_v2_s0),
 # ego1 10 (4 python + 3 AVL), judge 8. While the memory is missing the job waits (one log line per hour).
+# v2 PARALLEL WORKERS (30/12 23:50): 4 code + 3 VPP workers instead of the 10 + 6 of launch_kulfan_methods.ps1. With
+# 10 + 6 its need (35 GB) never fitted in the 26-29 GB of free commit: 9 h of waiting. The workers only run the same
+# calls side by side (CodeRunner, VPPPool): the method and its code budget are unchanged, the wall time is longer.
 # Order: all ego1, then all v2, then all classique (the long ones last).
-# Queue (as launch_kulfan_methods.ps1): at most 16 processes and 4 runs side by side, v2 (17 processes) starts only when
-# nothing else runs; a run's judge is queued when the run succeeds, one judge at a time. A finished run
+# Queue (as launch_kulfan_methods.ps1): at most 16 processes and 4 runs side by side; a run's judge is queued when the run succeeds, one judge at a time. A finished run
 # (results\summary.txt) or judge (results\judge.txt) is skipped: relaunching resumes. Events: kulfan_equitable.log.
 #   schtasks /Create /TN "Adri kulfan equitable" /TR "powershell -NoP -EP Bypass -W Hidden -File C:\Users\SIM\Desktop\Code-Adri\Multifidelity-GP-Clean\cosa_study\05_espace_kulfan\launch_kulfan_equitable.ps1 -NotBefore 19:00" /SC ONCE /SD 01/01/2099 /ST 00:00 /IT /F
 #   schtasks /Run /TN "Adri kulfan equitable"
@@ -45,11 +47,11 @@ function Run-Args($m, $seed, $name) {
         'v2'        { "v2 --loop v2 --search-box runs/2026-11-26_1221_section_pca_free_ixxv095 --k 10 --ixx-v-rule neutral_fibre " +
                       "--ixx-v-factor 1.0 --levels nf_llt avl --costs 1 6 --profile $P5 --radius 1.0 --min-gain 0.002 " +
                       "--screen-seed $(197583743 + $seed) --xtr 0.03 --no-xtr-fallback --vpp exact --n-design 256 16 " +
-                      "--workers 10 --vpp-workers 6 $common" }
+                      "--workers 4 --vpp-workers 3 $common" }
     }
 }
-$procs = @{ 'classique' = 4; 'ego1' = 4; 'v2' = 17 }
-$need = @{ 'classique' = 35; 'ego1' = 10; 'v2' = 35 }       # GB of committed memory (header)
+$procs = @{ 'classique' = 4; 'ego1' = 4; 'v2' = 8 }
+$need = @{ 'classique' = 35; 'ego1' = 10; 'v2' = 16 }       # GB of committed memory (header)
 function Get-FreeCommitGB { [math]::Round((Get-CimInstance Win32_OperatingSystem).FreeVirtualMemory / 1MB, 1) }
 
 function Judge-Job($name) { [pscustomobject]@{ Name = "judge_$name"; Run = $name; Judge = $true; Procs = 3; Need = 8; Then = @() } }
