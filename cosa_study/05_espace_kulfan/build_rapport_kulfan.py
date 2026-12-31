@@ -657,6 +657,12 @@ def main():
               "(runs finis) : " + " ; ".join(l1_hidden) + ". Une méthode EGO rend la meilleure section observée au niveau le plus haut ; "
               "une section vue seulement au niveau 1 n'est donc jamais rendue.")
 
+    # the equal-cost launcher is stopped (31/12): a missing run is not "en cours"
+    t_eq, t_eq_cost, t_eq_l1 = (t.replace("en cours", "pas de run fini") for t in (t_eq, t_eq_cost, t_eq_l1))
+    f_eq = fig_judged(eq, v0, fail_y, top, eq_tags, "Test à coût égal : vitesse jugée au niveau 2 de la section rendue, par graine et par méthode")
+    for trace in f_eq.data:
+        trace.name = (trace.name or "").replace("(en cours)", "(pas de run fini)") or None
+
     # ---------------------------------------------------------------------------------------------- page
     ego_parts =[r for r in runs.values() if r["tag"] in EGO]
     body = []
@@ -745,8 +751,17 @@ def main():
          "mesurés dans le premier test). COSA v3 n'est pas relancée : ses runs du premier test ont déjà ce plan. La montée de gradient n'a "
          "pas de plan de départ et n'est pas relancée. <b>Limite</b> : COSA v2 a tourné avec 4 processus de codes + 3 processus de VPP côte "
          "à côte au lieu de 10 + 6 (mémoire de la machine) ; cela change le temps d'horloge, pas la méthode ni son budget de codes."
-         + (f" En cours : {', '.join(missing_eq)}." if missing_eq else ""),
-         [fig_judged(eq, v0, fail_y, top, eq_tags, "Test à coût égal : vitesse jugée au niveau 2 de la section rendue, par graine et par méthode")],
+         # fixed facts of 31/12 (kulfan_equitable.log, run.log and evaluations.csv of 2026-12-30_2351_kf03e_v2_s0_stopped)
+         + "</p><p><b>État au 31/12, 8 h : seul l'EGO 1 a fini.</b> COSA v2, graine 0, s'est arrêté sur une erreur de mémoire après 469 min "
+         "d'horloge : 17 itérations, toutes au niveau 1, 2758 s de codes dépensées sur 6182 (45 %), 3997 points dans son modèle des "
+         "efforts, 33 Go pour son processus principal (la mémoire libre de la machine est descendue à 0,7 Go). Sa section en tête n'est "
+         "pas enregistrée avant la fin du run : rien à juger. Les quatre autres graines n'ont pas été lancées. EGO classique n'a pas "
+         "tourné jusqu'au bout non plus : la graine 0 s'est arrêtée sur la même erreur pendant son plan de départ (2396 points, quatre "
+         "runs côte à côte), les autres ont attendu une mémoire qui ne s'est pas libérée. Ces deux méthodes gardent tous leurs calculs "
+         "de codes dans un modèle des efforts dont le coût (mémoire et réajustements) croît avec le carré du nombre de points : dès "
+         "qu'elles ont du budget pour chercher, c'est ce modèle, et non les codes, qui fixe leur durée."
+         + (f" Runs manquants : {', '.join(missing_eq)}." if missing_eq else ""),
+         [f_eq],
          "<h3>Vitesse jugée au niveau 2 (nd)</h3>" + t_eq + "<h3>Coût de chaque run</h3>" + t_eq_cost
          + "<h3>Meilleure vitesse observée au niveau 1 (nd), méthodes EGO</h3>" + t_eq_l1 + f"<p>{txt_eq}</p>"
          + ("<h3>Cette meilleure section de niveau 1, jugée au niveau 2 (nd)</h3>" + t_eq_l1j + "<p>Mesure ajoutée pour lire ce que la "
